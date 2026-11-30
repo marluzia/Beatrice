@@ -25,6 +25,9 @@ const telaDoPasso = (chave, modo) =>
   })[chave];
 
 /** O dia seguinte ao último dia do período: onde o próximo começa. */
+/** Evento e temporada: o acerto fecha as contas e encerra o conjunto. */
+export const encerra = (modo) => modo?.faturas === false;
+
 const proximoInicio = (ultimoDia) => {
   const d = new Date(`${ultimoDia}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
@@ -101,11 +104,17 @@ export default function FecharContas({ app, rota }) {
   // Concluir fecha o período: guarda como ficou e abre o próximo, que começa no fim deste.
   // Com centavo sem dono, ainda não dá: alguém precisa ceder antes.
   const concluir = () => {
-    if (!temPeriodo(modo)) return voltar();
     if (cessaoDe(estado, resultado).precisaEscolher) {
       mostrarAviso("Antes de concluir, escolha quem cede o centavo que não fecha.");
       return irParaSecao("quemcede");
     }
+    // Evento e temporada: fechar as contas é encerrar o conjunto.
+    if (encerra(modo)) {
+      acoes.encerrarConjunto();
+      mostrarAviso(`${modo.chave === "temporada" ? "Temporada encerrada" : "Evento encerrado"}. Só o administrador reativa.`);
+      return app.irAoPainel();
+    }
+    if (!temPeriodo(modo)) return voltar();
     acoes.concluirFechamento();
     mostrarAviso(`Período fechado. O próximo começa em ${curta(proximoInicio(periodo.ate))}.`);
     app.irParaSecao("analise");

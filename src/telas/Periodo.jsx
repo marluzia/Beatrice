@@ -6,7 +6,7 @@ import { corteValido, janelaDoFechamento, limitesDeHoje, somarDias, ultimoDiaDaJ
 import { totalDaFatura } from "../nucleo/traducao/fatura.js";
 import { antesDoPeriodo } from "../nucleo/naConta.js";
 import { curta, hojeISO, nomeDe, periodoDe, STATUS_DA_DESPESA, statusDaDespesa, valorDeclarado } from "../nucleo/resumo.js";
-import { DIAS_MAXIMOS, DIAS_MINIMOS, inicioTravado } from "../nucleo/periodos.js";
+import { DIAS_DA_TEMPORADA, DIAS_MAXIMOS, DIAS_MINIMOS, inicioTravado, ultimoDiaDaTemporada } from "../nucleo/periodos.js";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
@@ -212,7 +212,7 @@ export function TelaDoPeriodo({ app }) {
  * Configurar período, no modal: "01/11 a 30/11 · 30 dias", Início e Fim, os
  * intervalos (os ciclos e o período), o corte e Cancelar | Confirmar. Mudar
  * já mostra o resultado; Cancelar (ou fechar) volta como estava.
- * O período tem de 25 a 40 dias.
+ * O período tem de 25 a 40 dias (a temporada, até 90).
  */
 export function ModalDoPeriodo({ app, aoFechar }) {
   const { estado, acoes, modo } = app;
@@ -231,7 +231,8 @@ export function ModalDoPeriodo({ app, aoFechar }) {
     temporada ? acoes.definirPeriodoDaTemporada(de, ultimo) : acoes.definirJanelaDeCorte({ de, ate: somarDias(ultimo, 1) });
   // O fim fica entre 25 e 40 dias depois do início.
   const fimMinimo = somarDias(janela.de, DIAS_MINIMOS - 1);
-  const fimMaximo = [somarDias(janela.de, DIAS_MAXIMOS - 1), limites.max].sort()[0];
+  // Na temporada, também não passa do ano dela (um ano desde a criação).
+  const fimMaximo = [somarDias(janela.de, (temporada ? DIAS_DA_TEMPORADA : DIAS_MAXIMOS) - 1), limites.max, ...(temporada ? [ultimoDiaDaTemporada(estado)].filter(Boolean) : [])].sort()[0];
 
   return createPortal(
     <FolhaDeLancamento titulo="Configurar período" aoFechar={cancelar}>

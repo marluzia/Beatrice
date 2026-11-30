@@ -39,6 +39,7 @@ import Perfil from "./telas/Perfil.jsx";
 import Configurar from "./telas/Configurar.jsx";
 import { TelaDoPeriodo } from "./telas/Periodo.jsx";
 import Ver, { SIMBOLO_DA_TELA } from "./telas/Ver.jsx";
+import AcertoRapido from "./telas/AcertoRapido.jsx";
 
 function aoTopo() {
   try {
@@ -88,6 +89,8 @@ const TELAS_DO_CONJUNTO = {
  */
 const SECOES_DO_CONJUNTO = ["agenda", "analise", "pessoas"];
 const COM_BARRA_DO_CONJUNTO = new Set(["hub", ...SECOES_DO_CONJUNTO]);
+/** As telas que mexem no conjunto: num conjunto encerrado, não abrem. */
+const SO_ATIVO = new Set(["lancar", "lancarLembrete", "lancarRegistro", "despesas", "fechar", "editarLancamento", "editarItem", "ciclo"]);
 /** A ordem do menu de cima: chegar numa seção à direita arrasta da direita, e vice-versa. */
 const ORDEM_DO_MENU = ["hub", "analise", "agenda", "pessoas"];
 
@@ -97,8 +100,8 @@ const ORDEM_DO_MENU = ["hub", "analise", "agenda", "pessoas"];
  * registros e na tela do Período.
  */
 const PARA_ONDE_FOI = { lembretes: "verLembretes", registros: "verRegistros" };
-/** Ver despesas, lembretes, registros e o Histórico viraram uma tela só: Ver, no símbolo de cada um. */
-const VIROU_VER = new Set(["verDespesas", "verLembretes", "verRegistros", "historico"]);
+/** Ver despesas, lembretes e registros viraram uma tela só: Arquivos, no símbolo de cada um. */
+const VIROU_VER = new Set(["verDespesas", "verLembretes", "verRegistros"]);
 const naAba = (destino) => {
   if (!destino) return destino;
   const tela = PARA_ONDE_FOI[destino.tela] ?? destino.tela;
@@ -128,10 +131,16 @@ export default function App() {
   const chegada = useRef({ chave: null, lado: null });
   const esconderBarra = useCallback((sim) => setBarraOculta(Boolean(sim)), []);
 
-  const ir = useCallback((tela, params = {}) => {
-    setPilha((p) => [...p, naAba({ tela, ...params })]);
-    aoTopo();
-  }, []);
+  // Encerrado (evento ou temporada que fechou as contas), o conjunto só se vê.
+  const encerrado = Boolean(estado?.encerrado);
+  const ir = useCallback(
+    (tela, params = {}) => {
+      if (encerrado && SO_ATIVO.has(tela)) return mostrarAviso("Este conjunto está encerrado: só o administrador reativa.");
+      setPilha((p) => [...p, naAba({ tela, ...params })]);
+      aoTopo();
+    },
+    [encerrado],
+  );
 
   /** Uma das seções da barra do conjunto: fica logo acima do painel. */
   const irParaSecao = useCallback((tela, params = {}) => {
@@ -285,8 +294,14 @@ export default function App() {
     irAoPainel,
     /** Abre o modal de um lançamento (despesa, lembrete, item, registro) por cima da tela. */
     lancarNaFolha: (oque, params = {}) => {
+      if (encerrado) return mostrarAviso("Este conjunto está encerrado: só o administrador reativa.");
       setFolha(false);
       setLancando({ oque, ...params });
+    },
+    /** O acerto rápido do Início: uma tela, por cima de tudo. */
+    abrirAcertoRapido: () => {
+      setFora({ tela: "acertoRapido" });
+      aoTopo();
     },
     abrirBusca: ({ aba: abaDaBusca = "conjuntos", animar = false } = {}) => {
       setFora({ tela: "busca", aba: abaDaBusca, animar });
@@ -319,6 +334,9 @@ export default function App() {
         }}
       />
     );
+  } else if (fora?.tela === "acertoRapido") {
+    comBarra = false;
+    corpo = <AcertoRapido app={app} aoVoltar={() => setFora(null)} />;
   } else if (fora?.tela === "busca") {
     comBarra = false;
     corpo = <Busca app={app} abaInicial={fora.aba} animar={fora.animar} aoVoltar={() => setFora(null)} />;

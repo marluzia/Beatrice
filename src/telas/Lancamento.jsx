@@ -27,7 +27,16 @@ import {
   valorDeclarado,
 } from "../nucleo/resumo.js";
 import { totalDaFatura } from "../nucleo/traducao/fatura.js";
-import { divisaoDaDespesa, quemNotificar } from "../nucleo/divisaoDaDespesa.js";
+import { centavosQueSobram, divisaoDaDespesa, quemNotificar } from "../nucleo/divisaoDaDespesa.js";
+
+/** "Bia (1 centavo)": quem cedeu o centavo que a divisão desta despesa não fecha. */
+function quemCedeNaDespesa(estado, item, pessoa) {
+  if (typeof item.quemCede !== "string") return null;
+  const semEla = { ...estado, itens: (estado.itens ?? []).filter((i) => i.id !== item.id) };
+  const n = Math.abs(centavosQueSobram(semEla, item).sobra);
+  if (n === 0) return null;
+  return `${pessoa(item.quemCede)} (${n} ${n === 1 ? "centavo" : "centavos"})`;
+}
 
 const NOME_DO_TIPO = {
   avulsa: "Despesa avulsa",
@@ -88,6 +97,7 @@ export function acharLancamento(app, rota) {
         ["Categoria", modeloPorChave(item.modelo)?.nome ?? null],
         ["Quem paga", item.pagoPor ? pessoa(item.pagoPor) : "ninguém ainda"],
         ["Como divide", nomeDaRegra(item.rateio)],
+        ["Quem cede", quemCedeNaDespesa(estado, item, pessoa)],
         [
           "Data agendada",
           item.data

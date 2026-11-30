@@ -6752,3 +6752,89 @@ button.cartao-anel__nota {
 .modal-do-periodo__rodape {
   margin-top: auto;
 }
+
+/* A barra de meses: no centro, embaixo, um pequeno triângulo (no lugar do ponto); em cima do mês escolhido, um triângulo invertido. */
+.barra-de-meses-caixa::after {
+  bottom: -4px;
+  width: 0;
+  height: 0;
+  border-radius: 0;
+  background: none;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 7px solid var(--tinta);
+}
+
+.barra-de-meses {
+  padding-top: 12px;
+}
+
+.barra-de-meses__mes {
+  position: relative;
+}
+
+.barra-de-meses__mes[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--tinta);
+}
+
+/* O conjunto encerrado: o aviso no painel. */
+.aviso-encerrado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--areia);
+  border: 1px solid var(--linha);
+}
+
+.aviso-encerrado span {
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+/* Os botões dos modais ficam presos na base da tela. */
+.folha .acertar-modal__rodape,
+.folha .modal-do-periodo__rodape,
+.folha .modal-quem-cede__rodape {
+  position: sticky;
+  bottom: calc(-16px - env(safe-area-inset-bottom));
+  z-index: 2;
+  margin: auto -16px calc(-16px - env(safe-area-inset-bottom));
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--fundo);
+  border-top: 1px solid var(--linha);
+}
+
+.folha .acertar-modal {
+  flex: 1;
+}
+
+
+/*
+ * Nos modais de lançar, os botões ficam sempre na base: os blocos que levam
+ * até o rodapé esticam até o fim do modal, e o rodapé vai para o fim deles
+ * (mesmo com pouco conteúdo, como no Lançar item).
+ */
+.folha--lancamento :is(div, section, form):has(.rodape-fixo) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.folha--lancamento .rodape-fixo {
+  margin-top: auto;
+}
+
+/* Os ícones dos ciclos vigentes (os da legenda) no topo de cada dia, em toda agenda. */
+.agenda-solta .calendario-ciclos {
+  display: flex;
+}

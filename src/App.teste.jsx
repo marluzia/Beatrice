@@ -22,7 +22,14 @@ afterEach(() => {
  */
 const operar = (tecla, opcao) => {
   const calculadora = document.querySelector(".calculadora-do-conjunto");
-  fireEvent.click(within(calculadora).getByRole("button", { name: tecla }));
+  // A operação Ver agora se chama Arquivos.
+  fireEvent.click(within(calculadora).getByRole("button", { name: tecla === "Ver" ? "Arquivos" : tecla }));
+  // No evento e na temporada, Lançar abre direto o modal de lançar despesa.
+  if (tecla === "Lançar" && !screen.queryByRole("dialog", { name: "Lançar" })) {
+    if (opcao === "Despesa") return undefined;
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Lançar despesa" })).getByRole("button", { name: "Fechar" }));
+    if (opcao === "Lembrete") return fireEvent.click(screen.getByRole("button", { name: "Fixar um lembrete" }));
+  }
   if (tecla === "Ver") {
     return fireEvent.click(within(screen.getByRole("group", { name: "O que ver" })).getByRole("button", { name: opcao }));
   }
@@ -307,6 +314,10 @@ describe("criar um conjunto", () => {
     expect(within(document.querySelector(".barra-inferior")).getByText("Início")).toBeTruthy();
     // Abaixo do menu, o Mês/Ano do período, com a engrenagem ao lado.
     expect(document.querySelector(".titulo-do-periodo__texto").textContent).toMatch(/^[A-Z][a-zç]+\/\d{4}$/);
+    // A engrenagem abre Configurar período (não Configurar conjunto).
+    fireEvent.click(screen.getByRole("button", { name: "Configurar período" }));
+    expect(screen.getByRole("dialog", { name: "Configurar período" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     // Tocar no cabeçalho abre Configurar conjunto.
     fireEvent.click(document.querySelector(".cabecalho-conjunto__abrir"));
     expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Configurar conjunto");
@@ -426,7 +437,7 @@ describe("as telas do conjunto abrem", () => {
     expect(screen.getByRole("dialog", { name: "Lançar lembrete" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     operar("Ver", "Registros");
-    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toMatch(/^Ver › Registros/);
+    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toMatch(/^Arquivos › Registros/);
   });
 
   it("Lançar lembretes: abas Lista | Nota, sucesso, e o lembrete aparece em Ver lembretes", () => {
@@ -436,7 +447,9 @@ describe("as telas do conjunto abrem", () => {
     // Lista | Nota: a escolha riscada pelo lápis.
     const tipos = within(screen.getByRole("radiogroup", { name: "Tipo de lembrete" })).getAllByRole("radio");
     expect(tipos.map((el) => el.textContent)).toEqual(["Lista", "Nota"]);
-    expect(tipos[0].getAttribute("aria-checked")).toBe("true");
+    // A nota vem marcada por padrão.
+    expect(tipos[1].getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(tipos[0]);
     expect(screen.queryByText(/^Sucesso/)).toBeNull();
 
     // Lista: nome e dois itens.
@@ -461,7 +474,7 @@ describe("as telas do conjunto abrem", () => {
     clicar("Lançar nota");
 
     fireEvent.click(screen.getByRole("button", { name: "Ver lembretes" }));
-    expect(screen.getByRole("heading", { name: /^Ver\s*›\s*Lembretes/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /^Arquivos\s*›\s*Lembretes/ })).toBeTruthy();
     expect(screen.getByText("Feira")).toBeTruthy();
     expect(screen.getByText("Senha do wi-fi: ceder123")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Notas" }));
@@ -772,7 +785,7 @@ describe("o painel: período, anel e histórico", () => {
     const fechar = (modal) => fireEvent.click(within(modal).getByRole("button", { name: "Fechar" }));
     // As teclas só têm o símbolo: o nome é do leitor de tela.
     const teclas = [...calculadora.querySelectorAll(".calculadora-do-conjunto__tecla")];
-    expect(teclas.map((t) => t.getAttribute("aria-label"))).toEqual(["Lançar", "Ver", "Acertar", "Exportar"]);
+    expect(teclas.map((t) => t.getAttribute("aria-label"))).toEqual(["Lançar", "Arquivos", "Acertar", "Exportar"]);
     expect(teclas.every((t) => t.textContent.trim() === "")).toBe(true);
     let modal = abrirOperacao("Lançar");
     // Com o modal aberto, a barra de baixo some.
@@ -786,8 +799,8 @@ describe("o painel: período, anel e histórico", () => {
     modal = abrirOperacao("Exportar");
     expect(opcoes(modal)).toEqual(["Relatórios", "Conjunto"]);
     fechar(modal);
-    // Ver não abre modal: vai direto à tela Ver, com a busca, os meses e os símbolos.
-    fireEvent.click(within(calculadora).getByRole("button", { name: "Ver" }));
+    // Arquivos não abre modal: vai direto à tela, com a busca, os meses e os símbolos.
+    fireEvent.click(within(calculadora).getByRole("button", { name: "Arquivos" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByPlaceholderText("Buscar")).toBeTruthy();
     const meses = screen.getByRole("group", { name: "Mês" });
@@ -796,7 +809,7 @@ describe("o painel: período, anel e histórico", () => {
       within(screen.getByRole("group", { name: "O que ver" }))
         .getAllByRole("button")
         .map((b) => b.getAttribute("aria-label")),
-    ).toEqual(["Despesas", "Lembretes", "Itens", "Registros", "Histórico"]);
+    ).toEqual(["Despesas", "Lembretes", "Itens", "Registros"]);
     voltarAoPainel();
     // Acertar também não: cai na seção Acertar do Financeiro.
     fireEvent.click(within(document.querySelector(".calculadora-do-conjunto")).getByRole("button", { name: "Acertar" }));
@@ -840,7 +853,10 @@ describe("o painel: período, anel e histórico", () => {
       return [...acertar.querySelectorAll(".calculadora-do-conjunto__opcao strong")].map((b) => b.textContent);
     };
     criar("Evento");
-    expect(opcoes("Lançar")).toEqual(["Despesa", "Lembrete"]);
+    // No evento, Lançar vai direto ao modal de lançar despesa.
+    fireEvent.click(within(document.querySelector(".calculadora-do-conjunto")).getByRole("button", { name: "Lançar" }));
+    expect(screen.queryByRole("dialog", { name: "Lançar" })).toBeNull();
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Lançar despesa" })).getByRole("button", { name: "Fechar" }));
     expect(noAcertar()).toEqual(["Despesas", "Transferências", "Conjunto"]);
     // O evento não tem período: nem o Mês/Ano nem a engrenagem.
     expect(document.querySelector(".titulo-do-periodo")).toBeNull();
@@ -851,24 +867,27 @@ describe("o painel: período, anel e histórico", () => {
     expect(screen.getByRole("button", { name: "Configurar período" })).toBeTruthy();
   });
 
-  it("o histórico filtra despesas, lembretes e registros, e as despesas por status", () => {
+  it("o Histórico é uma tela à parte: as ações do mais recente ao mais antigo, só com o filtro de meses", () => {
     criar("Evento");
-    lancarAvulsa("80");
+    lancarAvulsa("80", "Gelo");
     voltarAoPainel();
     noMenu("Histórico");
+    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Histórico");
+    expect(screen.getByRole("group", { name: "Mês" })).toBeTruthy();
+    // Sem busca e sem pasta de tipos.
+    expect(screen.queryByPlaceholderText("Buscar")).toBeNull();
+    expect(screen.queryByRole("tab")).toBeNull();
+    const acoes = [...document.querySelectorAll(".historico-do-conjunto .faixa-aviso strong:first-child")].map((el) => el.textContent);
+    expect(acoes[0]).toMatch(/Gelo/);
+    expect(acoes[acoes.length - 1]).toMatch(/criou o conjunto/);
+  });
 
-    for (const chip of ["Tudo", "Despesas", "Lembretes", "Registros"]) expect(screen.getAllByText(chip).length).toBeGreaterThan(0);
-    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Ver › Histórico");
-    clicar("Despesas");
-    for (const chip of ["Abertas", "A vencer", "Atrasadas", "Pagas"]) expect(screen.getByText(chip)).toBeTruthy();
-    expect(document.querySelectorAll(".linha-historia").length).toBe(1);
-    // Quem lança é quem pagou, a não ser que diga outra coisa: paga.
-    clicar("Abertas");
-    expect(document.querySelectorAll(".linha-historia").length).toBe(0);
-    clicar("Pagas");
-    expect(document.querySelectorAll(".linha-historia").length).toBe(1);
-    clicar("Lembretes");
-    expect(screen.getByText("Nada deste tipo ainda.")).toBeTruthy();
+  it("Arquivos não tem Histórico no toggle; o relógio do cabeçalho abre a tela dele", () => {
+    abrirRepublica();
+    operar("Ver", "Despesas");
+    expect(within(screen.getByRole("group", { name: "O que ver" })).queryByRole("button", { name: "Histórico" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Histórico" }));
+    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Histórico");
   });
 });
 
@@ -1208,7 +1227,7 @@ describe("o cabeçalho das telas do conjunto", () => {
     voltarAoPainel();
     clicar("Ver despesas");
     expect(document.querySelector(".cabecalho-conjunto h1").textContent).toBe(nome);
-    expect(subtitulo()).toMatch(/^Ver › Despesas/);
+    expect(subtitulo()).toMatch(/^Arquivos › Despesas/);
   });
 });
 
@@ -1508,6 +1527,37 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
     const divisao = screen.getByRole("region", { name: "Divisão do custo" });
     const linhaDaBia = [...divisao.querySelectorAll(".lista-da-divisao__linha")].find((l) => l.textContent.includes("Bia"));
     expect(linhaDaBia.textContent).toContain("R$ 33,34");
+    // Nos Dados, depois de "Como divide": Quem cede, com os centavos.
+    fireEvent.click(screen.getByRole("button", { name: "Dados" }));
+    const rotulos = [...document.querySelectorAll(".ficha__rotulo")].map((el) => el.textContent);
+    expect(rotulos.indexOf("Quem cede")).toBe(rotulos.indexOf("Como divide") + 1);
+    expect(screen.getByText("Bia (1 centavo)")).toBeTruthy();
+  });
+
+  it("evento: concluir o acerto encerra o conjunto; encerrado, só se vê, e o administrador reativa", () => {
+    criar("Evento");
+    lancarAvulsa("90", "Carvão");
+    voltarAoPainel();
+    fecharContas();
+    irPara("Fechar");
+    fireEvent.click(screen.getAllByText("Exportar").find((b) => b.closest(".subetapas")));
+    expect(screen.getByRole("region", { name: "Exportar" })).toBeTruthy();
+    continuar(document);
+    // De volta ao painel, encerrado: sem Lançar, sem o alfinete, e o aviso.
+    const aviso = screen.getByRole("status", { name: "Conjunto encerrado" });
+    expect(aviso.textContent).toMatch(/^Evento encerrado em/);
+    const calculadora = document.querySelector(".calculadora-do-conjunto");
+    expect(within(calculadora).queryByRole("button", { name: "Lançar" })).toBeNull();
+    expect(within(calculadora).getByRole("button", { name: "Arquivos" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Fixar um lembrete" })).toBeNull();
+    // No Acertar, não há mais o Conjunto para fechar.
+    fireEvent.click(within(calculadora).getByRole("button", { name: "Acertar" }));
+    expect(within(screen.getByRole("region", { name: "Acertar" })).queryByRole("button", { name: "Conjunto" })).toBeNull();
+    voltarAoPainel();
+    // Quem criou é o administrador: reativa.
+    fireEvent.click(within(screen.getByRole("status", { name: "Conjunto encerrado" })).getByRole("button", { name: "Reativar" }));
+    expect(screen.queryByRole("status", { name: "Conjunto encerrado" })).toBeNull();
+    expect(within(document.querySelector(".calculadora-do-conjunto")).getByRole("button", { name: "Lançar" })).toBeTruthy();
   });
 
   it("Acertar › Despesas: o Financeiro, com Pagar (vermelho) e Receber (verde); ali se confirma", () => {
@@ -1595,7 +1645,10 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
     });
     sairParaOInicio();
     fireEvent.click(screen.getByText("Acertar").closest("button"));
-    const modal = screen.getByRole("dialog", { name: "Acerto rápido" });
+    // O acerto rápido é uma tela (não um modal).
+    expect(screen.queryByRole("dialog", { name: "Acerto rápido" })).toBeNull();
+    const modal = document.querySelector(".tela--acerto-rapido");
+    expect(modal.querySelector(".cabecalho-conjunto__titulo").textContent).toBe("Acerto rápido");
     // Sem conjunto escolhido, vale Todas.
     expect(within(modal).getByRole("combobox", { name: "Conjunto" }).getAttribute("placeholder")).toBe("Todas");
     const toggle = within(modal).getByRole("group", { name: "Transferências ou despesas" });
@@ -1611,7 +1664,11 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
     expect(nomes().slice(0, 2)).toEqual(["Pão", "Botijão"]);
     expect(modal.textContent).toMatch(/dias de atraso/);
     fireEvent.click(within(modal).getByRole("checkbox", { name: "Pão" }));
-    fireEvent.click(within(modal).getByRole("button", { name: "Pago" }));
+    // Os botões ficam presos na base da tela, fora da caixa da lista.
+    const rodape = document.querySelector(".rodape-fixo");
+    expect(modal.contains(rodape)).toBe(false);
+    expect(within(rodape).getByRole("button", { name: "Cancelar" })).toBeTruthy();
+    fireEvent.click(within(rodape).getByRole("button", { name: "Pago" }));
     expect(within(modal).queryByRole("checkbox", { name: "Pão" })).toBeNull();
     expect(within(modal).getByRole("checkbox", { name: "Botijão" })).toBeTruthy();
   });
@@ -1744,6 +1801,7 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
     abrirRepublica();
     abaDoPainel("Lembretes");
     clicar("Lançar lembretes");
+    fireEvent.click(screen.getByRole("radio", { name: "Lista" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Nome da lista" }), {
       target: { value: "Viagem" },
     });
@@ -1751,8 +1809,7 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
     clicar("Lançar lista");
     voltarAoPainel();
     noMenu("Histórico");
-    abaDoPainel("Lembretes");
-    fireEvent.click(document.querySelector(".pasta__conteudo button"));
+    fireEvent.click([...document.querySelectorAll(".historico-do-conjunto .faixa-aviso")].find((b) => /Viagem/.test(b.textContent)));
     expect(screen.getByRole("heading", { name: noCabecalho("Viagem") })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Toalha" }));
     fireEvent.click(acaoDoLancamento("Duplicar"));
@@ -1898,7 +1955,7 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     expect(screen.getByRole("heading", { name: noCabecalho("Pizza") })).toBeTruthy();
   });
 
-  it("a edição aparece no Histórico (aba Edições) e no Recente do painel", () => {
+  it("a edição aparece no Histórico e no Recente do painel", () => {
     abrirRepublica();
     lancarAvulsa("40", "Gás");
     voltarAoPainel();
@@ -1910,9 +1967,9 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
 
     expect(document.querySelector(".faixa-aviso").textContent).toMatch(/editou a despesa Gás de cozinha/);
     noMenu("Histórico");
-    fireEvent.click(screen.getByRole("tab", { name: "Edições" }));
-    expect(screen.getByText("Edição de Gás de cozinha")).toBeTruthy();
-    fireEvent.click(screen.getByText("Edição de Gás de cozinha"));
+    const edicao = [...document.querySelectorAll(".historico-do-conjunto .faixa-aviso")].find((b) => /editou a despesa Gás de cozinha/.test(b.textContent));
+    expect(edicao).toBeTruthy();
+    fireEvent.click(edicao);
     expect(screen.getByText("Gás")).toBeTruthy();
     expect(screen.getAllByText("Gás de cozinha").length).toBeGreaterThan(0);
   });
@@ -1930,7 +1987,7 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     } finally {
       window.confirm = confirmar;
     }
-    expect(screen.getByRole("heading", { name: /Ver\s*›\s*Despesas/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Arquivos\s*›\s*Despesas/ })).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText("Buscar"), {
       target: { value: "Sorvete" },
     });
@@ -1979,6 +2036,7 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     abrirRepublica();
     abaDoPainel("Lembretes");
     clicar("Lançar lembretes");
+    fireEvent.click(screen.getByRole("radio", { name: "Lista" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Nome da lista" }), {
       target: { value: "Feira" },
     });

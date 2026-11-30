@@ -6,6 +6,7 @@ import { CaixaRiscada, MarcaComLapis } from "../componentes/EscolhaComLapis.jsx"
 import { Avatar, dinheiro, mostrarAviso, TituloDeSecao } from "../componentes/Interface.jsx";
 import { curta, listaEmFrase, nomeDe, STATUS_DA_DESPESA } from "../nucleo/resumo.js";
 import { despesasEmAberto } from "../nucleo/acertoRapido.js";
+import { encerra } from "./FecharContas.jsx";
 
 const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "cíclica" };
 
@@ -50,7 +51,21 @@ export function useSelecao(chaves) {
 }
 
 /** O rodapé dos modais de acertar: dois botões lado a lado. */
-export function Rodape({ esquerda, direita }) {
+export function Rodape({ esquerda, direita, fixo = false }) {
+  // Numa tela (o acerto rápido), os botões ficam presos na base da tela, fora da lista.
+  if (fixo) {
+    return createPortal(
+      <div className="rodape-fixo rodape-fixo--dois">
+        <button type="button" className="botao botao--fantasma" onClick={esquerda.aoClicar} disabled={esquerda.desabilitado}>
+          {esquerda.rotulo}
+        </button>
+        <button type="button" className="botao" onClick={direita.aoClicar} disabled={direita.desabilitado}>
+          {direita.rotulo}
+        </button>
+      </div>,
+      document.body,
+    );
+  }
   return (
     <div className="acertar-modal__rodape">
       <button type="button" className="botao botao--fantasma" onClick={esquerda.aoClicar} disabled={esquerda.desabilitado}>
@@ -247,7 +262,17 @@ export default function SecaoAcertar({ app, rota }) {
   const opcoes = [
     { chave: "despesas", nome: "Despesas", icone: "despesa", subtitulo: "marcar as em aberto como pagas" },
     { chave: "transferencias", nome: "Transferências", icone: "trocar", subtitulo: "o que você paga ou recebe" },
-    { chave: "periodo", nome: "Conjunto", icone: "circulo", subtitulo: "fechar o período de contas" },
+    // Encerrado, o conjunto não fecha de novo (só se vê o que ficou).
+    ...(app.estado.encerrado
+      ? []
+      : [
+          {
+            chave: "periodo",
+            nome: "Conjunto",
+            icone: "circulo",
+            subtitulo: encerra(app.modo) ? `fechar as contas e encerrar ${app.modo.chave === "temporada" ? "a temporada" : "o evento"}` : "fechar o período de contas",
+          },
+        ]),
   ];
   const titulo = { despesas: "Despesas", transferencias: "Transferências" }[aberto];
 

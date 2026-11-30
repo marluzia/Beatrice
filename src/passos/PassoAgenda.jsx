@@ -283,13 +283,9 @@ export default function PassoAgenda({
                 <span className="rotulo">Ciclos</span>
                 {ligados.map((c) => (
                   <span key={c.id} className="legenda-agenda__ciclo">
+                    {/* Só o ícone e o nome (gota água, raio luz). */}
                     <SimboloDoCiclo ciclo={c} tamanho={14} />
-                    <span>
-                      {c.nome || "Conta"}
-                      <small>
-                        {diaCurto(c.janela.de)} a {diaCurto(ultimoDiaDaJanela(c.janela))}
-                      </small>
-                    </span>
+                    <span>{c.nome || "Conta"}</span>
                   </span>
                 ))}
               </div>

@@ -136,7 +136,8 @@ export function CamposDaNota({ nota, setNota, estado, indicePorId }) {
  */
 export default function LancarLembrete({ app, rota }) {
   const { estado, acoes, ir, voltar, indicePorId } = app;
-  const [tipo, setTipo] = useState(rota?.tipo === "nota" ? "nota" : "lista");
+  // A nota vem marcada; a lista só quando pedida.
+  const [tipo, setTipo] = useState(rota?.tipo === "lista" ? "lista" : "nota");
   const fixar = rota?.fixado === true;
   const [lista, setLista] = useState(() => listaEmBranco(rota?.data ?? null, fixar));
   const [nota, setNota] = useState(() => notaEmBranco(rota?.data ?? null, fixar));

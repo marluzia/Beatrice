@@ -740,6 +740,11 @@ function sanearCampos(estado) {
         : estado.corte
       : null,
     eventoLongo: Boolean(estado.eventoLongo),
+    // Evento ou temporada encerrado: quando e por quem. Só o admin reativa.
+    encerrado:
+      estado.encerrado && typeof estado.encerrado.em === "string"
+        ? { em: estado.encerrado.em, por: typeof estado.encerrado.por === "string" ? estado.encerrado.por : null }
+        : null,
     // Os períodos já fechados: só os que têm as duas datas.
     periodosFechados: Array.isArray(estado.periodosFechados)
       ? estado.periodosFechados.filter((p) => p && typeof p.de === "string" && typeof p.ate === "string")

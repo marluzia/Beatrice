@@ -232,15 +232,20 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
       ajustes: r.ajustes,
       usosPorPessoa: r.usosPorPessoa,
     };
-    if (edicao) return edicao.aoSalvar({ ...campos, modelo: modelo.chave ?? edicao.item.modelo ?? null });
-    // A divisão não fecha (sobra ou falta centavo)? Antes de lançar, alguém cede.
-    const previa = { ...comRateioDoModo(criarItem(modelo, ids), modo), id: "__previa", ...campos };
-    const { sobra, partes } = centavosQueSobram(estado, previa);
+    // Toda vez que a divisão não fecha (sobra ou falta centavo), alguém cede:
+    // ao lançar e ao editar.
+    const base = edicao ? { ...edicao.item, ...campos } : { ...comRateioDoModo(criarItem(modelo, ids), modo), id: "__previa", ...campos };
+    const semEla = edicao ? { ...estado, itens: (estado.itens ?? []).filter((i) => i.id !== edicao.item.id) } : estado;
+    const { sobra, partes } = centavosQueSobram(semEla, base);
     if (sobra !== 0 && partes.length > 1) return setCedendo({ campos, sobra, partes });
-    efetivar(campos);
+    efetivar({ ...campos, quemCede: null });
   };
 
   const efetivar = (campos) => {
+    if (edicao) {
+      setCedendo(null);
+      return edicao.aoSalvar({ ...campos, modelo: modelo.chave ?? edicao.item.modelo ?? null });
+    }
     const id = acoes.adicionarItem(modelo, campos);
     setR(rascunhoDaAvulsa(modelo, ids, modo, eu));
     setCedendo(null);

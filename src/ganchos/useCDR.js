@@ -13,7 +13,7 @@ import { atividadeDe, hojeISO, medeHoras, nomeDe, quemSouEu, resumoDoConjunto } 
 import { comMovimento } from "../nucleo/movimentos.js";
 import { carimbo } from "../nucleo/autoria.js";
 import { comMarcacao } from "../nucleo/marcacao.js";
-import { fecharPeriodo, inicioTravado, noTamanhoDoPeriodo, rolarPeriodos } from "../nucleo/periodos.js";
+import { DIAS_DA_TEMPORADA, dentroDoAnoDaTemporada, fecharPeriodo, inicioTravado, noTamanhoDoPeriodo, rolarPeriodos } from "../nucleo/periodos.js";
 import { guardarPerfil, lerPerfil } from "../nucleo/perfil.js";
 import {
   corteNosLimites,
@@ -495,13 +495,16 @@ export function useCDR() {
       const travado = inicioTravado(e);
       if (travado) {
         const ate = somarDias(fim, 1) > travado ? somarDias(fim, 1) : somarDias(travado, 1);
-        const corte = noTamanhoDoPeriodo({ de: travado, ate });
+        const corte = dentroDoAnoDaTemporada(noTamanhoDoPeriodo({ de: travado, ate }, null, DIAS_DA_TEMPORADA), e);
+        if (!corte || corte.de >= corte.ate) return e;
         return { ...e, corte, periodo: { ...e.periodo, ...(mesDaMaiorParte(corte) ?? {}) } };
       }
       // Início até 40 dias antes de hoje; fim até 2 anos depois; de 25 a 40 dias.
       const atual = janelaDoFechamento(e.ciclos, e.periodo, e.corte);
       const pedido = janelaNosLimitesDeHoje({ de: inicio, ate: somarDias(fim, 1) }, hojeISO());
-      const corte = pedido && noTamanhoDoPeriodo(pedido, atual);
+      // A temporada vai até 90 dias.
+      // E não passa do ano da temporada (um ano desde a criação).
+      const corte = pedido && dentroDoAnoDaTemporada(noTamanhoDoPeriodo(pedido, atual, DIAS_DA_TEMPORADA), e);
       if (!corte || !corteValido(corte)) return e;
       return { ...e, corte, periodo: { ...e.periodo, ...(mesDaMaiorParte(corte) ?? {}) } };
     });
@@ -517,6 +520,18 @@ export function useCDR() {
         ? { ...e, ciclos: e.ciclos.map((c) => (c.id === id ? { ...c, naConta: Boolean(naConta) } : c)) }
         : { ...e, itens: e.itens.map((i) => (i.id === id ? { ...i, naConta: Boolean(naConta) } : i)) },
     );
+  }, []);
+
+  /**
+   * Evento e temporada: acertar o conjunto é fechar as contas e encerrar. O
+   * conjunto encerrado só se vê (histórico, arquivos, transferências e
+   * despesas pendentes); só o administrador reativa.
+   */
+  const encerrarConjunto = useCallback(() => {
+    definir((e) => ({ ...e, encerrado: { em: new Date().toISOString(), por: autorDe(e) ?? null } }));
+  }, []);
+  const reativarConjunto = useCallback(() => {
+    definir((e) => ({ ...e, encerrado: null }));
   }, []);
 
   /** Volta os campos do período (corte, período, ciclos) a como estavam: o Cancelar do Configurar período. */
@@ -1215,6 +1230,8 @@ export function useCDR() {
       confirmarPagamento,
       mexerNoConjunto,
       restaurarPeriodo,
+      encerrarConjunto,
+      reativarConjunto,
       lancarRegistro,
       definirNomeDoPerfil,
       definirAviso,

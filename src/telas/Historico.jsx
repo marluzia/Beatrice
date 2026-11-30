@@ -1,26 +1,9 @@
 import { dataAgendada } from "../nucleo/lembretes.js";
-import { useState } from "react";
-import { AbasDePasta, Chips, dinheiro } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
-import { atividadeDe, curta, hojeISO, nomeDe, STATUS_DA_DESPESA, todasAsDespesas } from "../nucleo/resumo.js";
-import { destinoDaDespesa } from "./linhasDeDespesa.jsx";
-import { naJanela, normal } from "../nucleo/meses.js";
-
-const FILTROS = [
-  { valor: "todos", rotulo: "Tudo" },
-  { valor: "despesa", rotulo: "Despesas" },
-  { valor: "lembrete", rotulo: "Lembretes" },
-  { valor: "registro", rotulo: "Registros" },
-  { valor: "edicao", rotulo: "Edições" },
-];
-
-const FILTROS_DE_STATUS = [
-  { valor: "todos", rotulo: "Todas" },
-  { valor: "aberta", rotulo: "Abertas" },
-  { valor: "avencer", rotulo: "A vencer" },
-  { valor: "atrasada", rotulo: "Atrasadas" },
-  { valor: "paga", rotulo: "Pagas" },
-];
+import { dinheiro } from "../componentes/Interface.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
+import { atividadeDe, curta, hojeISO, nomeDe, quandoFoi, todasAsDespesas } from "../nucleo/resumo.js";
+import { naJanela } from "../nucleo/meses.js";
+import { BarraDeMeses, useMesesDoConjunto } from "./Ver.jsx";
 
 /**
  * O histórico do conjunto: despesas (com o status de cada uma), lembretes,
@@ -78,93 +61,42 @@ export function historicoDoConjunto(estado, resultado, hoje = hojeISO()) {
   return lista.sort((a, b) => String(b.quando).localeCompare(String(a.quando)) || ordem[a.grupo] - ordem[b.grupo]);
 }
 
-/** Histórico do conjunto, com filtro por tipo e, nas despesas, por status. */
-export default function Historico({ app, rota, embutida = null }) {
-  const { estado, resultado, ir, voltar } = app;
-  const [filtro, setFiltro] = useState(rota?.filtro ?? "todos");
-  const [status, setStatus] = useState("todos");
+/**
+ * Histórico do conjunto: as ações, do mais recente ao mais antigo, com só o
+ * filtro de meses de Arquivos.
+ */
+export default function Historico({ app }) {
+  const { estado, resultado, ir } = app;
   const hoje = hojeISO();
-
-  const tudo = historicoDoConjunto(estado, resultado, hoje).filter((h) => naJanela(h.quando, embutida?.janela));
-  const termo = normal((embutida?.busca ?? "").trim());
-  const lista = tudo.filter(
-    (h) =>
-      (filtro === "todos" || h.grupo === filtro) &&
-      (!termo || normal(h.titulo).includes(termo) || normal(h.detalhe).includes(termo)) &&
-      (filtro !== "despesa" || status === "todos" || h.status === status),
-  );
-
-  const destino = (h) => {
-    if (h.grupo === "lembrete") return ["lancamento", { tipo: "lembrete", id: h.id }];
-    if (h.grupo === "edicao") return ["lancamento", { tipo: "edicao", id: h.id }];
-    if (h.grupo === "pix") return ["saldos", {}];
-    return destinoDaDespesa(h);
-  };
-
-  const pasta = (
-      <div className="pasta--compacta">
-      <AbasDePasta opcoes={FILTROS} valor={filtro} aoMudar={setFiltro} rotulo="O que ver">
-        {filtro === "despesa" && (
-          <div className="chips-secundarios">
-            <Chips opcoes={FILTROS_DE_STATUS} valor={status} aoMudar={setStatus} />
-          </div>
-        )}
-
-        {lista.length === 0 ? (
-          <p className="vazio-suave vazio-suave--na-pasta">
-            {tudo.length === 0
-              ? embutida
-                ? "Nada aconteceu neste mês."
-                : "Nada aconteceu ainda neste conjunto."
-              : termo
-                ? "Nada com essa busca."
-              : filtro === "despesa" && status !== "todos"
-                ? `Nenhuma despesa ${FILTROS_DE_STATUS.find((f) => f.valor === status).rotulo.toLowerCase().replace(/s$/, "")}.`
-                : "Nada deste tipo ainda."}
-          </p>
-        ) : (
-          <div className="cartao-lista">
-            {lista.map((h) => {
-              const s = h.status ? STATUS_DA_DESPESA[h.status] : null;
-              return (
-                <button
-                  key={`${h.grupo}-${h.id}`}
-                  type="button"
-                  className={`linha-historia ${h.naConta === false ? "linha-historia--fora" : ""}`}
-                  onClick={() => ir(...destino(h))}
-                >
-                  <span className="linha-historia__data">{h.quando ? curta(String(h.quando).slice(0, 10)) : "—"}</span>
-                  <span className="linha-historia__textos">
-                    <strong>{h.titulo}</strong>
-                    <span>
-                      {h.grupo === "registro" && <span className="tipo-despesa tipo-despesa--registrada">registro</span>}
-                      {h.grupo === "lembrete" && <span className="tipo-despesa tipo-despesa--lembrete">lembrete</span>}
-                      {h.grupo === "edicao" && <span className="tipo-despesa tipo-despesa--edicao">edição</span>}
-                      {h.grupo === "despesa" && (
-                        <span className={`tipo-despesa tipo-despesa--${h.tipo}`}>{h.tipo === "ciclica" ? "cíclica" : "avulsa"}</span>
-                      )}{" "}
-                      {h.detalhe}
-                      {h.naConta === false ? " · fora da conta" : ""}
-                    </span>
-                  </span>
-                  <span className="linha-historia__fim">
-                    {h.valor > 0 && <strong>{dinheiro(h.valor, { simbolo: false })}</strong>}
-                    {s && <span className={`status-despesa status-despesa--${s.tom}`}>{s.rotulo}</span>}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </AbasDePasta>
-      </div>
-  );
-  if (embutida) return pasta;
+  const { meses, escolhido, janela, setMes } = useMesesDoConjunto(app);
+  const todas = atividadeDe(estado, { resultado });
+  const lista = todas.filter((a) => naJanela(a.quando, janela)).sort((a, b) => String(b.quando).localeCompare(String(a.quando)));
 
   return (
     <div className="tela">
-      <CabecalhoDaSecao app={app} secao="Histórico" subsecao={rotuloDaAba(FILTROS, filtro)} />
-      {pasta}
+      <CabecalhoDaSecao app={app} secao="Histórico" />
+      <BarraDeMeses meses={meses} valor={escolhido?.chave} aoMudar={setMes} />
+      {lista.length === 0 ? (
+        <p className="vazio-suave">{todas.length === 0 ? "Nada aconteceu ainda neste conjunto." : "Nada aconteceu neste mês."}</p>
+      ) : (
+        <section className="recente historico-do-conjunto" aria-label="Ações">
+          {lista.map((r, i) => (
+            <button
+              key={`${r.quando}-${i}`}
+              type="button"
+              className="faixa-aviso"
+              onClick={() => (r.ref ? ir("lancamento", r.ref) : undefined)}
+            >
+              <span className={`ponto-atividade ponto-atividade--${r.tipo}`} aria-hidden="true" />
+              <span className="faixa-aviso__duas">
+                <strong>{r.texto}</strong>
+                <span>{quandoFoi(r.quando, hoje)}</span>
+              </span>
+              {r.valor > 0 && <strong className="faixa-aviso__valor">{dinheiro(r.valor)}</strong>}
+            </button>
+          ))}
+        </section>
+      )}
     </div>
   );
 }

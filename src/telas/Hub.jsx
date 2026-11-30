@@ -7,7 +7,7 @@ import { Anel, Avatar, centavosEmDinheiro, dinheiro, TituloDeSecao, tomDoSaldo }
 import { OpcoesDeAdicionar } from "./NovoConjunto.jsx";
 import FolhaDeCompartilhar from "./FolhaDeCompartilhar.jsx";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
-import { temPeriodo } from "./Periodo.jsx";
+import { ModalDoPeriodo, temPeriodo } from "./Periodo.jsx";
 import { colunasDoQuadro, noQuadro } from "../nucleo/lembretes.js";
 import { atrasosDe, balancoDasDespesas, hojeISO, nomeDe, quandoFoi, atividadeDe } from "../nucleo/resumo.js";
 import { MESES } from "../nucleo/formato.js";
@@ -232,9 +232,9 @@ function QuadroDoDia({ app }) {
         </div>
       )}
       <div className="quadro-do-dia__botoes">
-        <button type="button" className="quadro-do-dia__fixar" onClick={() => app.lancarNaFolha("lembrete", { fixado: true })} aria-label="Fixar um lembrete">
+        {!estado.encerrado && <button type="button" className="quadro-do-dia__fixar" onClick={() => app.lancarNaFolha("lembrete", { fixado: true })} aria-label="Fixar um lembrete">
           <Icone nome="pin" tamanho={24} />
-        </button>
+        </button>}
         {escondidos > 0 && (
           <button
             type="button"
@@ -252,13 +252,36 @@ function QuadroDoDia({ app }) {
 }
 
 /**
+ * O conjunto encerrado (evento ou temporada que fechou as contas): só se vê o
+ * que ficou. O administrador pode reativar.
+ */
+function AvisoDeEncerrado({ app }) {
+  const { estado, modo, eu, acoes } = app;
+  const quando = estado.encerrado.em.slice(0, 10);
+  const nome = modo.chave === "temporada" ? "Temporada encerrada" : "Evento encerrado";
+  return (
+    <section className="aviso-encerrado" role="status" aria-label="Conjunto encerrado">
+      <strong>
+        {nome} em {quando.slice(8, 10)}/{quando.slice(5, 7)}
+      </strong>
+      <span>Dá para ver o histórico, os arquivos, as transferências e as despesas pendentes. Só o administrador reativa.</span>
+      {eu && (!estado.admin || eu === estado.admin) && (
+        <button type="button" className="botao botao--fantasma botao--pequeno" onClick={() => acoes.reativarConjunto()}>
+          Reativar
+        </button>
+      )}
+    </section>
+  );
+}
+
+/**
  * As quatro teclas da calculadora do painel: só o símbolo. Lançar e Exportar
  * abrem um modal (o nome é o título dele); Ver vai direto à tela Ver, e
  * Acertar, à seção Acertar do Financeiro.
  */
 const TECLAS = [
   { chave: "lancar", nome: "Lançar", icone: "importar" },
-  { chave: "ver", nome: "Ver", icone: "pasta", direto: (app) => app.ir("ver") },
+  { chave: "ver", nome: "Arquivos", icone: "pasta", direto: (app) => app.ir("ver") },
   { chave: "acertar", nome: "Acertar", icone: "trocar", direto: (app) => app.irParaSecao("analise", { acertar: true }) },
   { chave: "exportar", nome: "Exportar", icone: "exportar" },
 ];
@@ -333,7 +356,7 @@ function CalculadoraDoConjunto({ app, aoCompartilhar }) {
   return (
     <section className="calculadora-do-conjunto" aria-label="Operações do conjunto">
       <div className="calculadora-do-conjunto__teclas">
-        {TECLAS.map((t) => (
+        {TECLAS.filter((t) => !(app.estado.encerrado && t.chave === "lancar")).map((t) => (
           <button
             key={t.chave}
             type="button"
@@ -341,7 +364,12 @@ function CalculadoraDoConjunto({ app, aoCompartilhar }) {
             aria-label={t.nome}
             aria-haspopup={t.direto ? undefined : "dialog"}
             aria-expanded={t.direto ? undefined : operacao === t.chave}
-            onClick={() => (t.direto ? t.direto(app) : setOperacao(t.chave))}
+            onClick={() => {
+              if (t.direto) return t.direto(app);
+              // No evento e na temporada, Lançar vai direto ao modal de lançar despesa.
+              if (t.chave === "lancar" && modo.faturas === false) return app.lancarNaFolha("despesa");
+              setOperacao(t.chave);
+            }}
           >
             <Icone nome={t.icone} tamanho={26} />
           </button>
@@ -387,6 +415,14 @@ export default function Hub({ app }) {
   const { estado, resultado, resumo, eu, ir } = app;
   const [compartilhando, setCompartilhando] = useState(false);
   const [menu, setMenu] = useState(false);
+  // A engrenagem ao lado do Mês/Ano abre Configurar período (como no Financeiro).
+  const [configurandoPeriodo, setConfigurandoPeriodo] = useState(false);
+  const { esconderBarra } = app;
+  useEffect(() => {
+    if (!configurandoPeriodo) return undefined;
+    esconderBarra?.(true);
+    return () => esconderBarra?.(false);
+  }, [configurandoPeriodo, esconderBarra]);
   const hoje = hojeISO();
   const abrirSaldos = () => app.irParaSecao("analise", { saldos: true });
 
@@ -414,8 +450,11 @@ export default function Hub({ app }) {
     <div className="tela">
       <TopoDoConjunto app={app} atual="hub" menuAberto={menu} aoAbrirMenu={() => setMenu((v) => !v)} />
 
+      {estado.encerrado && <AvisoDeEncerrado app={app} />}
+      {configurandoPeriodo && <ModalDoPeriodo app={app} aoFechar={() => setConfigurandoPeriodo(false)} />}
+
       {temPeriodo(app.modo) && (
-        <TituloDoPeriodo periodo={estado.periodo} aoConfigurar={() => ir("configurar")} rotuloDoBotao="Configurar conjunto" />
+        <TituloDoPeriodo periodo={estado.periodo} aoConfigurar={() => setConfigurandoPeriodo(true)} rotuloDoBotao="Configurar período" />
       )}
 
       {menu && (

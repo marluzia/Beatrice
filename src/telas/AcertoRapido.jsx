@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
+import { useState } from "react";
+import { CabecalhoDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import CaixaComLista from "../componentes/CaixaComLista.jsx";
 import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
 import { Segmentado } from "../componentes/index.js";
@@ -96,6 +95,7 @@ function ListaDeTransferencias({ app, lado, lista, aoFechar }) {
         ))}
       </div>
       <Rodape
+        fixo
         esquerda={{ rotulo: "Cancelar", aoClicar: aoFechar }}
         direita={{ rotulo: lado === "pagar" ? "Pagar" : "Notificar", aoClicar: confirmar, desabilitado: selecao.marcadas.length === 0 }}
       />
@@ -149,6 +149,7 @@ function Despesas({ app, lista, eus, aoFechar }) {
         })}
       </div>
       <Rodape
+        fixo
         esquerda={{ rotulo: "Cancelar", aoClicar: aoFechar }}
         direita={{ rotulo: "Pago", aoClicar: pago, desabilitado: selecao.marcadas.length === 0 }}
       />
@@ -157,25 +158,22 @@ function Despesas({ app, lista, eus, aoFechar }) {
 }
 
 /**
- * Acerto rápido, do Início: a caixa do conjunto (com busca; sem nada
+ * Acerto rápido, do Início (uma tela): a caixa do conjunto (com busca; sem nada
  * escolhido, Todas) e o toggle Transferências | Despesas. Primeiro o que está
  * mais atrasado; depois, o lançado antes.
  */
-export default function AcertoRapido({ app, aoFechar }) {
-  const { panorama, esconderBarra } = app;
+export default function AcertoRapido({ app, aoVoltar }) {
+  const { panorama } = app;
   const [texto, setTexto] = useState("");
   const [vista, setVista] = useState("transferencias");
-  useEffect(() => {
-    esconderBarra?.(true);
-    return () => esconderBarra?.(false);
-  }, [esconderBarra]);
 
   const ids = conjuntosEscolhidos(panorama, texto);
   const { despesas, transferencias } = acertoRapido(panorama, ids, hojeISO());
   const eus = Object.fromEntries(panorama.map((p) => [p.ficha.id, p.resumo?.eu ?? null]));
 
-  return createPortal(
-    <FolhaDeLancamento titulo="Acerto rápido" aoFechar={aoFechar} classe="folha--lancamento folha--acertar">
+  return (
+    <div className="tela tela--acerto-rapido tela--com-rodape">
+      <CabecalhoDaAba titulo="Acerto rápido" aoVoltar={aoVoltar} />
       <div className="acertar-modal">
         <label className="campo campo--sem-margem">
           <span className="rotulo">Conjunto</span>
@@ -198,12 +196,11 @@ export default function AcertoRapido({ app, aoFechar }) {
         />
         {/* A chave recomeça a seleção quando o conjunto ou a vista mudam. */}
         {vista === "transferencias" ? (
-          <Transferencias key={`t-${ids.join(",")}`} app={app} lista={transferencias} aoFechar={aoFechar} />
+          <Transferencias key={`t-${ids.join(",")}`} app={app} lista={transferencias} aoFechar={aoVoltar} />
         ) : (
-          <Despesas key={`d-${ids.join(",")}`} app={app} lista={despesas} eus={eus} aoFechar={aoFechar} />
+          <Despesas key={`d-${ids.join(",")}`} app={app} lista={despesas} eus={eus} aoFechar={aoVoltar} />
         )}
       </div>
-    </FolhaDeLancamento>,
-    document.body,
+    </div>
   );
 }

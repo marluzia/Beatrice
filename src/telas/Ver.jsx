@@ -5,10 +5,11 @@ import { autoriaDe } from "../nucleo/autoria.js";
 import { dataAgendada } from "../nucleo/lembretes.js";
 import { mesesParaVer } from "../nucleo/meses.js";
 import { hojeISO, todasAsDespesas } from "../nucleo/resumo.js";
+import { janelaDoFechamento, somarDias } from "../nucleo/calendario.js";
+import { DIAS_DA_TEMPORADA, ultimoDiaDaTemporada } from "../nucleo/periodos.js";
 import VerDespesas from "./VerDespesas.jsx";
 import VerLembretes from "./VerLembretes.jsx";
 import VerRegistros, { todosOsRegistros } from "./VerRegistros.jsx";
-import Historico from "./Historico.jsx";
 import { ItensDoConjunto } from "./Configurar.jsx";
 
 /** Os símbolos da barra de cima: o que se vê. Itens e Registros só onde há registros de uso. */
@@ -23,19 +24,18 @@ function simbolosDe(modo) {
           { valor: "registros", rotulo: "Registros", icone: "registro" },
         ]
       : []),
-    { valor: "historico", rotulo: "Histórico", icone: "relogio" },
   ];
 }
 
 /** As telas antigas de ver, para quem chega por elas: a tela Ver no símbolo certo. */
-export const SIMBOLO_DA_TELA = { verDespesas: "despesas", verLembretes: "lembretes", verRegistros: "registros", historico: "historico", itens: "itens" };
+export const SIMBOLO_DA_TELA = { verDespesas: "despesas", verLembretes: "lembretes", verRegistros: "registros", itens: "itens" };
 
 /**
  * A barra de meses: Mês/Ano numa fileira que se arrasta de lado. O mês que
  * para no centro é o escolhido; tocar num mês o traz para o centro. Começa no
  * mês do período vigente.
  */
-function BarraDeMeses({ meses, valor, aoMudar }) {
+export function BarraDeMeses({ meses, valor, aoMudar }) {
   const trilho = useRef(null);
   const parado = useRef(null);
   const centralizar = (comportamento = "smooth") => {
@@ -133,25 +133,34 @@ function BarraDeMeses({ meses, valor, aoMudar }) {
 }
 
 /**
- * Ver: uma tela só para tudo o que foi lançado. No alto, a busca; embaixo, a
- * barra de meses (começa no mês do período vigente); depois, os símbolos
- * (Despesas, Lembretes, Itens, Registros, Histórico) e, por fim, a pasta com
- * as categorias do símbolo escolhido.
+ * Os meses da barra e o escolhido. Começa no mês do período vigente. Na
+ * temporada, os meses partem do início do período e vão até 90 dias depois
+ * dele; nos outros, do lançamento mais antigo a doze meses depois do atual.
  */
-export default function Ver({ app, rota }) {
+export function useMesesDoConjunto(app) {
   const { estado, resultado, modo } = app;
-  const simbolos = simbolosDe(modo);
-  const pedido = rota?.simbolo ?? SIMBOLO_DA_TELA[rota?.de] ?? "despesas";
-  const [simbolo, setSimbolo] = useState(simbolos.some((s) => s.valor === pedido) ? pedido : "despesas");
-  const [busca, setBusca] = useState("");
-
   const hoje = hojeISO();
-  const atual = estado.periodo?.mes
-    ? { mes: estado.periodo.mes, ano: estado.periodo.ano ?? Number(hoje.slice(0, 4)) }
-    : { mes: Number(hoje.slice(5, 7)), ano: Number(hoje.slice(0, 4)) };
+  const temporada = modo?.chave === "temporada";
+  const inicio = temporada ? janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte).de : null;
+  const atual = temporada
+    ? { mes: Number(inicio.slice(5, 7)), ano: Number(inicio.slice(0, 4)) }
+    : estado.periodo?.mes
+      ? { mes: estado.periodo.mes, ano: estado.periodo.ano ?? Number(hoje.slice(0, 4)) }
+      : { mes: Number(hoje.slice(5, 7)), ano: Number(hoje.slice(0, 4)) };
 
-  // Os meses vão do lançamento mais antigo ao mais novo, sempre com o mês vigente.
   const meses = useMemo(() => {
+    if (temporada) {
+      // Até 90 dias depois do início, sem passar do ano da temporada.
+      const fim = [somarDias(inicio, DIAS_DA_TEMPORADA), ...[ultimoDiaDaTemporada(estado)].filter(Boolean)].sort()[0];
+      const ultimo = { mes: Number(fim.slice(5, 7)), ano: Number(fim.slice(0, 4)) };
+      const lista = mesesParaVer([], atual, 0).slice(0, 1);
+      for (let m = atual; ; ) {
+        m = m.mes === 12 ? { mes: 1, ano: m.ano + 1 } : { mes: m.mes + 1, ano: m.ano };
+        if (m.ano > ultimo.ano || (m.ano === ultimo.ano && m.mes > ultimo.mes)) break;
+        lista.push(...mesesParaVer([], m, 0).slice(0, 1));
+      }
+      return lista;
+    }
     const datas = [
       ...todasAsDespesas(estado, resultado, hoje).map((d) => d.dia ?? d.quando),
       ...(estado.lembretes ?? []).map((l) => dataAgendada(l) ?? autoriaDe(l).em ?? l.criadoEm),
@@ -159,18 +168,39 @@ export default function Ver({ app, rota }) {
     ];
     return mesesParaVer(datas, atual);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [estado, resultado, hoje, atual.mes, atual.ano]);
+  }, [estado, resultado, hoje, atual.mes, atual.ano, temporada, inicio]);
   const chaveAtual = `${atual.ano}-${String(atual.mes).padStart(2, "0")}`;
   const [mes, setMes] = useState(chaveAtual);
-  const escolhido = meses.find((m) => m.chave === mes) ?? meses.find((m) => m.chave === chaveAtual);
+  const escolhido = meses.find((m) => m.chave === mes) ?? meses.find((m) => m.chave === chaveAtual) ?? meses[0];
   const janela = escolhido ? { ...escolhido, atual: escolhido.chave === chaveAtual } : null;
+  return { meses, escolhido, janela, setMes };
+}
+
+/**
+ * Arquivos: uma tela só para tudo o que foi lançado. No alto, a busca;
+ * embaixo, a barra de meses; depois, os símbolos (Despesas, Lembretes, Itens,
+ * Registros) e, por fim, a pasta com as categorias do símbolo escolhido. O
+ * Histórico é uma tela à parte (o relógio, no cabeçalho).
+ */
+export default function Ver({ app, rota }) {
+  const { modo, ir } = app;
+  const simbolos = simbolosDe(modo);
+  const pedido = rota?.simbolo ?? SIMBOLO_DA_TELA[rota?.de] ?? "despesas";
+  const [simbolo, setSimbolo] = useState(simbolos.some((s) => s.valor === pedido) ? pedido : "despesas");
+  const [busca, setBusca] = useState("");
+  const { meses, escolhido, janela, setMes } = useMesesDoConjunto(app);
   const embutida = { busca, janela };
 
   const nomeDoSimbolo = simbolos.find((s) => s.valor === simbolo)?.rotulo;
 
   return (
     <div className="tela tela--ver">
-      <CabecalhoDaSecao app={app} secao="Ver" subsecao={nomeDoSimbolo} />
+      <CabecalhoDaSecao
+        app={app}
+        secao="Arquivos"
+        subsecao={nomeDoSimbolo}
+        acoes={[{ icone: "relogio", rotulo: "Histórico", aoClicar: () => ir("historico") }]}
+      />
 
       <label className="busca">
         <Icone nome="busca" tamanho={22} />
@@ -201,7 +231,6 @@ export default function Ver({ app, rota }) {
         {simbolo === "lembretes" && <VerLembretes app={app} embutida={embutida} />}
         {simbolo === "itens" && <ItensDoConjunto app={app} />}
         {simbolo === "registros" && <VerRegistros app={app} embutida={embutida} />}
-        {simbolo === "historico" && <Historico app={app} rota={rota} embutida={embutida} />}
       </div>
     </div>
   );

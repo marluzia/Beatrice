@@ -14,7 +14,6 @@ import {
 } from "../componentes/Interface.jsx";
 import { LISTA_DE_MOEDAS, MOEDA_PADRAO, MOEDAS, moedaValida } from "../nucleo/moedas.js";
 import { diaCurtoPorExtenso, hojeISO } from "../nucleo/resumo.js";
-import AcertoRapido from "./AcertoRapido.jsx";
 import { detalheDoEvento, destinoDoEvento, EH_DESPESA_DE_HOJE, hojeEmTudo } from "./comum.js";
 
 const FILTROS = [
@@ -75,7 +74,6 @@ export default function Inicio({ app }) {
   const primeiroNome = (perfil?.nome ?? "").trim().split(/\s+/)[0];
   const [filtro, setFiltro] = useState("tudo");
   const [tudoDeHoje, setTudoDeHoje] = useState(false);
-  const [acertando, setAcertando] = useState(false);
   const hoje = hojeISO();
 
   // O saldo é a soma do que você paga e recebe em cada conjunto, mas só se
@@ -180,7 +178,7 @@ export default function Inicio({ app }) {
 
       <p className="rotulo-secao">Ação rápida</p>
       <div className="acoes-rapidas">
-        <button type="button" className="acao-rapida" onClick={() => setAcertando(true)} aria-haspopup="dialog">
+        <button type="button" className="acao-rapida" onClick={() => app.abrirAcertoRapido()}>
           <Icone nome="acertar" tamanho={30} />
           <strong>Acertar</strong>
         </button>
@@ -252,8 +250,6 @@ export default function Inicio({ app }) {
         ))}
       </AbasDePasta>
       </div>
-
-      {acertando && <AcertoRapido app={app} aoFechar={() => setAcertando(false)} />}
 
       {panorama.length === 0 && (
         <div className="cartao-vazio">

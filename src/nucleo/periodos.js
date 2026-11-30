@@ -13,29 +13,52 @@
 
 import { acertoDe } from "./acerto.js";
 import { cessaoDe } from "./cessao.js";
-import { janelaDoFechamento, mesDaMaiorParte, somarDias } from "./calendario.js";
+import { janelaDoFechamento, mesDaMaiorParte, somarAnos, somarDias } from "./calendario.js";
 import { chaveDaTransferencia, diasAte } from "./resumo.js";
 
 /** Quantos dias vão de um dia ao outro (o fim não conta), pelo menos um. */
 const diasEntre = (de, ate) => Math.max(1, diasAte(de, ate));
 import { totalDaFatura } from "./traducao/fatura.js";
+import { criarItem, modeloPorChave } from "./catalogo.js";
+import { MESES } from "./formato.js";
 
 /** Um período tem no mínimo 25 e no máximo 40 dias. */
 export const DIAS_MINIMOS = 25;
 export const DIAS_MAXIMOS = 40;
+/** A temporada vai até 90 dias. */
+export const DIAS_DA_TEMPORADA = 90;
 
 /**
  * Traz a janela [de, ate) para o tamanho permitido. Mexe no lado que não foi
  * mudado: se só o início mudou (em relação a `anterior`), acerta o início;
  * senão, o fim.
  */
-export function noTamanhoDoPeriodo(janela, anterior = null) {
+export function noTamanhoDoPeriodo(janela, anterior = null, maximo = DIAS_MAXIMOS) {
   if (!janela?.de || !janela?.ate) return janela;
   const dias = diasEntre(janela.de, janela.ate);
-  if (dias >= DIAS_MINIMOS && dias <= DIAS_MAXIMOS) return janela;
-  const alvo = Math.min(DIAS_MAXIMOS, Math.max(DIAS_MINIMOS, dias));
+  if (dias >= DIAS_MINIMOS && dias <= maximo) return janela;
+  const alvo = Math.min(maximo, Math.max(DIAS_MINIMOS, dias));
   const mexeuNoInicio = anterior && anterior.de !== janela.de && anterior.ate === janela.ate;
   return mexeuNoInicio ? { de: somarDias(janela.ate, -alvo), ate: janela.ate } : { de: janela.de, ate: somarDias(janela.de, alvo) };
+}
+
+/**
+ * A temporada vale por um ano desde que o conjunto foi criado: o período (de
+ * até 90 dias) não passa do último dia desse ano. Criada em 15/11/2026, o fim
+ * vai no máximo até 14/11/2027. Sem data de criação, sem limite.
+ */
+export function ultimoDiaDaTemporada(estado) {
+  const criou = (Array.isArray(estado?.movimentos) ? estado.movimentos : []).find((m) => m.tipo === "criou")?.quando;
+  const criado = criou || (typeof estado?.desde === "string" && estado.desde) || null;
+  return criado ? somarDias(somarAnos(criado.slice(0, 10), 1), -1) : null;
+}
+
+/** A janela da temporada dentro do ano dela: o fim não passa do último dia. */
+export function dentroDoAnoDaTemporada(janela, estado) {
+  const ultimo = ultimoDiaDaTemporada(estado);
+  if (!janela || !ultimo) return janela;
+  const teto = somarDias(ultimo, 1);
+  return janela.ate > teto ? { ...janela, ate: teto } : janela;
 }
 
 /** O mesmo dia no mês seguinte (31/01 → 28/02, o último dia que existir). */
@@ -91,6 +114,24 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
   const ehAvulsa = (i) => i.especie === "reais" || (i.especie === "porUso" && i.origemUso === "reais");
   const doPeriodo = (i) => typeof i.data === "string" && i.data < janela.ate;
 
+  // As transferências que ficaram pendentes não somem: entram no período
+  // seguinte como despesa (quem devia "deve" a quem ia receber) e são
+  // recalculadas junto com as outras despesas.
+  const mesDoFechado = fechado.mes ? `${MESES[fechado.mes - 1]}${fechado.ano ? `/${fechado.ano}` : ""}` : "período anterior";
+  const pendentes = acerto.precisaCeder ? [] : acerto.transferencias.filter((t) => !pagamentos[chaveDaTransferencia(t)]);
+  const transportadas = pendentes.map((t) => ({
+    ...criarItem(modeloPorChave("outra"), [t.de]),
+    nome: `Pendente de ${mesDoFechado}: ${t.deNome ?? "alguém"} → ${t.paraNome ?? "alguém"}`,
+    especie: "reais",
+    valor: (t.centavos / 100).toFixed(2).replace(".", ","),
+    rateio: "igual",
+    participantes: [t.de],
+    pagoPor: t.para,
+    data: janela.ate,
+    transportada: fechado.id,
+    criadoEm: agora,
+  }));
+
   return {
     ...estado,
     periodosFechados: [...periodosFechados(estado), fechado],
@@ -110,7 +151,10 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
       linhas: (c.linhas ?? []).map((l) => ({ ...l, quantidade: "", valor: "" })),
     })),
     // As avulsas do período ficam como história, fora da conta.
-    itens: (estado.itens ?? []).map((i) => (ehAvulsa(i) && doPeriodo(i) && !i.fechadoEm ? { ...i, fechadoEm: fechado.id } : i)),
+    itens: [
+      ...(estado.itens ?? []).map((i) => (ehAvulsa(i) && doPeriodo(i) && !i.fechadoEm ? { ...i, fechadoEm: fechado.id } : i)),
+      ...transportadas,
+    ],
   };
 }
 
