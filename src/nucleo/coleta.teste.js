@@ -116,7 +116,7 @@ describe("seção do que já está lançado", () => {
 
   it("lista quem já respondeu os dias fora", () => {
     const moradores = [{ ...MORADORES[0], diasFora: "3" }, MORADORES[1], MORADORES[2]];
-    expect(lancado(montarMensagemDeColeta(casa({ moradores })))).toContain("Dias fora: Ana 3");
+    expect(lancado(montarMensagemDeColeta(casa({ moradores })))).toContain("Faltas: Ana 3");
   });
 
   it("não lança o que está em branco", () => {

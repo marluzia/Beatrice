@@ -23,7 +23,7 @@ const curto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
  * A barra do período tem duas bolinhas: arrastar qualquer uma muda o início
  * ou o fim do corte, e as datas acompanham.
  */
-export default function LinhaDoTempo({ estado, comCorte = false, aoMudarCorte }) {
+export default function LinhaDoTempo({ estado, comCorte = false, aoMudarCorte, semDica = false }) {
   const ciclos = naOrdemDaTela(ciclosLigados(estado)).filter((c) => cicloValido(c.janela));
   const periodo = janelaDoFechamento(estado.ciclos, estado.periodo, estado.corte);
   const total = janelaTotal(estado.ciclos, estado.periodo, estado.corte);
@@ -70,7 +70,7 @@ export default function LinhaDoTempo({ estado, comCorte = false, aoMudarCorte })
 
   return (
     <div className="linha-do-tempo" role="group" aria-label="Os ciclos das contas ao longo do período">
-      {ciclos.length === 0 && (
+      {ciclos.length === 0 && !semDica && (
         <p className="dica">
           Ligue uma conta e preencha as datas de leitura dela para ver os ciclos ao longo do período.
         </p>

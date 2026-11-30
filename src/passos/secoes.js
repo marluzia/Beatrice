@@ -13,47 +13,16 @@ import { presetDe } from "../nucleo/modos.js";
  * @returns {{ chave: string, titulo: string }[]}
  */
 export function secoesDaEtapa(chave, estado, modo) {
-  // Sem faturas (evento, temporada) as despesas são um grupo só.
-  const evento = modo?.faturas === false;
-
   switch (chave) {
-    case "contas":
-      return [
-        { chave: "faturas", titulo: "Faturas cíclicas" },
-        { chave: "periodo", titulo: "Período" },
-      ];
-
-    case "moradores":
-      return [
-        { chave: "pessoas", titulo: modo?.palavras?.quemMora ?? "Pessoas" },
-        ...(presetDe(estado) ? [{ chave: "preset", titulo: "Uso comum" }] : []),
-      ];
-
-    // Os itens não são macrosseções, mas os dois grupos são: o que sai da
-    // fatura e o que corre por fora dela ficam um de cada vez.
-    case "itens":
-      return evento
-        ? [
-            { chave: "despesas", titulo: "Despesas" },
-            { chave: "coleta", titulo: "Juntar os dados" },
-          ]
-        : [
-            { chave: "fatura", titulo: "Saem da fatura" },
-            { chave: "independente", titulo: "Não saem da fatura" },
-            { chave: "coleta", titulo: "Juntar os dados" },
-          ];
-
-    case "agenda":
-      return [
-        { chave: "mes", titulo: "Mês" },
-        { chave: "historico", titulo: "Histórico" },
-      ];
-
+    // Pessoas, Itens, Despesas e Agenda são revisão: uma seção só cada.
+    // O Fechar anda por Quem cede (com Calibrar o uso comum em cima, quando
+    // há), Divisão, Transferências e Exportar; depois, Concluir.
     case "rateio":
       return [
-        { chave: "divisao", titulo: "Quanto cada um deve" },
-        { chave: "acerto", titulo: "Acerto" },
-        { chave: "conferencia", titulo: "Conferência" },
+        { chave: "quemcede", titulo: "Quem cede" },
+        { chave: "divisao", titulo: "Divisão" },
+        { chave: "transferencias", titulo: "Transferências" },
+        { chave: "exportar", titulo: "Exportar" },
       ];
 
     default:

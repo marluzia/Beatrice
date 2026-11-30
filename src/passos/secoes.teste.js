@@ -9,30 +9,23 @@ const contagem = (estado) => {
 };
 
 describe("as macrosseções de cada etapa", () => {
-  it("as contas têm faturas cíclicas e período, nessa ordem", () => {
+  it("Pessoas, Itens, Despesas e Agenda são revisão: uma seção só", () => {
     const e = estadoInicial("moradia", 3);
-    expect(secoesDaEtapa("contas", e, modoDoConjunto(e)).map((s) => s.chave)).toEqual(["faturas", "periodo"]);
+    for (const chave of ["moradores", "itens", "contas", "agenda"]) {
+      expect(secoesDaEtapa(chave, e, modoDoConjunto(e))).toHaveLength(1);
+    }
   });
 
-  it("os itens separam o que sai da fatura do que não sai", () => {
-    const e = estadoInicial("moradia", 3);
-    expect(secoesDaEtapa("itens", e, modoDoConjunto(e)).map((s) => s.chave)).toEqual([
-      "fatura",
-      "independente",
-      "coleta",
+  it("o Fechar: quem cede (com o calibrar em cima), divisão, transferências e exportar", () => {
+    const casa = estadoInicial("moradia", 3);
+    expect(secoesDaEtapa("rateio", casa, modoDoConjunto(casa)).map((s) => s.chave)).toEqual([
+      "quemcede",
+      "divisao",
+      "transferencias",
+      "exportar",
     ]);
-  });
-
-  it("num evento as despesas são um grupo só", () => {
-    const e = estadoInicial("evento", 3);
-    expect(secoesDaEtapa("itens", e, modoDoConjunto(e)).map((s) => s.chave)).toEqual(["despesas", "coleta"]);
-  });
-
-  it("só a república tem a seção do preset nas pessoas", () => {
-    const rep = estadoInicial("moradia", 3);
-    const tem = estadoInicial("multipro", 3);
-    expect(secoesDaEtapa("moradores", rep, modoDoConjunto(rep)).map((s) => s.chave)).toEqual(["pessoas", "preset"]);
-    expect(secoesDaEtapa("moradores", tem, modoDoConjunto(tem)).map((s) => s.chave)).toEqual(["pessoas"]);
+    const evento = estadoInicial("evento", 3);
+    expect(secoesDaEtapa("rateio", evento, modoDoConjunto(evento)).map((s) => s.chave)).toEqual(["quemcede", "divisao", "transferencias", "exportar"]);
   });
 
   it("sem seção escolhida, tudo aparece", () => {

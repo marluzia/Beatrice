@@ -24,7 +24,7 @@
 import { moedaValida } from "./moedas.js";
 import { calibragemFixa, CHAVES_ANTIGAS, PADRAO, presetValido } from "./modos.js";
 import { DIVISOES_DO_CICLO, divisaoDoCiclo, RECURSOS, REGRAS_DO_CICLO } from "./ciclos.js";
-import { corteValido } from "./calendario.js";
+import { corteValido, janelaTotal, somarDias } from "./calendario.js";
 import { especiesDe } from "./catalogo.js";
 import { movimentosLimpos } from "./movimentos.js";
 import { vinculosNosRegistros } from "./lembretes.js";
@@ -41,7 +41,7 @@ const PREFIXO_CDR = "cdr:casa:";
 /** A chave única de antes da v5, quando só existia uma casa. */
 const CHAVE_ANTIGA = "cdr:casa";
 
-const VERSAO = 13;
+const VERSAO = 14;
 
 function deposito() {
   try {
@@ -665,6 +665,29 @@ function migrar(estado, versao) {
     return migrar({ ...estado, moeda: moedaValida(estado.moeda) }, 13);
   }
 
+  // v13 → v14: a temporada deixa de marcar a estadia e passa a marcar a falta
+  // (com o período definido, todos estão lá). Quem já tinha estadias marcadas
+  // ganha, como faltas, os outros dias do período: nenhum número muda.
+  if (versao === 13) {
+    if (estado.modo !== "temporada") return migrar(estado, 14);
+    const moradores = estado.moradores ?? [];
+    const alguemMarcou = moradores.some((m) => (m?.presencas ?? []).length > 0);
+    if (!alguemMarcou || !estado.periodo) return migrar(estado, 14);
+    const janela = janelaTotal(estado.ciclos ?? [], estado.periodo, estado.corte);
+    const dias = [];
+    for (let d = janela.de; d < janela.ate; d = somarDias(d, 1)) dias.push(d);
+    return migrar(
+      {
+        ...estado,
+        moradores: moradores.map((m) => {
+          const esteve = new Set(m?.presencas ?? []);
+          return { ...m, ausencias: dias.filter((d) => !esteve.has(d)), presencas: [] };
+        }),
+      },
+      14,
+    );
+  }
+
   return null;
 }
 
@@ -717,6 +740,10 @@ function sanearCampos(estado) {
         : estado.corte
       : null,
     eventoLongo: Boolean(estado.eventoLongo),
+    // Os períodos já fechados: só os que têm as duas datas.
+    periodosFechados: Array.isArray(estado.periodosFechados)
+      ? estado.periodosFechados.filter((p) => p && typeof p.de === "string" && typeof p.ate === "string")
+      : [],
     // Na Multi, o que a agenda marca; nos outros tipos fica sem efeito.
     marcacao: estado.marcacao === "presenca" || estado.marcacao === "ausencia" ? estado.marcacao : null,
     // Campos da v12 que o motor não lê: quem é você, a descrição, desde
@@ -858,6 +885,8 @@ function lembretesLimpos(lista) {
       // O dia agendado; sem ele, vale o do lançamento (`dataAgendada`).
       data: typeof l.data === "string" && l.data ? l.data : null,
       pessoas: Array.isArray(l.pessoas) ? l.pessoas.filter((id) => typeof id === "string") : [],
+      // Fixado no quadro do painel; sem fixar, é só a notificação de quem foi marcado.
+      fixado: l.fixado === true,
       criadoEm: typeof l.criadoEm === "string" ? l.criadoEm : null,
     }));
 }

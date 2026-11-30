@@ -34,15 +34,15 @@ describe("as quatro origens entram na agenda", () => {
     expect(agenda[0].moradorId).toBe(e.moradores[0].id);
   });
 
-  it("na temporada a marcação de presença é a estadia, não a ausência", () => {
+  it("na temporada a marcação de presença é a falta, não a estadia", () => {
     const e = conjunto("temporada");
-    e.moradores[0].presencas = ["2026-09-10"];
-    e.moradores[0].ausencias = ["2026-09-20"]; // campo da outra polaridade: ignorado
+    e.moradores[0].ausencias = ["2026-09-10"];
+    e.moradores[0].presencas = ["2026-09-20"]; // campo da outra polaridade: ignorado
 
     const agenda = agendaDe(e);
     expect(agenda).toHaveLength(1);
     expect(agenda[0].dia).toBe("2026-09-10");
-    expect(agenda[0].detalhe).toContain("esteve");
+    expect(agenda[0].detalhe).toContain("faltou");
   });
 
   it("uso com data vira marcação de uso, com quem participou", () => {

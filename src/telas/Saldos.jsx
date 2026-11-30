@@ -124,7 +124,7 @@ export default function Saldos({ app }) {
       )}
 
       <div className="rodape-fixo rodape-fixo--sobre-barra">
-        <button type="button" className="botao botao--largo" onClick={() => ir("fechar", { passo: "rateio", secao: "acerto" })}>
+        <button type="button" className="botao botao--largo" onClick={() => ir("fechar", { passo: "rateio", secao: "transferencias" })}>
           Fechar contas
         </button>
       </div>

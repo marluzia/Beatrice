@@ -171,6 +171,8 @@ export function itemParaMotor(itemDaTela, janelas, doFechamento = null) {
     participantes: item.participantes ?? [],
     rateio: rateioDoItem(item, janelas, doFechamento),
     rateiosDoItem: item.rateios,
+    // Quem fica com o centavo que a divisão desta despesa não fecha (escolhido ao lançar).
+    ...(typeof item.quemCede === "string" && item.quemCede ? { cede: item.quemCede } : {}),
   };
 }
 

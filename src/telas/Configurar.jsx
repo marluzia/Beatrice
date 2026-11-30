@@ -6,6 +6,8 @@ import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunt
 import { nomeDeArquivo } from "../nucleo/arquivo.js";
 import EscolhaDePreset from "../passos/EscolhaDePreset.jsx";
 import CaixaComLista from "../componentes/CaixaComLista.jsx";
+import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
+import EscolhaComLapis from "../componentes/EscolhaComLapis.jsx";
 import { GRUPO_DA_FATURA, GRUPO_DOS_EQUIPAMENTOS, itensPorGrupo } from "../nucleo/catalogo.js";
 import { registrosDe } from "../nucleo/adaptador.js";
 import { GRUPOS_DA_SECAO } from "../passos/secoes.js";
@@ -53,7 +55,7 @@ const normal = (t) =>
  * ao lado. Um nome da lista adiciona aquele tipo; um nome novo vira um item
  * do tipo genérico da ficha (Outro aparelho, Equipamento) com esse nome.
  */
-function AdicionarItem({ modelos, generico, grupo, aoAdicionar }) {
+function AdicionarItem({ modelos, generico, grupo, aoAdicionar, comRodape = false }) {
   const [texto, setTexto] = useState("");
   const lista = useId();
   const limpo = texto.trim();
@@ -82,10 +84,14 @@ function AdicionarItem({ modelos, generico, grupo, aoAdicionar }) {
           placeholder="Escolha ou escreva"
           rotulo={`Tipo de item em ${grupo}`}
         />
-        <button type="button" className="botao adicionar-item__botao" onClick={adicionar} disabled={!limpo}>
-          Adicionar
-        </button>
+        {!comRodape && (
+          <button type="button" className="botao adicionar-item__botao" onClick={adicionar} disabled={!limpo}>
+            Adicionar
+          </button>
+        )}
       </div>
+      {/* No modal de Lançar item, o botão vai para o rodapé, ao lado de Cancelar. */}
+      {comRodape && <RodapeDeLancar rotulo="Lançar item" aoLancar={adicionar} pronto={Boolean(limpo)} />}
     </div>
   );
 }
@@ -96,7 +102,7 @@ function AdicionarItem({ modelos, generico, grupo, aoAdicionar }) {
  * os que já existem, cada um abrindo a tela dele (Editar item). As horas e os
  * usos não se escrevem aqui: vêm dos registros.
  */
-export function ItensDoConjunto({ app }) {
+export function ItensDoConjunto({ app, soAdicionar = false }) {
   const { estado, modo, acoes, ir } = app;
   const abrirItem = (id, novo = false) => ir("editarItem", { id, ...(novo ? { novo: true } : {}) });
   const grupos = itensPorGrupo(estado.itens, modo, true).filter((g) => GRUPOS_DA_SECAO.aparelhos.includes(g.grupo));
@@ -105,6 +111,22 @@ export function ItensDoConjunto({ app }) {
   const ficha = fichas.find((f) => f.valor === aba) ?? fichas[0];
   const g = grupos.find((x) => x.grupo === ficha?.grupo);
   if (!g) return null;
+  const aoAdicionar = (modelo, nome) => {
+    acoes.adicionarItem(modelo, nome ? { nome } : {});
+    mostrarAviso(`${nome || modelo.nome} adicionado em ${ficha.rotulo}. Toque nele para configurar.`);
+  };
+
+  // No modal de Lançar item: como em despesas e lembretes, a escolha riscada
+  // pelo lápis (Cíclicos | Avulsos) e o campo logo embaixo.
+  if (soAdicionar)
+    return (
+      <div className="itens-do-conjunto">
+        {fichas.length > 1 && <EscolhaComLapis opcoes={fichas} valor={ficha.valor} aoMudar={setAba} rotulo="Tipo de item" />}
+        <div className="formulario formulario--classico">
+          <AdicionarItem key={ficha.valor} modelos={g.modelos} generico={ficha.generico} grupo={g.grupo} comRodape aoAdicionar={aoAdicionar} />
+        </div>
+      </div>
+    );
 
   return (
     <div className="itens-do-conjunto">
@@ -116,34 +138,35 @@ export function ItensDoConjunto({ app }) {
             modelos={g.modelos}
             generico={ficha.generico}
             grupo={g.grupo}
-            aoAdicionar={(modelo, nome) => {
-              acoes.adicionarItem(modelo, nome ? { nome } : {});
-              mostrarAviso(`${nome || modelo.nome} adicionado em ${ficha.rotulo}. Toque nele para configurar.`);
-            }}
+            aoAdicionar={aoAdicionar}
           />
-          <h2 className="rotulo-secao rotulo-secao--na-pasta">{g.grupo}</h2>
-          {g.itens.length > 0 ? (
-            <div className="cartao-lista">
-              {g.itens.map((i) => {
-                const registros = registrosDe(i).length;
-                return (
-                  <LinhaDeMenu
-                    key={i.id}
-                    icone="registro"
-                    titulo={i.nome?.trim() || "Item"}
-                    subtitulo={[
-                      COMO_MEDE[i.especie] ?? i.especie,
-                      registros ? `${registros} ${registros === 1 ? "registro" : "registros"}` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    aoClicar={() => abrirItem(i.id)}
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <p className="vazio-suave vazio-suave--na-pasta">Nenhum ainda. Escolha um tipo acima.</p>
+          {soAdicionar ? null : (
+            <>
+              <h2 className="rotulo-secao rotulo-secao--na-pasta">{g.grupo}</h2>
+              {g.itens.length > 0 ? (
+                <div className="cartao-lista">
+                  {g.itens.map((i) => {
+                    const registros = registrosDe(i).length;
+                    return (
+                      <LinhaDeMenu
+                        key={i.id}
+                        icone="registro"
+                        titulo={i.nome?.trim() || "Item"}
+                        subtitulo={[
+                          COMO_MEDE[i.especie] ?? i.especie,
+                          registros ? `${registros} ${registros === 1 ? "registro" : "registros"}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        aoClicar={() => abrirItem(i.id)}
+                      />
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="vazio-suave vazio-suave--na-pasta">Nenhum ainda. Escolha um tipo acima.</p>
+              )}
+            </>
           )}
         </section>
       </AbasDePasta>
@@ -249,11 +272,11 @@ export default function Configurar({ app }) {
           <h2 className="titulo-secao__texto titulo-secao__texto--solto">
             Na agenda, <em>marcar</em>
           </h2>
-          <p className="texto-apoio">Trocar converte o que já foi marcado: os dias de cada um continuam os mesmos.</p>
+          <p className="texto-apoio">Trocar não converte nada: a estadia e a falta guardam, cada uma, os dias marcados nela.</p>
           <div className="cartao-lista" role="radiogroup" aria-label="O que a agenda marca">
             {[
               { valor: "presenca", nome: "Estadia", texto: "Marca-se quem esteve. Quem não marcou nenhum dia conta zero." },
-              { valor: "ausencia", nome: "Dias fora", texto: "Marca-se quem saiu. Quem não marcou nada esteve o período inteiro." },
+              { valor: "ausencia", nome: "Falta", texto: "Marca-se quem saiu. Quem não marcou nada esteve o período inteiro." },
             ].map((o) => {
               const ativo = modo.presenca === o.valor;
               return (

@@ -60,7 +60,7 @@ export function AjudaMoradores({ polaridade = "ausencia" }) {
         </p>
       ) : (
         <p>
-          <strong>Dias fora</strong> são os dias em que a pessoa não dormiu em
+          <strong>Faltas</strong> são os dias em que a pessoa não dormiu em
           casa: viagem, feriado na casa da família, intercâmbio. Marque um a um
           na agenda, inclusive fins de semana soltos. Quem não tem nada
           marcado ficou o ciclo inteiro.

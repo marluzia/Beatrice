@@ -29,13 +29,13 @@ const escritoDoTrecho = ({ de, ate }) =>
  */
 const VOCABULARIO = {
   ausencia: {
-    acao: "Marcar dias fora",
-    contado: (n) => `Marcar dias fora (${n} ${n === 1 ? "dia" : "dias"})`,
-    etiqueta: (quem) => `Dias fora de ${quem}`,
+    acao: "Marcar faltas",
+    contado: (n) => `Marcar faltas (${n} ${n === 1 ? "dia" : "dias"})`,
+    etiqueta: (quem) => `Faltas de ${quem}`,
     tirar: (trecho, quem) => `Tirar ${trecho} de ${quem}`,
     janela: (de, ate) => (
       <>
-        Os dias fora valem de <strong>{de}</strong> a <strong>{ate}</strong>, que é o
+        As faltas valem de <strong>{de}</strong> a <strong>{ate}</strong>, que é o
         que as contas e o período cobrem juntos.
       </>
     ),

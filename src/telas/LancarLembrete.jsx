@@ -2,18 +2,16 @@ import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import { Campo, CampoData } from "../componentes/index.js";
 import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
-import { AbasDePasta, mostrarAviso } from "../componentes/Interface.jsx";
+import EscolhaComLapis, { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
+import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
+import AvisoDeSucesso from "../componentes/AvisoDeSucesso.jsx";
+import { mostrarAviso } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { novoId } from "../nucleo/formato.js";
 import { MAXIMO_DO_LEMBRETE } from "../nucleo/lembretes.js";
 
-const SOBRE_O_TIPO = {
-  lista: "Uma lista para riscar: o mercado da semana, o que levar na viagem.",
-  nota: "Um recado para o grupo: a senha do wi-fi, lavar as toalhas no sábado.",
-};
-
-const listaEmBranco = (data = null) => ({ titulo: "", novo: "", itens: [], data, pessoas: [] });
-const notaEmBranco = (data = null) => ({ texto: "", data, pessoas: [] });
+const listaEmBranco = (data = null, fixado = false) => ({ titulo: "", novo: "", itens: [], data, pessoas: [], fixado });
+const notaEmBranco = (data = null, fixado = false) => ({ texto: "", data, pessoas: [], fixado });
 
 /** O rascunho de um lembrete que já existe (para editar). */
 export const rascunhoDoLembrete = (l) => ({
@@ -22,11 +20,13 @@ export const rascunhoDoLembrete = (l) => ({
     : { texto: l.texto ?? "" }),
   data: l.data ?? null,
   pessoas: [...(l.pessoas ?? [])],
+  fixado: l.fixado === true,
 });
 
 /**
  * O que todo lembrete tem além do conteúdo: a data agendada (a da agenda e da
- * notificação; sem ela, vale o dia do lançamento) e as pessoas marcadas.
+ * notificação; sem ela, vale o dia do lançamento), as pessoas marcadas e se
+ * ele vai fixado no quadro do painel (sem fixar, é só a notificação).
  */
 export function CamposDoLembrete({ rascunho, setRascunho, estado, indicePorId }) {
   return (
@@ -37,7 +37,6 @@ export function CamposDoLembrete({ rascunho, setRascunho, estado, indicePorId })
         aoMudar={(v) => setRascunho((r) => ({ ...r, data: v }))}
         etiqueta="Data agendada do lembrete"
       />
-      <p className="ajuda-campo">Sem data, vale o dia do lançamento: é nela que o lembrete aparece na agenda e chega a notificação.</p>
       {estado.moradores.length > 0 && (
         <div className="grupo">
           <span className="rotulo">Marcar pessoas (opcional)</span>
@@ -48,9 +47,11 @@ export function CamposDoLembrete({ rascunho, setRascunho, estado, indicePorId })
             selecionados={rascunho.pessoas ?? []}
             aoMudar={(sel) => setRascunho((r) => ({ ...r, pessoas: sel }))}
           />
-          <p className="ajuda-campo">A notificação vai para quem estiver marcado. Sem ninguém, vai para o grupo todo.</p>
         </div>
       )}
+      <MarcaComLapis marcada={Boolean(rascunho.fixado)} aoMudar={(v) => setRascunho((r) => ({ ...r, fixado: v }))}>
+        Fixar no quadro
+      </MarcaComLapis>
     </>
   );
 }
@@ -70,7 +71,7 @@ export function CamposDaLista({ lista, setLista, estado, indicePorId }) {
   };
   return (
     <div className="formulario formulario--classico">
-      <Campo rotulo="Nome da lista" valor={lista.titulo} aoMudar={(v) => setLista((l) => ({ ...l, titulo: v }))} texto rotuloSolto placeholder="Mercado da semana" maxLength={MAXIMO_DO_LEMBRETE} />
+      <Campo rotulo="Nome da lista" valor={lista.titulo} aoMudar={(v) => setLista((l) => ({ ...l, titulo: v }))} texto rotuloSolto maxLength={MAXIMO_DO_LEMBRETE} />
       <div className="grupo">
         <span className="rotulo">Itens</span>
         {lista.itens.length > 0 && (
@@ -94,7 +95,6 @@ export function CamposDaLista({ lista, setLista, estado, indicePorId }) {
             value={lista.novo}
             onChange={(e) => setLista((l) => ({ ...l, novo: e.target.value }))}
             onKeyDown={(e) => e.key === "Enter" && somarItem()}
-            placeholder="Novo item"
             maxLength={MAXIMO_DO_LEMBRETE}
             aria-label="Novo item da lista"
           />
@@ -119,7 +119,6 @@ export function CamposDaNota({ nota, setNota, estado, indicePorId }) {
           rows={4}
           value={nota.texto}
           onChange={(e) => setNota((n) => ({ ...n, texto: e.target.value }))}
-          placeholder="A senha do wi-fi, lavar as toalhas no sábado…"
           maxLength={MAXIMO_DO_LEMBRETE}
           aria-label="Texto da nota"
         />
@@ -130,51 +129,48 @@ export function CamposDaNota({ nota, setNota, estado, indicePorId }) {
 }
 
 /**
- * Lançar lembretes: a pasta Lista | Nota e o formulário de cada uma. Como em
+ * Lançar lembretes: a escolha Lista | Nota (riscada pelo lápis) e o
+ * formulário de cada uma. Como em
  * Lançar despesas, depois de lançar só aparece o aviso de sucesso; o que foi
  * lançado se confere em Ver lembretes.
  */
 export default function LancarLembrete({ app, rota }) {
   const { estado, acoes, ir, voltar, indicePorId } = app;
   const [tipo, setTipo] = useState(rota?.tipo === "nota" ? "nota" : "lista");
-  const [lista, setLista] = useState(() => listaEmBranco(rota?.data ?? null));
-  const [nota, setNota] = useState(() => notaEmBranco(rota?.data ?? null));
+  const fixar = rota?.fixado === true;
+  const [lista, setLista] = useState(() => listaEmBranco(rota?.data ?? null, fixar));
+  const [nota, setNota] = useState(() => notaEmBranco(rota?.data ?? null, fixar));
   const [lancados, setLancados] = useState(0);
 
   const lancar = () => {
     if (tipo === "lista") {
       const itens = itensDaLista(lista);
       if (!lista.titulo.trim() && itens.length === 0) return mostrarAviso("Dê um nome à lista ou escreva um item.");
-      acoes.adicionarLembrete("lista", { titulo: lista.titulo.trim(), itens, data: lista.data ?? null, pessoas: lista.pessoas });
-      setLista(listaEmBranco());
+      acoes.adicionarLembrete("lista", { titulo: lista.titulo.trim(), itens, data: lista.data ?? null, pessoas: lista.pessoas, fixado: Boolean(lista.fixado) });
+      setLista(listaEmBranco(null, fixar));
     } else {
       if (!nota.texto.trim()) return mostrarAviso("Escreva a nota.");
-      acoes.adicionarLembrete("nota", { texto: nota.texto.trim(), data: nota.data ?? null, pessoas: nota.pessoas });
-      setNota(notaEmBranco());
+      acoes.adicionarLembrete("nota", { texto: nota.texto.trim(), data: nota.data ?? null, pessoas: nota.pessoas, fixado: Boolean(nota.fixado) });
+      setNota(notaEmBranco(null, fixar));
     }
     setLancados((n) => n + 1);
-    window.scrollTo?.(0, 0);
   };
 
   return (
     <div className="tela tela--com-rodape">
       <CabecalhoDaSecao app={app} secao="Lançar lembretes" subsecao={tipo === "lista" ? "Lista" : "Nota"} />
-      <p className="texto-apoio">Escolha o tipo e preencha. O que já foi lançado fica em Ver lembretes.</p>
 
       {lancados > 0 && (
-        <div className="sucesso" role="status">
-          <Icone nome="check" tamanho={20} espessura={2.4} />
-          <span>
-            Sucesso. Confira em{" "}
-            <button type="button" className="link-sublinhado" onClick={() => ir("verLembretes")}>
-              Ver lembretes
-            </button>
-            .
-          </span>
-        </div>
+        <AvisoDeSucesso key={lancados}>
+          Sucesso. Confira em{" "}
+          <button type="button" className="link-sublinhado" onClick={() => ir("verLembretes")}>
+            Ver lembretes
+          </button>
+          .
+        </AvisoDeSucesso>
       )}
 
-      <AbasDePasta
+      <EscolhaComLapis
         opcoes={[
           { valor: "lista", rotulo: "Lista" },
           { valor: "nota", rotulo: "Nota" },
@@ -182,21 +178,19 @@ export default function LancarLembrete({ app, rota }) {
         valor={tipo}
         aoMudar={setTipo}
         rotulo="Tipo de lembrete"
-      >
-        <p className="texto-apoio texto-apoio--colado">{SOBRE_O_TIPO[tipo]}</p>
+      />
 
-        {tipo === "lista" ? (
-          <CamposDaLista lista={lista} setLista={setLista} estado={estado} indicePorId={indicePorId} />
-        ) : (
-          <CamposDaNota nota={nota} setNota={setNota} estado={estado} indicePorId={indicePorId} />
-        )}
-      </AbasDePasta>
+      {tipo === "lista" ? (
+        <CamposDaLista lista={lista} setLista={setLista} estado={estado} indicePorId={indicePorId} />
+      ) : (
+        <CamposDaNota nota={nota} setNota={setNota} estado={estado} indicePorId={indicePorId} />
+      )}
 
-      <div className="rodape-fixo">
-        <button type="button" className="botao botao--largo" onClick={lancar}>
-          {tipo === "lista" ? "Lançar lista" : "Lançar nota"}
-        </button>
-      </div>
+      <RodapeDeLancar
+        rotulo={tipo === "lista" ? "Lançar lista" : "Lançar nota"}
+        aoLancar={lancar}
+        pronto={tipo === "lista" ? Boolean(lista.titulo.trim()) || itensDaLista(lista).length > 0 : Boolean(nota.texto.trim())}
+      />
     </div>
   );
 }

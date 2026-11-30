@@ -1,9 +1,9 @@
 import { useState } from "react";
-import Icone from "../componentes/Icone.jsx";
-import { Campo, Segmentado } from "../componentes/index.js";
-import { AbasDePasta, mostrarAviso } from "../componentes/Interface.jsx";
-import { notasDe, tituloDoLembrete } from "../nucleo/lembretes.js";
-import { autoriaDe } from "../nucleo/autoria.js";
+import { Campo, CampoData, Segmentado } from "../componentes/index.js";
+import { mostrarAviso } from "../componentes/Interface.jsx";
+import EscolhaComLapis, { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
+import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
+import AvisoDeSucesso from "../componentes/AvisoDeSucesso.jsx";
 import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
 import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { ciclosDoRegistro, registravel } from "../nucleo/adaptador.js";
@@ -26,38 +26,6 @@ const EXPLICACOES = {
   porcentagem: "Cada um paga a própria fatia deste uso. Deve somar 100%.",
   cotas: "Cada um tem um número de cotas: quem tem 2 paga o dobro de quem tem 1. Em branco vale 1.",
 };
-
-const SOBRE_O_TIPO = {
-  ciclicos: "Aparelhos que saem das faturas de luz e água: cada uso puxa kWh ou m³ do ciclo em que caiu.",
-  avulsos: "Equipamentos fora das faturas, como embarcação e gerador: cada hora ou uso vale em dinheiro.",
-};
-
-/**
- * O lembrete a que o registro se vincula (opcional): uma lista ou uma nota,
- * cada uma com o título e o nome de quem a lançou. O vínculo é do registro,
- * não do lembrete.
- */
-export function CampoNotaDoRegistro({ estado, valor, aoMudar }) {
-  const lembretes = notasDe(estado);
-  if (lembretes.length === 0) return null;
-  return (
-    <label className="campo-novo">
-      <span className="rotulo">Vincular a um lembrete (opcional)</span>
-      <select className="caixa caixa--texto" value={valor ?? ""} onChange={(e) => aoMudar(e.target.value || null)} aria-label="Lembrete do registro">
-        <option value="">Nenhum</option>
-        {lembretes.map((l) => {
-          const { por } = autoriaDe(l);
-          return (
-            <option key={l.id} value={l.id}>
-              {tituloDoLembrete(l)}
-              {por ? ` · ${nomeDe(estado, por)}` : ""}
-            </option>
-          );
-        })}
-      </select>
-    </label>
-  );
-}
 
 export default function LancarRegistro({ app, rota }) {
   const { estado, modo, acoes, ir, voltar, indicePorId } = app;
@@ -82,7 +50,8 @@ export default function LancarRegistro({ app, rota }) {
   const [divisao, setDivisao] = useState("igual");
   const [pesos, setPesos] = useState({});
   const [pagoPor, setPagoPor] = useState(null);
-  const [nota, setNota] = useState(null);
+  // Fixado, o registro vira uma nota azul no quadro do painel (a data, o item e quem lançou).
+  const [fixado, setFixado] = useState(false);
   const avulso = Boolean(escolhido && ehEquipamento(escolhido));
   // No cíclico, quem pagou é quem pagou cada fatura de onde o item puxa.
   const contasDoItem = escolhido && !avulso ? ciclosDoRegistro(escolhido, estado) : [];
@@ -124,36 +93,31 @@ export default function LancarRegistro({ app, rota }) {
         ? { divisao: { tipo: divisao, pesos: Object.fromEntries(quem.map((id) => [id, pesos[id] ?? ""])) } }
         : {}),
       ...(avulso ? { pagoPor } : {}),
-      ...(nota ? { nota } : {}),
+      ...(fixado ? { fixado: true } : {}),
     });
     setQuantidade("1");
     setLancados((n) => n + 1);
-    window.scrollTo?.(0, 0);
   };
 
   return (
     <div className="tela tela--com-rodape">
       <CabecalhoDaSecao app={app} secao="Lançar registros" subsecao={rotuloDaAba(tipos, tipo)} />
-      <p className="texto-apoio">Cada lavagem, cada vez que o ar ligar. O que já foi lançado fica em Ver registros.</p>
 
       {lancados > 0 && (
-        <div className="sucesso" role="status">
-          <Icone nome="check" tamanho={20} espessura={2.4} />
-          <span>
-            Sucesso. Confira em{" "}
-            <button type="button" className="link-sublinhado" onClick={() => ir("verRegistros")}>
-              Ver registros
-            </button>
-            .
-          </span>
-        </div>
+        <AvisoDeSucesso key={lancados}>
+          Sucesso. Confira em{" "}
+          <button type="button" className="link-sublinhado" onClick={() => ir("verRegistros")}>
+            Ver registros
+          </button>
+          .
+        </AvisoDeSucesso>
       )}
 
-      <AbasDePasta opcoes={tipos} valor={tipo} aoMudar={setTipo} rotulo="Tipo de registro">
-        <p className="texto-apoio texto-apoio--colado">{SOBRE_O_TIPO[tipo]}</p>
+      {/* Como em despesas e lembretes: a escolha riscada pelo lápis e o formulário logo embaixo. */}
+      {tipos.length > 1 && <EscolhaComLapis opcoes={tipos} valor={tipo} aoMudar={setTipo} rotulo="Tipo de registro" />}
         {itens.length === 0 ? (
           <>
-            <p className="vazio-suave vazio-suave--na-pasta">
+            <p className="vazio-suave">
               {tipo === "avulsos"
                 ? "Nenhum equipamento cadastrado. Cadastre uma embarcação ou um equipamento em Itens, com o preço da hora ou do uso."
                 : "Registros são de itens e aparelhos que consomem kWh ou m³, medidos por uso (máquina de lavar) ou por hora (ar-condicionado, chuveiro). Cadastre um em Itens (aba Registros do painel), com o gasto de cada uso ou hora."}
@@ -163,7 +127,7 @@ export default function LancarRegistro({ app, rota }) {
             </button>
           </>
         ) : (
-          <div className="formulario-registro formulario-registro--na-pasta">
+          <div className="formulario formulario--classico">
             <label className="campo-novo">
               <span className="rotulo">Item ou aparelho</span>
               <select className="caixa caixa--texto" value={item} onChange={(e) => trocarItem(e.target.value)}>
@@ -185,16 +149,11 @@ export default function LancarRegistro({ app, rota }) {
                 />
               </div>
             )}
-            <div className="linha-campos linha-campos--duas">
-              <label className="campo-novo">
-                <span className="rotulo">Dia</span>
-                <input className="caixa caixa--texto" type="date" value={data} onChange={(e) => setData(e.target.value)} />
-              </label>
-              <label className="campo-novo">
-                <span className="rotulo">{rotuloDaQuantidade}</span>
-                <input className="caixa" inputMode="decimal" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} />
-              </label>
-            </div>
+            <CampoData rotulo="Dia" valor={data || null} aoMudar={(v) => setData(v || "")} etiqueta="Dia do registro" />
+            <label className="campo-novo">
+              <span className="rotulo">{rotuloDaQuantidade}</span>
+              <input className="caixa caixa--texto" inputMode="decimal" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} />
+            </label>
             {/* Quem pagou, como divide e quem paga são deste registro: o item é só
                 a caracterização (preço, consumo), em Itens. */}
             {avulso ? (
@@ -206,7 +165,7 @@ export default function LancarRegistro({ app, rota }) {
               />
             ) : (
               <div className="grupo">
-                <span className="rotulo">Quem pagou</span>
+                <span className="rotulo">Quem paga</span>
                 <p className="item-pagador-herdado">
                   {contasDoItem.length === 0
                     ? "Sai da fatura de quem pagou a conta."
@@ -257,17 +216,14 @@ export default function LancarRegistro({ app, rota }) {
                 )}
               </div>
             )}
-            <CampoNotaDoRegistro estado={estado} valor={nota} aoMudar={setNota} />
+            <MarcaComLapis marcada={fixado} aoMudar={setFixado}>
+              Fixar lembrete
+            </MarcaComLapis>
           </div>
         )}
-      </AbasDePasta>
 
       {itens.length > 0 && (
-        <div className="rodape-fixo">
-          <button type="button" className="botao botao--largo" onClick={lancar}>
-            Lançar registro
-          </button>
-        </div>
+        <RodapeDeLancar rotulo="Lançar registro" aoLancar={lancar} pronto={Boolean(escolhido) && Boolean(data) && num(quantidade) > 0 && quem.length > 0} />
       )}
     </div>
   );

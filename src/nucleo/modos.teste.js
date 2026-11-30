@@ -6,7 +6,7 @@ import { estadoInicial, proximoMes } from "./estadoInicial.js";
 describe("modos", () => {
   it("cada modo sabe como perguntar a presença", () => {
     expect(polaridadeDe("moradia")).toBe("ausencia");
-    expect(polaridadeDe("temporada")).toBe("presenca");
+    expect(polaridadeDe("temporada")).toBe("ausencia");
     expect(polaridadeDe("multipro")).toBe("presenca");
     expect(polaridadeDe("familia")).toBe("ausencia");
     expect(polaridadeDe("evento")).toBe("nenhuma");
@@ -35,7 +35,7 @@ describe("modos", () => {
 
   it("o evento longo conta os dias marcados de cada pessoa", () => {
     expect(modoDoConjunto({ modo: "evento" }).presenca).toBe("nenhuma");
-    expect(modoDoConjunto({ modo: "evento", eventoLongo: true }).presenca).toBe("presenca");
+    expect(modoDoConjunto({ modo: "evento", eventoLongo: true }).presenca).toBe("ausencia");
     // Fora do evento o interruptor não faz nada.
     expect(modoDoConjunto({ modo: "moradia", eventoLongo: true }).presenca).toBe("ausencia");
   });
@@ -52,9 +52,10 @@ describe("modos", () => {
     expect(passosDe("temporada")[0].titulo).toBe("Pessoas");
     expect(passosDe("moradia")[0].titulo).toBe("Pessoas");
     // A ordem do Fechar contas, como no Figma.
-    expect(passosDe("moradia").map((p) => p.chave)).toEqual(["moradores", "contas", "itens", "agenda", "rateio"]);
+    expect(passosDe("moradia").map((p) => p.chave)).toEqual(["moradores", "itens", "contas", "agenda", "rateio"]);
+    expect(passosDe("moradia").map((p) => p.titulo)).toEqual(["Pessoas", "Itens", "Despesas", "Agenda", "Fechar"]);
     expect(passosDe("evento")[0].titulo).toBe("Pessoas");
-    expect(passosDe("evento").map((p) => p.titulo)).toEqual(["Pessoas", "Despesas", "Rateio"]);
+    expect(passosDe("evento").map((p) => p.titulo)).toEqual(["Pessoas", "Despesas", "Fechar"]);
   });
 
   it("todo modo tem o vocabulário completo", () => {
@@ -172,7 +173,8 @@ describe("os cinco tipos de conjunto", () => {
     const { reguaVisivel } = await import("./modos.js");
     const m = MODOS.temporada;
     expect(m.faturas).toBe(false);
-    expect(m.presenca).toBe("presenca");
+    // Com o período definido, todos estão lá: marca-se a falta.
+    expect(m.presenca).toBe("ausencia");
     expect(m.passos).toContain("agenda");
     expect(m.passos).not.toContain("contas");
     expect(reguaVisivel(estadoInicial("temporada"))).toBe(false);

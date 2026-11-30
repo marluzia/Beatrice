@@ -154,8 +154,8 @@ export default function RelatorioImpresso({ estado, resultado }) {
             {p.presenca.map((pr) => `${pr.contados} de ${pr.de} dias na ${pr.conta}`).join(" · ")}
             {" · "}
             {p.ausencias.length === 0
-              ? "nenhum dia fora"
-              : `${p.ausencias.length} dias fora (${p.ausencias.map(diaCurto).join(", ")})`}
+              ? "nenhuma falta"
+              : `${p.ausencias.length} ${p.ausencias.length === 1 ? "falta" : "faltas"} (${p.ausencias.map(diaCurto).join(", ")})`}
           </p>
 
           <table>
@@ -193,7 +193,7 @@ export default function RelatorioImpresso({ estado, resultado }) {
       {/* Quem desembolsou. Sem isto, o relatório dizia quanto cada um deve e
           não dizia quem já tinha posto dinheiro   que é metade do fechamento. */}
       <section className="impresso-bloco">
-        <h2>Quem pagou</h2>
+        <h2>Quem paga</h2>
         <table>
           <thead>
             <tr>

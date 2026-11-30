@@ -25,7 +25,7 @@ import { modoDoConjunto, polaridadeDoConjuntoNoModo as polaridadeDe } from "./mo
 export const NATUREZAS = ["presenca", "uso", "despesa", "tarefa"];
 
 export const ROTULO_DA_NATUREZA = {
-  presenca: { ausencia: "Dia fora", presenca: "Estadia", nenhuma: "Presença" },
+  presenca: { ausencia: "Falta", presenca: "Estadia", nenhuma: "Presença" },
   uso: "Uso",
   despesa: "Despesa",
   tarefa: "Tarefa",
@@ -84,7 +84,7 @@ export function agendaDe(estado) {
           moradorId: m.id,
           indice: i,
           titulo: quem,
-          detalhe: polaridade === "presenca" ? `esteve ${lugar}` : "não dormiu em casa",
+          detalhe: polaridade === "presenca" ? `esteve ${lugar}` : lugar === "em casa" ? "não dormiu em casa" : `faltou ${lugar}`,
         });
       }
     });

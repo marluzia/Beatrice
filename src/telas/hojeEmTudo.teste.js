@@ -26,14 +26,20 @@ function panoramaCom(despesas) {
 }
 
 describe("o Hoje do Início, em Despesas", () => {
-  it("só as despesas que envolvem você, mais o Pix que você deve fazer", () => {
+  it("só as despesas que envolvem você, mais o que você paga (Pagar fulano) ou recebe (Receber de fulano)", () => {
     const panorama = panoramaCom([
       { nome: "Carne", valor: 90, pagou: "bia", entre: ["ana", "bia", "caio"] },
       { nome: "Cerveja do Caio", valor: 40, pagou: "caio", entre: ["bia", "caio"] },
     ]);
     const despesas = hojeEmTudo(panorama, HOJE).filter((ev) => EH_DESPESA_DE_HOJE.has(ev.tipo));
-    expect(despesas.map((d) => d.titulo)).toEqual(["Pix para Bia", "Carne"]);
-    expect(despesas[0]).toMatchObject({ tipo: "transferencia", valor: 30 });
+    expect(despesas.map((d) => d.titulo)).toEqual(["Pagar Bia", "Carne"]);
+    expect(despesas[0]).toMatchObject({ tipo: "transferencia", valor: 30, recebe: false });
+  });
+
+  it("quem pagou vê Receber de fulano", () => {
+    const panorama = panoramaCom([{ nome: "Carne", valor: 90, pagou: "ana", entre: ["ana", "bia", "caio"] }]);
+    const titulos = hojeEmTudo(panorama, HOJE).filter((ev) => ev.tipo === "transferencia").map((d) => d.titulo);
+    expect(titulos.sort()).toEqual(["Receber de Bia", "Receber de Caio"]);
   });
 });
 

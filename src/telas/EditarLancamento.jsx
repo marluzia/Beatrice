@@ -18,7 +18,7 @@ import {
   rascunhoDoItem,
 } from "./LancarDespesa.jsx";
 import { CamposDaLista, CamposDaNota, itensDaLista, rascunhoDoLembrete } from "./LancarLembrete.jsx";
-import { CampoNotaDoRegistro } from "./LancarRegistro.jsx";
+import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
 
 const PALAVRA = { avulsa: "despesa", ciclica: "despesa", registro: "registro", lembrete: "lembrete" };
 const APAGAR = { avulsa: "Apagar esta despesa", registro: "Apagar este registro", lembrete: "Apagar este lembrete" };
@@ -118,6 +118,7 @@ function EdicaoDoRegistro({ app, item, registro, aoSalvar, rodape }) {
     quantidade: String(registro.quantidade ?? "1"),
     participantes: [...(registro.participantes ?? [])],
     nota: registro.nota ?? null,
+    fixado: registro.fixado === true,
   }));
   const mudar = (campo, valor) => setR((x) => ({ ...x, [campo]: valor }));
   return (
@@ -145,7 +146,9 @@ function EdicaoDoRegistro({ app, item, registro, aoSalvar, rodape }) {
           />
         </div>
         <CampoData rotulo="Quando foi" valor={r.data} aoMudar={(v) => v && mudar("data", v)} etiqueta="Data do registro" />
-        <CampoNotaDoRegistro estado={estado} valor={r.nota} aoMudar={(v) => mudar("nota", v)} />
+        <MarcaComLapis marcada={r.fixado} aoMudar={(v) => mudar("fixado", v)}>
+          Fixar lembrete
+        </MarcaComLapis>
       </div>
       {rodape}
       <div className="rodape-fixo">
@@ -252,7 +255,7 @@ export default function EditarLancamento({ app, rota }) {
               soOQueMudou([
                 ["Categoria", modeloPorChave(antes.modelo)?.nome, modeloPorChave(depois.modelo)?.nome],
                 ["Nome", antes.nome, depois.nome],
-                ["Quem pagou", pagador(antes.pagoPor), pagador(depois.pagoPor)],
+                ["Quem paga", pagador(antes.pagoPor), pagador(depois.pagoPor)],
                 ["Valor", dinheiro(num(antes.valor)), dinheiro(num(depois.valor))],
                 ["Quem divide", nomes(antes.participantes), nomes(depois.participantes)],
                 ["Como divide", nomeDaRegra(antes.rateio), nomeDaRegra(depois.rateio)],
@@ -281,7 +284,7 @@ export default function EditarLancamento({ app, rota }) {
           salvar(
             soOQueMudou([
               ["Nome", antes.nome, depois.nome],
-              ["Quem pagou", pagador(antes.pagoPor), pagador(depois.pagoPor)],
+              ["Quem paga", pagador(antes.pagoPor), pagador(depois.pagoPor)],
               ["Valor", antes.valor ? dinheiro(num(antes.valor)) : "", depois.valor ? dinheiro(num(depois.valor)) : ""],
               [
                 "Valor por uso",
@@ -317,7 +320,7 @@ export default function EditarLancamento({ app, rota }) {
       });
       return [
         ...porLinha,
-        ["Quem pagou", pagador(r.pagoPor)],
+        ["Quem paga", pagador(r.pagoPor)],
         ["Pago em", r.pagoPor ? momento(r.pagoEm) : ""],
         ["Quem divide", r.participantes ? nomes(r.participantes) : "todas as pessoas"],
         ["Como divide", r.divisao === "registros" ? "registros + régua" : `calculadora · ${NOME_DA_REGRA_DO_CICLO[r.rateio] ?? r.rateio}`],
@@ -345,7 +348,6 @@ export default function EditarLancamento({ app, rota }) {
     );
   } else if (rota.tipo === "registro") {
     const item = lancamento.item;
-    const textoDaNota = (id) => (id ? (estado.lembretes ?? []).find((l) => l.id === id)?.texto ?? "" : "");
     const quanto = (q) => PALAVRA_DO_USO(item, q);
     formulario = (
       <EdicaoDoRegistro
@@ -361,7 +363,7 @@ export default function EditarLancamento({ app, rota }) {
               ["Quanto", quanto(original.quantidade), quanto(r.quantidade)],
               ["Quem divide", nomes(original.participantes), nomes(r.participantes)],
               ["Quando foi", momento(original.data), momento(r.data)],
-              ["Nota", textoDaNota(original.nota), textoDaNota(r.nota)],
+              ["Fixado no quadro", original.fixado === true ? "sim" : "não", r.fixado ? "sim" : "não"],
             ]),
             (m) => acoes.salvarEdicaoDoRegistro(rota.item, rota.id, r, m),
           );
@@ -386,7 +388,7 @@ export default function EditarLancamento({ app, rota }) {
                 ["Data agendada", momento(original.data) ?? "", momento(r.data) ?? ""],
                 ["Pessoas marcadas", nomes(original.pessoas ?? []), nomes(r.pessoas ?? [])],
               ]),
-              (m) => acoes.salvarEdicaoDoLembrete(rota.id, { titulo: r.titulo.trim(), itens, data: r.data ?? null, pessoas: r.pessoas ?? [] }, m),
+              (m) => acoes.salvarEdicaoDoLembrete(rota.id, { titulo: r.titulo.trim(), itens, data: r.data ?? null, pessoas: r.pessoas ?? [], fixado: Boolean(r.fixado) }, m),
             );
           } else {
             if (!r.texto.trim()) return mostrarAviso("Escreva a nota.");
@@ -396,7 +398,7 @@ export default function EditarLancamento({ app, rota }) {
                 ["Data agendada", momento(original.data) ?? "", momento(r.data) ?? ""],
                 ["Pessoas marcadas", nomes(original.pessoas ?? []), nomes(r.pessoas ?? [])],
               ]),
-              (m) => acoes.salvarEdicaoDoLembrete(rota.id, { texto: r.texto.trim(), data: r.data ?? null, pessoas: r.pessoas ?? [] }, m),
+              (m) => acoes.salvarEdicaoDoLembrete(rota.id, { texto: r.texto.trim(), data: r.data ?? null, pessoas: r.pessoas ?? [], fixado: Boolean(r.fixado) }, m),
             );
           }
         }}

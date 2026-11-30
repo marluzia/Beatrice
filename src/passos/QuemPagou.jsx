@@ -12,10 +12,10 @@ import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
 export default function QuemPagou({ pessoas, indicePorId, valor, aoMudar, semNinguem, comAlguem }) {
   return (
     <div className="grupo quem-pagou">
-      <Rotulo>Quem pagou</Rotulo>
+      <Rotulo>Quem paga</Rotulo>
       <ListaDePessoas
         uma
-        rotulo="Quem pagou"
+        rotulo="Quem paga"
         pessoas={pessoas}
         indicePorId={indicePorId}
         selecionados={valor ? [valor] : []}

@@ -1,23 +1,34 @@
 import { useState } from "react";
-import { Alerta, Navegacao } from "../componentes/index.js";
-import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
-import { faltasDoFechamento } from "../nucleo/calendario.js";
+import { Navegacao } from "../componentes/index.js";
+import { CabecalhoDaSecao, mesEAno } from "../componentes/CabecalhoDoConjunto.jsx";
 import { passosDe } from "../nucleo/modos.js";
-import { periodoDe } from "../nucleo/resumo.js";
-import { MESES } from "../nucleo/formato.js";
-import PassoContas from "../passos/PassoContas.jsx";
-import PassoMoradores from "../passos/PassoMoradores.jsx";
-import PassoItens from "../passos/PassoItens.jsx";
-import PassoAgenda from "../passos/PassoAgenda.jsx";
+import { curta, periodoDe } from "../nucleo/resumo.js";
+import { cessaoDe } from "../nucleo/cessao.js";
+import { mostrarAviso } from "../componentes/Interface.jsx";
+import { temPeriodo } from "./Periodo.jsx";
 import PassoRateio from "../passos/PassoRateio.jsx";
+import { RevisaoAgenda, RevisaoDespesas, RevisaoItens, RevisaoPessoas } from "../passos/Revisao.jsx";
 import { secoesDaEtapa, vizinha } from "../passos/secoes.js";
 
-const TELAS = {
-  contas: PassoContas,
-  moradores: PassoMoradores,
-  itens: PassoItens,
-  agenda: PassoAgenda,
-  rateio: PassoRateio,
+/**
+ * Os passos: Pessoas, Itens, Despesas e Agenda são revisão (listas, e a agenda
+ * para lançar o que falta); o Fechar é onde o acerto se decide. No evento, o
+ * passo "itens" é o das despesas.
+ */
+const telaDoPasso = (chave, modo) =>
+  ({
+    moradores: RevisaoPessoas,
+    itens: modo.faturas === false ? RevisaoDespesas : RevisaoItens,
+    contas: RevisaoDespesas,
+    agenda: RevisaoAgenda,
+    rateio: PassoRateio,
+  })[chave];
+
+/** O dia seguinte ao último dia do período: onde o próximo começa. */
+const proximoInicio = (ultimoDia) => {
+  const d = new Date(`${ultimoDia}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
 };
 
 function aoTopo() {
@@ -44,8 +55,8 @@ export default function FecharContas({ app, rota }) {
     return Math.max(0, n);
   });
 
-  const faltas = modo.faturas ? faltasDoFechamento(estado.ciclos) : [];
-  const preso = faltas.length > 0;
+  // As faturas pela metade não seguram mais o acerto: o aviso fica em Despesas.
+  const preso = false;
   const indiceDasContas = passos.findIndex((p) => p.chave === "contas");
   const secoesDe = (i) => secoesDaEtapa(passos[i]?.chave, estado, modo);
 
@@ -65,7 +76,7 @@ export default function FecharContas({ app, rota }) {
 
   const indice = Math.min(passo, passos.length - 1);
   const atual = passos[indice];
-  const Tela = TELAS[atual.chave];
+  const Tela = telaDoPasso(atual.chave, modo);
   const secoes = secoesDe(indice);
   const nDaSecao = Math.min(secao, secoes.length - 1);
   const ultimaSecao = nDaSecao === secoes.length - 1;
@@ -86,7 +97,21 @@ export default function FecharContas({ app, rota }) {
   };
 
   const periodo = periodoDe(estado);
-  const titulo = modo.faturas === false ? "Fechar contas" : `Fechar contas de ${MESES[estado.periodo.mes - 1]}`;
+
+  // Concluir fecha o período: guarda como ficou e abre o próximo, que começa no fim deste.
+  // Com centavo sem dono, ainda não dá: alguém precisa ceder antes.
+  const concluir = () => {
+    if (!temPeriodo(modo)) return voltar();
+    if (cessaoDe(estado, resultado).precisaEscolher) {
+      mostrarAviso("Antes de concluir, escolha quem cede o centavo que não fecha.");
+      return irParaSecao("quemcede");
+    }
+    acoes.concluirFechamento();
+    mostrarAviso(`Período fechado. O próximo começa em ${curta(proximoInicio(periodo.ate))}.`);
+    app.irParaSecao("analise");
+  };
+  // O cabeçalho: o nome do conjunto e "Acertar Novembro/2026"; embaixo, os passos.
+  const titulo = temPeriodo(modo) ? `Acertar ${mesEAno(estado.periodo)}` : "Acertar";
 
   const comuns = {
     estado,
@@ -100,13 +125,13 @@ export default function FecharContas({ app, rota }) {
     eu,
     perfil,
     ir,
+    app,
   };
 
   return (
     <div className="tela tela--assistente tela--com-rodape">
       <div className="assistente-topo">
-        <CabecalhoDaSecao app={app} secao={titulo} subsecao={passos[indice]?.titulo} />
-        <p className="texto-apoio texto-apoio--colado">{periodo.texto}</p>
+        <CabecalhoDaSecao app={app} secao={titulo} />
         <Navegacao
           passos={passos.map((p) => p.titulo)}
           atual={indice}
@@ -117,21 +142,6 @@ export default function FecharContas({ app, rota }) {
           aoEscolherSecao={(n) => irPara(indice, n)}
         />
       </div>
-
-      {preso && indice >= indiceDasContas && (
-        <Alerta nivel="erro">
-          <p>Para seguir, resolva o período das faturas:</p>
-          <ul>
-            {faltas.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
-          <p>
-            Se não tiver as datas em mãos, deixe as duas em branco que o fechamento passa a valer o mês inteiro, ou
-            desligue a fatura.
-          </p>
-        </Alerta>
-      )}
 
       <div className="embutido">
         <Tela {...comuns} />
@@ -154,7 +164,7 @@ export default function FecharContas({ app, rota }) {
           className="botao"
           disabled={travaAoAvancar}
           onClick={() => {
-            if (!proxima || (ultimaEtapa && ultimaSecao)) voltar();
+            if (!proxima || (ultimaEtapa && ultimaSecao)) concluir();
             else irPara(proxima.passo, proxima.secao);
           }}
         >

@@ -177,3 +177,89 @@ function Marca({ ligada, redonda = false }) {
     </span>
   );
 }
+
+/**
+ * A mesma caixa que abre uma lista, para escolher uma coisa só que não é
+ * gente (a categoria de uma despesa): a busca pelo nome, a janela que rola e
+ * a bolinha de quem está escolhido. Escolher fecha a lista.
+ */
+export function ListaDeUma({ opcoes, valor, aoMudar, rotulo, vazio = "Escolher" }) {
+  const [aberta, setAberta] = useState(false);
+  const [termo, setTermo] = useState("");
+  const caixa = useRef(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (!aberta) {
+      setTermo("");
+      return undefined;
+    }
+    const fora = (e) => {
+      if (caixa.current && !caixa.current.contains(e.target)) setAberta(false);
+    };
+    const tecla = (e) => e.key === "Escape" && setAberta(false);
+    document.addEventListener("pointerdown", fora);
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("pointerdown", fora);
+      document.removeEventListener("keydown", tecla);
+    };
+  }, [aberta]);
+
+  const escolhida = opcoes.find((o) => o.valor === valor) ?? null;
+  const busca = normal(termo);
+  const achadas = opcoes.filter((o) => !busca || normal(o.rotulo).includes(busca));
+
+  return (
+    <div className={`lista-de-pessoas ${aberta ? "lista-de-pessoas--aberta" : ""}`} ref={caixa}>
+      <button
+        type="button"
+        className="caixa lista-de-pessoas__caixa"
+        aria-haspopup="listbox"
+        aria-expanded={aberta}
+        aria-controls={id}
+        aria-label={`${rotulo}: ${escolhida?.rotulo ?? vazio}`}
+        onClick={() => setAberta((v) => !v)}
+      >
+        <span className="lista-de-pessoas__resumo">{escolhida?.rotulo ?? vazio}</span>
+        <Icone nome="baixo" tamanho={18} />
+      </button>
+
+      {aberta && (
+        <div className="lista-de-pessoas__lista" id={id}>
+          <label className="lista-de-pessoas__busca">
+            <Icone nome="busca" tamanho={18} />
+            <input
+              type="search"
+              value={termo}
+              onChange={(e) => setTermo(e.target.value)}
+              placeholder="Escreva o nome"
+              aria-label={`Buscar em ${rotulo}`}
+            />
+          </label>
+          <div className="lista-de-pessoas__opcoes" role="listbox" aria-label={rotulo}>
+            <div className="lista-de-pessoas__rolo">
+              {achadas.length === 0 && <p className="lista-de-pessoas__vazio">Nada com esse nome.</p>}
+              {achadas.map((o) => (
+                <button
+                  key={o.valor}
+                  type="button"
+                  role="option"
+                  aria-selected={o.valor === valor}
+                  className="lista-de-pessoas__opcao"
+                  onClick={() => {
+                    aoMudar(o.valor);
+                    setAberta(false);
+                  }}
+                >
+                  <span className="lista-de-pessoas__nome">{o.rotulo}</span>
+                  <Marca ligada={o.valor === valor} redonda />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

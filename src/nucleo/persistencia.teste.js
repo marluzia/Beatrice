@@ -188,6 +188,21 @@ describe("v11 → v12: os cinco tipos", () => {
     expect(migrarEstado(curto, 11).modo).toBe("evento");
   });
 
+  it("v13 → v14: as estadias de uma temporada viram as faltas dos outros dias do período", async () => {
+    const { migrarEstado } = await import("./persistencia.js");
+    const e = { ...estadoInicial("temporada", 2), periodo: { mes: 7, ano: 2026 }, corte: { de: "2026-07-01", ate: "2026-07-04" } };
+    e.moradores[0].presencas = ["2026-07-01", "2026-07-02", "2026-07-03"];
+    e.moradores[1].presencas = ["2026-07-02"];
+    const migrado = migrarEstado(e, 13);
+    expect(migrado.moradores[0].ausencias).toEqual([]);
+    expect(migrado.moradores[1].ausencias).toEqual(["2026-07-01", "2026-07-03"]);
+    // Sem nenhuma estadia, nada muda; e a Multi continua marcando estadia.
+    expect(migrarEstado({ ...estadoInicial("temporada", 2), periodo: { mes: 7, ano: 2026 } }, 13).moradores[0].ausencias ?? []).toEqual([]);
+    const multi = { ...estadoInicial("multipro", 2), periodo: { mes: 7, ano: 2026 } };
+    multi.moradores[0].presencas = ["2026-07-02"];
+    expect(migrarEstado(multi, 13).moradores[0].presencas).toEqual(["2026-07-02"]);
+  });
+
   it("a ficha do painel acompanha a troca de chave", () => {
     const velho = { ...estadoInicial("multipro"), modo: "temporada" };
     window.localStorage.setItem("ceder:conjunto:c-x", JSON.stringify({ versao: 11, estado: velho }));

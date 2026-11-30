@@ -27,14 +27,14 @@ export const PADRAO = "moradia";
 /**
  * Como a tela pergunta quem estava em casa.
  *
- *  · ausencia   o normal é estar; marca-se quem saiu. (república)
- *  · presenca   o normal é não estar; marca-se quem foi. (temporada)
+ *  · ausencia   o normal é estar; marca-se quem saiu. (república, temporada)
+ *  · presenca   o normal é não estar; marca-se quem foi. (multipropriedade)
  *  · nenhuma    não há dias a contar. (rolê)
  */
 export const POLARIDADES = ["ausencia", "presenca", "nenhuma"];
 
-// A ordem do "Fechar contas": quem, as contas, os itens, os dias e o rateio.
-const PASSOS_COM_CONTAS = ["moradores", "contas", "itens", "agenda", "rateio"];
+// A ordem do "Fechar contas": as pessoas, os itens, as despesas (as contas), os dias e o rateio.
+const PASSOS_COM_CONTAS = ["moradores", "itens", "contas", "agenda", "rateio"];
 
 /**
  * Presets da República: o jeito da casa dividir o USO COMUM   a sobra da luz
@@ -138,8 +138,8 @@ export const MODOS = {
       "Cada um fica dias diferentes. Tem agenda para pesar os dias. Sem ciclos de fatura.",
     pago: false,
 
-    // Marca-se quem esteve: o normal é não estar.
-    presenca: "presenca",
+    // Com o período definido, todos estão lá: marca-se a falta.
+    presenca: "ausencia",
     faturas: false,
     calibragem: 1,
     // As despesas nascem divididas por dias: é o motivo de existir o tipo.
@@ -337,11 +337,11 @@ export function passosDe(modoOuChave) {
   const modo = typeof modoOuChave === "string" ? modoDe(modoOuChave) : modoOuChave ?? modoDe(PADRAO);
   const semFaturas = modo.faturas === false;
   const titulo = {
-    contas: "Contas",
+    contas: "Despesas",
     moradores: modo.palavras.Pessoas,
     itens: semFaturas ? "Despesas" : "Itens",
     agenda: "Agenda",
-    rateio: "Rateio",
+    rateio: "Fechar",
   };
 
   return modo.passos.map((p) => ({ chave: p, titulo: titulo[p] }));

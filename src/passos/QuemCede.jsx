@@ -1,116 +1,77 @@
-import { simboloDe } from "../nucleo/moedas.js";
-import { Ficha, MarcaR, Titulo } from "../componentes/index.js";
-import { corDe, nomeOu, reais } from "../nucleo/formato.js";
+import { Rotulo } from "../componentes/index.js";
+import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
+import MarcaR from "../componentes/MarcaR.jsx";
+import { nomeOu } from "../nucleo/formato.js";
 import { fechouRedondo } from "../nucleo/cessao.js";
 
 /**
  * Quem fica com o centavo que a divisão não fecha.
  *
- * Vem ANTES de "quanto cada um deve", porque a escolha muda o número que
- * aquele painel mostra, e antes de "quanto cada um paga", que fica travado até
- * alguém assumir o centavo.
+ * Vem antes da Divisão, porque a escolha muda o número que ela mostra, e antes
+ * das Transferências, que ficam travadas até alguém assumir o centavo.
  *
  * **Não existe padrão.** Enquanto ninguém escolhe, o centavo não tem dono e a
- * conta fica declaradamente em aberto. Um padrão   "fica com quem mais deve"  
- * seria a calculadora tomando a única decisão que o produto inteiro existe
- * para devolver à casa.
+ * conta fica declaradamente em aberto.
  *
- * Cada pessoa é uma caixa com o nome e o R simples. Só a caixa de quem cede
- * troca para o R. (o R com o ponto, que é a moeda): o desenho diz com quem a
- * moeda ficou, sem transformar todos os R em R. sem ponto.
+ * A escolha é o mesmo select de pessoas das despesas (uma só). Embaixo dele,
+ * o R centralizado; escolhida a pessoa, ele vira o R. (o R com o ponto, que é
+ * a moeda): o desenho diz que a moeda ficou com alguém.
  */
 export default function QuemCede({ estado, resultado, indicePorId, acoes }) {
   const moradores = estado.moradores ?? [];
   if (moradores.length === 0) return null;
 
   const residuo = resultado.residuoDeCentavos;
-  const escolhido = estado.quemCede ?? null;
   const redondo = fechouRedondo(resultado);
+  const escolhido = !redondo && moradores.some((m) => m.id === estado.quemCede) ? estado.quemCede : null;
 
-  /** As caixas de cada pessoa. Clicáveis só quando há moeda para assumir. */
-  const caixas = (
-    <div className="cedentes" role="group" aria-label={rotuloDaFileira(moradores, escolhido, redondo, indicePorId)}>
-      {moradores.map((m, i) => {
-        const indice = indicePorId[m.id] ?? i;
-        const cede = !redondo && escolhido === m.id;
-        const nome = nomeOu(m.nome, indice);
-        return (
-          <button
-            type="button"
-            key={m.id}
-            className={`cedente ${cede ? "cedente--escolhido" : ""}`}
-            aria-pressed={cede}
-            disabled={redondo}
-            style={{ "--cor-da-pessoa": corDe(indice) }}
-            onClick={() => acoes.definirQuemCede(cede ? null : m.id)}
-          >
-            <MarcaR tamanho={34} simples={!cede} comPonto={cede} titulo={cede ? `${nome} cede` : nome} className="cedente__marca" />
-            <span className="cedente__nome">{nome}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-
-  // O sistema monetário cedeu: a divisão fechou redonda e não há moeda
-  // sobrando para ninguém assumir.
   if (redondo) {
     return (
-      <Ficha>
-        <Titulo>Quem cede</Titulo>
+      <section className="quem-cede" aria-label="Quem cede">
+        <h2 className="titulo-tela titulo-tela--secao">Quem cede</h2>
         <p className="cessao-vitoria">Fizemos o sistema ceder ;)</p>
-        <p className="dica">
-          Juntos dividimos justo.
-        </p>
-        {caixas}
-      </Ficha>
+        <p className="texto-apoio texto-apoio--colado">A divisão fechou redonda: juntos dividimos justo, ninguém precisa ceder.</p>
+      </section>
     );
   }
 
   const quantos = Math.abs(residuo);
   const moeda = quantos === 1 ? "centavo" : "centavos";
   const falta = residuo > 0;
+  const indice = escolhido ? indicePorId[escolhido] ?? 0 : 0;
+  const nome = escolhido ? nomeOu(moradores.find((m) => m.id === escolhido)?.nome, indice) : null;
 
   return (
-    <Ficha>
-      <Titulo nota="">
-        Quem cede
-      </Titulo>
-    <p className="cessao-vitoria">Alguém vai ter que ceder :(</p>
-      {/* O recado do arredondamento, junto da decisão que ele pede. */}
-      <p className="dica">
-       
+    <section className="quem-cede" aria-label="Quem cede">
+      <h2 className="titulo-tela titulo-tela--secao">Quem cede</h2>
+      <p className="cessao-vitoria">Alguém vai ter que ceder :(</p>
+      <p className="texto-apoio texto-apoio--colado">
+        Arredondando, a divisão {falta ? "fica" : "passa"} {quantos} {moeda} {falta ? "abaixo" : "acima"} do total. Não há escolha automática: ela é de vocês.
       </p>
 
-      {/* As caixas vêm logo depois do recado: é onde a decisão acontece. */}
-      {caixas}
+      <div className="grupo">
+        <Rotulo>Quem cede</Rotulo>
+        <ListaDePessoas
+          uma
+          rotulo="Quem cede"
+          pessoas={moradores}
+          indicePorId={indicePorId}
+          selecionados={escolhido ? [escolhido] : []}
+          aoMudar={(ids) => acoes.definirQuemCede(ids[0] ?? null)}
+        />
+      </div>
 
+      {/* Embaixo da escolha, o R centralizado; escolhida a pessoa, ele vira o R. (com a moeda). */}
+      <div className={`cessao-r ${escolhido ? "cessao-r--escolhido" : ""}`} key={escolhido ?? "ninguem"} aria-hidden="true">
+        {escolhido ? <MarcaR tamanho={56} comPonto className="cessao-r__marca" /> : <MarcaR tamanho={56} simples comPonto={false} className="cessao-r__marca" />}
+      </div>
       {escolhido ? (
-        <p className="dica">
-          {nomeOu(
-            moradores.find((m) => m.id === escolhido)?.nome,
-            indicePorId[escolhido] ?? 0,
-          )}{" "}
-          {falta ? "paga" : "deixa de pagar"} {quantos} {moeda} a{" "}
-          {falta ? "mais" : "menos"}.
+        <p className="cessao-escolhida__texto" role="status">
+          <strong>{nome}</strong> cede: {falta ? "paga" : "deixa de pagar"} {quantos} {moeda} a {falta ? "mais" : "menos"}.
         </p>
       ) : (
-        <p className="dica dica--alerta">
-           Arredondando, a soma dá {simboloDe()} {reais(resultado.somaCobradaArredondada)} contra os
-        {simboloDe()} {reais(resultado.somaDevida)} devidos: {quantos} {moeda} de{" "}
-        {falta ? "menos" : "sobra"}. Fiz meu melhor, mas esse sistema monetário não
-        cedeu para mim. Passo a moeda para vocês...Enquanto ninguém assumir a moeda, a conta não ajusta. Não há escolha automática, ela deve ser humana.
-        </p>
+        <p className="dica dica--alerta">Enquanto ninguém assumir a moeda, a conta não ajusta e as transferências ficam travadas.</p>
       )}
-    </Ficha>
+    </section>
   );
-}
-
-/** O que a fileira de R está dizendo, para quem não vê a tela. */
-function rotuloDaFileira(moradores, escolhido, redondo, indicePorId) {
-  if (redondo) return "A divisão fechou redonda: nenhuma moeda em jogo.";
-  if (!escolhido) return "Nenhuma moeda assumida ainda.";
-
-  const i = moradores.findIndex((m) => m.id === escolhido);
-  return `A moeda está com ${nomeOu(moradores[i]?.nome, indicePorId[escolhido] ?? i)}.`;
 }

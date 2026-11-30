@@ -43,7 +43,7 @@ const precoDoUso = (item) =>
 
 const VOCABULARIO = {
   ausencia: {
-    rotulo: "Dias fora",
+    rotulo: "Faltas",
     pergunta: (dias) => `quantos dias cada um ficou fora da casa (o ciclo tem ${dias})`,
     pessoal: (nomes, dias) =>
       `${listar(nomes)}: ${nomes.length > 1 ? "quantos dias ficaram" : "quantos dias ficou"} fora (o ciclo tem ${dias})`,

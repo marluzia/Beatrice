@@ -8,6 +8,8 @@ import { quemSouEu, resumoDoConjunto } from "./nucleo/resumo.js";
 import Inicio from "./telas/Inicio.jsx";
 import ListaDeConjuntos from "./telas/ListaDeConjuntos.jsx";
 import FolhaDeCriar from "./telas/FolhaDeCriar.jsx";
+import FolhaDeLancamento from "./componentes/FolhaDeLancamento.jsx";
+import ConteudoDaFolha, { TITULO_DA_FOLHA } from "./telas/FolhasDeLancar.jsx";
 import NovoConjunto from "./telas/NovoConjunto.jsx";
 import Hub from "./telas/Hub.jsx";
 import Despesas from "./telas/Despesas.jsx";
@@ -36,6 +38,7 @@ import Atividade from "./telas/Atividade.jsx";
 import Perfil from "./telas/Perfil.jsx";
 import Configurar from "./telas/Configurar.jsx";
 import { TelaDoPeriodo } from "./telas/Periodo.jsx";
+import Ver, { SIMBOLO_DA_TELA } from "./telas/Ver.jsx";
 
 function aoTopo() {
   try {
@@ -73,17 +76,20 @@ const TELAS_DO_CONJUNTO = {
   configurar: Configurar,
   notificacoes: Notificacoes,
   periodo: TelaDoPeriodo,
+  ver: Ver,
 };
 
 /**
  * Dentro de um conjunto, a barra de baixo é a principal do app (Início,
  * Conjuntos, +, Atividade, Perfil) e só aparece no painel e nas seções do
- * menu de cima (Agenda, Análise, Pessoas). Toda outra tela   lançar, ver,
+ * menu de cima (Agenda, Financeiro, Pessoas). Toda outra tela   lançar, ver,
  * Fechar contas, Configurar   esconde a barra, para a pessoa ficar só no
  * que veio fazer.
  */
 const SECOES_DO_CONJUNTO = ["agenda", "analise", "pessoas"];
 const COM_BARRA_DO_CONJUNTO = new Set(["hub", ...SECOES_DO_CONJUNTO]);
+/** A ordem do menu de cima: chegar numa seção à direita arrasta da direita, e vice-versa. */
+const ORDEM_DO_MENU = ["hub", "analise", "agenda", "pessoas"];
 
 /**
  * Lembretes, Registros e Período eram abas do painel; o painel agora lança e
@@ -91,7 +97,14 @@ const COM_BARRA_DO_CONJUNTO = new Set(["hub", ...SECOES_DO_CONJUNTO]);
  * registros e na tela do Período.
  */
 const PARA_ONDE_FOI = { lembretes: "verLembretes", registros: "verRegistros" };
-const naAba = (destino) => (destino && PARA_ONDE_FOI[destino.tela] ? { ...destino, tela: PARA_ONDE_FOI[destino.tela] } : destino);
+/** Ver despesas, lembretes, registros e o Histórico viraram uma tela só: Ver, no símbolo de cada um. */
+const VIROU_VER = new Set(["verDespesas", "verLembretes", "verRegistros", "historico"]);
+const naAba = (destino) => {
+  if (!destino) return destino;
+  const tela = PARA_ONDE_FOI[destino.tela] ?? destino.tela;
+  if (VIROU_VER.has(tela)) return { ...destino, tela: "ver", simbolo: destino.simbolo ?? SIMBOLO_DA_TELA[tela] };
+  return tela === destino.tela ? destino : { ...destino, tela };
+};
 
 export default function App() {
   const cdr = useCDR();
@@ -104,8 +117,15 @@ export default function App() {
   // Telas que não são de conjunto nenhum: criar, notificações.
   const [fora, setFora] = useState(null);
   const [folha, setFolha] = useState(false);
+  // O modal de um lançamento aberto por cima do conjunto: { oque: "despesa" | "lembrete" | "item" | "registro", ...params }.
+  const [lancando, setLancando] = useState(null);
+  const fecharLancamento = useCallback(() => setLancando(null), []);
   // Uma tela pode tirar a barra de baixo por um tempo (a agenda, com um dia escolhido).
   const [barraOculta, setBarraOculta] = useState(false);
+  // A última tela de conjunto mostrada, para o arrasto de lado ao chegar numa seção.
+  const telaAnterior = useRef(null);
+  const secaoAnterior = useRef("hub");
+  const chegada = useRef({ chave: null, lado: null });
   const esconderBarra = useCallback((sim) => setBarraOculta(Boolean(sim)), []);
 
   const ir = useCallback((tela, params = {}) => {
@@ -114,9 +134,10 @@ export default function App() {
   }, []);
 
   /** Uma das seções da barra do conjunto: fica logo acima do painel. */
-  const irParaSecao = useCallback((tela) => {
-    setPilha([{ tela: "hub" }, { tela }]);
+  const irParaSecao = useCallback((tela, params = {}) => {
+    setPilha([{ tela: "hub" }, { tela, ...params }]);
     setFolha(false);
+    setLancando(null);
     aoTopo();
   }, []);
 
@@ -124,6 +145,7 @@ export default function App() {
   const irAoPainel = useCallback(() => {
     setPilha([{ tela: "hub" }]);
     setFolha(false);
+    setLancando(null);
     aoTopo();
   }, []);
 
@@ -134,6 +156,7 @@ export default function App() {
   }, []);
 
   const sairDoConjunto = useCallback(() => {
+    setLancando(null);
     acoes.fecharConjunto();
     setPilha([{ tela: "hub" }]);
     aoTopo();
@@ -169,8 +192,11 @@ export default function App() {
         if (estado) acoes.fecharConjunto();
         if (!acoes.abrirConjunto(id)) return;
       }
-      const alvo = naAba(destino);
+      // `lancar` abre o painel com o modal daquele lançamento por cima.
+      const { lancar = null, ...resto } = destino ?? {};
+      const alvo = naAba(destino && !lancar ? resto : null);
       setPilha(!alvo ? [{ tela: "hub" }] : alvo.tela === "hub" ? [alvo] : [{ tela: "hub" }, alvo]);
+      setLancando(lancar ? { oque: lancar } : null);
       setFora(null);
       setFolha(false);
       aoTopo();
@@ -184,6 +210,7 @@ export default function App() {
       setPilha([{ tela: "hub" }]);
       setFora(null);
       setFolha(false);
+      setLancando(null);
       setAba(chave);
       aoTopo();
     },
@@ -256,6 +283,11 @@ export default function App() {
     esconderBarra,
     irParaSecao,
     irAoPainel,
+    /** Abre o modal de um lançamento (despesa, lembrete, item, registro) por cima da tela. */
+    lancarNaFolha: (oque, params = {}) => {
+      setFolha(false);
+      setLancando({ oque, ...params });
+    },
     abrirBusca: ({ aba: abaDaBusca = "conjuntos", animar = false } = {}) => {
       setFora({ tela: "busca", aba: abaDaBusca, animar });
       aoTopo();
@@ -268,6 +300,7 @@ export default function App() {
   };
 
   let corpo;
+  let marcarTela = null;
   let comBarra = true;
   let abaAtiva = aba;
 
@@ -297,7 +330,26 @@ export default function App() {
     const Tela = TELAS_DO_CONJUNTO[rota.tela] ?? Hub;
     comBarra = COM_BARRA_DO_CONJUNTO.has(rota.tela);
     abaAtiva = "conjuntos";
-    corpo = <Tela key={`${idDoConjunto}-${pilha.length}-${rota.tela}-${rota.vez ?? ""}`} app={app} rota={rota} />;
+    const chave = `${idDoConjunto}-${pilha.length}-${rota.tela}-${rota.vez ?? ""}`;
+    corpo = <Tela key={chave} app={app} rota={rota} />;
+    // Chegar numa seção do menu de cima (Painel, Financeiro, Agenda, Pessoas)
+    // vindo de outra tela: a seção entra arrastada de lado.
+    const naSecao = ORDEM_DO_MENU.indexOf(rota.tela);
+    if (naSecao >= 0) {
+      // O lado é decidido uma vez, quando a tela chega, e fica com ela.
+      if (chegada.current.chave !== chave) {
+        const veioDeOutra = telaAnterior.current && telaAnterior.current !== chave;
+        const antes = ORDEM_DO_MENU.indexOf(secaoAnterior.current);
+        chegada.current = { chave, lado: veioDeOutra ? (naSecao >= antes ? "da-direita" : "da-esquerda") : null };
+      }
+      const { lado } = chegada.current;
+      corpo = (
+        <div key={chave} className={`arrasto ${lado ? `arrasto--${lado}` : ""}`}>
+          {corpo}
+        </div>
+      );
+    }
+    marcarTela = { chave, secao: naSecao >= 0 ? rota.tela : null };
   } else if (aba === "conjuntos") {
     corpo = <ListaDeConjuntos app={app} />;
   } else if (aba === "atividade") {
@@ -308,7 +360,15 @@ export default function App() {
     corpo = <Inicio app={app} />;
   }
 
+  // Depois de mostrar, guarda onde se estava (para o próximo arrasto).
+  if (marcarTela) {
+    telaAnterior.current = marcarTela.chave;
+    if (marcarTela.secao) secaoAnterior.current = marcarTela.secao;
+  }
+
   if (barraOculta) comBarra = false;
+  // Com o modal de um lançamento aberto, a barra de baixo sai (o botão de lançar fica no fim do modal).
+  if (estado && lancando) comBarra = false;
 
   const sino = { abrir: app.abrirNotificacoes, pendente: panorama.some((p) => p.resumo?.aPagar > 0) };
 
@@ -318,6 +378,28 @@ export default function App() {
       <main className="app__corpo">{corpo}</main>
 
       {folha && <FolhaDeCriar app={app} aoFechar={() => setFolha(false)} />}
+
+      {estado && lancando && (
+        <FolhaDeLancamento key={lancando.oque} titulo={TITULO_DA_FOLHA[lancando.oque]} aoFechar={fecharLancamento}>
+          <ConteudoDaFolha
+            app={{
+              ...app,
+              // Dentro do modal, voltar fecha o modal; ir a outra tela fecha e vai.
+              voltar: fecharLancamento,
+              ir: (tela, params) => {
+                fecharLancamento();
+                ir(tela, params);
+              },
+              trocar: (tela, params) => {
+                fecharLancamento();
+                ir(tela, params);
+              },
+            }}
+            oque={lancando.oque}
+            params={(({ oque: _o, ...p }) => p)(lancando)}
+          />
+        </FolhaDeLancamento>
+      )}
 
       {/* Dentro de um conjunto também vale a barra principal: tocar nela sai do conjunto. */}
       {comBarra && (

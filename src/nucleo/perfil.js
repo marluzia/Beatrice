@@ -5,7 +5,7 @@ const CHAVE = "ceder:perfil";
 
 export const AVISOS = [
   { chave: "vencimento", texto: "Faltarem 3 dias para um vencimento" },
-  { chave: "ciclo", texto: "Um ciclo fechar, para marcar os dias fora" },
+  { chave: "ciclo", texto: "Um ciclo fechar, para marcar as faltas" },
   { chave: "lembrete", texto: "Um lembrete estiver marcado para o dia" },
   { chave: "pagamento", texto: "Alguém ainda não tiver pago no fechamento" },
 ];

@@ -43,6 +43,82 @@ export const dataDeLancamento = (l) => diaLocal(l?.lancadoEm ?? l?.criadoEm);
 /** Quem o lembrete marcou (ids). */
 export const pessoasDoLembrete = (l) => (Array.isArray(l?.pessoas) ? l.pessoas : []);
 
+/** Os lembretes fixados no quadro do painel, o mais novo primeiro. */
+export const fixadosDe = (estado) =>
+  (estado?.lembretes ?? [])
+    .filter((l) => l?.fixado === true)
+    .sort((a, b) => String(b.lancadoEm ?? b.criadoEm ?? "").localeCompare(String(a.lancadoEm ?? a.criadoEm ?? "")));
+
+/**
+ * O que está pregado no quadro do painel, o mais novo primeiro: os lembretes
+ * fixados (post-it amarelo: o título) e os registros de uso fixados (nota azul:
+ * a data, o nome do item). Cada um com quem lançou (`por`).
+ */
+export function noQuadro(estado) {
+  const quando = (x) => String(x?.lancadoEm ?? x?.criadoEm ?? "");
+  const lembretes = fixadosDe(estado).map((l) => ({
+    chave: `l-${l.id}`,
+    cor: "amarelo",
+    titulo: tituloDoLembrete(l),
+    detalhe: null,
+    por: l.lancadoPor ?? l.autor ?? null,
+    quando: quando(l),
+    ref: { tipo: "lembrete", id: l.id },
+  }));
+  const registros = (estado?.itens ?? []).flatMap((i) =>
+    (i.registrosDeUso ?? [])
+      .filter((r) => r?.fixado === true)
+      .map((r) => ({
+        chave: `r-${i.id}-${r.id}`,
+        cor: "azul",
+        titulo: i.nome?.trim() || "Item",
+        detalhe: r.data ? `${r.data.slice(8, 10)}/${r.data.slice(5, 7)}` : null,
+        por: r.lancadoPor ?? null,
+        quando: quando(r),
+        ref: { tipo: "registro", item: i.id, id: r.id },
+      })),
+  );
+  return [...lembretes, ...registros].sort((a, b) => b.quando.localeCompare(a.quando));
+}
+
+/**
+ * Quanto um bilhete do quadro ocupa, em linhas: o título quebra a cada ~16
+ * letras (até 50: 4 linhas), mais a data (na nota azul), o nome e o respiro.
+ */
+const LETRAS_POR_LINHA = 16;
+export const alturaDoBilhete = (b) => Math.min(4, Math.max(1, Math.ceil(String(b.titulo ?? "").length / LETRAS_POR_LINHA))) + (b.detalhe ? 1 : 0) + 2;
+/** O bilhete mais alto: 50 letras (4 linhas), a data, o nome e o respiro. */
+export const ALTURA_MAXIMA_DO_BILHETE = 4 + 1 + 2;
+/** No quadro fechado ficam no máximo oito bilhetes fixados. */
+export const MAXIMO_NO_QUADRO = 8;
+/** E ele cabe até oito bilhetes do tamanho máximo, em duas colunas (quatro em cada). */
+export const ALTURA_DO_QUADRO = 4 * ALTURA_MAXIMA_DO_BILHETE;
+
+/**
+ * Os bilhetes nas duas colunas do quadro (cada um vai para a coluna mais
+ * baixa). Fechado, cada coluna para antes de passar da altura do quadro, e o
+ * resto fica escondido (o "…" abre).
+ */
+export function colunasDoQuadro(bilhetes, aberto = false) {
+  const colunas = [
+    { itens: [], altura: 0 },
+    { itens: [], altura: 0 },
+  ];
+  let escondidos = 0;
+  for (const b of bilhetes) {
+    const h = alturaDoBilhete(b);
+    const c = colunas[0].altura <= colunas[1].altura ? colunas[0] : colunas[1];
+    const mostrados = colunas[0].itens.length + colunas[1].itens.length;
+    if (!aberto && (mostrados >= MAXIMO_NO_QUADRO || c.altura + h > ALTURA_DO_QUADRO)) {
+      escondidos += 1;
+      continue;
+    }
+    c.itens.push(b);
+    c.altura += h;
+  }
+  return { colunas: colunas.map((c) => c.itens), escondidos };
+}
+
 /** O lembrete é para esta pessoa: ela foi marcada, ou ninguém foi. Sem saber quem é você, é para você. */
 export function lembreteParaMim(l, eu) {
   const marcadas = pessoasDoLembrete(l);

@@ -10,6 +10,7 @@ import { num, reais } from "../nucleo/formato.js";
 import { simboloDe } from "../nucleo/moedas.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "../nucleo/precos.js";
 import { curta, diasAte, hojeISO, listaEmFrase, medeHoras, nomeDe } from "../nucleo/resumo.js";
+import { naJanela } from "../nucleo/meses.js";
 
 const UNIDADE_NA_TELA = { kWh: "kWh", "m³": "m³", kwh: "kWh", m3: "m³" };
 
@@ -118,9 +119,10 @@ function LinhaDeRegistro({ app, item, r, mostrarDia }) {
  * Ver registros: os usos lançados, com busca e a pasta Todos | um item por
  * aba, agrupados por quando (hoje, marcados para depois, esta semana, antes).
  */
-export default function VerRegistros({ app }) {
+export default function VerRegistros({ app, embutida = null }) {
   const { estado, resultado, ir, voltar } = app;
-  const [busca, setBusca] = useState("");
+  const [buscaPropria, setBusca] = useState("");
+  const busca = embutida ? embutida.busca : buscaPropria;
   const [filtro, setFiltro] = useState("todos");
   const [tudoDeAntes, setTudoDeAntes] = useState(false);
   const hoje = hojeISO();
@@ -131,7 +133,7 @@ export default function VerRegistros({ app }) {
   const filtroValido = filtros.some((f) => f.valor === filtro) ? filtro : "todos";
 
   const termo = normal(busca.trim());
-  const todos = todosOsRegistros(estado);
+  const todos = todosOsRegistros(estado).filter(({ r }) => naJanela(r.data, embutida?.janela));
   const lista = todos.filter(
     ({ item, r }) =>
       (filtroValido === "todos" || item.id === filtroValido) &&
@@ -148,25 +150,11 @@ export default function VerRegistros({ app }) {
     { chave: "antes", titulo: "Antes", lista: lista.filter(({ r }) => diasAte(r.data, hoje) > 7) },
   ].filter((g) => g.lista.length > 0);
 
-  return (
-    <div className="tela tela--com-rodape">
-      <CabecalhoDaSecao app={app} secao="Ver registros" subsecao={rotuloDaAba(filtros, filtroValido)} />
-
-      <label className="busca">
-        <Icone nome="busca" tamanho={22} />
-        <input
-          type="search"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar registro"
-          aria-label="Buscar registro"
-        />
-      </label>
-
+  const pasta = (
       <AbasDePasta opcoes={filtros} valor={filtroValido} aoMudar={setFiltro} rotulo="Item do registro">
         {grupos.length === 0 ? (
           <p className="vazio-suave vazio-suave--na-pasta">
-            {todos.length === 0 ? "Nenhum uso registrado ainda." : "Nenhum registro com essa busca."}
+            {todos.length === 0 ? (embutida ? "Nenhum uso registrado neste mês." : "Nenhum uso registrado ainda.") : "Nenhum registro com essa busca."}
           </p>
         ) : (
           grupos.map((g) => (
@@ -187,6 +175,25 @@ export default function VerRegistros({ app }) {
           ))
         )}
       </AbasDePasta>
+  );
+  if (embutida) return pasta;
+
+  return (
+    <div className="tela tela--com-rodape">
+      <CabecalhoDaSecao app={app} secao="Ver registros" subsecao={rotuloDaAba(filtros, filtroValido)} />
+
+      <label className="busca">
+        <Icone nome="busca" tamanho={22} />
+        <input
+          type="search"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar registro"
+          aria-label="Buscar registro"
+        />
+      </label>
+
+      {pasta}
 
       {comUso.length > 0 && (
         <section className="cartao-areia">

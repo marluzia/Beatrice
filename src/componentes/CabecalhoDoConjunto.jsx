@@ -1,11 +1,36 @@
+import { createContext, useContext } from "react";
 import Icone from "./Icone.jsx";
 import { BotaoSino, NomeComItalico } from "./Interface.jsx";
+import { MESES } from "../nucleo/formato.js";
+
+/** "Novembro/2026": o mês e o ano do período vigente. */
+export const mesEAno = (periodo) => {
+  if (!periodo?.mes) return "";
+  const mes = MESES[periodo.mes - 1];
+  return `${mes.charAt(0).toUpperCase()}${mes.slice(1)}${periodo.ano ? `/${periodo.ano}` : ""}`;
+};
+
+/**
+ * O título do período, logo abaixo do menu de cima (no painel e no
+ * Financeiro): a engrenagem à esquerda e, ao lado, o mês e o ano. A
+ * engrenagem faz o que a tela pedir (Configurar conjunto, Configurar período).
+ */
+export function TituloDoPeriodo({ periodo, aoConfigurar, rotuloDoBotao }) {
+  return (
+    <div className="titulo-do-periodo">
+      <button type="button" className="icone-botao titulo-do-periodo__engrenagem" onClick={aoConfigurar} aria-label={rotuloDoBotao}>
+        <Icone nome="engrenagem" tamanho={22} />
+      </button>
+      <h2 className="titulo-do-periodo__texto">{mesEAno(periodo)}</h2>
+    </div>
+  );
+}
 
 /**
  * O cabeçalho de dentro de um conjunto, como o de um grupo de conversa: numa
  * caixa creme de ponta a ponta, a seta de voltar e o nome do conjunto.
  *
- * No painel e nas seções do menu de cima (Agenda, Análise, Pessoas), só o
+ * No painel e nas seções do menu de cima (Agenda, Financeiro, Pessoas), só o
  * nome, no meio da altura do cabeçalho, e à direita os três pontos ou as
  * ações da tela. Com `aoAbrir`, tocar no nome abre Configurar conjunto.
  *
@@ -94,11 +119,16 @@ export function rotuloDaAba(opcoes, valor) {
   return typeof o.rotulo === "string" ? o.rotulo : o.texto ?? null;
 }
 
+/** Dentro do modal de um lançamento ({ aoFechar }): lá o título é o da folha, e o cabeçalho do conjunto não aparece. */
+export const NaFolha = createContext(null);
+
 /**
  * O cabeçalho de toda tela de dentro de um conjunto: o nome do conjunto e,
  * embaixo, a seção e a subseção ("Lançar despesas › Cíclica").
  */
 export function CabecalhoDaSecao({ app, secao, subsecao = null, acoes = [], aoVoltar }) {
+  const naFolha = useContext(NaFolha);
+  if (naFolha) return null;
   return (
     <CabecalhoDoConjunto
       estado={app.estado}
@@ -113,12 +143,12 @@ export function CabecalhoDaSecao({ app, secao, subsecao = null, acoes = [], aoVo
 /** As seções do menu de cima de um conjunto, sem ícones. */
 const SECOES = [
   { chave: "hub", nome: "Painel" },
+  { chave: "analise", nome: "Financeiro" },
   { chave: "agenda", nome: "Agenda" },
-  { chave: "analise", nome: "Análise" },
   { chave: "pessoas", nome: "Pessoas" },
 ];
 
-/** O menu de cima de um conjunto, logo abaixo do cabeçalho: Painel, Agenda, Análise e Pessoas. */
+/** O menu de cima de um conjunto, logo abaixo do cabeçalho: Painel, Financeiro, Agenda e Pessoas. */
 export function MenuDoConjunto({ app, atual }) {
   return (
     <nav className="menu-do-conjunto" aria-label="Seções do conjunto">

@@ -14,12 +14,13 @@ import {
 } from "../componentes/Interface.jsx";
 import { LISTA_DE_MOEDAS, MOEDA_PADRAO, MOEDAS, moedaValida } from "../nucleo/moedas.js";
 import { diaCurtoPorExtenso, hojeISO } from "../nucleo/resumo.js";
+import AcertoRapido from "./AcertoRapido.jsx";
 import { detalheDoEvento, destinoDoEvento, EH_DESPESA_DE_HOJE, hojeEmTudo } from "./comum.js";
 
 const FILTROS = [
   { valor: "tudo", rotulo: "Tudo" },
   { valor: "despesa", rotulo: "Despesas" },
-  { valor: "vencimento", rotulo: "Vencimentos" },
+  { valor: "registro", rotulo: "Registros" },
   { valor: "lembrete", rotulo: "Lembretes" },
 ];
 
@@ -33,8 +34,9 @@ const passaNoFiltro = (filtro, ev) =>
 const ICONE_DO_EVENTO = {
   atraso: { icone: "relogio", classe: "evento-icone--atraso" },
   vencimento: { icone: "raio", classe: "evento-icone--ouro" },
-  despesa: { icone: "sacola", classe: "evento-icone--vermelho" },
+  despesa: { icone: "despesa", classe: "evento-icone--vermelho" },
   transferencia: { icone: "trocar", classe: "evento-icone--vermelho" },
+  receber: { icone: "trocar", classe: "evento-icone--verde" },
   lembrete: { icone: "sino", classe: "evento-icone--azul" },
   registro: { icone: "registro", classe: "evento-icone--cinza" },
 };
@@ -73,6 +75,7 @@ export default function Inicio({ app }) {
   const primeiroNome = (perfil?.nome ?? "").trim().split(/\s+/)[0];
   const [filtro, setFiltro] = useState("tudo");
   const [tudoDeHoje, setTudoDeHoje] = useState(false);
+  const [acertando, setAcertando] = useState(false);
   const hoje = hojeISO();
 
   // O saldo é a soma do que você paga e recebe em cada conjunto, mas só se
@@ -177,9 +180,9 @@ export default function Inicio({ app }) {
 
       <p className="rotulo-secao">Ação rápida</p>
       <div className="acoes-rapidas">
-        <button type="button" className="acao-rapida" onClick={() => emBreve("Cobrar")}>
-          <Icone nome="receber" tamanho={28} />
-          <strong>Cobrar</strong>
+        <button type="button" className="acao-rapida" onClick={() => setAcertando(true)} aria-haspopup="dialog">
+          <Icone nome="acertar" tamanho={30} />
+          <strong>Acertar</strong>
         </button>
         <button type="button" className="acao-rapida" onClick={() => emBreve("Entrar em conjunto")}>
           <Icone nome="qr" tamanho={28} />
@@ -209,7 +212,7 @@ export default function Inicio({ app }) {
       ) : (
         <div className="pilha">
           {visiveis.map((ev) => {
-            const visual = ICONE_DO_EVENTO[ev.tipo] ?? ICONE_DO_EVENTO.despesa;
+            const visual = ev.tipo === "transferencia" && ev.recebe ? ICONE_DO_EVENTO.receber : ICONE_DO_EVENTO[ev.tipo] ?? ICONE_DO_EVENTO.despesa;
             return (
               <button
                 key={`${ev.conjunto}-${ev.id}`}
@@ -249,6 +252,8 @@ export default function Inicio({ app }) {
         ))}
       </AbasDePasta>
       </div>
+
+      {acertando && <AcertoRapido app={app} aoFechar={() => setAcertando(false)} />}
 
       {panorama.length === 0 && (
         <div className="cartao-vazio">

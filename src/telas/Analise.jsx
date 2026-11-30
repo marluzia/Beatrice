@@ -1,66 +1,161 @@
-import { dinheiro, TituloDeSecao } from "../componentes/Interface.jsx";
-import { TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
-import { balancoDasDespesas, despesasAvulsas, historicoDosCiclos, hojeISO, nomeDe } from "../nucleo/resumo.js";
-import { CORES_DO_CICLO, GraficoDosCiclos, ParaOndeFoi } from "./graficos.jsx";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AbasDePasta, centavosEmDinheiro, dinheiro, TituloDeSecao } from "../componentes/Interface.jsx";
+import { mesEAno, TituloDoPeriodo, TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
+import SecaoAcertar from "./AcertarNoFinanceiro.jsx";
+import { ModalDoPeriodo, temPeriodo } from "./Periodo.jsx";
+import { balancoDasDespesas, curta, historicoDosCiclos, hojeISO } from "../nucleo/resumo.js";
+import { CORES_DO_CICLO, GraficoDosCiclos } from "./graficos.jsx";
+import { periodoAberto, periodosFechados } from "../nucleo/periodos.js";
+import { somarDias } from "../nucleo/calendario.js";
 
-/** Uma barra horizontal com o nome, a fatia e o valor. */
-function LinhaDeBarra({ nome, valor, maximo, cor }) {
-  const largura = maximo > 0 ? Math.max(2, (valor / maximo) * 100) : 0;
+/** Uma linha da seção Saldos: o título e o valor em cima, e a barrinha (em relação ao total) embaixo. */
+function LinhaDoSaldo({ titulo, valor, total, cor, texto }) {
+  const largura = total > 0 ? Math.max(valor > 0 ? 2 : 0, Math.min(100, (valor / total) * 100)) : 0;
   return (
-    <div className="linha-barra">
-      <span className="linha-barra__nome">{nome}</span>
-      <span className="linha-barra__trilho" aria-hidden="true">
+    <div className="linha-do-saldo">
+      <span className="linha-do-saldo__topo">
+        <span>{titulo}</span>
+        <strong>{texto ?? dinheiro(valor)}</strong>
+      </span>
+      <span className="linha-do-saldo__trilho" aria-hidden="true">
         <span style={{ width: `${largura}%`, background: cor }} />
       </span>
-      <strong className="linha-barra__valor">{dinheiro(valor, { simbolo: false })}</strong>
     </div>
   );
 }
 
 /**
- * Análise: o que o conjunto gastou, olhado de três jeitos   em aberto e
- * pago, a parte de cada pessoa, e para onde foi (por conta e por despesa).
+ * Saldos: a pasta Eu | Conjunto (abre no Eu). O total e, embaixo, cada parte com o
+ * valor em cima da barrinha, que mostra quanto ela é do total.
  */
-export default function Analise({ app }) {
-  const { estado, resultado, modo, voltar } = app;
-  const semFaturas = modo.faturas === false;
+function Saldos({ app, rolar }) {
+  const { estado, resultado, resumo, eu } = app;
+  const [lado, setLado] = useState("eu");
+  const caixa = useRef(null);
+  useEffect(() => {
+    if (rolar) caixa.current?.scrollIntoView?.({ block: "start" });
+  }, [rolar]);
   const balanco = balancoDasDespesas(estado, resultado, hojeISO());
-  const partes = (resultado?.moradores ?? [])
-    .map((m) => ({ id: m.moradorId, nome: nomeDe(estado, m.moradorId), valor: m.total ?? 0 }))
-    .sort((a, b) => b.valor - a.valor);
-  const maiorParte = Math.max(0, ...partes.map((p) => p.valor));
-  const maiorBalanco = Math.max(balanco.aberto, balanco.pago);
-  const nada = balanco.aberto + balanco.pago <= 0;
+  const doConjunto = balanco.pago + balanco.aberto;
+  const aPagar = (resumo?.aPagar ?? 0) / 100;
+  const aReceber = (resumo?.aReceber ?? 0) / 100;
+
+  return (
+    <section className="saldos-do-financeiro" aria-label="Saldos" ref={caixa}>
+      <TituloDeSecao>Saldos</TituloDeSecao>
+      <AbasDePasta
+        opcoes={[
+          { valor: "eu", rotulo: "Eu" },
+          { valor: "conjunto", rotulo: "Conjunto" },
+        ]}
+        valor={lado}
+        aoMudar={setLado}
+        rotulo="Saldo meu ou do conjunto"
+      >
+      <div className="saldos-do-financeiro__cartao">
+        {lado === "conjunto" ? (
+          <>
+            <div className="saldos-do-financeiro__total">
+              <span>Total</span>
+              <strong>{dinheiro(doConjunto)}</strong>
+            </div>
+            <LinhaDoSaldo titulo="Pago" valor={balanco.pago} total={doConjunto} cor="var(--agua)" />
+            <LinhaDoSaldo titulo="Aberto" valor={balanco.aberto} total={doConjunto} cor="var(--ouro)" />
+          </>
+        ) : !eu ? (
+          <p className="vazio-suave">Para ver o seu saldo, diga quem é você: em Pessoas, “Sou eu”.</p>
+        ) : (
+          <>
+            <div className="saldos-do-financeiro__total">
+              <span>Total</span>
+              <strong>{centavosEmDinheiro(resumo?.aberto ?? 0, { sinal: true })}</strong>
+            </div>
+            <LinhaDoSaldo titulo="Pagar" valor={aPagar} total={aPagar + aReceber} cor="var(--vermelho)" />
+            <LinhaDoSaldo titulo="Receber" valor={aReceber} total={aPagar + aReceber} cor="var(--verde)" />
+          </>
+        )}
+      </div>
+      </AbasDePasta>
+    </section>
+  );
+}
+
+/**
+ * Períodos: cada um, do mais recente ao mais antigo, com o Mês/Ano, as datas e
+ * o status. Fechado: o admin acertou o conjunto, ou já passou da data final.
+ * Vigente: o período de agora.
+ */
+function Periodos({ estado }) {
+  const hoje = hojeISO();
+  const aberto = periodoAberto(estado);
+  const fechados = [...periodosFechados(estado)].reverse();
+  const linhas = [
+    {
+      chave: "aberto",
+      titulo: mesEAno(estado.periodo ?? {}) || "Período",
+      detalhe: `de ${curta(aberto.de)} a ${curta(aberto.ultimoDia)}`,
+      fechado: aberto.ultimoDia < hoje,
+    },
+    ...fechados.map((p) => ({
+      chave: p.id,
+      titulo: mesEAno(p) || "Período",
+      detalhe: `de ${curta(p.de)} a ${curta(somarDias(p.ate, -1))}`,
+      fechado: true,
+    })),
+  ];
+  return (
+    <section className="periodos-do-conjunto" aria-label="Períodos">
+      <TituloDeSecao>Períodos</TituloDeSecao>
+      <div className="cartao-lista">
+        {linhas.map((l) => (
+          <div key={l.chave} className="linha-despesa linha-despesa--estatica">
+            <span>
+              <strong>{l.titulo}</strong>
+              <span>{l.detalhe}</span>
+            </span>
+            <span className="linha-despesa__fim">
+              <span className={`status-despesa status-despesa--${l.fechado ? "agua" : "ouro"}`}>{l.fechado ? "fechado" : "vigente"}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Financeiro: o Mês/Ano (a engrenagem abre Configurar período), os Saldos
+ * (Conjunto | Eu), o Acertar e os Períodos.
+ */
+export default function Analise({ app, rota }) {
+  const { estado, modo } = app;
+  const semFaturas = modo.faturas === false;
+  // A engrenagem ao lado do mês abre Configurar período, num modal.
+  const [configurando, setConfigurando] = useState(false);
+  const fecharConfiguracao = useCallback(() => setConfigurando(false), []);
+  const { esconderBarra } = app;
+  useEffect(() => {
+    if (!configurando) return undefined;
+    esconderBarra?.(true);
+    return () => esconderBarra?.(false);
+  }, [configurando, esconderBarra]);
 
   return (
     <div className="tela">
       <TopoDoConjunto app={app} atual="analise" />
 
-      {nada ? (
-        <p className="vazio-suave">Quando houver despesas lançadas, aqui aparece o que está em aberto, a parte de cada um e para onde foi.</p>
-      ) : (
-        <>
-          <TituloDeSecao direita="das despesas na conta">
-            Em aberto e <em>pago</em>
-          </TituloDeSecao>
-          <section className="cartao cartao-analise">
-            <LinhaDeBarra nome="Pago" valor={balanco.pago} maximo={maiorBalanco} cor="var(--agua)" />
-            <LinhaDeBarra nome="Em aberto" valor={balanco.aberto} maximo={maiorBalanco} cor="var(--ouro)" />
-          </section>
-
-          <TituloDeSecao direita="no que foi lançado">
-            A parte de <em>cada um</em>
-          </TituloDeSecao>
-          <section className="cartao cartao-analise">
-            {partes.map((p) => (
-              <LinhaDeBarra key={p.id} nome={p.nome} valor={p.valor} maximo={maiorParte} cor="var(--tinta)" />
-            ))}
-          </section>
-        </>
+      {temPeriodo(modo) && (
+        <TituloDoPeriodo periodo={estado.periodo} aoConfigurar={() => setConfigurando(true)} rotuloDoBotao="Configurar período" />
       )}
+      {configurando && <ModalDoPeriodo app={app} aoFechar={fecharConfiguracao} />}
+
+      <Saldos app={app} rolar={Boolean(rota?.saldos)} />
+
+      <SecaoAcertar key={String(rota?.acertar ?? "")} app={app} rota={rota} />
+
+      {temPeriodo(modo) && <Periodos estado={estado} />}
 
       {!semFaturas && <GraficoDosCiclos estado={estado} historico={historicoDosCiclos(estado)} cores={CORES_DO_CICLO} />}
-      <ParaOndeFoi estado={estado} despesas={despesasAvulsas(estado, resultado)} />
     </div>
   );
 }

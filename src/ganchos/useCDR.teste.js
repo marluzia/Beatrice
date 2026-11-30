@@ -383,13 +383,17 @@ describe("pessoas pelo nome, lembretes e acerto", () => {
       }),
     );
     expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -5), ate: somarDias(hoje, 5) });
+    // O período tem no máximo 40 dias: o fim vem para 40 dias depois do início.
     act(() => result.current.acoes.definirPeriodoDaTemporada(somarDias(hoje, -10), somarDias(hoje, 80)));
-    expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -10), ate: somarDias(hoje, 81) });
+    expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -10), ate: somarDias(hoje, 30) });
     expect(result.current.estado.itens).toHaveLength(0);
 
-    // Início no máximo 40 dias antes de hoje; fim no máximo 2 anos depois.
+    // Início no máximo 40 dias antes de hoje; e o período, no máximo 40 dias.
     act(() => result.current.acoes.definirPeriodoDaTemporada(somarDias(hoje, -100), somarDias(hoje, 3000)));
-    expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -40), ate: somarDias(somarAnos(hoje, 2), 1) });
+    expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -40), ate: hoje });
+    // E no mínimo 25: um fim cedo demais vai para 25 dias depois do início.
+    act(() => result.current.acoes.definirPeriodoDaTemporada(somarDias(hoje, -40), somarDias(hoje, -35)));
+    expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -40), ate: somarDias(hoje, -15) });
   });
 
   it("uma despesa de antes do período pode ficar fora da conta", () => {

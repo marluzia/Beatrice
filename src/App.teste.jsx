@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App.jsx";
 import { criarItem, modeloPorChave } from "./nucleo/catalogo.js";
@@ -14,27 +14,68 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-/** A calculadora do painel: a tecla da operação (Lançar, Ver, Acertar, Exportar) e a opção no visor. */
+/**
+ * A calculadora do painel. Lançar e Exportar abrem um modal com as opções;
+ * Ver vai à tela Ver (a opção é o símbolo dela); Acertar vai à seção Acertar
+ * do Financeiro (Período/Conjunto ali fecha as contas; "Período" sozinho é a
+ * engrenagem de Configurar período).
+ */
 const operar = (tecla, opcao) => {
   const calculadora = document.querySelector(".calculadora-do-conjunto");
-  const botao = within(calculadora).getByRole("button", { name: tecla });
-  if (botao.getAttribute("aria-pressed") !== "true") fireEvent.click(botao);
-  fireEvent.click(within(calculadora.querySelector(".calculadora-do-conjunto__visor")).getByRole("button", { name: opcao }));
+  fireEvent.click(within(calculadora).getByRole("button", { name: tecla }));
+  if (tecla === "Ver") {
+    return fireEvent.click(within(screen.getByRole("group", { name: "O que ver" })).getByRole("button", { name: opcao }));
+  }
+  if (tecla === "Acertar") {
+    if (opcao === "Período") return fireEvent.click(screen.getByRole("button", { name: "Configurar período" }));
+    if (opcao === "Conjunto") {
+      const acertar = screen.getByRole("region", { name: "Acertar" });
+      const fechar = within(acertar).queryByRole("button", { name: "Período" }) ?? within(acertar).getByRole("button", { name: "Conjunto" });
+      return fireEvent.click(fechar);
+    }
+    if (opcao === "Despesas") return undefined;
+  }
+  // As opções abrem num modal com o nome da operação.
+  fireEvent.click(
+    within(screen.getByRole("dialog", { name: tecla })).getByRole("button", {
+      name: opcao,
+    }),
+  );
 };
 
 /** No painel, o que antes eram linhas agora são operações da calculadora. */
 const NO_PAINEL = {
-  "Lançar despesas": ["Lançar", "Despesas"],
+  "Lançar despesas": ["Lançar", "Despesa"],
   "Ver despesas": ["Ver", "Despesas"],
   "Ver saldos": ["Acertar", "Despesas"],
   "Fechar contas": ["Acertar", "Conjunto"],
-  "Lançar lembretes": ["Lançar", "Lembretes"],
+  "Lançar lembretes": ["Lançar", "Lembrete"],
   "Ver lembretes": ["Ver", "Lembretes"],
   "Lançar registros": ["Lançar", "Registro"],
+  "Lançar despesa": ["Lançar", "Despesa"],
   "Ver registros": ["Ver", "Registros"],
 };
 
+/** Na tela de uma despesa, Notificar, Editar e Duplicar moram no menu dos três pontos. */
+const acaoDoLancamento = (nome) => {
+  const direto = screen.queryByRole("button", { name: nome });
+  if (direto) return direto;
+  const pontos = screen.queryByRole("button", { name: "Mais opções" });
+  if (!pontos) return null;
+  if (!screen.queryByRole("menu", { name: "Opções da despesa" })) fireEvent.click(pontos);
+  return screen.queryByRole("menuitem", { name: nome });
+};
+
 const clicar = (texto) => {
+  // Em Ver despesas (e Ver lembretes), tocar na linha já abre a tela: não há mais "Abrir".
+  if (texto === "Abrir" && !screen.queryByText("Abrir")) return undefined;
+  // No modal de lançar despesa, o formulário de lançar à mão já está aberto.
+  // A escolha Avulsa | Cíclica começa em branco: lançar à mão é escolher a avulsa.
+  if (texto === "Lançar manualmente" && !screen.queryByText(texto) && document.querySelector(".folha--lancamento")) {
+    const avulsa = screen.queryByRole("radio", { name: "Avulsa" });
+    if (avulsa && avulsa.getAttribute("aria-checked") !== "true") fireEvent.click(avulsa);
+    return undefined;
+  }
   if (NO_PAINEL[texto] && document.querySelector(".calculadora-do-conjunto") && !screen.queryByText(texto)) {
     return operar(...NO_PAINEL[texto]);
   }
@@ -83,8 +124,7 @@ const configurar = () => noMenu("Configurar conjunto");
 const abrirItens = () => operar("Ver", "Itens");
 
 /** O campo de um rótulo no formulário clássico ("Valor", "Nome"). */
-const campo = (rotulo) =>
-  [...document.querySelectorAll("label.campo")].find((l) => l.textContent.trim().startsWith(rotulo))?.querySelector("input");
+const campo = (rotulo) => [...document.querySelectorAll("label.campo")].find((l) => l.textContent.trim().startsWith(rotulo))?.querySelector("input");
 
 /** Lança uma avulsa à mão: Lançar despesas → Lançar manualmente → formulário → Lançar. */
 const lancarAvulsa = (valor = "50", nome = null) => {
@@ -92,7 +132,7 @@ const lancarAvulsa = (valor = "50", nome = null) => {
   clicar("Lançar manualmente");
   if (nome) fireEvent.change(campo("Nome"), { target: { value: nome } });
   fireEvent.change(campo("Valor"), { target: { value: valor } });
-  fireEvent.click(document.querySelector(".rodape-fixo .botao"));
+  fireEvent.click(document.querySelector(".rodape-fixo .botao--largo"));
 };
 
 /** Sai do conjunto e volta ao Início do app. */
@@ -104,7 +144,14 @@ const sairParaOInicio = () => {
 
 /** De volta ao painel do conjunto, depois de lançar. */
 const voltarAoPainel = () => {
-  while (!document.querySelector(".aneis")) fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+  // O modal de um lançamento fecha pelo X.
+  const modal = document.querySelector(".folha--lancamento");
+  if (modal) fireEvent.click(within(modal).getByRole("button", { name: "Fechar" }));
+  // O Voltar do cabeçalho (no Acertar conjunto há outro Voltar, no rodapé).
+  while (!document.querySelector(".aneis")) {
+    const doCabecalho = document.querySelector('.cabecalho-conjunto [aria-label="Voltar"]');
+    fireEvent.click(doCabecalho ?? screen.getByRole("button", { name: "Voltar" }));
+  }
 };
 
 /** Do painel do conjunto para o Fechar contas. */
@@ -112,12 +159,13 @@ const fecharContas = () => clicar("Fechar contas");
 
 /** Um passo do Fechar contas, pela linha de etapas (o texto do botão termina no nome). */
 const irPara = (nome) => {
-  const alvo = screen
-    .getAllByRole("button")
-    .find((b) => b.textContent?.trim().endsWith(nome) && b.closest(".etapas"));
+  const alvo = screen.getAllByRole("button").find((b) => b.textContent?.trim().endsWith(nome) && b.closest(".etapas"));
   if (!alvo) throw new Error(`Não achei o passo "${nome}"`);
   fireEvent.click(alvo);
 };
+
+/** A etapa em que o Fechar contas está, pela linha de etapas. */
+const etapaAtual = () => document.querySelector('.etapas [aria-current="step"]')?.textContent.trim() ?? "";
 
 /** O botão da direita no rodapé do Fechar contas (Continuar, com o nome do que vem). */
 const continuar = (container) => fireEvent.click(container.querySelector(".rodape-fixo .botao:last-child"));
@@ -141,14 +189,13 @@ describe("a aplicação abre", () => {
     expect(screen.getByRole("combobox", { name: "Moeda do saldo" })).toBeTruthy();
     expect(screen.queryByText("Meu saldo")).toBeNull();
     expect(screen.queryByText("Conjuntos recentes")).toBeNull();
-    expect(screen.getByText("Cobrar")).toBeTruthy();
+    expect(screen.getByText("Acertar")).toBeTruthy();
+    expect(screen.queryByText("Cobrar")).toBeNull();
     expect(screen.getByText("Entrar em conjunto")).toBeTruthy();
   });
 
-  it("Cobrar e Entrar em conjunto avisam que ainda não existem", () => {
+  it("Entrar em conjunto avisa que ainda não existe", () => {
     render(<App />);
-    clicar("Cobrar");
-    expect(screen.getByText(/Cobrar: em breve/)).toBeTruthy();
     clicar("Entrar em conjunto");
     expect(screen.getByText(/Entrar em conjunto: em breve/)).toBeTruthy();
   });
@@ -249,12 +296,19 @@ describe("criar um conjunto", () => {
     expect(topo.querySelector(".cabecalho-conjunto") && topo.querySelector(".menu-do-conjunto")).toBeTruthy();
     expect(document.querySelector(".cabecalho-conjunto").textContent).not.toMatch(/\d+ pessoas?/);
     // O menu de cima, sem ícones, e a barra de baixo é a principal.
-    expect([...document.querySelectorAll(".menu-do-conjunto__secao")].map((b) => b.textContent)).toEqual(["Painel", "Agenda", "Análise", "Pessoas"]);
+    expect([...document.querySelectorAll(".menu-do-conjunto__secao")].map((b) => b.textContent)).toEqual([
+      "Painel",
+      "Financeiro",
+      "Agenda",
+      "Pessoas",
+    ]);
     expect(document.querySelector(".menu-do-conjunto svg")).toBeNull();
     expect(document.querySelector(".barra-do-conjunto")).toBeNull();
     expect(within(document.querySelector(".barra-inferior")).getByText("Início")).toBeTruthy();
+    // Abaixo do menu, o Mês/Ano do período, com a engrenagem ao lado.
+    expect(document.querySelector(".titulo-do-periodo__texto").textContent).toMatch(/^[A-Z][a-zç]+\/\d{4}$/);
     // Tocar no cabeçalho abre Configurar conjunto.
-    fireEvent.click(screen.getByRole("button", { name: "Configurar conjunto" }));
+    fireEvent.click(document.querySelector(".cabecalho-conjunto__abrir"));
     expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Configurar conjunto");
   });
 
@@ -264,12 +318,17 @@ describe("criar um conjunto", () => {
     clicar("Continuar");
     clicar("Adicionar pessoa");
     clicar("Convidado");
-    fireEvent.change(screen.getByPlaceholderText("Nome do convidado"), { target: { value: "Bia" } });
+    fireEvent.change(screen.getByPlaceholderText("Nome do convidado"), {
+      target: { value: "Bia" },
+    });
     clicar("Adicionar");
     clicar("Criar");
     clicar("Pessoas");
     expect(screen.getByText("Membros")).toBeTruthy();
     expect(screen.getByText("Bia")).toBeTruthy();
+    // Embaixo do nome: desde quando a pessoa está no conjunto.
+    const linhaDaBia = screen.getByText("Bia").closest(".linha-membro");
+    expect(linhaDaBia.textContent).toMatch(/Membro desde \d{2}\/\d{2}\/\d{4}/);
   });
 
   it("Link, QR code e Contato ainda não funcionam e dizem isso", () => {
@@ -281,8 +340,9 @@ describe("criar um conjunto", () => {
 
   it("o evento lança despesas avulsas, sem registros", () => {
     criar("Evento");
-    operar("Lançar", "Despesas");
-    expect([...document.querySelectorAll(".pasta__aba")].map((el) => el.textContent)).toEqual(["Avulsa"]);
+    operar("Lançar", "Despesa");
+    // Sem faturas, não há a escolha Avulsa | Cíclica: o formulário é o da avulsa.
+    expect(within(screen.getByRole("dialog", { name: "Lançar despesa" })).queryByRole("radiogroup", { name: "Tipo de despesa" })).toBeNull();
   });
 });
 
@@ -291,13 +351,14 @@ describe("na Multi, a agenda marca estadia ou dias fora", () => {
     criar("Multi");
     clicar("Agenda");
     expect(screen.getByText("Marcar na agenda")).toBeTruthy();
+    // Estadia | Falta é um toggle.
     const naEscolha = (texto) => screen.getAllByText(texto).find((el) => el.closest(".marcacao-da-agenda"));
     expect(naEscolha("Estadia").getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(naEscolha("Dias fora"));
-    expect(naEscolha("Dias fora").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(naEscolha("Falta"));
+    expect(naEscolha("Falta").getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
     configurar();
-    const dias = screen.getAllByText("Dias fora").find((el) => el.closest(".opcao-radio"));
+    const dias = screen.getAllByText("Falta").find((el) => el.closest(".opcao-radio"));
     expect(dias.closest(".opcao-radio").getAttribute("aria-checked")).toBe("true");
   });
 
@@ -311,11 +372,11 @@ describe("na Multi, a agenda marca estadia ou dias fora", () => {
     abrirRepublica();
     clicar("Agenda");
     fireEvent.click(document.querySelector(".calendario-dia--hoje"));
-    fireEvent.click(screen.getByRole("button", { name: /^Dias fora no dia: Ninguém/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Falta no dia: Ninguém/ }));
     fireEvent.click(screen.getByRole("option", { name: /Selecionar todos/ }));
     expect(screen.getByRole("option", { name: /Selecionar todos/ }).getAttribute("aria-selected")).toBe("true");
     fireEvent.click(screen.getByRole("option", { name: /Selecionar todos/ }));
-    expect(screen.getByRole("button", { name: /^Dias fora no dia: Ninguém/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Falta no dia: Ninguém/ })).toBeTruthy();
   });
 });
 
@@ -323,14 +384,16 @@ describe("as telas do conjunto abrem", () => {
   it("despesas, saldos, agenda, lembretes e registros", () => {
     abrirRepublica();
     clicar("Lançar despesas");
-    // O período não fica em Lançar despesas: fica na aba Período do painel.
-    expect(screen.getByText("Lançar manualmente")).toBeTruthy();
+    // Lançar despesa é um modal; o período não fica nele.
+    expect(screen.getByRole("dialog", { name: "Lançar despesa" })).toBeTruthy();
     expect(screen.queryByText("Período do fechamento")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
 
+    // Acertar cai no Financeiro, na seção Acertar.
     clicar("Ver saldos");
-    expect(screen.getByText(/Soma das partes/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByRole("region", { name: "Acertar" })).toBeTruthy();
+    expect(document.querySelector(".menu-do-conjunto__secao--atual").textContent).toBe("Financeiro");
+    voltarAoPainel();
 
     clicar("Agenda");
     // Sem dia escolhido, a barra de baixo fica; escolher um dia a tira, e tirar a seleção a traz de volta.
@@ -359,179 +422,131 @@ describe("as telas do conjunto abrem", () => {
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
 
     // Lembretes e registros se lançam e se veem pela calculadora.
-    operar("Lançar", "Lembretes");
-    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Lançar lembretes › Lista");
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    operar("Lançar", "Lembrete");
+    expect(screen.getByRole("dialog", { name: "Lançar lembrete" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     operar("Ver", "Registros");
-    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toMatch(/^Ver registros/);
+    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toMatch(/^Ver › Registros/);
   });
 
   it("Lançar lembretes: abas Lista | Nota, sucesso, e o lembrete aparece em Ver lembretes", () => {
     abrirRepublica();
     abaDoPainel("Lembretes");
     clicar("Lançar lembretes");
-    const abas = [...document.querySelectorAll(".pasta__aba")].map((el) => el.textContent);
-    expect(abas).toEqual(["Lista", "Nota"]);
+    // Lista | Nota: a escolha riscada pelo lápis.
+    const tipos = within(screen.getByRole("radiogroup", { name: "Tipo de lembrete" })).getAllByRole("radio");
+    expect(tipos.map((el) => el.textContent)).toEqual(["Lista", "Nota"]);
+    expect(tipos[0].getAttribute("aria-checked")).toBe("true");
     expect(screen.queryByText(/^Sucesso/)).toBeNull();
 
     // Lista: nome e dois itens.
-    fireEvent.change(screen.getByPlaceholderText("Mercado da semana"), { target: { value: "Feira" } });
-    const novo = screen.getByPlaceholderText("Novo item");
+    fireEvent.change(screen.getByRole("textbox", { name: "Nome da lista" }), {
+      target: { value: "Feira" },
+    });
+    const novo = screen.getByRole("textbox", { name: "Novo item da lista" });
     fireEvent.change(novo, { target: { value: "Tomate" } });
     fireEvent.click(screen.getByRole("button", { name: "Somar item" }));
     fireEvent.change(novo, { target: { value: "Alface" } });
     clicar("Lançar lista");
     expect(screen.getByText(/^Sucesso/)).toBeTruthy();
-    expect(screen.getByPlaceholderText("Mercado da semana").value).toBe("");
+    expect(screen.getByRole("textbox", { name: "Nome da lista" }).value).toBe("");
 
     // Nota: sem texto não lança.
-    fireEvent.click(screen.getByRole("tab", { name: "Nota" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Nota" }));
     clicar("Lançar nota");
     expect(screen.getByText("Escreva a nota.")).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText(/senha do wi-fi/), { target: { value: "Senha do wi-fi: ceder123" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Texto da nota" }), {
+      target: { value: "Senha do wi-fi: ceder123" },
+    });
     clicar("Lançar nota");
 
     fireEvent.click(screen.getByRole("button", { name: "Ver lembretes" }));
-    expect(screen.getByRole("heading", { name: /Ver lembretes/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /^Ver\s*›\s*Lembretes/ })).toBeTruthy();
     expect(screen.getByText("Feira")).toBeTruthy();
     expect(screen.getByText("Senha do wi-fi: ceder123")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Notas" }));
     expect(screen.queryByText("Feira")).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "Listas" }));
-    expect(screen.getByText(/0 de 2 feitos/)).toBeTruthy();
-
-    // Tocar dá Abrir ou Duplicar; Abrir mostra só aquele lançamento.
+    // Em Ver lembretes, uma linha como a de Ver despesas: o título, o tipo e quem lançou.
+    const linha = screen.getByText("Feira").closest(".linha-despesa");
+    expect(linha.querySelector(".tipo-despesa").textContent).toBe("lista");
+    // Tocar abre direto a tela do lembrete.
     fireEvent.click(screen.getByText("Feira"));
-    expect(screen.getByRole("dialog", { name: "Opções de Feira" })).toBeTruthy();
-    clicar("Abrir");
     expect(screen.getByRole("heading", { name: noCabecalho("Feira") })).toBeTruthy();
     expect(screen.getByText("Lançado por")).toBeTruthy();
     expect(screen.getByText("Lançado em")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
+    expect(acaoDoLancamento("Editar")).toBeTruthy();
     // Riscar um item da lista é de qualquer um, sem entrar em edição.
     fireEvent.click(screen.getByRole("button", { name: "Tomate" }));
     expect(screen.getByRole("button", { name: "Tomate" }).getAttribute("aria-pressed")).toBe("true");
   });
 });
 
-describe("Fechar contas percorre os cinco passos", () => {
-  it("cada passo renderiza sem estourar", () => {
+describe("Acertar conjunto: revisar e fechar", () => {
+  it("os passos: Pessoas, Itens, Despesas e Agenda são revisão; o Fechar decide", () => {
     abrirRepublica();
     fecharContas();
-    expect(screen.getAllByText(/quem mora aqui/i).length).toBeGreaterThan(0);
-
-    irPara("Contas");
-    expect(screen.getAllByText(/^Faturas/i).length).toBeGreaterThan(0);
+    expect([...document.querySelectorAll(".etapas .etapa__botao")].map((b) => b.textContent.trim().replace(/^\d+/, ""))).toEqual([
+      "Pessoas",
+      "Itens",
+      "Despesas",
+      "Agenda",
+      "Fechar",
+    ]);
+    // Pessoas: só a lista, com os dias de cada um onde o conjunto conta dias.
+    const pessoas = screen.getByRole("region", { name: "Pessoas" });
+    expect(pessoas.querySelectorAll(".linha-membro").length).toBeGreaterThan(0);
+    // Só o nome e, à direita, os dias.
+    expect(pessoas.textContent).toMatch(/\d+ dias/);
+    expect(pessoas.textContent).not.toMatch(/em casa|fora de/);
 
     irPara("Itens");
-    expect(screen.getAllByText(/o que o conjunto gasta/i).length).toBeGreaterThan(0);
+    const itens = screen.getByRole("region", { name: "Itens" });
+    expect(within(itens).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Cíclicos", "Avulsos"]);
 
-    irPara("Rateio");
-    expect(screen.getAllByText(/quanto cada um deve/i).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getAllByText("Acerto").find((b) => b.closest(".subetapas")));
-    expect(screen.getAllByText(/quem transfere/i).length).toBeGreaterThan(0);
+    irPara("Despesas");
+    const despesas = screen.getByRole("region", { name: "Despesas" });
+    expect(within(despesas).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Cíclicas", "Avulsas", "Registradas"]);
+
+    irPara("Agenda");
+    expect(screen.getByRole("region", { name: "Agenda" })).toBeTruthy();
+
+    // O Fechar: Calibrar o uso comum, Quem cede, Divisão, Transferências e Exportar.
+    irPara("Fechar");
+    expect([...document.querySelectorAll(".subetapas button")].map((b) => b.textContent.trim())).toEqual([
+      "Quem cede",
+      "Divisão",
+      "Transferências",
+      "Exportar",
+    ]);
+    // Calibrar o uso comum fica em cima de Quem cede, no mesmo subpasso.
+    const calibrar = screen.getByRole("region", { name: "Calibrar o uso comum" });
+    const quemCede = screen.getByRole("region", { name: "Quem cede" });
+    expect(calibrar.compareDocumentPosition(quemCede) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("a mensagem de coleta é montada sem erro", () => {
+  it("depois das Transferências o botão é Exportar; na seção Exportar, Concluir", () => {
     abrirRepublica();
     fecharContas();
-    irPara("Itens");
-    fireEvent.click(screen.getAllByText("Juntar os dados").find((b) => b.closest(".subetapas")));
-    expect(screen.getAllByText(/Fechamento de/).length).toBeGreaterThan(0);
+    irPara("Fechar");
+    fireEvent.click(screen.getAllByText("Transferências").find((b) => b.closest(".subetapas")));
+    // Transferências: só a relação, sem copiar chave nem "Já paguei".
+    expect(screen.queryByRole("button", { name: "Copiar chave Pix" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Já paguei" })).toBeNull();
+    expect(document.querySelector(".rodape-fixo .botao:last-child").textContent).toBe("Exportar");
+    continuar(document);
+    const exportar = screen.getByRole("region", { name: "Exportar" });
+    expect(within(exportar).getByRole("button", { name: "Emitir em PDF" })).toBeTruthy();
+    expect(within(exportar).getByRole("button", { name: "Compartilhar" })).toBeTruthy();
+    expect(document.querySelector(".rodape-fixo .botao:last-child").textContent).toBe("Concluir");
   });
 
-  it("nas contas, Continuar vai das faturas para o período e depois para os itens", () => {
-    const { container } = abrirRepublica();
+  it("no evento, o passo de itens é o das despesas, só com as avulsas", () => {
+    criar("Evento");
     fecharContas();
-    irPara("Contas");
-    expect(screen.queryByText("Período de corte")).toBeNull();
-
-    continuar(container);
-    expect(screen.getByText("Período de corte")).toBeTruthy();
-    expect(screen.queryByText(/\+ Gás ou outras/)).toBeNull();
-
-    continuar(container);
-    expect(screen.getAllByText("Sai do ciclo de faturas").length).toBeGreaterThan(0);
-  });
-
-  it("Voltar de uma etapa cai na última seção da anterior", () => {
-    const { container } = abrirRepublica();
-    fecharContas();
-    irPara("Itens");
-    voltarNoAssistente(container);
-    expect(screen.getByText("Período de corte")).toBeTruthy();
-  });
-
-  it("nos itens, o que sai da fatura e o que não sai ficam um de cada vez", () => {
-    const { container } = abrirRepublica();
-    fecharContas();
-    irPara("Itens");
-    expect(screen.getAllByText("Sai do ciclo de faturas").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Independente do ciclo de faturas")).toBeNull();
-
-    continuar(container);
-    expect(screen.getAllByText("Independente do ciclo de faturas").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Sai do ciclo de faturas")).toBeNull();
-  });
-
-  it("cada passo tem pelo menos um painel de ajuda", () => {
-    const { container } = abrirRepublica();
-    fecharContas();
-    for (const passo of ["Pessoas", "Contas", "Itens", "Rateio"]) {
-      irPara(passo);
-      expect(container.querySelectorAll("details.ajuda").length, `passo ${passo} ficou sem ajuda`).toBeGreaterThan(0);
-    }
-  });
-});
-
-describe("as contas seguram os passos depois delas", () => {
-  const digitar = (indice, texto) => {
-    const campos = screen.getAllByPlaceholderText("dd/mm/aaaa");
-    fireEvent.change(campos[indice], { target: { value: texto } });
-  };
-
-  const nasContas = () => {
-    abrirRepublica();
-    fecharContas();
-    irPara("Contas");
-    editarLuz();
-  };
-
-  it("com tudo em branco, dá para seguir", () => {
-    abrirRepublica();
-    fecharContas();
-    irPara("Itens");
-    expect(screen.getAllByText(/o que o conjunto gasta/i).length).toBeGreaterThan(0);
-  });
-
-  it("com meia data escrita, a navegação trava e diz o que falta", () => {
-    nasContas();
-    digitar(0, "25/07/2026");
-
-    expect(screen.getByText(/resolva o período das faturas/i)).toBeTruthy();
-    expect(screen.getByText(/data final/i)).toBeTruthy();
-
-    irPara("Itens");
-    expect(screen.getAllByText(/^Faturas/i).length).toBeGreaterThan(0);
-  });
-
-  it("completar o ciclo libera a navegação", () => {
-    nasContas();
-    digitar(0, "25/07/2026");
-    digitar(1, "21/08/2026");
-
-    expect(screen.queryByText(/resolva o período das faturas/i)).toBeNull();
-    irPara("Itens");
-    expect(screen.getAllByText(/o que o conjunto gasta/i).length).toBeGreaterThan(0);
-  });
-
-  it("apagar a data de volta destrava", () => {
-    nasContas();
-    digitar(0, "25/07/2026");
-    expect(screen.getByText(/resolva o período das faturas/i)).toBeTruthy();
-
-    digitar(0, "");
-    expect(screen.queryByText(/resolva o período das faturas/i)).toBeNull();
+    irPara("Despesas");
+    const despesas = screen.getByRole("region", { name: "Despesas" });
+    expect(within(despesas).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Avulsas"]);
   });
 });
 
@@ -539,26 +554,107 @@ const temBarra = () => document.querySelector(".barra-inferior") !== null;
 
 describe("despesas: lançar e ver", () => {
   it("Lançar despesas: pasta Avulsa | Cíclica, os três jeitos e nada do que já foi lançado", () => {
+    // Quem rolou até onde: o aviso de sucesso chama scrollIntoView ao aparecer.
+    const rolouAte = [];
+    const antes = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function () {
+      rolouAte.push(this);
+    };
     abrirRepublica();
 
     clicar("Lançar despesas");
-    expect(temBarra()).toBe(false);
-    const abas = [...document.querySelectorAll(".pasta__aba")].map((el) => el.textContent);
-    expect(abas).toEqual(["Avulsa", "Cíclica"]);
-    for (const jeito of ["Importar arquivo", "Foto", "Lançar manualmente"]) expect(screen.getByText(jeito)).toBeTruthy();
+    // O modal: o título, importar arquivo e foto no topo, a escolha Avulsa | Cíclica e o formulário direto.
+    const modal = screen.getByRole("dialog", { name: "Lançar despesa" });
+    expect(within(modal).getByRole("heading", { name: "Lançar despesa" })).toBeTruthy();
+    expect(
+      within(within(modal).getByRole("radiogroup", { name: "Tipo de despesa" }))
+        .getAllByRole("radio")
+        .map((b) => b.textContent),
+    ).toEqual(["Avulsa", "Cíclica"]);
+    for (const jeito of ["Importar arquivo", "Foto"]) expect(within(modal).getByText(jeito)).toBeTruthy();
+    expect(screen.queryByText("Lançar manualmente")).toBeNull();
+    // Avulsa | Cíclica começa em branco, mas o formulário já vem inteiro; sem marcar, o botão fica esmaecido.
+    expect(
+      within(within(modal).getByRole("radiogroup", { name: "Tipo de despesa" }))
+        .getAllByRole("radio")
+        .every((b) => b.getAttribute("aria-checked") === "false"),
+    ).toBe(true);
+    expect(campo("Valor")).toBeTruthy();
+    fireEvent.change(campo("Valor"), { target: { value: "30" } });
+    expect(modal.querySelector(".rodape-fixo .botao--largo").getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(modal.querySelector(".rodape-fixo .botao--largo"));
+    expect(screen.getByText(/Marque se a despesa é avulsa ou cíclica/)).toBeTruthy();
+    fireEvent.change(campo("Valor"), { target: { value: "" } });
+    // Cancelar fica à esquerda do botão de lançar.
+    expect([...modal.querySelectorAll(".rodape-fixo .botao")].map((b) => b.textContent)).toEqual(["Cancelar", "Lançar despesa"]);
+    // Marcar a avulsa não apaga o que já foi escrito.
+    fireEvent.change(campo("Nome"), { target: { value: "Pizza" } });
+    fireEvent.click(within(modal).getByRole("radio", { name: "Avulsa" }));
+    expect(campo("Nome").value).toBe("Pizza");
     // Nada já lançado aparece aqui.
-    expect(screen.queryByText("Faxina")).toBeNull();
+    expect(modal.querySelector(".linha-despesa")).toBeNull();
     expect(screen.queryByText(/Despesas avulsas/)).toBeNull();
 
     clicar("Foto");
     expect(screen.getByText(/em breve/)).toBeTruthy();
 
-    clicar("Lançar manualmente");
-    expect(temBarra()).toBe(false);
-    for (const rotulo of ["Categoria", "Quem pagou", "Valor", "Quem divide", "Como divide", "Data agendada (opcional)", "Vencimento (opcional)"]) {
-      expect(screen.getAllByText(rotulo).length).toBeGreaterThan(0);
-    }
-    expect(screen.queryByText("Quem paga")).toBeNull();
+    // A ordem do formulário: valor, nome, categoria, quem pagou, quem divide, como divide, datas.
+    const ordemDosRotulos = [
+      "Valor",
+      "Nome da despesa",
+      "Categoria",
+      "Quem paga",
+      "Quem divide",
+      "Como divide",
+      "Data agendada (opcional)",
+      "Vencimento (opcional)",
+    ];
+    const todosOsRotulos = [...modal.querySelectorAll(".rotulo")].map((el) => el.textContent.trim());
+    const posicoes = ordemDosRotulos.map((r) => todosOsRotulos.indexOf(r));
+    expect(posicoes.every((p) => p >= 0)).toBe(true);
+    expect([...posicoes].sort((a, b) => a - b)).toEqual(posicoes);
+    // A categoria é uma lista de escolha única.
+    expect(screen.getByRole("button", { name: /^Categoria:/ }).getAttribute("aria-haspopup")).toBe("listbox");
+    // Sem valor, o botão de lançar fica esmaecido.
+    expect(modal.querySelector(".rodape-fixo .botao--largo").getAttribute("aria-disabled")).toBe("true");
+    // A calculadora verde do valor: faz a conta e põe o resultado no campo.
+    fireEvent.click(screen.getByRole("button", { name: "Calcular valor" }));
+    const calc = screen.getByRole("dialog", { name: "Calculadora do valor" });
+    // As teclas: ÷ × − + / 7 8 9 C / 4 5 6 ⌫ / 1 2 3 = / 0 ×10ⁿ ,
+    expect([...calc.querySelectorAll(".calculadora-valor__tecla")].map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Dividido",
+      "Vezes",
+      "Menos",
+      "Mais",
+      "7",
+      "8",
+      "9",
+      "Limpar",
+      "4",
+      "5",
+      "6",
+      "Apagar",
+      "1",
+      "2",
+      "3",
+      "Igual",
+      "0",
+      "Vezes dez elevado a",
+      "Vírgula",
+    ]);
+    for (const t of ["3", "Vezes dez elevado a", "2"]) fireEvent.click(within(calc).getByRole("button", { name: t }));
+    expect(calc.querySelector(".calculadora-valor__conta").textContent).toBe("3×10^2");
+    expect(calc.querySelector(".calculadora-valor__resultado").textContent).toMatch(/300,00/);
+    fireEvent.click(within(calc).getByRole("button", { name: "Limpar" }));
+    for (const t of ["1", "0", "0", "Menos", "2", "5"]) fireEvent.click(within(calc).getByRole("button", { name: t }));
+    fireEvent.click(within(calc).getByRole("button", { name: "Cancelar" }));
+    expect(campo("Valor").value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Calcular valor" }));
+    const calc2 = screen.getByRole("dialog", { name: "Calculadora do valor" });
+    for (const t of ["1", "0", "0", "Menos", "2", "5"]) fireEvent.click(within(calc2).getByRole("button", { name: t }));
+    fireEvent.click(within(calc2).getByRole("button", { name: "Confirmar" }));
+    expect(campo("Valor").value).toBe("75,00");
+    fireEvent.change(campo("Valor"), { target: { value: "" } });
     expect(screen.queryByText("Quando foi")).toBeNull();
     // A calculadora da avulsa: a mesma ordem, com presença depois de ajuste.
     const teclas = [...document.querySelectorAll(".teclado-divisao__tecla")].map((b) => b.getAttribute("aria-label"));
@@ -569,20 +665,24 @@ describe("despesas: lançar e ver", () => {
     const rotulos = [...document.querySelectorAll(".formulario .rotulo")].map((el) => el.textContent);
     expect(rotulos.indexOf("Quem divide")).toBeLessThan(rotulos.indexOf("Como divide"));
     // Sem valor, não lança.
-    fireEvent.click(document.querySelector(".rodape-fixo .botao"));
+    fireEvent.click(document.querySelector(".rodape-fixo .botao--largo"));
     expect(screen.getByText("Escreva o valor da despesa.")).toBeTruthy();
     fireEvent.change(campo("Valor"), { target: { value: "42" } });
-    fireEvent.click(document.querySelector(".rodape-fixo .botao"));
-    expect(screen.getByText(/Sucesso\. Confira em/)).toBeTruthy();
-    clicar("Ver despesas");
-    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toMatch(/^Ver despesas/);
+    fireEvent.click(document.querySelector(".rodape-fixo .botao--largo"));
+    // O modal continua aberto, com o aviso; a tela rola até ele; "Ver despesa" leva direto à tela dela.
+    expect(screen.getByText(/Sucesso\./)).toBeTruthy();
+    expect(rolouAte.some((el) => el.classList.contains("sucesso"))).toBe(true);
+    Element.prototype.scrollIntoView = antes;
+    expect(screen.getByRole("dialog", { name: "Lançar despesa" })).toBeTruthy();
+    clicar("Ver despesa");
+    expect(screen.queryByRole("dialog", { name: "Lançar despesa" })).toBeNull();
+    expect(document.querySelector(".valor-do-lancamento").textContent).toBe("R$ 42,00");
   });
 
   it("a cíclica se lança pelo formulário da fatura", () => {
     abrirRepublica();
     clicar("Lançar despesas");
-    fireEvent.click(screen.getByRole("tab", { name: "Cíclica" }));
-    clicar("Lançar manualmente");
+    fireEvent.click(screen.getByRole("radio", { name: "Cíclica" }));
     expect(screen.getByRole("radio", { name: "Luz" })).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: "Luz" }));
     // Quem divide (escolhe-se) vem antes de Como divide, que tem Calculadora e Registros + régua.
@@ -595,22 +695,22 @@ describe("despesas: lançar e ver", () => {
     expect(teclas).toEqual(["igual", "cotas", "percentual", "valor", "ajuste", "dias", "horas", "uso"]);
     // Quem pagou e quem divide abrem uma lista.
     expect(screen.getByRole("button", { name: /^Quem divide:/ }).getAttribute("aria-haspopup")).toBe("listbox");
-    expect(screen.getByRole("button", { name: /^Quem pagou:/ }).getAttribute("aria-haspopup")).toBe("listbox");
+    expect(screen.getByRole("button", { name: /^Quem paga:/ }).getAttribute("aria-haspopup")).toBe("listbox");
     fireEvent.click(screen.getByRole("button", { name: "Registros + régua" }));
     fireEvent.change(campo("Energia elétrica"), { target: { value: "180" } });
-    fireEvent.click(document.querySelector(".rodape-fixo .botao"));
-    expect(screen.getByText(/Sucesso\. Confira em/)).toBeTruthy();
+    fireEvent.click(document.querySelector(".rodape-fixo .botao--largo"));
+    expect(screen.getByText(/Sucesso\./)).toBeTruthy();
     voltarAoPainel();
     expect(document.querySelector(".valor-anel").textContent).toBe("R$ 180,00");
   });
 
-  it("Ver despesas: busca, abas de pasta, status, e tocar abre Abrir ou Duplicar", () => {
+  it("Ver despesas: busca, abas de pasta, status, e tocar abre a tela da despesa", () => {
     abrirRepublica();
     lancarAvulsa("60", "Pizza");
     voltarAoPainel();
     clicar("Ver despesas");
 
-    const busca = screen.getByPlaceholderText("Buscar despesa");
+    const busca = screen.getByPlaceholderText("Buscar");
     const abas = [...document.querySelectorAll(".pasta__aba")].map((el) => el.textContent);
     expect(abas).toEqual(["Todas", "Avulsas", "Cíclicas", "Registradas", "Abertas", "Pagas", "Atrasadas"]);
 
@@ -636,17 +736,20 @@ describe("despesas: lançar e ver", () => {
     fireEvent.change(busca, { target: { value: "PIZ" } });
     expect(document.querySelectorAll(".linha-despesa").length).toBe(1);
 
+    // Tocar na despesa abre direto a tela dela (sem o modal Abrir | Duplicar).
     fireEvent.click(document.querySelector(".linha-despesa"));
-    expect(screen.getByRole("dialog", { name: "Opções de Pizza" })).toBeTruthy();
-    clicar("Duplicar");
-    expect(document.querySelectorAll(".linha-despesa").length).toBe(2);
-    fireEvent.click(document.querySelector(".linha-despesa"));
-    clicar("Abrir");
-    // Abrir mostra só o lançamento; editar é pelo lápis.
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("heading", { name: /Pizza/ })).toBeTruthy();
+    {
+      const dados = screen.queryByRole("button", { name: "Dados" });
+      if (dados) fireEvent.click(dados);
+    }
     expect(screen.getByText("Lançado por")).toBeTruthy();
-    // O lápis abre Editar despesa, com o formulário de lançar já preenchido.
-    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    // Os três pontos têm Notificar, Editar e Duplicar.
+    fireEvent.click(screen.getByRole("button", { name: "Mais opções" }));
+    expect(screen.getAllByRole("menuitem").map((b) => b.textContent.trim())).toEqual(["Notificar", "Editar", "Duplicar"]);
+    // Editar abre Editar despesa, com o formulário de lançar já preenchido.
+    fireEvent.click(acaoDoLancamento("Editar"));
     expect(screen.getByRole("heading", { name: /Editar despesa/ })).toBeTruthy();
     expect(campo("Nome").value).toMatch(/Pizza/);
     expect(screen.queryByText(/o que o conjunto gasta/i)).toBeNull();
@@ -657,43 +760,95 @@ describe("o painel: período, anel e histórico", () => {
   it("a calculadora do painel: Lançar, Ver, Acertar e Exportar, e cada uma com as suas opções", () => {
     abrirRepublica();
     const calculadora = document.querySelector(".calculadora-do-conjunto");
-    const titulo = () => calculadora.querySelector(".calculadora-do-conjunto__titulo").textContent;
-    const opcoes = () => [...calculadora.querySelectorAll(".calculadora-do-conjunto__opcao")].map((b) => b.querySelector("strong").textContent);
-    expect(titulo()).toBe("Selecionar operação");
+    // Não há mais visor: tocar numa tecla abre o modal com as opções dela.
+    expect(calculadora.querySelector(".calculadora-do-conjunto__visor")).toBeNull();
+    const abrirOperacao = (nome) => {
+      fireEvent.click(within(calculadora).getByRole("button", { name: nome }));
+      const modal = screen.getByRole("dialog", { name: nome });
+      expect(within(modal).getByRole("heading", { name: nome })).toBeTruthy();
+      return modal;
+    };
+    const opcoes = (modal) => [...modal.querySelectorAll(".calculadora-do-conjunto__opcao")].map((b) => b.querySelector("strong").textContent);
+    const fechar = (modal) => fireEvent.click(within(modal).getByRole("button", { name: "Fechar" }));
     // As teclas só têm o símbolo: o nome é do leitor de tela.
     const teclas = [...calculadora.querySelectorAll(".calculadora-do-conjunto__tecla")];
     expect(teclas.map((t) => t.getAttribute("aria-label"))).toEqual(["Lançar", "Ver", "Acertar", "Exportar"]);
     expect(teclas.every((t) => t.textContent.trim() === "")).toBe(true);
-    fireEvent.click(within(calculadora).getByRole("button", { name: "Lançar" }));
-    expect(titulo()).toBe("Lançar");
-    expect(opcoes()).toEqual(["Despesas", "Lembretes", "Item", "Registro"]);
+    let modal = abrirOperacao("Lançar");
+    // Com o modal aberto, a barra de baixo some.
+    expect(document.querySelector(".barra-inferior")).toBeNull();
+    // O modal tem a altura da operação com mais opções (Lançar, com 4).
+    expect(modal.querySelector(".calculadora-do-conjunto__opcoes").style.getPropertyValue("--linhas-do-visor")).toBe("4");
+    expect(opcoes(modal)).toEqual(["Despesa", "Lembrete", "Item", "Registro"]);
+    fechar(modal);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.querySelector(".barra-inferior")).toBeTruthy();
+    modal = abrirOperacao("Exportar");
+    expect(opcoes(modal)).toEqual(["Relatórios", "Conjunto"]);
+    fechar(modal);
+    // Ver não abre modal: vai direto à tela Ver, com a busca, os meses e os símbolos.
     fireEvent.click(within(calculadora).getByRole("button", { name: "Ver" }));
-    expect(opcoes()).toEqual(["Despesas", "Lembretes", "Itens", "Registros", "Histórico"]);
-    fireEvent.click(within(calculadora).getByRole("button", { name: "Acertar" }));
-    expect(opcoes()).toEqual(["Período", "Despesas", "Conjunto"]);
-    fireEvent.click(within(calculadora).getByRole("button", { name: "Exportar" }));
-    expect(opcoes()).toEqual(["Relatórios", "Conjunto"]);
-    // Tocar de novo na mesma tecla volta a "Selecionar operação".
-    fireEvent.click(within(calculadora).getByRole("button", { name: "Exportar" }));
-    expect(titulo()).toBe("Selecionar operação");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByPlaceholderText("Buscar")).toBeTruthy();
+    const meses = screen.getByRole("group", { name: "Mês" });
+    expect(within(meses).getByRole("button", { pressed: true }).textContent).toBe("Nov/2026");
+    expect(
+      within(screen.getByRole("group", { name: "O que ver" }))
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label")),
+    ).toEqual(["Despesas", "Lembretes", "Itens", "Registros", "Histórico"]);
+    voltarAoPainel();
+    // Acertar também não: cai na seção Acertar do Financeiro.
+    fireEvent.click(within(document.querySelector(".calculadora-do-conjunto")).getByRole("button", { name: "Acertar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const acertar = screen.getByRole("region", { name: "Acertar" });
+    expect([...acertar.querySelectorAll(".calculadora-do-conjunto__opcao strong")].map((b) => b.textContent)).toEqual([
+      "Despesas",
+      "Transferências",
+      "Conjunto",
+    ]);
+    voltarAoPainel();
     abaDoPainel("Período");
-    expect(screen.getByText("Período do fechamento")).toBeTruthy();
-    expect(screen.getByText(/O início não vai antes de/)).toBeTruthy();
+    // Configurar período: só "X a Y · N dias", Início e Fim, os intervalos, o corte e Cancelar | Confirmar.
+    const doPeriodo = screen.getByRole("dialog", { name: "Configurar período" });
+    expect(doPeriodo.querySelector(".modal-do-periodo__resumo").textContent).toMatch(/^\d{2}\/\d{2} a \d{2}\/\d{2} · \d+ dias$/);
+    expect(within(doPeriodo).getByRole("textbox", { name: "Primeiro dia do período" })).toBeTruthy();
+    expect(within(doPeriodo).getByRole("group", { name: "Usar período de corte" })).toBeTruthy();
+    expect(within(doPeriodo).queryByText(/O início não vai antes de/)).toBeNull();
+    expect(within(doPeriodo).queryByText(/Ligue uma conta/)).toBeNull();
+    // Cancelar volta como estava: o fim muda e volta.
+    const fim = within(doPeriodo).getByRole("textbox", { name: "Último dia do período" });
+    const antes = fim.value;
+    fireEvent.change(fim, { target: { value: "20/12/2026" } });
+    fireEvent.click(within(doPeriodo).getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Configurar período" }));
+    expect(screen.getByRole("textbox", { name: "Último dia do período" }).value).toBe(antes);
+    expect(within(screen.getByRole("dialog", { name: "Configurar período" })).getByRole("button", { name: "Confirmar" })).toBeTruthy();
   });
 
   it("o evento lança só despesas e lembretes; a temporada acerta também o período", () => {
     const opcoes = (tecla) => {
-      const calculadora = document.querySelector(".calculadora-do-conjunto");
-      fireEvent.click(within(calculadora).getByRole("button", { name: tecla }));
-      return [...calculadora.querySelectorAll(".calculadora-do-conjunto__opcao")].map((b) => b.querySelector("strong").textContent);
+      fireEvent.click(within(document.querySelector(".calculadora-do-conjunto")).getByRole("button", { name: tecla }));
+      const modal = screen.getByRole("dialog", { name: tecla });
+      const nomes = [...modal.querySelectorAll(".calculadora-do-conjunto__opcao")].map((b) => b.querySelector("strong").textContent);
+      fireEvent.click(within(modal).getByRole("button", { name: "Fechar" }));
+      return nomes;
+    };
+    const noAcertar = () => {
+      fireEvent.click(within(document.querySelector(".calculadora-do-conjunto")).getByRole("button", { name: "Acertar" }));
+      const acertar = screen.getByRole("region", { name: "Acertar" });
+      return [...acertar.querySelectorAll(".calculadora-do-conjunto__opcao strong")].map((b) => b.textContent);
     };
     criar("Evento");
-    expect(opcoes("Lançar")).toEqual(["Despesas", "Lembretes"]);
-    expect(opcoes("Acertar")).toEqual(["Despesas", "Conjunto"]);
+    expect(opcoes("Lançar")).toEqual(["Despesa", "Lembrete"]);
+    expect(noAcertar()).toEqual(["Despesas", "Transferências", "Conjunto"]);
+    // O evento não tem período: nem o Mês/Ano nem a engrenagem.
+    expect(document.querySelector(".titulo-do-periodo")).toBeNull();
     cleanup();
     window.localStorage.clear();
     criar("Temporada");
-    expect(opcoes("Acertar")).toEqual(["Período", "Despesas", "Conjunto"]);
+    expect(noAcertar()).toEqual(["Despesas", "Transferências", "Conjunto"]);
+    expect(screen.getByRole("button", { name: "Configurar período" })).toBeTruthy();
   });
 
   it("o histórico filtra despesas, lembretes e registros, e as despesas por status", () => {
@@ -703,7 +858,7 @@ describe("o painel: período, anel e histórico", () => {
     noMenu("Histórico");
 
     for (const chip of ["Tudo", "Despesas", "Lembretes", "Registros"]) expect(screen.getAllByText(chip).length).toBeGreaterThan(0);
-    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Histórico › Tudo");
+    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Ver › Histórico");
     clicar("Despesas");
     for (const chip of ["Abertas", "A vencer", "Atrasadas", "Pagas"]) expect(screen.getByText(chip)).toBeTruthy();
     expect(document.querySelectorAll(".linha-historia").length).toBe(1);
@@ -721,8 +876,8 @@ describe("conjuntos que nascem limpos e não mudam de tipo", () => {
   it("o evento nasce sem nenhuma despesa e sem trocar para temporada", () => {
     criar("Evento");
     clicar("Lançar despesas");
-    expect(screen.queryByText("Outra despesa")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByRole("dialog", { name: "Lançar despesa" }).querySelector(".linha-despesa")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     configurar();
     expect(screen.queryByText(/Virar temporada|Mudar para temporada|É uma temporada/)).toBeNull();
     expect(screen.getByText(/O tipo fica como foi criado/)).toBeTruthy();
@@ -740,12 +895,12 @@ describe("conjuntos que nascem limpos e não mudam de tipo", () => {
     expect(screen.queryByText("Descrição (opcional)")).toBeNull();
     clicar("Criar");
     clicar("Lançar despesas");
-    expect(screen.queryByText("Outra despesa")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByRole("dialog", { name: "Lançar despesa" }).querySelector(".linha-despesa")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     abaDoPainel("Período");
-    expect(screen.getByText("Período da temporada")).toBeTruthy();
-    expect(screen.getByText(/As estadias marcadas na agenda dentro deste período/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByRole("textbox", { name: "Primeiro dia do período" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    voltarAoPainel();
     configurar();
     // Moeda e data de criação aparecem, mas não se editam.
     expect(document.querySelector('[aria-label="Moeda do conjunto"]').textContent).toBe("Real (R$)");
@@ -799,7 +954,10 @@ describe("Configurar conjunto e a seção Itens", () => {
   it("Registros sem aparelhos leva direto para Itens", () => {
     abrirRepublica();
     operar("Lançar", "Item");
-    expect(screen.getByRole("heading", { name: noCabecalho("Itens") })).toBeTruthy();
+    // Lançar item é um modal com o formulário de adicionar, sem a lista do que já há.
+    const modal = screen.getByRole("dialog", { name: "Lançar item" });
+    expect(within(modal).getByRole("heading", { name: "Lançar item" })).toBeTruthy();
+    expect(modal.querySelector(".cartao-lista")).toBeNull();
   });
 });
 
@@ -809,14 +967,52 @@ describe("o painel do conjunto", () => {
     const vazio = document.querySelector(".quadro-do-dia");
     expect(vazio.textContent).toBe("");
     fireEvent.click(within(vazio).getByRole("button", { name: "Fixar um lembrete" }));
-    fireEvent.click(screen.getByRole("tab", { name: "Nota" }));
-    fireEvent.change(screen.getByLabelText("Texto da nota"), { target: { value: "Comprar carvão" } });
-    fireEvent.click(document.querySelector(".rodape-fixo .botao"));
+    fireEvent.click(screen.getByRole("radio", { name: "Nota" }));
+    fireEvent.change(screen.getByLabelText("Texto da nota"), {
+      target: { value: "Comprar carvão" },
+    });
+    fireEvent.click(document.querySelector(".rodape-fixo .botao--largo"));
     voltarAoPainel();
     const quadro = document.querySelector(".quadro-do-dia");
     expect(within(quadro).getByText("Comprar carvão")).toBeTruthy();
     fireEvent.click(within(quadro).getByText("Comprar carvão"));
     expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Lembrete › Nota");
+  });
+
+  it("só o lembrete fixado vai ao quadro; o '…' aparece passando de oito bilhetes", () => {
+    criar("Evento");
+    const lancarNota = (texto, fixar) => {
+      operar("Lançar", "Lembrete");
+      fireEvent.click(screen.getByRole("radio", { name: "Nota" }));
+      fireEvent.change(screen.getByLabelText("Texto da nota"), {
+        target: { value: texto },
+      });
+      const marca = screen.getByRole("checkbox", { name: "Fixar no quadro" });
+      if ((marca.getAttribute("aria-checked") === "true") !== fixar) fireEvent.click(marca);
+      fireEvent.click(document.querySelector(".folha--lancamento .rodape-fixo .botao--largo"));
+      voltarAoPainel();
+    };
+    lancarNota("Só notificação", false);
+    const quadro = () => document.querySelector(".quadro-do-dia");
+    expect(within(quadro()).queryByText("Só notificação")).toBeNull();
+    // Bilhetes cheios: 50 letras cada.
+    const cheio = (n) => `Fixado ${n} `.padEnd(50, "x");
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) lancarNota(cheio(n), true);
+    // Oito bilhetes cabem: sem o "…".
+    expect(quadro().querySelectorAll(".post-it")).toHaveLength(8);
+    expect(within(quadro()).queryByRole("button", { name: "Ver todos fixados" })).toBeNull();
+    lancarNota(cheio(9), true);
+    expect(quadro().querySelectorAll(".post-it")).toHaveLength(8);
+    // O post-it do quadro: o título e o nome de quem lançou, nada mais.
+    expect([...quadro().querySelector(".post-it").children].map((el) => el.className)).toEqual(["post-it__titulo", "post-it__autor"]);
+    // O alfinete e o "…" ficam lado a lado, embaixo dos bilhetes.
+    expect(quadro().lastElementChild.className).toBe("quadro-do-dia__botoes");
+    expect([...quadro().querySelectorAll(".quadro-do-dia__botoes button")].map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Fixar um lembrete",
+      "Ver todos fixados",
+    ]);
+    fireEvent.click(within(quadro()).getByRole("button", { name: "Ver todos fixados" }));
+    expect(quadro().querySelectorAll(".post-it")).toHaveLength(9);
   });
 
   it("Recente, no fim do painel, mostra até cinco movimentações e 'mostrar mais' leva ao histórico", () => {
@@ -825,7 +1021,7 @@ describe("o painel do conjunto", () => {
     expect(document.querySelector(".recente").textContent).toMatch(/criou o conjunto/);
     lancarAvulsa("30");
     fireEvent.change(campo("Valor"), { target: { value: "45" } });
-    fireEvent.click(document.querySelector(".rodape-fixo .botao"));
+    fireEvent.click(document.querySelector(".rodape-fixo .botao--largo"));
     voltarAoPainel();
 
     // Criou o conjunto, lançou e editou: três movimentações.
@@ -835,8 +1031,8 @@ describe("o painel do conjunto", () => {
       voltarAoPainel();
     }
     expect(document.querySelectorAll(".recente .faixa-aviso").length).toBe(5);
-    // A ordem do painel: quadro do dia, saldos, calculadora e, por último, Recente.
-    const ordem = [".quadro-do-dia", ".aneis", ".calculadora-do-conjunto", ".recente"].map((sel) => document.querySelector(sel));
+    // A ordem do painel: saldos, calculadora, quadro de fixados e, por último, Recente.
+    const ordem = [".aneis", ".calculadora-do-conjunto", ".quadro-do-dia", ".recente"].map((sel) => document.querySelector(sel));
     for (let i = 1; i < ordem.length; i++) {
       expect(ordem[i - 1].compareDocumentPosition(ordem[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -885,7 +1081,7 @@ describe("Início: Hoje mostra os atrasos", () => {
 
     render(<App />);
     const abas = [...document.querySelectorAll(".pasta--hoje .pasta__aba")].map((el) => el.textContent);
-    expect(abas).toEqual(["Tudo", "Despesas", "Vencimentos", "Lembretes"]);
+    expect(abas).toEqual(["Tudo", "Despesas", "Registros", "Lembretes"]);
     expect(screen.getByLabelText("1 atrasada")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: /Despesas/ }));
     expect(screen.getAllByText(/atrasada/).length).toBeGreaterThan(0);
@@ -931,12 +1127,16 @@ describe("antes do período e equipamentos", () => {
 
     const total = () => document.querySelector(".valor-anel").textContent;
     expect(total()).toBe("R$ 300,00");
-    abaDoPainel("Período");
-    const escolha = screen.getByRole("combobox", { name: "Sinal da casa entra na conta?" });
+    // Fica na revisão das despesas do Acertar conjunto.
+    fecharContas();
+    irPara("Despesas");
+    const escolha = screen.getByRole("combobox", {
+      name: "Sinal da casa entra na conta?",
+    });
     expect(escolha.value).toBe("sim");
     fireEvent.change(escolha, { target: { value: "nao" } });
     expect(screen.getByRole("combobox", { name: "Sinal da casa entra na conta?" }).value).toBe("nao");
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    voltarAoPainel();
     expect(total()).toBe("R$ 0,00");
   });
 
@@ -945,7 +1145,9 @@ describe("antes do período e equipamentos", () => {
     abrirItens();
     fireEvent.click(screen.getByRole("tab", { name: "Avulsos" }));
     expect(screen.getByText("Equipamentos fora das faturas")).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox", { name: /Tipo de item/ }), { target: { value: "Embarcação" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /Tipo de item/ }), {
+      target: { value: "Embarcação" },
+    });
     clicar("Adicionar");
     fireEvent.click([...document.querySelectorAll(".linha-menu")].find((l) => l.textContent.includes("Embarcação")));
     // O item abre já ajustando: a unidade de consumo vem primeiro, e cada
@@ -956,7 +1158,7 @@ describe("antes do período e equipamentos", () => {
     fireEvent.click(screen.getByRole("button", { name: "por hora" }));
     expect(screen.queryByText("Cada hora custa")).toBeNull();
     // O item é só a caracterização: quem pagou, como divide e quem paga ficam em Lançar registros.
-    for (const secao of ["Quem pagou", "Como divide", "Quem paga"]) expect(screen.queryByText(secao)).toBeNull();
+    for (const secao of ["Quem paga", "Como divide"]) expect(screen.queryByText(secao)).toBeNull();
     cleanup();
     window.localStorage.clear();
 
@@ -1000,14 +1202,13 @@ describe("o cabeçalho das telas do conjunto", () => {
   it("é o nome do conjunto e 'Seção › Subseção', e a subseção segue a aba", () => {
     abrirRepublica();
     const nome = document.querySelector(".cabecalho-conjunto h1").textContent;
+    // No modal de lançar, o título é o da folha: o cabeçalho do conjunto não entra nele.
     clicar("Lançar despesas");
+    expect(screen.getByRole("dialog", { name: "Lançar despesa" }).querySelector(".cabecalho-conjunto")).toBeNull();
+    voltarAoPainel();
+    clicar("Ver despesas");
     expect(document.querySelector(".cabecalho-conjunto h1").textContent).toBe(nome);
-    expect(subtitulo()).toBe("Lançar despesas › Avulsa");
-    fireEvent.click(screen.getByRole("tab", { name: "Cíclica" }));
-    expect(subtitulo()).toBe("Lançar despesas › Cíclica");
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
-    clicar("Ver saldos");
-    expect(subtitulo()).toBe("Ver saldos");
+    expect(subtitulo()).toMatch(/^Ver › Despesas/);
   });
 });
 
@@ -1016,11 +1217,13 @@ describe("o lembrete: pessoas marcadas e data agendada", () => {
     criar("Evento");
     abaDoPainel("Lembretes");
     clicar("Lançar lembretes");
-    fireEvent.click(screen.getByRole("tab", { name: "Nota" }));
-    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Lançar lembretes › Nota");
+    fireEvent.click(screen.getByRole("radio", { name: "Nota" }));
+    expect(screen.getByRole("dialog", { name: "Lançar lembrete" })).toBeTruthy();
     expect(screen.getByText("Marcar pessoas (opcional)")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Texto da nota"), { target: { value: "Comprar gelo" } });
-    fireEvent.click(document.querySelector(".rodape-fixo .botao"));
+    fireEvent.change(screen.getByLabelText("Texto da nota"), {
+      target: { value: "Comprar gelo" },
+    });
+    fireEvent.click(document.querySelector(".rodape-fixo .botao--largo"));
     voltarAoPainel();
     sairParaOInicio();
     fireEvent.click(screen.getAllByRole("button", { name: "Notificações" })[0]);
@@ -1089,8 +1292,9 @@ describe("a busca geral do Início", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Despesas/ }));
     expect(screen.getByText("Pão de queijo")).toBeTruthy();
     fireEvent.click(screen.getByText("Pão de queijo"));
-    // Fora de "Ver", tocar num lançamento mostra só ele.
+    // Fora de "Ver", tocar num lançamento mostra só ele (a despesa abre na Divisão; Dados tem quem lançou).
     expect(screen.getByRole("heading", { name: noCabecalho("Pão de queijo") })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Dados" }));
     expect(screen.getByText("Lançado em")).toBeTruthy();
   });
 });
@@ -1098,10 +1302,10 @@ describe("a busca geral do Início", () => {
 describe("a barra de baixo do conjunto", () => {
   const barraDoConjunto = () => document.querySelector(".menu-do-conjunto");
 
-  it("o menu de cima tem Painel, Agenda, Análise e Pessoas; embaixo, a barra principal com o +", () => {
+  it("o menu de cima tem Painel, Financeiro, Agenda e Pessoas; embaixo, a barra principal com o +", () => {
     abrirRepublica();
     const secoes = [...barraDoConjunto().querySelectorAll(".menu-do-conjunto__secao")].map((b) => b.textContent);
-    expect(secoes).toEqual(["Painel", "Agenda", "Análise", "Pessoas"]);
+    expect(secoes).toEqual(["Painel", "Financeiro", "Agenda", "Pessoas"]);
     const barra = document.querySelector(".barra-inferior");
     fireEvent.click(within(barra).getByRole("button", { name: "Criar" }));
     expect(screen.getByRole("dialog", { name: "O que vamos criar?" })).toBeTruthy();
@@ -1109,8 +1313,8 @@ describe("a barra de baixo do conjunto", () => {
     expect(screen.queryByRole("dialog", { name: "O que vamos criar?" })).toBeNull();
 
     const nome = document.querySelector(".cabecalho-conjunto h1").textContent;
-    // Agenda, Análise e Pessoas: o mesmo topo do painel (o nome e os membros) e o menu com a seção marcada.
-    for (const secao of ["Pessoas", "Análise", "Agenda"]) {
+    // Agenda, Financeiro e Pessoas: o mesmo topo do painel (o nome e os membros) e o menu com a seção marcada.
+    for (const secao of ["Pessoas", "Financeiro", "Agenda"]) {
       fireEvent.click(within(barraDoConjunto()).getByText(secao));
       expect(document.querySelector(".cabecalho-conjunto h1").textContent).toBe(nome);
       expect(document.querySelector(".menu-do-conjunto__secao--atual").textContent).toBe(secao);
@@ -1131,12 +1335,12 @@ describe("a barra de baixo do conjunto", () => {
     expect(document.querySelector(".linha-conjunto")).not.toBeNull();
   });
 
-  it("Lançar despesas, Ver despesas e Ver saldos não têm barra nenhuma", () => {
+  it("Lançar despesas e Ver despesas não têm barra nenhuma", () => {
     abrirRepublica();
-    for (const linha of ["Lançar despesas", "Ver despesas", "Ver saldos"]) {
+    for (const linha of ["Lançar despesas", "Ver despesas"]) {
       clicar(linha);
       expect(document.querySelector(".barra-inferior")).toBeNull();
-      fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+      voltarAoPainel();
     }
   });
 
@@ -1150,7 +1354,7 @@ describe("a barra de baixo do conjunto", () => {
     fireEvent.click(document.querySelector(".calendario-dia--hoje"));
     expect([...document.querySelectorAll(".linha-do-dia")].some((b) => b.textContent.includes("Carvão"))).toBe(true);
     // Sem presença: nada de dias fora ou estadia; e, sem faturas, a legenda não tem registro.
-    expect(screen.queryByText(/Marcar dias fora|Marcar estadia/)).toBeNull();
+    expect(screen.queryByText(/Marcar faltas|Marcar estadia/)).toBeNull();
     clicar("Mostrar legenda");
     expect(within(document.querySelector(".legenda-agenda")).queryByText("Registro")).toBeNull();
   });
@@ -1160,7 +1364,7 @@ describe("a barra de baixo do conjunto", () => {
     sairParaOInicio();
     fireEvent.click(screen.getByRole("button", { name: "Criar" }));
     clicar("Registro");
-    expect(screen.getByRole("heading", { name: /Lançar registros/ })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Lançar registro" })).toBeTruthy();
   });
 });
 
@@ -1186,9 +1390,315 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
     voltarAoPainel();
     fireEvent.click(document.querySelector(".faixa-aviso"));
     expect(screen.getByRole("heading", { name: noCabecalho("Padaria") })).toBeTruthy();
+    // A despesa abre na Divisão; quem lançou e quando ficam em Dados.
+    expect(screen.getByRole("button", { name: "Divisão" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Dados" }));
     expect(screen.getByText("Lançado por")).toBeTruthy();
     expect(screen.getByText("Lançado em")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Duplicar" })).toBeTruthy();
+    expect(acaoDoLancamento("Duplicar")).toBeTruthy();
+  });
+
+  it("a despesa tem a divisão do custo; as transferências só depois que alguém pagou", () => {
+    abrirRepublica();
+    lancarAvulsa("80", "Botijão");
+    voltarAoPainel();
+    mexer((e) => {
+      e.moradores.push({
+        ...e.moradores[0],
+        id: "m-bia",
+        nome: "Bia",
+        convidado: false,
+      });
+      const [eu] = e.moradores;
+      eu.nome = "Ana";
+      e.voce = eu.id;
+      const gas = e.itens.find((i) => i.nome === "Botijão");
+      gas.participantes = e.moradores.map((m) => m.id);
+      gas.rateio = "igual";
+      gas.pagoPor = null;
+    });
+    const abrirGas = () => {
+      clicar("Ver despesas");
+      fireEvent.change(screen.getByPlaceholderText("Buscar"), {
+        target: { value: "Botijão" },
+      });
+      fireEvent.click(document.querySelector(".linha-despesa"));
+      clicar("Abrir");
+    };
+    abrirGas();
+    // Abaixo do valor: marcar como paga por mim, o aviso de que ninguém pagou e a minha parte.
+    expect(document.querySelector(".valor-do-lancamento").textContent).toBe("R$ 80,00");
+    const marca = screen.getByRole("checkbox", {
+      name: "Marcar como paga por mim",
+    });
+    expect(marca.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByText(/Ninguém assumiu o pagamento do total da despesa/)).toBeTruthy();
+    // Não há mais o box "Minha parte": a despesa abre na Divisão, com a sua parte no topo, destacada.
+    expect(document.querySelector(".minha-parte")).toBeNull();
+    const primeira = document.querySelector(".lista-da-divisao__linha");
+    expect(primeira.className).toMatch(/--eu/);
+    expect(primeira.textContent).toContain("(você)");
+    expect(primeira.textContent).toContain("R$ 40,00");
+    // O toggle: Dados (a ficha), Divisão e Transferências (só com a despesa paga).
+    const toggle = screen.getByRole("group", { name: "O que ver da despesa" });
+    expect(
+      within(toggle)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["Dados", "Divisão", "Transferências"]);
+    expect(within(toggle).getByRole("button", { name: "Transferências" }).disabled).toBe(true);
+    {
+      const dados = screen.queryByRole("button", { name: "Dados" });
+      if (dados) fireEvent.click(dados);
+    }
+    expect(screen.getByText("Lançado por")).toBeTruthy();
+    fireEvent.click(within(toggle).getByRole("button", { name: "Divisão" }));
+    const divisao = screen.getByRole("region", { name: "Divisão do custo" });
+    expect(within(divisao).getByText("Ana (você)")).toBeTruthy();
+    expect(within(divisao).getByText("Bia")).toBeTruthy();
+    expect(within(divisao).getAllByText("R$ 40,00")).toHaveLength(2);
+    expect(divisao.querySelectorAll(".avatar")).toHaveLength(2);
+
+    // Marcar como paga por mim: as transferências se abrem; Bia paga a parte dela para mim.
+    fireEvent.click(marca);
+    expect(screen.getByRole("checkbox", { name: "Marcar como paga por mim" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByText(/Ninguém assumiu/)).toBeNull();
+    const transf = within(screen.getByRole("group", { name: "O que ver da despesa" })).getByRole("button", { name: "Transferências" });
+    expect(transf.disabled).toBe(false);
+    fireEvent.click(transf);
+    const transferencias = screen.getByRole("region", {
+      name: "Transferências",
+    });
+    expect(transferencias.textContent).toContain("Bia paga R$ 40,00 para você");
+    expect(transferencias.querySelectorAll(".avatar")).toHaveLength(2);
+    // Notificar chega em quem está nas transferências pendentes.
+    fireEvent.click(acaoDoLancamento("Notificar"));
+    expect(screen.getByText("Notificação enviada para Bia.")).toBeTruthy();
+    // Dentro dos 5 segundos, desmarcar desfaz: ninguém pagou de novo.
+    fireEvent.click(screen.getByRole("checkbox", { name: "Marcar como paga por mim" }));
+    expect(screen.getByText(/Ninguém assumiu/)).toBeTruthy();
+  });
+
+  it("a divisão que não fecha abre Quem cede; escolhida a pessoa, lança e volta ao formulário com o aviso", () => {
+    abrirRepublica();
+    mexer((e) => {
+      e.moradores.push(
+        { ...e.moradores[0], id: "m-bia", nome: "Bia", convidado: false },
+        { ...e.moradores[0], id: "m-caio", nome: "Caio", convidado: false },
+      );
+      e.moradores[0].nome = "Ana";
+      e.voce = e.moradores[0].id;
+    });
+    clicar("Lançar despesas");
+    clicar("Lançar manualmente");
+    fireEvent.change(campo("Nome"), { target: { value: "Mercado" } });
+    fireEvent.change(campo("Valor"), { target: { value: "100" } });
+    fireEvent.click(document.querySelector(".folha--lancamento .rodape-fixo .botao--largo"));
+    // 100 entre 3 não fecha: antes de lançar, Quem cede.
+    const modal = screen.getByRole("dialog", { name: "Quem cede" });
+    expect(modal.textContent).toMatch(/falta 1 centavo/);
+    expect(screen.queryByText(/Sucesso\./)).toBeNull();
+    fireEvent.click(within(modal).getByRole("button", { name: "Bia cede" }));
+    expect(screen.queryByRole("dialog", { name: "Quem cede" })).toBeNull();
+    // De volta ao formulário, com o aviso de lançado.
+    expect(screen.getByRole("dialog", { name: "Lançar despesa" })).toBeTruthy();
+    expect(screen.getByText(/Sucesso\./)).toBeTruthy();
+    clicar("Ver despesa");
+    fireEvent.click(within(screen.getByRole("group", { name: "O que ver da despesa" })).getByRole("button", { name: "Divisão" }));
+    const divisao = screen.getByRole("region", { name: "Divisão do custo" });
+    const linhaDaBia = [...divisao.querySelectorAll(".lista-da-divisao__linha")].find((l) => l.textContent.includes("Bia"));
+    expect(linhaDaBia.textContent).toContain("R$ 33,34");
+  });
+
+  it("Acertar › Despesas: o Financeiro, com Pagar (vermelho) e Receber (verde); ali se confirma", () => {
+    abrirRepublica();
+    lancarAvulsa("80", "Botijão");
+    voltarAoPainel();
+    mexer((e) => {
+      e.moradores.push({
+        ...e.moradores[0],
+        id: "m-bia",
+        nome: "Bia",
+        convidado: false,
+      });
+      e.moradores[0].nome = "Ana";
+      e.voce = e.moradores[0].id;
+      // Só o botijão, pago pela Bia e dividido por igual: Ana paga 40 à Bia.
+      e.itens = e.itens
+        .filter((i) => i.nome === "Botijão")
+        .map((i) => ({
+          ...i,
+          participantes: e.moradores.map((m) => m.id),
+          rateio: "igual",
+          pagoPor: "m-bia",
+        }));
+      e.ciclos = e.ciclos.map((c) => ({ ...c, ativa: false }));
+    });
+    operar("Acertar", "Despesas");
+    // Acertar › Transferências: o modal com Pagar (vermelho) | Receber (verde).
+    fireEvent.click(within(screen.getByRole("region", { name: "Acertar" })).getByRole("button", { name: "Transferências" }));
+    const acertar = screen.getByRole("dialog", { name: "Transferências" });
+    const toggle = within(acertar).getByRole("group", {
+      name: "Pagar ou receber",
+    });
+    const pagar = within(toggle).getByRole("button", { name: /^Pagar/ });
+    expect(pagar.getAttribute("aria-pressed")).toBe("true");
+    expect(pagar.className).toMatch(/--pagar/);
+    expect(within(toggle).getByRole("button", { name: /^Receber/ }).className).toMatch(/--receber/);
+    const linha = within(acertar).getByRole("checkbox", { name: "Pagar Bia" });
+    expect(linha.textContent).toContain("40,00");
+    // Sem marcar nada, Pago e Notificar ficam desligados.
+    expect(within(acertar).getByRole("button", { name: "Pago" }).disabled).toBe(true);
+    fireEvent.click(linha);
+    fireEvent.click(within(acertar).getByRole("button", { name: "Pago" }));
+    expect(within(acertar).getByText(/confirmado/)).toBeTruthy();
+    fireEvent.click(within(toggle).getByRole("button", { name: /^Receber/ }));
+    expect(within(acertar).getByText("Você não tem nada a receber.")).toBeTruthy();
+  });
+
+  it("os painéis de saldo só têm os status; tocar cai nos Saldos do Financeiro, no Eu", () => {
+    abrirRepublica();
+    lancarAvulsa("80", "Botijão");
+    voltarAoPainel();
+    mexer((e) => {
+      e.voce = e.moradores[0].id;
+    });
+    const aneis = document.querySelector(".aneis");
+    // Sem valores nas legendas: só pago, aberto, pagar e receber.
+    expect([...aneis.querySelectorAll(".legenda-do-anel__item")].map((i) => i.textContent)).toEqual(["pago", "aberto", "pagar", "receber"]);
+    fireEvent.click(screen.getByRole("button", { name: "Meu saldo" }));
+    expect(document.querySelector(".menu-do-conjunto__secao--atual").textContent).toBe("Financeiro");
+    const saldos = screen.getByRole("region", { name: "Saldos" });
+    // A pasta Eu | Conjunto, aberta no Eu.
+    expect(within(saldos).getByRole("tab", { name: "Eu" }).getAttribute("aria-selected")).toBe("true");
+    expect(saldos.textContent).toMatch(/Pagar/);
+    expect(saldos.textContent).toMatch(/Receber/);
+    fireEvent.click(within(saldos).getByRole("tab", { name: "Conjunto" }));
+    expect(saldos.textContent).toMatch(/TotalR\$ 80,00/);
+    expect(saldos.textContent).toMatch(/Pago/);
+    // Sem as seções antigas.
+    expect(screen.queryByText(/A parte de/)).toBeNull();
+    expect(screen.queryByText(/Para onde/)).toBeNull();
+  });
+
+  it("Acerto rápido, do Início: o conjunto (Todas), Transferências | Despesas, o mais atrasado primeiro", () => {
+    abrirRepublica();
+    lancarAvulsa("80", "Botijão");
+    lancarAvulsa("20", "Pão");
+    voltarAoPainel();
+    mexer((e) => {
+      e.voce = e.moradores[0].id;
+      e.ciclos = e.ciclos.map((c) => ({ ...c, ativa: false }));
+      for (const i of e.itens) i.pagoPor = null;
+      e.itens.find((i) => i.nome === "Botijão").vencimento = "2026-11-25";
+      e.itens.find((i) => i.nome === "Pão").vencimento = "2026-11-20";
+    });
+    sairParaOInicio();
+    fireEvent.click(screen.getByText("Acertar").closest("button"));
+    const modal = screen.getByRole("dialog", { name: "Acerto rápido" });
+    // Sem conjunto escolhido, vale Todas.
+    expect(within(modal).getByRole("combobox", { name: "Conjunto" }).getAttribute("placeholder")).toBe("Todas");
+    const toggle = within(modal).getByRole("group", { name: "Transferências ou despesas" });
+    expect(within(toggle).getByRole("button", { name: /^Transferências/ }).getAttribute("aria-pressed")).toBe("true");
+    // Em Transferências, a pasta Pagar | Receber; nada pendente aqui.
+    expect(within(modal).getByRole("tab", { name: /^Pagar/ }).getAttribute("aria-selected")).toBe("true");
+    expect(within(modal).getByText("Nada a pagar.")).toBeTruthy();
+    fireEvent.click(within(modal).getByRole("tab", { name: /^Receber/ }));
+    expect(within(modal).getByText("Nada a receber.")).toBeTruthy();
+    fireEvent.click(within(toggle).getByRole("button", { name: /^Despesas/ }));
+    // A mais atrasada primeiro: o pão venceu antes do botijão.
+    const nomes = () => within(modal).queryAllByRole("checkbox").map((c) => c.getAttribute("aria-label")).filter((n) => n !== null);
+    expect(nomes().slice(0, 2)).toEqual(["Pão", "Botijão"]);
+    expect(modal.textContent).toMatch(/dias de atraso/);
+    fireEvent.click(within(modal).getByRole("checkbox", { name: "Pão" }));
+    fireEvent.click(within(modal).getByRole("button", { name: "Pago" }));
+    expect(within(modal).queryByRole("checkbox", { name: "Pão" })).toBeNull();
+    expect(within(modal).getByRole("checkbox", { name: "Botijão" })).toBeTruthy();
+  });
+
+  it("Acertar › Despesas: as em aberto, com Selecionar todas, e Pago marca como pagas por você", () => {
+    abrirRepublica();
+    lancarAvulsa("80", "Botijão");
+    lancarAvulsa("20", "Pão");
+    voltarAoPainel();
+    mexer((e) => {
+      e.voce = e.moradores[0].id;
+      for (const i of e.itens) i.pagoPor = null;
+      e.ciclos = e.ciclos.map((c) => ({ ...c, ativa: false }));
+    });
+    operar("Acertar", "Despesas");
+    fireEvent.click(within(screen.getByRole("region", { name: "Acertar" })).getByRole("button", { name: "Despesas" }));
+    const modal = screen.getByRole("dialog", { name: "Despesas" });
+    expect(within(modal).getByRole("checkbox", { name: "Botijão" })).toBeTruthy();
+    fireEvent.click(within(modal).getByRole("checkbox", { name: "Selecionar todas" }));
+    expect(
+      within(modal)
+        .getAllByRole("checkbox")
+        .every((c) => c.getAttribute("aria-checked") === "true"),
+    ).toBe(true);
+    fireEvent.click(within(modal).getByRole("button", { name: "Pago" }));
+    expect(screen.queryByRole("dialog", { name: "Despesas" })).toBeNull();
+    fireEvent.click(within(screen.getByRole("region", { name: "Acertar" })).getByRole("button", { name: "Despesas" }));
+    expect(screen.getByText("Nenhuma despesa em aberto.")).toBeTruthy();
+  });
+
+  it("concluir o Fechar contas fecha o período; o próximo começa no fim dele e só o fim muda", () => {
+    abrirRepublica();
+    lancarAvulsa("80", "Botijão");
+    voltarAoPainel();
+    mexer((e) => {
+      e.moradores[0].nome = "Ana";
+      e.voce = e.moradores[0].id;
+      e.itens = e.itens.filter((i) => i.nome === "Botijão");
+      e.ciclos = e.ciclos.map((c) => ({ ...c, ativa: false }));
+    });
+    fecharContas();
+    // O cabeçalho: o nome do conjunto e "Acertar Mês/Ano".
+    expect(document.querySelector(".cabecalho-conjunto h2").textContent).toBe("Acertar Novembro/2026");
+    irPara("Fechar");
+    fireEvent.click(screen.getAllByText("Exportar").find((b) => b.closest(".subetapas")));
+    expect(document.querySelector(".rodape-fixo .botao:last-child").textContent).toBe("Concluir");
+    continuar(document);
+    // Cai no Financeiro, com o período fechado na lista dos períodos.
+    expect(document.querySelector(".menu-do-conjunto__secao--atual").textContent).toBe("Financeiro");
+    // E chega arrastado de lado (é uma seção do menu de cima).
+    expect(document.querySelector(".arrasto--da-direita")).toBeTruthy();
+    const periodos = screen.getByRole("region", { name: "Períodos" });
+    expect(within(periodos).getByText("fechado")).toBeTruthy();
+    expect(within(periodos).getByText("vigente")).toBeTruthy();
+    // Cada período: o Mês/Ano e "de DD/MM a DD/MM".
+    expect(periodos.textContent).toMatch(/Novembro\/2026de 01\/11 a 30\/11/);
+    // O início do novo período está travado.
+    voltarAoPainel();
+    operar("Acertar", "Período");
+    expect(screen.getByRole("textbox", { name: "Primeiro dia do período" }).disabled).toBe(true);
+    expect(screen.getByRole("textbox", { name: "Último dia do período" }).disabled).toBe(false);
+  });
+
+  it("marcada como paga, a caixa some depois de 5 segundos; mudar passa a ser pelo Editar", () => {
+    abrirRepublica();
+    lancarAvulsa("80", "Botijão");
+    voltarAoPainel();
+    mexer((e) => {
+      e.voce = e.moradores[0].id;
+      e.itens.find((i) => i.nome === "Botijão").pagoPor = null;
+    });
+    clicar("Ver despesas");
+    fireEvent.change(screen.getByPlaceholderText("Buscar"), {
+      target: { value: "Botijão" },
+    });
+    fireEvent.click(document.querySelector(".linha-despesa"));
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole("checkbox", { name: "Marcar como paga por mim" }));
+      act(() => vi.advanceTimersByTime(4000));
+      expect(screen.getByRole("checkbox", { name: "Marcar como paga por mim" })).toBeTruthy();
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.queryByRole("checkbox", { name: "Marcar como paga por mim" })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(acaoDoLancamento("Editar")).toBeTruthy();
   });
 
   it("sem direito de editar não há lápis; duplicar faz um lançamento de quem duplicou", () => {
@@ -1197,7 +1707,12 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
     voltarAoPainel();
     mexer((e) => {
       // O conjunto novo só tem "Você": entra a Bia, que lançou o gás e é admin.
-      e.moradores.push({ ...e.moradores[0], id: "m-bia", nome: "Bia", convidado: false });
+      e.moradores.push({
+        ...e.moradores[0],
+        id: "m-bia",
+        nome: "Bia",
+        convidado: false,
+      });
       const [eu, outro] = e.moradores;
       eu.nome = "Ana";
       e.voce = eu.id;
@@ -1207,43 +1722,93 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
       gas.lancadoEm = "2026-11-20T15:00:00.000Z";
     });
     clicar("Ver despesas");
-    fireEvent.change(screen.getByPlaceholderText("Buscar despesa"), { target: { value: "Botijão" } });
+    fireEvent.change(screen.getByPlaceholderText("Buscar"), {
+      target: { value: "Botijão" },
+    });
     fireEvent.click(document.querySelector(".linha-despesa"));
     clicar("Abrir");
+    fireEvent.click(screen.getByRole("button", { name: "Dados" }));
     expect(screen.getByText("Bia")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
+    expect(acaoDoLancamento("Editar")).toBeNull();
     expect(screen.getByText(/pode editar/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Duplicar" }));
-    expect(screen.getByText("Ana (você)")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
+    fireEvent.click(acaoDoLancamento("Duplicar"));
+    // Quem lançou a cópia (na ficha, não na divisão do custo): a cópia também abre na Divisão.
+    fireEvent.click(screen.getByRole("button", { name: "Dados" }));
+    const ficha = [...document.querySelectorAll(".ficha")].find((f) => !f.matches(".divisao-do-custo, .transferencias-da-despesa"));
+    expect(within(ficha).getByText("Ana (você)")).toBeTruthy();
+    expect(acaoDoLancamento("Editar")).toBeTruthy();
   });
 
   it("o Histórico abre o lembrete sozinho; duplicar a lista copia sem nada riscado", () => {
     abrirRepublica();
     abaDoPainel("Lembretes");
     clicar("Lançar lembretes");
-    fireEvent.change(screen.getByPlaceholderText("Mercado da semana"), { target: { value: "Viagem" } });
-    fireEvent.change(screen.getByPlaceholderText("Novo item"), { target: { value: "Toalha" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Nome da lista" }), {
+      target: { value: "Viagem" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "Novo item da lista" }), { target: { value: "Toalha" } });
     clicar("Lançar lista");
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    voltarAoPainel();
     noMenu("Histórico");
     abaDoPainel("Lembretes");
     fireEvent.click(document.querySelector(".pasta__conteudo button"));
     expect(screen.getByRole("heading", { name: noCabecalho("Viagem") })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Toalha" }));
-    fireEvent.click(screen.getByRole("button", { name: "Duplicar" }));
+    fireEvent.click(acaoDoLancamento("Duplicar"));
     expect(screen.getByText(/A cópia é um lançamento seu/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Toalha" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("o registro com 'Fixar lembrete' vira uma nota azul no quadro: a data, o item e quem lançou", () => {
+    abrirRepublica();
+    mexer((e) => {
+      const maquina = {
+        ...criarItem(
+          modeloPorChave("maquina"),
+          e.moradores.map((m) => m.id),
+        ),
+        id: "maquina",
+        nome: "Máquina de lavar",
+      };
+      e.itens.push(maquina);
+      // A máquina tira da luz e da água: as duas contas ligadas.
+      e.ciclos = e.ciclos.map((c) => ({ ...c, ativa: true }));
+    });
+    operar("Lançar", "Registro");
+    const modal = screen.getByRole("dialog", { name: "Lançar registro" });
+    // Não há mais o vínculo com um lembrete existente: é "Fixar lembrete".
+    expect(screen.queryByRole("combobox", { name: "Lembrete do registro" })).toBeNull();
+    fireEvent.click(within(modal).getByRole("checkbox", { name: "Fixar lembrete" }));
+    fireEvent.click(modal.querySelector(".rodape-fixo .botao--largo"));
+    voltarAoPainel();
+    const azul = document.querySelector(".quadro-do-dia .post-it--azul");
+    expect(azul).toBeTruthy();
+    expect(azul.querySelector(".post-it__titulo").textContent).toBe("Máquina de lavar");
+    expect(azul.querySelector(".post-it__detalhe").textContent).toMatch(/^\d{2}\/\d{2}$/);
   });
 
   it("um registro de uso abre sozinho, edita ali mesmo e duplica com a data de hoje", () => {
     abrirRepublica();
     mexer((e) => {
       const hoje = new Date().toISOString().slice(0, 10);
-      const maquina = { ...criarItem(modeloPorChave("maquina"), e.moradores.map((m) => m.id)), id: "maquina", nome: "Máquina de lavar" };
+      const maquina = {
+        ...criarItem(
+          modeloPorChave("maquina"),
+          e.moradores.map((m) => m.id),
+        ),
+        id: "maquina",
+        nome: "Máquina de lavar",
+      };
       maquina.registrosDeUso = [
-        { id: "uso-1", data: "2026-11-02", quantidade: 1, participantes: [e.moradores[0].id], lancadoPor: e.moradores[0].id, lancadoEm: `${hoje}T09:00:00.000Z` },
+        {
+          id: "uso-1",
+          data: "2026-11-02",
+          quantidade: 1,
+          participantes: [e.moradores[0].id],
+          lancadoPor: e.moradores[0].id,
+          lancadoEm: `${hoje}T09:00:00.000Z`,
+        },
       ];
       e.itens.push(maquina);
     });
@@ -1253,14 +1818,14 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
     clicar("Abrir");
     expect(screen.getByRole("heading", { name: noCabecalho("Máquina de lavar") })).toBeTruthy();
     expect(screen.getAllByText("Quem divide").length > 0).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    fireEvent.click(acaoDoLancamento("Editar"));
     expect(screen.getByRole("heading", { name: /Editar registro/ })).toBeTruthy();
     expect(screen.getByText("Apagar este registro")).toBeTruthy();
     fireEvent.change(campo("Quantas vezes"), { target: { value: "3" } });
     clicar("Salvar edição");
     expect(screen.getByText("3 lavagens")).toBeTruthy();
     expect(screen.getByText("1 edição")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Duplicar" }));
+    fireEvent.click(acaoDoLancamento("Duplicar"));
     expect(screen.getByText(/A cópia é um lançamento seu/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: noCabecalho("Máquina de lavar") })).toBeTruthy();
   });
@@ -1269,9 +1834,7 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
     abrirRepublica();
     abaDoPainel("Lembretes");
     clicar("Ver lembretes");
-    expect(screen.getByText("Nenhum lembrete lançado ainda.")).toBeTruthy();
-    clicar("+ Lançar lembrete");
-    expect(screen.getByRole("heading", { name: /Lançar lembretes/ })).toBeTruthy();
+    expect(screen.getByText("Nenhum lembrete neste mês.")).toBeTruthy();
     expect(document.querySelector(".barra-inferior")).toBeNull();
   });
 
@@ -1292,7 +1855,9 @@ describe("um lançamento sozinho: quem lançou, quando, editar e duplicar", () =
 describe("editar é lançar: Editar despesa e a edição como lançamento", () => {
   const abrirNoVer = (nome) => {
     clicar("Ver despesas");
-    fireEvent.change(screen.getByPlaceholderText("Buscar despesa"), { target: { value: nome } });
+    fireEvent.change(screen.getByPlaceholderText("Buscar"), {
+      target: { value: nome },
+    });
     fireEvent.click(document.querySelector(".linha-despesa"));
     clicar("Abrir");
   };
@@ -1302,10 +1867,10 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     lancarAvulsa("60", "Pizza");
     voltarAoPainel();
     abrirNoVer("Pizza");
-    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    fireEvent.click(acaoDoLancamento("Editar"));
 
     expect(screen.getByRole("heading", { name: /Editar despesa/ })).toBeTruthy();
-    expect(screen.getByRole("radiogroup", { name: "Categoria" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Categoria:/ }).getAttribute("aria-haspopup")).toBe("listbox");
     expect(campo("Valor").value).toBe("60");
     expect(document.querySelector(".barra-inferior")).toBeNull();
 
@@ -1317,7 +1882,7 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     clicar("Salvar edição");
     expect(screen.getByText("Sucesso. A edição foi lançada.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: noCabecalho("Pizza") })).toBeTruthy();
-    expect(screen.getByText("R$ 75,00")).toBeTruthy();
+    expect(document.querySelector(".valor-do-lancamento").textContent).toBe("R$ 75,00");
     expect(screen.getByText("1 edição")).toBeTruthy();
 
     // A edição abre sozinha: o que mudou, quem editou e quando.
@@ -1327,8 +1892,8 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     expect(screen.getByText("R$ 75,00")).toBeTruthy();
     expect(screen.getByText("Editado por")).toBeTruthy();
     expect(screen.getByText("Editado em")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Duplicar" })).toBeNull();
+    expect(acaoDoLancamento("Editar")).toBeNull();
+    expect(acaoDoLancamento("Duplicar")).toBeNull();
     clicar("Ver o lançamento editado");
     expect(screen.getByRole("heading", { name: noCabecalho("Pizza") })).toBeTruthy();
   });
@@ -1338,7 +1903,7 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     lancarAvulsa("40", "Gás");
     voltarAoPainel();
     abrirNoVer("Gás");
-    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    fireEvent.click(acaoDoLancamento("Editar"));
     fireEvent.change(campo("Nome"), { target: { value: "Gás de cozinha" } });
     clicar("Salvar edição");
     voltarAoPainel();
@@ -1357,7 +1922,7 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     lancarAvulsa("30", "Sorvete");
     voltarAoPainel();
     abrirNoVer("Sorvete");
-    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    fireEvent.click(acaoDoLancamento("Editar"));
     const confirmar = window.confirm;
     window.confirm = () => true;
     try {
@@ -1365,8 +1930,10 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     } finally {
       window.confirm = confirmar;
     }
-    expect(screen.getByRole("heading", { name: /Ver despesas/ })).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText("Buscar despesa"), { target: { value: "Sorvete" } });
+    expect(screen.getByRole("heading", { name: /Ver\s*›\s*Despesas/ })).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Buscar"), {
+      target: { value: "Sorvete" },
+    });
     expect(document.querySelectorAll(".linha-despesa").length).toBe(0);
   });
 
@@ -1392,7 +1959,7 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     const linha = [...document.querySelectorAll(".linha-despesa")].find((l) => l.textContent.includes(luz.nome));
     fireEvent.click(linha);
     clicar("Abrir");
-    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    fireEvent.click(acaoDoLancamento("Editar"));
     expect(screen.getByRole("heading", { name: /Editar despesa/ })).toBeTruthy();
     expect(screen.queryByRole("radiogroup", { name: "Categoria" })).toBeNull();
     const valor = [...document.querySelectorAll(".caixa-com-moeda input")][0];
@@ -1401,6 +1968,10 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     clicar("Salvar edição");
     expect(screen.getByText("1 edição")).toBeTruthy();
     // Quem lançou a conta não muda com a edição: a data de lançamento é a de antes.
+    {
+      const dados = screen.queryByRole("button", { name: "Dados" });
+      if (dados) fireEvent.click(dados);
+    }
     expect(screen.getByText(/^01\/11\/2026/)).toBeTruthy();
   });
 
@@ -1408,16 +1979,18 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     abrirRepublica();
     abaDoPainel("Lembretes");
     clicar("Lançar lembretes");
-    fireEvent.change(screen.getByPlaceholderText("Mercado da semana"), { target: { value: "Feira" } });
-    fireEvent.change(screen.getByPlaceholderText("Novo item"), { target: { value: "Tomate" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Nome da lista" }), {
+      target: { value: "Feira" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "Novo item da lista" }), { target: { value: "Tomate" } });
     clicar("Lançar lista");
     fireEvent.click(screen.getByRole("button", { name: "Ver lembretes" }));
     fireEvent.click(screen.getByText("Feira"));
     clicar("Abrir");
-    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    fireEvent.click(acaoDoLancamento("Editar"));
     expect(screen.getByRole("heading", { name: /Editar lembrete/ })).toBeTruthy();
-    expect(screen.getByPlaceholderText("Mercado da semana").value).toBe("Feira");
-    fireEvent.change(screen.getByPlaceholderText("Novo item"), { target: { value: "Alface" } });
+    expect(screen.getByRole("textbox", { name: "Nome da lista" }).value).toBe("Feira");
+    fireEvent.change(screen.getByRole("textbox", { name: "Novo item da lista" }), { target: { value: "Alface" } });
     clicar("Salvar edição");
     expect(screen.getByRole("button", { name: "Alface" })).toBeTruthy();
     fireEvent.click(document.querySelector(".edicoes-do-lancamento .linha-despesa"));
@@ -1438,7 +2011,7 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     fireEvent.click(screen.getAllByText("Conjuntos")[0]);
     fireEvent.click(screen.getAllByText(ficha.nome)[0]);
     abrirNoVer("Pão");
-    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    fireEvent.click(acaoDoLancamento("Editar"));
     fireEvent.change(campo("Valor"), { target: { value: "22" } });
     clicar("Salvar edição");
     fireEvent.click(document.querySelector(".edicoes-do-lancamento .linha-despesa"));
@@ -1467,6 +2040,6 @@ describe("editar é lançar: Editar despesa e a edição como lançamento", () =
     fireEvent.click(screen.getAllByText("Conjuntos")[0]);
     fireEvent.click(screen.getAllByText(ficha.nome)[0]);
     abrirNoVer("Luz extra");
-    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
+    expect(acaoDoLancamento("Editar")).toBeNull();
   });
 });

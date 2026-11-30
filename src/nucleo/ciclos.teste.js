@@ -432,8 +432,10 @@ describe("evento longo", () => {
     e.periodo = { mes: 1, ano: 2027 };
     e.eventoLongo = true;
     const [ana, bia] = e.moradores;
-    ana.presencas = ["2027-01-10", "2027-01-11", "2027-01-12"];
-    bia.presencas = ["2027-01-12"];
+    // O evento longo é uma temporada: marcam-se as faltas (janeiro tem 31 dias).
+    // Ana esteve 30 dias e Bia, 10: 3 para 1.
+    ana.ausencias = ["2027-01-31"];
+    bia.ausencias = Array.from({ length: 20 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`).concat(["2027-01-31"]);
     e.itens = [{ ...criarItem(modeloPorChave("comida"), [ana.id, bia.id]), valor: "400", rateio: "dias" }];
 
     const fatias = calcular(e).itens[0].fatias;

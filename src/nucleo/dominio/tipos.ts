@@ -122,6 +122,11 @@ export interface Item {
   rateio: Rateio;
   /** As regras que este item aceita, quando ele restringe as que o custo permitiria. */
   rateiosDoItem?: TipoDeRateio[];
+  /**
+   * Quem fica com o centavo que a divisão deste item não fecha. Num item só
+   * em dinheiro, as partes saem em centavos inteiros e o resto vai para ele.
+   */
+  cede?: MoradorId;
 }
 
 // ── Fatura ─────────────────────────────────────────────────────────────────

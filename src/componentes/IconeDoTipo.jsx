@@ -78,13 +78,21 @@ const FIGURAS = {
       </>
     ),
   },
+  // A despesa: a mão estendida e, acima, a moeda grande furada pela seta para cima.
   novaDespesa: {
     fundo: "#f2d8cf",
     desenho: (
       <>
-        <rect x="12" y="9" width="20" height="28" fill="#faf6ec" stroke={TINTA} strokeWidth="1.8" />
-        <path d="M16 15h12M16 19.5h12M16 24h8" stroke={TINTA} strokeWidth="1.8" />
-        <path d="M27 38l6.5-12L40 38z" fill={VERMELHO} />
+        <g fill="none" stroke={TINTA} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 27v13" />
+          <path d="M7 29.5h4.6l5.5-2.7h8.2a2.8 2.8 0 0 1 0 5.6h-4.5" />
+          <path d="M26.7 31.3l8.2-4.1a2.8 2.8 0 0 1 3.2 4.6l-9.6 7a5.3 5.3 0 0 1-3 1.1H7" />
+        </g>
+        <path
+          fill={OURO}
+          fillRule="evenodd"
+          d="M11 13.5a10 10 0 1 0 20 0a10 10 0 1 0-20 0zM21 6.8l5.4 5.6h-3.3v7.4h-4.2v-7.4h-3.3z"
+        />
       </>
     ),
   },

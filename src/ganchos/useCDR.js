@@ -13,6 +13,7 @@ import { atividadeDe, hojeISO, medeHoras, nomeDe, quemSouEu, resumoDoConjunto } 
 import { comMovimento } from "../nucleo/movimentos.js";
 import { carimbo } from "../nucleo/autoria.js";
 import { comMarcacao } from "../nucleo/marcacao.js";
+import { fecharPeriodo, inicioTravado, noTamanhoDoPeriodo, rolarPeriodos } from "../nucleo/periodos.js";
 import { guardarPerfil, lerPerfil } from "../nucleo/perfil.js";
 import {
   corteNosLimites,
@@ -111,6 +112,19 @@ export function useCDR() {
 
   const resultado = useMemo(() => (estado ? calcular(estado) : null), [estado]);
 
+  // Passou da data final, o período fecha sozinho e o próximo começa no fim
+  // dele, com os mesmos dias. Confere uma vez, ao abrir o conjunto (mexer no
+  // período depois, para trás, não fecha nada sozinho).
+  const conferido = useRef(null);
+  useEffect(() => {
+    if (!estado || !idDoConjunto || conferido.current === idDoConjunto) return;
+    conferido.current = idDoConjunto;
+    const m = modoDoConjunto(estado);
+    if (m.faturas === false && m.chave !== "temporada") return;
+    const rolado = rolarPeriodos(estado, calcular, hojeISO());
+    if (rolado !== estado) definir(rolado);
+  }, [estado, idDoConjunto]);
+
   const indicePorId = useMemo(() => {
     const mapa = {};
     (estado?.moradores ?? []).forEach((m, i) => (mapa[m.id] = i));
@@ -180,6 +194,21 @@ export function useCDR() {
 
   /** Relê todos os conjuntos do navegador (o botão de atualizar do Início). */
   const recarregar = useCallback(() => revisar((n) => n + 1), []);
+
+  /**
+   * Muda um conjunto que pode não ser o aberto (o acerto rápido do Início):
+   * grava a mudança direto e, se for o aberto, muda o estado também.
+   */
+  const mexerNoConjunto = useCallback(
+    (id, mudar) => {
+      const salvo = carregarConjunto(id);
+      if (!salvo) return;
+      salvarConjunto(id, mudar(salvo));
+      if (id === idDoConjunto) definir(mudar);
+      revisar((n) => n + 1);
+    },
+    [idDoConjunto],
+  );
 
   const renomear = useCallback((id, nome) => {
     renomearConjunto(id, nome);
@@ -427,15 +456,24 @@ export function useCDR() {
    * maior parte dele vira o mês do fechamento. Vale também para as bolinhas
    * da barra do período, que mandam a janela pronta.
    */
-  const definirJanelaDeCorte = useCallback((janela) => {
+  const definirJanelaDeCorte = useCallback((pedida) => {
+    let janela = pedida;
     if (!janela || !corteValido(janela)) return;
     definir((e) => {
       // O corte não passa de 30 dias antes do primeiro ciclo nem de 30 dias
       // depois do último: o que vier de fora é trazido para a borda.
       // E nunca começa mais de 40 dias antes de hoje, nem termina mais de 2 anos depois.
+      // Depois de um fechamento, o início é o fim do período anterior: só o fim muda.
+      const travado = inicioTravado(e);
+      if (travado) janela = { de: travado, ate: janela.ate > travado ? janela.ate : somarDias(travado, 1) };
       const dosCiclos = corteNosLimites(janela, limitesDoCorte(e.ciclos, e.periodo));
-      const ajustado = dosCiclos && janelaNosLimitesDeHoje(dosCiclos, hojeISO());
-      if (!ajustado) return e;
+      const nosLimites = dosCiclos && janelaNosLimitesDeHoje(dosCiclos, hojeISO());
+      // O início travado não se move nem pelos limites.
+      const nosLimitesTravado = nosLimites && travado ? { ...nosLimites, de: travado } : nosLimites;
+      // E tem de 25 a 40 dias: mexe no lado que não foi mudado (com o início travado, no fim).
+      const atual = janelaDoFechamento(e.ciclos, e.periodo, e.corte);
+      const ajustado = nosLimitesTravado && noTamanhoDoPeriodo(nosLimitesTravado, travado ? null : atual);
+      if (!ajustado || ajustado.de >= ajustado.ate) return e;
       return {
         ...e,
         corte: ajustado,
@@ -453,8 +491,17 @@ export function useCDR() {
   const definirPeriodoDaTemporada = useCallback((inicio, fim) => {
     if (!inicio || !fim || fim < inicio) return;
     definir((e) => {
-      // Início até 40 dias antes de hoje; fim até 2 anos depois.
-      const corte = janelaNosLimitesDeHoje({ de: inicio, ate: somarDias(fim, 1) }, hojeISO());
+      // Depois de um fechamento, o início fica travado no fim do anterior.
+      const travado = inicioTravado(e);
+      if (travado) {
+        const ate = somarDias(fim, 1) > travado ? somarDias(fim, 1) : somarDias(travado, 1);
+        const corte = noTamanhoDoPeriodo({ de: travado, ate });
+        return { ...e, corte, periodo: { ...e.periodo, ...(mesDaMaiorParte(corte) ?? {}) } };
+      }
+      // Início até 40 dias antes de hoje; fim até 2 anos depois; de 25 a 40 dias.
+      const atual = janelaDoFechamento(e.ciclos, e.periodo, e.corte);
+      const pedido = janelaNosLimitesDeHoje({ de: inicio, ate: somarDias(fim, 1) }, hojeISO());
+      const corte = pedido && noTamanhoDoPeriodo(pedido, atual);
       if (!corte || !corteValido(corte)) return e;
       return { ...e, corte, periodo: { ...e.periodo, ...(mesDaMaiorParte(corte) ?? {}) } };
     });
@@ -472,10 +519,19 @@ export function useCDR() {
     );
   }, []);
 
+  /** Volta os campos do período (corte, período, ciclos) a como estavam: o Cancelar do Configurar período. */
+  const restaurarPeriodo = useCallback((antes) => {
+    if (!antes) return;
+    definir((e) => ({ ...e, corte: antes.corte, periodo: antes.periodo, ciclos: antes.ciclos }));
+  }, []);
+
   const alternarCorte = useCallback((ligar) => {
     definir((e) =>
-      ligar
-        ? { ...e, corte: janelaDoFechamento(e.ciclos, e.periodo, null) }
+      // Depois de um fechamento o período é sempre de corte (começa no fim do anterior).
+      inicioTravado(e)
+        ? e
+        : ligar
+        ? { ...e, corte: noTamanhoDoPeriodo(janelaDoFechamento(e.ciclos, e.periodo, null)) }
         : { ...e, corte: null },
     );
   }, []);
@@ -818,6 +874,11 @@ export function useCDR() {
     );
   }, []);
 
+  /** Conclui o Fechar contas: guarda o período e abre o próximo, que começa no fim dele. */
+  const concluirFechamento = useCallback(() => {
+    definir((e) => fecharPeriodo(e, calcular(e)));
+  }, []);
+
   /** Trabalho feito por quem mora. Fica registrado e não mexe em valor nenhum. */
   const lancarTarefaNoDia = useCallback((dia) => {
     definir((e) => ({ ...e, tarefas: [...(e.tarefas ?? []), novaTarefa(dia)] }));
@@ -1006,7 +1067,7 @@ export function useCDR() {
   }, []);
 
   /** Um uso com data, já com quantidade e quem usou: a tela Registros. */
-  const lancarRegistro = useCallback((idDoItem, { data, quantidade = "1", participantes, unidade, divisao, pagoPor, nota } = {}) => {
+  const lancarRegistro = useCallback((idDoItem, { data, quantidade = "1", participantes, unidade, divisao, pagoPor, nota, fixado } = {}) => {
     definir((e) => ({
       ...e,
       itens: e.itens.map((i) =>
@@ -1031,6 +1092,8 @@ export function useCDR() {
                   ...(pagoPor !== undefined ? { pagoPor } : {}),
                   // A nota a que este registro se vincula (o vínculo mora no registro).
                   ...(nota ? { nota } : {}),
+                  // Fixado: aparece no quadro do painel como uma nota azul.
+                  ...(fixado ? { fixado: true } : {}),
                   participantes: participantes?.length ? [...participantes] : [...i.participantes],
                   ...carimbo(autorDe(e)),
                 },
@@ -1122,6 +1185,7 @@ export function useCDR() {
       definirDataDeCorte,
       definirJanelaDeCorte,
       definirPeriodoDaTemporada,
+      concluirFechamento,
       definirNaConta,
       alternarCorte,
       definirValorDoCiclo,
@@ -1149,6 +1213,8 @@ export function useCDR() {
       alternarItemDaLista,
       removerItemDaLista,
       confirmarPagamento,
+      mexerNoConjunto,
+      restaurarPeriodo,
       lancarRegistro,
       definirNomeDoPerfil,
       definirAviso,

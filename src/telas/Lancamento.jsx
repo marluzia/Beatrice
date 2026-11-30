@@ -1,12 +1,16 @@
 import { NOME_DA_REGRA_DO_CICLO } from "./LancarDespesa.jsx";
 import { dataAgendada, notaDoRegistro, registrosDaNota, tituloDoLembrete } from "../nucleo/lembretes.js";
-import { dinheiro, LinhaDeMenu, mostrarAviso, SetaComBarra } from "../componentes/Interface.jsx";
+import { useEffect, useState } from "react";
+import Icone from "../componentes/Icone.jsx";
+import Segmentado from "../componentes/Segmentado.jsx";
+import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
+import { Avatar, dinheiro, LinhaDeMenu, mostrarAviso, SetaComBarra } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { autoriaDe, podeEditar } from "../nucleo/autoria.js";
 import { registrosDe } from "../nucleo/adaptador.js";
 import { ultimoDiaDaJanela } from "../nucleo/calendario.js";
 import { modeloPorChave } from "../nucleo/catalogo.js";
-import { divisaoDoCiclo, quemDivideOCiclo, RECURSOS, unidadeDoRecurso } from "../nucleo/ciclos.js";
+import { divisaoDoCiclo, RECURSOS, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { num, reais } from "../nucleo/formato.js";
 import { foraDaConta } from "../nucleo/naConta.js";
 import {
@@ -23,6 +27,7 @@ import {
   valorDeclarado,
 } from "../nucleo/resumo.js";
 import { totalDaFatura } from "../nucleo/traducao/fatura.js";
+import { divisaoDaDespesa, quemNotificar } from "../nucleo/divisaoDaDespesa.js";
 
 const NOME_DO_TIPO = {
   avulsa: "Despesa avulsa",
@@ -81,9 +86,8 @@ export function acharLancamento(app, rota) {
       duplicavel: true,
       dados: [
         ["Categoria", modeloPorChave(item.modelo)?.nome ?? null],
-        ["Quem pagou", item.pagoPor ? pessoa(item.pagoPor) : "ninguém ainda"],
+        ["Quem paga", item.pagoPor ? pessoa(item.pagoPor) : "ninguém ainda"],
         ["Como divide", nomeDaRegra(item.rateio)],
-        ["Quem divide", listaEmFrase((item.participantes ?? []).map(pessoa))],
         [
           "Data agendada",
           item.data
@@ -112,9 +116,8 @@ export function acharLancamento(app, rota) {
       fora: foraDaConta(estado).ciclos.has(c.id),
       duplicavel: false,
       dados: [
-        ["Quem pagou", c.pagoPor ? `${pessoa(c.pagoPor)}${c.pagoEm ? `, em ${momento(c.pagoEm.slice(0, 10))}` : ""}` : "ninguém ainda"],
+        ["Quem paga", c.pagoPor ? `${pessoa(c.pagoPor)}${c.pagoEm ? `, em ${momento(c.pagoEm.slice(0, 10))}` : ""}` : "ninguém ainda"],
         ["Consumo", medido && consumo > 0 ? `${reais(consumo).replace(",00", "")} ${unidadeDoRecurso(c.recurso)}` : null],
-        ["Quem divide", listaEmFrase(quemDivideOCiclo(c, estado).map(pessoa))],
         [
           "Como divide",
           divisaoDoCiclo(c) === "registros"
@@ -189,6 +192,81 @@ export function edicoesDe(estado, ref) {
     .sort((a, b) => String(b.lancadoEm ?? "").localeCompare(String(a.lancadoEm ?? "")));
 }
 
+/** O nome de uma pessoa, com "(você)" quando é você. */
+const quem = (estado, id, eu) => `${nomeDe(estado, id)}${id === eu ? " (você)" : ""}`;
+
+/** Quanto tempo a caixa "Marcar como paga por mim" fica depois de marcada, para desfazer. */
+export const SEGUNDOS_PARA_DESFAZER = 5;
+
+/** Você primeiro: a lista começa pelo que é seu. */
+export const vocePrimeiro = (lista, eu, envolve) =>
+  eu ? [...lista.filter((x) => envolve(x)), ...lista.filter((x) => !envolve(x))] : lista;
+
+/** A parte de cada um: o ícone da pessoa, o nome e o valor. A sua vem no topo, destacada. */
+function DivisaoDoCusto({ estado, divisao, eu, indicePorId }) {
+  const partes = vocePrimeiro(divisao.partes, eu, (p) => p.moradorId === eu);
+  return (
+    <section className="cartao lista-da-divisao" aria-label="Divisão do custo">
+      {partes.map((p) => (
+        <div className={`lista-da-divisao__linha ${p.moradorId === eu ? "lista-da-divisao__linha--eu" : ""}`} key={p.moradorId}>
+          <Avatar nome={nomeDe(estado, p.moradorId)} indice={indicePorId[p.moradorId] ?? 0} tamanho={32} />
+          <span className="lista-da-divisao__nome">{quem(estado, p.moradorId, eu)}</span>
+          <strong className="lista-da-divisao__valor">{dinheiro(p.valor)}</strong>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** As transferências da despesa paga: o ícone de quem paga, a seta, o de quem recebe, e a frase. */
+function TransferenciasDaDespesa({ estado, divisao, eu, indicePorId }) {
+  const nome = (id) => (id === eu ? "você" : nomeDe(estado, id));
+  return (
+    <section className="cartao lista-da-divisao" aria-label="Transferências">
+      {divisao.transferencias.length === 0 ? (
+        <p className="vazio-suave">Ninguém transfere nada: quem pagou é quem divide.</p>
+      ) : (
+        vocePrimeiro(divisao.transferencias, eu, (t) => t.de === eu || t.para === eu).map((t) => (
+          <div className={`transferencia-da-despesa ${t.de === eu || t.para === eu ? "transferencia-da-despesa--eu" : ""}`} key={t.de}>
+            <span className="transferencia-da-despesa__icones" aria-hidden="true">
+              <Avatar nome={nomeDe(estado, t.de)} indice={indicePorId[t.de] ?? 0} tamanho={32} />
+              <Icone nome="seta" tamanho={18} />
+              <Avatar nome={nomeDe(estado, t.para)} indice={indicePorId[t.para] ?? 0} tamanho={32} />
+            </span>
+            <span className="transferencia-da-despesa__legenda">
+              {t.de === eu ? "Você" : nome(t.de)} paga <strong>{dinheiro(t.valor)}</strong> para {nome(t.para)}
+            </span>
+          </div>
+        ))
+      )}
+    </section>
+  );
+}
+
+/** O menu dos três pontos da despesa: Notificar, Editar e Duplicar. */
+function MenuDaDespesa({ opcoes, aoFechar }) {
+  return (
+    <div className="menu-pontos__fundo" onClick={aoFechar}>
+      <div className="menu-pontos" role="menu" aria-label="Opções da despesa" onClick={(e) => e.stopPropagation()}>
+        {opcoes.map((o) => (
+          <button
+            key={o.rotulo}
+            type="button"
+            role="menuitem"
+            className="menu-pontos__item"
+            onClick={() => {
+              aoFechar();
+              o.aoClicar();
+            }}
+          >
+            <Icone nome={o.icone} tamanho={20} /> {o.rotulo}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** O que mudou numa edição: cada campo com o antes e o depois. */
 function Mudancas({ mudancas }) {
   if (!mudancas?.length) return null;
@@ -217,8 +295,18 @@ function Mudancas({ mudancas }) {
  * duplicar faz uma cópia que passa a ser um lançamento de quem duplicou.
  */
 export default function Lancamento({ app, rota }) {
-  const { estado, acoes, eu, ir, voltar, nomeDoConjunto } = app;
+  const { estado, resultado, acoes, eu, ir, voltar, nomeDoConjunto, indicePorId = {} } = app;
   const lancamento = acharLancamento(app, rota ?? {});
+  const [menu, setMenu] = useState(false);
+  const [vista, setVista] = useState("divisao");
+  // Marcada como paga aqui, a caixa fica 5 segundos para desfazer; depois some (mudar é pelo Editar).
+  const [desfazendo, setDesfazendo] = useState(false);
+  useEffect(() => {
+    if (!desfazendo) return undefined;
+    const t = setTimeout(() => setDesfazendo(false), SEGUNDOS_PARA_DESFAZER * 1000);
+    return () => clearTimeout(t);
+  }, [desfazendo]);
+  const divisao = lancamento && (rota.tipo === "avulsa" || rota.tipo === "ciclica") ? divisaoDaDespesa(estado, resultado, rota.tipo, rota.id) : null;
 
   if (!lancamento) {
     return (
@@ -247,10 +335,51 @@ export default function Lancamento({ app, rota }) {
     ir("lancamento", novo);
   };
 
-  const icones = [
-    ...(pode ? [{ icone: "editar", rotulo: "Editar", aoClicar: () => ir("editarLancamento", ref) }] : []),
+  const ehDespesa = rota.tipo === "avulsa" || rota.tipo === "ciclica";
+  const editar = () => ir("editarLancamento", ref);
+
+  // Notificar: com a despesa paga, quem está nas transferências pendentes; sem pagador, quem divide.
+  const notificar = () => {
+    const ids = quemNotificar(divisao, eu);
+    if (ids.length === 0) return mostrarAviso("Não há ninguém para notificar nesta despesa.");
+    mostrarAviso(`Notificação enviada para ${listaEmFrase(ids.map((id) => nomeDe(estado, id)))}.`);
+  };
+
+  // Na despesa, editar e duplicar moram no menu dos três pontos (com Notificar).
+  const opcoesDoMenu = [
+    { icone: "sino", rotulo: "Notificar", aoClicar: notificar },
+    ...(pode ? [{ icone: "editar", rotulo: "Editar", aoClicar: editar }] : []),
     ...(lancamento.duplicavel ? [{ icone: "copiar", rotulo: "Duplicar", aoClicar: duplicar }] : []),
   ];
+  const icones = ehDespesa
+    ? [{ icone: "pontos", rotulo: "Mais opções", aoClicar: () => setMenu((v) => !v) }]
+    : [
+        ...(pode ? [{ icone: "editar", rotulo: "Editar", aoClicar: editar }] : []),
+        ...(lancamento.duplicavel ? [{ icone: "copiar", rotulo: "Duplicar", aoClicar: duplicar }] : []),
+      ];
+
+  const pagaPorMim = Boolean(eu && divisao?.pagoPor === eu);
+  const marcarComoPaga = (sim) => {
+    if (!eu) return mostrarAviso("Para marcar como paga, diga quem é você: em Pessoas, “Sou eu”.");
+    acoes.definirPagador(rota.tipo === "ciclica" ? "fatura" : "item", rota.id, sim ? eu : null);
+    setDesfazendo(sim);
+  };
+  const paga = Boolean(divisao?.pagoPor);
+  const vistaAtual = vista === "transferencias" && !paga ? "dados" : vista;
+
+  const ficha = (
+    <section className="cartao ficha">
+      {lancamento.dados.map(([rotulo, dado]) => (
+        <Dado key={rotulo} rotulo={rotulo}>
+          {dado}
+        </Dado>
+      ))}
+      <Dado rotulo={edicao ? "Editado por" : "Lançado por"}>
+        {por ? `${nomeDe(estado, por)}${por === eu ? " (você)" : ""}` : "sem registro"}
+      </Dado>
+      <Dado rotulo={edicao ? "Editado em" : "Lançado em"}>{momento(em) ?? "sem registro"}</Dado>
+    </section>
+  );
 
   return (
     <div className="tela">
@@ -263,7 +392,37 @@ export default function Lancamento({ app, rota }) {
         </div>
       )}
 
+      {menu && <MenuDaDespesa opcoes={opcoesDoMenu} aoFechar={() => setMenu(false)} />}
+
       {lancamento.valor > 0 && <strong className="valor-do-lancamento">{dinheiro(lancamento.valor)}</strong>}
+
+      {ehDespesa && divisao && (
+        <>
+          {(!paga || desfazendo) && (
+            <MarcaComLapis marcada={pagaPorMim} aoMudar={marcarComoPaga}>
+              Marcar como paga por mim
+            </MarcaComLapis>
+          )}
+          {!paga && (
+            <p className="aviso-da-despesa" role="note">
+              Ninguém assumiu o pagamento do total da despesa. A relação de transferências será calculada a partir disso.
+            </p>
+          )}
+          <Segmentado
+            rotuloDoGrupo="O que ver da despesa"
+            opcoes={[
+              { valor: "dados", texto: "Dados" },
+              { valor: "divisao", texto: "Divisão" },
+              { valor: "transferencias", texto: "Transferências", desabilitada: !paga },
+            ]}
+            valor={vistaAtual}
+            aoMudar={setVista}
+          />
+          {vistaAtual === "dados" && ficha}
+          {vistaAtual === "divisao" && <DivisaoDoCusto estado={estado} divisao={divisao} eu={eu} indicePorId={indicePorId} />}
+          {vistaAtual === "transferencias" && <TransferenciasDaDespesa estado={estado} divisao={divisao} eu={eu} indicePorId={indicePorId} />}
+        </>
+      )}
 
       {rota.tipo === "lembrete" &&
         (lancamento.original.tipo === "lista" ? (
@@ -289,17 +448,7 @@ export default function Lancamento({ app, rota }) {
 
       {edicao && <Mudancas mudancas={edicao.mudancas} />}
 
-      <section className="cartao ficha">
-        {lancamento.dados.map(([rotulo, dado]) => (
-          <Dado key={rotulo} rotulo={rotulo}>
-            {dado}
-          </Dado>
-        ))}
-        <Dado rotulo={edicao ? "Editado por" : "Lançado por"}>
-          {por ? `${nomeDe(estado, por)}${por === eu ? " (você)" : ""}` : "sem registro"}
-        </Dado>
-        <Dado rotulo={edicao ? "Editado em" : "Lançado em"}>{momento(em) ?? "sem registro"}</Dado>
-      </section>
+      {!(ehDespesa && divisao) && ficha}
 
       {edicao && (
         <div className="cartao-lista">

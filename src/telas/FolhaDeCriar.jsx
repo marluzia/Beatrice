@@ -52,7 +52,7 @@ export default function FolhaDeCriar({ app, aoFechar }) {
         <h2 className="titulo-tela">O que vamos criar?</h2>
 
         <button type="button" className="criar-cartao" onClick={comecarACriar}>
-          <IconeDoTipo tipo="novoConjunto" tamanho={64} />
+          <IconeDoTipo tipo="novoConjunto" tamanho={44} />
           <span className="criar-cartao__textos">
             <strong>Conjunto</strong>
             <span>Evento, temporada, familiar, moradia ou multi</span>
@@ -62,8 +62,8 @@ export default function FolhaDeCriar({ app, aoFechar }) {
 
         <div className="criar-cartao criar-cartao--com-seta">
           <div className="criar-cartao__corpo">
-            <button type="button" className="criar-cartao__linha criar-cartao__linha--botao" disabled={!despesaEm} onClick={() => abrir(despesaEm, { tela: "despesas" })}>
-              <IconeDoTipo tipo="novaDespesa" tamanho={64} />
+            <button type="button" className="criar-cartao__linha criar-cartao__linha--botao" disabled={!despesaEm} onClick={() => abrir(despesaEm, { lancar: "despesa" })}>
+              <IconeDoTipo tipo="novaDespesa" tamanho={44} />
               <span className="criar-cartao__textos">
                 <strong>Despesa</strong>
                 <span>Avulsa ou cíclica, por arquivo, foto ou à mão</span>
@@ -77,7 +77,7 @@ export default function FolhaDeCriar({ app, aoFechar }) {
             tabIndex={-1}
             aria-hidden="true"
             disabled={!despesaEm}
-            onClick={() => abrir(despesaEm, { tela: "despesas" })}
+            onClick={() => abrir(despesaEm, { lancar: "despesa" })}
           >
             <SetaComBarra />
           </button>
@@ -85,8 +85,8 @@ export default function FolhaDeCriar({ app, aoFechar }) {
 
         <div className="criar-cartao criar-cartao--com-seta">
           <div className="criar-cartao__corpo">
-            <button type="button" className="criar-cartao__linha criar-cartao__linha--botao" disabled={!registroEm} onClick={() => abrir(registroEm, { tela: "lancarRegistro" })}>
-              <IconeDoTipo tipo="novoRegistro" tamanho={64} />
+            <button type="button" className="criar-cartao__linha criar-cartao__linha--botao" disabled={!registroEm} onClick={() => abrir(registroEm, { lancar: "registro" })}>
+              <IconeDoTipo tipo="novoRegistro" tamanho={44} />
               <span className="criar-cartao__textos">
                 <strong>Registro</strong>
                 <span>Uso de itens, aparelhos etc.</span>
@@ -104,7 +104,7 @@ export default function FolhaDeCriar({ app, aoFechar }) {
             tabIndex={-1}
             aria-hidden="true"
             disabled={!registroEm}
-            onClick={() => abrir(registroEm, { tela: "lancarRegistro" })}
+            onClick={() => abrir(registroEm, { lancar: "registro" })}
           >
             <SetaComBarra />
           </button>
@@ -112,8 +112,8 @@ export default function FolhaDeCriar({ app, aoFechar }) {
 
         <div className="criar-cartao criar-cartao--com-seta">
           <div className="criar-cartao__corpo">
-            <button type="button" className="criar-cartao__linha criar-cartao__linha--botao" disabled={!lembreteEm} onClick={() => abrir(lembreteEm, { tela: "lancarLembrete" })}>
-              <IconeDoTipo tipo="novoLembrete" tamanho={64} />
+            <button type="button" className="criar-cartao__linha criar-cartao__linha--botao" disabled={!lembreteEm} onClick={() => abrir(lembreteEm, { lancar: "lembrete" })}>
+              <IconeDoTipo tipo="novoLembrete" tamanho={44} />
               <span className="criar-cartao__textos">
                 <strong>Lembrete</strong>
                 <span>Lista ou nota, para o grupo</span>
@@ -127,7 +127,7 @@ export default function FolhaDeCriar({ app, aoFechar }) {
             tabIndex={-1}
             aria-hidden="true"
             disabled={!lembreteEm}
-            onClick={() => abrir(lembreteEm, { tela: "lancarLembrete" })}
+            onClick={() => abrir(lembreteEm, { lancar: "lembrete" })}
           >
             <SetaComBarra />
           </button>

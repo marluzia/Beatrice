@@ -32,6 +32,8 @@ export function novoLembrete(tipo = "nota", campos = {}) {
     data: null,
     // Quem o lembrete marca: a notificação vai para elas (ninguém marcado, para todos).
     pessoas: [],
+    // Fixado no quadro de fixados do painel.
+    fixado: false,
     criadoEm: new Date().toISOString(),
     ...campos,
   };

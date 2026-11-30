@@ -102,7 +102,8 @@ function envolve(e, eu, itemId, pagoPor) {
 }
 
 /** O que conta como despesa no Hoje: atrasos, o que foi lançado hoje e o Pix que você deve fazer. */
-export const EH_DESPESA_DE_HOJE = new Set(["atraso", "despesa", "transferencia"]);
+// Atrasos e vencimentos aparecem em Despesas mesmo (não há filtro só de vencimentos).
+export const EH_DESPESA_DE_HOJE = new Set(["atraso", "vencimento", "despesa", "transferencia"]);
 
 /**
  * O que acontece hoje em todos os conjuntos: atrasos, os Pix que você deve
@@ -144,15 +145,18 @@ export function hojeEmTudo(panorama, hoje = hojeISO()) {
         ...doConjunto,
       });
     }
-    // O Pix que você ainda deve fazer neste conjunto.
+    // As transferências do acerto que envolvem você: pagar fulano ou receber de fulano.
     if (eu) {
       for (const t of p.resumo?.transferencias ?? []) {
-        if (t.confirmada || t.de !== eu) continue;
+        if (t.confirmada || (t.de !== eu && t.para !== eu)) continue;
+        const pago = t.de === eu;
         lista.push({
           tipo: "transferencia",
           id: `t-${t.chave}`,
-          titulo: `Pix para ${nomeDe(e, t.para)}`,
+          titulo: pago ? `Pagar ${nomeDe(e, t.para)}` : `Receber de ${nomeDe(e, t.de)}`,
           valor: t.centavos / 100,
+          recebe: !pago,
+          de: t.de,
           para: t.para,
           ...doConjunto,
         });
@@ -194,7 +198,7 @@ export function detalheDoEvento(ev) {
     return `${ev.nomeDoConjunto} · venceu ${curta(ev.vencimento)}`;
   if (ev.tipo === "vencimento") return `${ev.nomeDoConjunto} · ${ev.pagoPor ? `${quem(ev.pagoPor)} pagou` : "ninguém pagou ainda"}`;
   if (ev.tipo === "despesa") return `${ev.nomeDoConjunto}${ev.pagoPor ? ` · ${quem(ev.pagoPor)} pagou` : ""}`;
-  if (ev.tipo === "transferencia") return `${ev.nomeDoConjunto} · você paga`;
+  if (ev.tipo === "transferencia") return `${ev.nomeDoConjunto} · ${ev.recebe ? "você recebe" : "você paga"}`;
   if (ev.tipo === "registro") return `${ev.nomeDoConjunto} · ${ev.participantes.map(quem).join(" e ")}`;
   if (ev.tipo === "lembrete") return ev.nomeDoConjunto;
   return ev.nomeDoConjunto;
@@ -207,7 +211,8 @@ export function destinoDoEvento(ev) {
   if (ev.tipo === "vencimento" || ev.tipo === "atraso") return { tela: "lancamento", tipo: "ciclica", id: ev.ciclo };
   if (ev.tipo === "registro") return { tela: "lancamento", tipo: "registro", item: ev.item, id: ev.registro };
   if (ev.tipo === "lembrete") return { tela: "lancamento", tipo: "lembrete", id: ev.lembrete };
-  if (ev.tipo === "transferencia") return { tela: "fechar" };
+  // Pagar ou receber: no Financeiro, no toggle Pagar | Receber.
+  if (ev.tipo === "transferencia") return { tela: "analise", acertar: ev.recebe ? "receber" : "pagar" };
   if (ev.item) return { tela: "lancamento", tipo: "avulsa", id: ev.item };
   return { tela: "despesas" };
 }

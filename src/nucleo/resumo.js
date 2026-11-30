@@ -685,6 +685,8 @@ export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
       vencimento: d.item.vencimento ?? null,
       status: statusDaDespesa({ pagoPor: d.pagoPor, vencimento: d.item.vencimento ?? null }, hoje),
       naConta: !fora.itens.has(d.id),
+      // De um período já fechado: fica como história, fora da conta.
+      fechada: Boolean(d.item.fechadoEm),
       equipamento: Boolean(d.item.equipamento),
     });
   }

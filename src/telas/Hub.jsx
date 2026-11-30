@@ -1,15 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Icone from "../componentes/Icone.jsx";
 import FiguraDoTotal from "../componentes/FiguraDoTotal.jsx";
-import { TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
+import { TituloDoPeriodo, TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
 import { Anel, Avatar, centavosEmDinheiro, dinheiro, TituloDeSecao, tomDoSaldo } from "../componentes/Interface.jsx";
 import { OpcoesDeAdicionar } from "./NovoConjunto.jsx";
 import FolhaDeCompartilhar from "./FolhaDeCompartilhar.jsx";
+import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import { temPeriodo } from "./Periodo.jsx";
-import { destinoDoEvento, hojeEmTudo } from "./comum.js";
-import { autoriaDe } from "../nucleo/autoria.js";
-import { atrasosDe, balancoDasDespesas, hojeISO, linhaDoMembro, nomeDe, quandoFoi, atividadeDe } from "../nucleo/resumo.js";
+import { colunasDoQuadro, noQuadro } from "../nucleo/lembretes.js";
+import { atrasosDe, balancoDasDespesas, hojeISO, nomeDe, quandoFoi, atividadeDe } from "../nucleo/resumo.js";
 import { MESES } from "../nucleo/formato.js";
+import { entradaNoConjunto } from "../nucleo/movimentos.js";
+
+/** "05/11/2026", de uma data ISO (com ou sem hora). */
+const dataCompleta = (iso) => {
+  const d = String(iso).slice(0, 10);
+  return `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+};
 
 /** O selo da linha "Fechar contas": quitado, em andamento, em aberto. */
 export function situacaoDoFechamento(resumo) {
@@ -52,7 +60,8 @@ export function Membros({ app }) {
         <div className="cartao-lista">
           {estado.moradores.map((m, i) => {
             const nome = nomeDe(estado, m.id);
-            const linha = linhaDoMembro(estado, m);
+            const entrou = entradaNoConjunto(estado, m.id);
+            const linha = entrou ? `Membro desde ${dataCompleta(entrou)}` : "";
             return (
               <div className="linha-membro" key={m.id}>
                 <Avatar nome={nome} indice={i} />
@@ -80,7 +89,6 @@ export function Membros({ app }) {
                     </strong>
                   )}
                   {linha && <span>{linha}</span>}
-                  {!linha && m.convidado && <span>convidado</span>}
                 </div>
                 <button
                   type="button"
@@ -154,80 +162,109 @@ export function Membros({ app }) {
   );
 }
 
-/** A legenda de um anel: a bolinha da cor, o nome e o valor. */
+/** A legenda de um anel: só a bolinha da cor e o nome, numa linha (os valores ficam no Financeiro). */
 function Legenda({ itens }) {
   return (
-    <span className="legenda-do-anel">
+    <span className="legenda-do-anel legenda-do-anel--linha">
       {itens.map((i) => (
         <span key={i.rotulo} className="legenda-do-anel__item">
           <i className={`legenda-anel__ponto legenda-anel__ponto--${i.cor}`} aria-hidden="true" />
           <span>{i.rotulo}</span>
-          <strong>{dinheiro(i.valor, { simbolo: false })}</strong>
         </span>
       ))}
     </span>
   );
 }
 
-/** Os lembretes de hoje deste conjunto (da pessoa ou de todos): o que vai no quadro. */
-function doQuadro(app, hoje) {
-  const { estado, resumo, idDoConjunto, nomeDoConjunto, resultado } = app;
-  const p = {
-    ficha: { id: idDoConjunto, nome: nomeDoConjunto },
-    estado,
-    resumo,
-    atividade: atividadeDe(estado, { resultado }),
-  };
-  return hojeEmTudo([p], hoje).filter((ev) => ev.tipo === "lembrete");
+/** Um painel de saldo do conjunto: tocar leva aos Saldos do Financeiro. */
+function PainelDeSaldo({ rotulo, aoAbrir, children }) {
+  return (
+    <div
+      className="cartao-anel cartao-anel--abre"
+      role="button"
+      tabIndex={0}
+      aria-label={rotulo}
+      onClick={aoAbrir}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          aoAbrir();
+        }
+      }}
+    >
+      {children}
+    </div>
+  );
 }
 
+
 /**
- * O quadro de fixados do painel, de madeira: os lembretes de hoje, cada um
- * num post-it com o título e quem lançou, embaixo do
- * alfinete. O alfinete fica sempre no
- * topo, no centro, para fixar mais um (leva a lançar um lembrete).
+ * O quadro de fixados do painel, de madeira: os lembretes fixados, cada um num
+ * post-it com o título e o nome de quem lançou. O alfinete fica no topo, no
+ * centro, e abre o modal de lançar um lembrete já para fixar. O quadro mostra
+ * uma fileira só; passou disso, os outros se escondem e, no fim, o botão "…"
+ * (no jeito do alfinete) abre o quadro inteiro.
  */
-function QuadroDoDia({ app, hoje }) {
+function QuadroDoDia({ app }) {
   const { ir, estado } = app;
-  const lista = doQuadro(app, hoje);
-  const autor = (ev) => {
-    const { por } = autoriaDe((estado.lembretes ?? []).find((l) => l.id === ev.lembrete));
-    return por ? nomeDe(estado, por) : null;
-  };
+  const [aberto, setAberto] = useState(false);
+  const todos = noQuadro(estado);
+  // O "…" só aparece quando o quadro chega à altura máxima (oito bilhetes, no máximo).
+  const { escondidos } = colunasDoQuadro(todos, false);
+  const { colunas } = colunasDoQuadro(todos, aberto);
   return (
-    <section className={`quadro-do-dia ${lista.length === 0 ? "quadro-do-dia--vazio" : ""}`} aria-label="Fixados">
-      <button type="button" className="quadro-do-dia__fixar" onClick={() => ir("lancarLembrete")} aria-label="Fixar um lembrete">
-        <Icone nome="pin" tamanho={24} />
-      </button>
-      {lista.length > 0 && (
-        <ul className="quadro-do-dia__lista">
-          {lista.map((ev) => {
-            const destino = destinoDoEvento(ev);
-            return (
-              <li key={ev.id}>
-                <button type="button" className="post-it post-it--no-quadro" onClick={() => ir(destino.tela, destino)}>
-                  <strong className="post-it__titulo">{ev.titulo}</strong>
-                  {autor(ev) && <span className="post-it__autor">por {autor(ev)}</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+    <section className={`quadro-do-dia ${todos.length === 0 ? "quadro-do-dia--vazio" : ""}`} aria-label="Fixados">
+      {todos.length > 0 && (
+        <div className="quadro-do-dia__lista">
+          {colunas.map((coluna, i) => (
+            <ul key={i} className="quadro-do-dia__coluna">
+              {coluna.map((b) => (
+                <li key={b.chave}>
+                  <button type="button" className={`post-it post-it--no-quadro post-it--${b.cor}`} onClick={() => ir("lancamento", b.ref)}>
+                    {b.detalhe && <span className="post-it__detalhe">{b.detalhe}</span>}
+                    <strong className="post-it__titulo">{b.titulo}</strong>
+                    {b.por && <span className="post-it__autor">{nomeDe(estado, b.por)}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
       )}
+      <div className="quadro-do-dia__botoes">
+        <button type="button" className="quadro-do-dia__fixar" onClick={() => app.lancarNaFolha("lembrete", { fixado: true })} aria-label="Fixar um lembrete">
+          <Icone nome="pin" tamanho={24} />
+        </button>
+        {escondidos > 0 && (
+          <button
+            type="button"
+            className="quadro-do-dia__fixar quadro-do-dia__mais"
+            onClick={() => setAberto((v) => !v)}
+            aria-expanded={aberto}
+            aria-label={aberto ? "Mostrar menos fixados" : "Ver todos fixados"}
+          >
+            <Icone nome="reticencias" tamanho={22} />
+          </button>
+        )}
+      </div>
     </section>
   );
 }
 
-/** As quatro teclas da calculadora do painel: só o símbolo; o nome aparece no visor. */
+/**
+ * As quatro teclas da calculadora do painel: só o símbolo. Lançar e Exportar
+ * abrem um modal (o nome é o título dele); Ver vai direto à tela Ver, e
+ * Acertar, à seção Acertar do Financeiro.
+ */
 const TECLAS = [
   { chave: "lancar", nome: "Lançar", icone: "importar" },
-  { chave: "ver", nome: "Ver", icone: "olho" },
-  { chave: "acertar", nome: "Acertar", icone: "trocar" },
+  { chave: "ver", nome: "Ver", icone: "pasta", direto: (app) => app.ir("ver") },
+  { chave: "acertar", nome: "Acertar", icone: "trocar", direto: (app) => app.irParaSecao("analise", { acertar: true }) },
   { chave: "exportar", nome: "Exportar", icone: "exportar" },
 ];
 
 /**
- * O que cada operação oferece no visor, neste conjunto: cada opção com o
+ * O que cada operação oferece no modal, neste conjunto: cada opção com o
  * ícone, o nome e uma linha que diz o que há nela.
  */
 function opcoesDaOperacao(operacao, modo) {
@@ -242,36 +279,24 @@ function opcoesDaOperacao(operacao, modo) {
   switch (operacao) {
     case "lancar":
       return [
-        { nome: "Despesas", icone: "sacola", subtitulo: SUBTITULO.despesas, tela: "despesas" },
-        { nome: "Lembretes", icone: "nota", subtitulo: SUBTITULO.lembretes, tela: "lancarLembrete" },
+        { nome: "Despesa", icone: "despesa", subtitulo: SUBTITULO.despesas, folha: "despesa" },
+        { nome: "Lembrete", icone: "nota", subtitulo: SUBTITULO.lembretes, folha: "lembrete" },
         ...(comRegistros
           ? [
-              { nome: "Item", icone: "itens", subtitulo: SUBTITULO.itens, tela: "itens" },
-              { nome: "Registro", icone: "registro", subtitulo: SUBTITULO.registros, tela: "lancarRegistro" },
+              { nome: "Item", icone: "itens", subtitulo: SUBTITULO.itens, folha: "item" },
+              { nome: "Registro", icone: "registro", subtitulo: SUBTITULO.registros, folha: "registro" },
             ]
           : []),
-      ];
-    case "ver":
-      return [
-        { nome: "Despesas", icone: "sacola", subtitulo: SUBTITULO.despesas, tela: "verDespesas" },
-        { nome: "Lembretes", icone: "nota", subtitulo: SUBTITULO.lembretes, tela: "verLembretes" },
-        ...(comRegistros
-          ? [
-              { nome: "Itens", icone: "itens", subtitulo: SUBTITULO.itens, tela: "itens" },
-              { nome: "Registros", icone: "registro", subtitulo: SUBTITULO.registros, tela: "verRegistros" },
-            ]
-          : []),
-        { nome: "Histórico", icone: "relogio", subtitulo: "tudo o que aconteceu no conjunto", tela: "historico" },
-      ];
-    case "acertar":
-      return [
-        ...(temPeriodo(modo) ? [{ nome: "Período", icone: "agenda", subtitulo: "os dias de cada um", tela: "periodo" }] : []),
-        { nome: "Despesas", icone: "saldos", subtitulo: "os saldos: quem deve a quem", tela: "saldos" },
-        { nome: "Conjunto", icone: "trocar", subtitulo: "fechar as contas e fazer os Pix", tela: "fechar" },
       ];
     case "exportar":
       return [
-        { nome: "Relatórios", icone: "documento", subtitulo: "o rateio, para imprimir ou salvar", tela: "fechar", params: { passo: "rateio" } },
+        {
+          nome: "Relatórios",
+          icone: "documento",
+          subtitulo: "o rateio, para imprimir ou salvar",
+          tela: "fechar",
+          params: { passo: "rateio" },
+        },
         { nome: "Conjunto", icone: "link", subtitulo: "link ou QR Code para outra pessoa", compartilhar: true },
       ];
     default:
@@ -280,24 +305,33 @@ function opcoesDaOperacao(operacao, modo) {
 }
 
 /**
- * A calculadora do painel: as teclas em cima, só com o símbolo (lançar, ver,
- * acertar e exportar), e o visor embaixo, com o nome da operação (ou
- * "Selecionar operação") e as opções dela, uma por linha.
+ * A calculadora do painel: as quatro teclas, só com o símbolo (lançar, ver,
+ * acertar e exportar). Tocar numa abre um modal com o nome da operação e as
+ * opções dela, uma por linha, de altura fixa.
  */
 function CalculadoraDoConjunto({ app, aoCompartilhar }) {
   const { modo, ir } = app;
+  // Tocar numa tecla abre o modal com as opções dela; fechar o modal solta a tecla.
   const [operacao, setOperacao] = useState(null);
   const tecla = TECLAS.find((t) => t.chave === operacao) ?? null;
-  const opcoes = opcoesDaOperacao(operacao, modo);
-  const caixa = useRef(null);
-  // Ao abrir uma operação, a tela acompanha: rola até as opções aparecerem inteiras.
+  const opcoes = operacao ? opcoesDaOperacao(operacao, modo) : [];
+  // O modal tem altura fixa: a da operação com mais opções neste conjunto.
+  const linhas = Math.max(...TECLAS.filter((t) => !t.direto).map((t) => opcoesDaOperacao(t.chave, modo).length));
+  const fechar = useCallback(() => setOperacao(null), []);
+  // Com o modal aberto, a barra de baixo some (como nos modais de lançar).
+  const { esconderBarra } = app;
   useEffect(() => {
-    if (!operacao || !caixa.current?.scrollIntoView) return;
-    const suave = !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    caixa.current.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "nearest" });
-  }, [operacao]);
+    esconderBarra?.(Boolean(operacao));
+  }, [operacao, esconderBarra]);
+  useEffect(() => () => esconderBarra?.(false), [esconderBarra]);
+  const escolher = (o) => {
+    setOperacao(null);
+    if (o.compartilhar) aoCompartilhar();
+    else if (o.folha) app.lancarNaFolha(o.folha);
+    else ir(o.tela, o.params ?? {});
+  };
   return (
-    <section className="calculadora-do-conjunto" aria-label="Operações do conjunto" ref={caixa}>
+    <section className="calculadora-do-conjunto" aria-label="Operações do conjunto">
       <div className="calculadora-do-conjunto__teclas">
         {TECLAS.map((t) => (
           <button
@@ -305,49 +339,47 @@ function CalculadoraDoConjunto({ app, aoCompartilhar }) {
             type="button"
             className={`calculadora-do-conjunto__tecla ${operacao === t.chave ? "calculadora-do-conjunto__tecla--ativa" : ""}`}
             aria-label={t.nome}
-            aria-pressed={operacao === t.chave}
-            onClick={() => setOperacao((v) => (v === t.chave ? null : t.chave))}
+            aria-haspopup={t.direto ? undefined : "dialog"}
+            aria-expanded={t.direto ? undefined : operacao === t.chave}
+            onClick={() => (t.direto ? t.direto(app) : setOperacao(t.chave))}
           >
             <Icone nome={t.icone} tamanho={26} />
           </button>
         ))}
       </div>
-      <div className="calculadora-do-conjunto__visor" aria-live="polite">
-        <h2 className="calculadora-do-conjunto__titulo">{tecla ? tecla.nome : "Selecionar operação"}</h2>
-        {tecla ? (
-          <div className="calculadora-do-conjunto__opcoes">
-            {opcoes.map((o) => (
-              <button
-                key={o.nome}
-                type="button"
-                className="calculadora-do-conjunto__opcao"
-                aria-label={o.nome}
-                onClick={() => (o.compartilhar ? aoCompartilhar() : ir(o.tela, o.params ?? {}))}
-              >
-                <span className="calculadora-do-conjunto__icone" aria-hidden="true">
-                  <Icone nome={o.icone} tamanho={20} />
-                </span>
-                <span className="calculadora-do-conjunto__textos" aria-hidden="true">
-                  <strong>{o.nome}</strong>
-                  <span>{o.subtitulo}</span>
-                </span>
-                <Icone nome="seta" tamanho={18} />
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p className="calculadora-do-conjunto__pronta" aria-hidden="true">
-            0
-          </p>
+      {tecla &&
+        createPortal(
+          <FolhaDeLancamento titulo={tecla.nome} aoFechar={fechar} classe="folha--operacoes">
+            <div className="calculadora-do-conjunto__opcoes" style={{ "--linhas-do-visor": linhas }}>
+              {opcoes.map((o) => (
+                <button
+                  key={o.nome}
+                  type="button"
+                  className="calculadora-do-conjunto__opcao"
+                  aria-label={o.nome}
+                  onClick={() => escolher(o)}
+                >
+                  <span className="calculadora-do-conjunto__icone" aria-hidden="true">
+                    <Icone nome={o.icone} tamanho={20} />
+                  </span>
+                  <span className="calculadora-do-conjunto__textos" aria-hidden="true">
+                    <strong>{o.nome}</strong>
+                    <span>{o.subtitulo}</span>
+                  </span>
+                  <Icone nome="seta" tamanho={18} />
+                </button>
+              ))}
+            </div>
+          </FolhaDeLancamento>,
+          document.body,
         )}
-      </div>
     </section>
   );
 }
 
 /**
  * O painel de um conjunto, de cima para baixo: o cabeçalho (o nome e os
- * membros; tocar abre Configurar), o menu de cima (Painel, Agenda, Análise,
+ * membros; tocar abre Configurar), o menu de cima (Painel, Financeiro, Agenda,
  * Pessoas), o quadro de madeira com o que é de hoje, os dois saldos, a
  * calculadora das operações e o Recente.
  */
@@ -356,8 +388,8 @@ export default function Hub({ app }) {
   const [compartilhando, setCompartilhando] = useState(false);
   const [menu, setMenu] = useState(false);
   const hoje = hojeISO();
+  const abrirSaldos = () => app.irParaSecao("analise", { saldos: true });
 
-  const total = (resumo?.total ?? 0) / 100;
   const aberto = (resumo?.aberto ?? 0) / 100;
   const tom = eu ? tomDoSaldo(aberto) : "zero";
 
@@ -367,6 +399,8 @@ export default function Hub({ app }) {
   // O total: o que está em aberto (amarelo) e o que já foi pago (verde-água).
   // Quando tudo foi pago e o acerto entre vocês terminou, preto.
   const balanco = balancoDasDespesas(estado, resultado, hoje);
+  // O total é o do período vigente: as despesas na conta, pagas e em aberto.
+  const total = balanco.pago + balanco.aberto;
   const acertoFeito = !resumo?.acerto?.precisaCeder && (resumo?.transferencias ?? []).every((t) => t.confirmada);
   const quitado = balanco.aberto < 0.005 && balanco.pago > 0 && acertoFeito;
   const partesDoTotal = quitado
@@ -379,6 +413,10 @@ export default function Hub({ app }) {
   return (
     <div className="tela">
       <TopoDoConjunto app={app} atual="hub" menuAberto={menu} aoAbrirMenu={() => setMenu((v) => !v)} />
+
+      {temPeriodo(app.modo) && (
+        <TituloDoPeriodo periodo={estado.periodo} aoConfigurar={() => ir("configurar")} rotuloDoBotao="Configurar conjunto" />
+      )}
 
       {menu && (
         <div className="menu-pontos__fundo" onClick={() => setMenu(false)}>
@@ -420,10 +458,8 @@ export default function Hub({ app }) {
         </div>
       )}
 
-      <QuadroDoDia app={app} hoje={hoje} />
-
       <div className="aneis">
-        <div className="cartao-anel">
+        <PainelDeSaldo rotulo="Total do conjunto" aoAbrir={abrirSaldos}>
           <FiguraDoTotal tamanho={140} pessoas={estado.moradores.length} partes={partesDoTotal}>
             <span className="rotulo">Total</span>
           </FiguraDoTotal>
@@ -434,8 +470,8 @@ export default function Hub({ app }) {
               { cor: "ouro", rotulo: "aberto", valor: balanco.aberto },
             ]}
           />
-        </div>
-        <div className="cartao-anel">
+        </PainelDeSaldo>
+        <PainelDeSaldo rotulo="Meu saldo" aoAbrir={abrirSaldos}>
           <Anel
             tamanho={140}
             partes={
@@ -466,14 +502,23 @@ export default function Hub({ app }) {
               ]}
             />
           ) : (
-            <button type="button" className="cartao-anel__nota link-sublinhado" onClick={() => app.irParaSecao("pessoas")}>
+            <button
+              type="button"
+              className="cartao-anel__nota link-sublinhado"
+              onClick={(e) => {
+                e.stopPropagation();
+                app.irParaSecao("pessoas");
+              }}
+            >
               Quem é você aqui?
             </button>
           )}
-        </div>
+        </PainelDeSaldo>
       </div>
 
       <CalculadoraDoConjunto app={app} aoCompartilhar={() => setCompartilhando(true)} />
+
+      <QuadroDoDia app={app} />
 
       {recentes.length > 0 && (
         <section className="recente" aria-label="Recente">

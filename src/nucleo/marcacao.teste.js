@@ -19,34 +19,28 @@ function multi() {
 
 const dias = (de, n) => Array.from({ length: n }, (_, i) => `2026-06-${String(Number(de) + i).padStart(2, "0")}`);
 
-describe("na Multi, trocar estadia por dias fora", () => {
-  it("converte as marcas sem mudar os dias de ninguém", () => {
+describe("na Multi, trocar estadia por falta", () => {
+  it("não converte as marcas: cada lista guarda os dias marcados nela", () => {
     const e = multi();
-    e.moradores[0].presencas = dias("01", 10);
-    e.moradores[1].presencas = dias("11", 20);
-    const antes = calcular(e).moradores.map((m) => m.total);
-
+    e.moradores[0].presencas = ["2026-06-29"];
     const fora = comMarcacao(e, "ausencia");
     expect(polaridadeDoConjunto(fora)).toBe("ausencia");
-    expect(fora.moradores[0].ausencias).toHaveLength(20);
-    expect(fora.moradores[2].ausencias).toHaveLength(30);
+    // O 29 não vira falta: a lista de faltas fica como estava (vazia).
+    expect(fora.moradores[0].ausencias ?? []).toEqual([]);
+    expect(fora.moradores[0].presencas).toEqual(["2026-06-29"]);
     const luz = cicloPorId(fora, "luz");
-    expect(diasContadosNaFatura(fora.moradores[0], luz, fora.periodo, "ausencia")).toBe(10);
-
-    const depois = calcular(fora).moradores.map((m) => m.total);
-    depois.forEach((v, i) => expect(v).toBeCloseTo(antes[i], 6));
+    // Sem falta marcada, conta o mês inteiro.
+    expect(diasContadosNaFatura(fora.moradores[0], luz, fora.periodo, "ausencia")).toBe(30);
   });
 
-  it("ida e volta devolve as mesmas estadias", () => {
+  it("ida e volta devolve as mesmas estadias e as mesmas faltas", () => {
     const e = multi();
     e.moradores[0].presencas = dias("05", 3);
+    e.moradores[0].ausencias = dias("20", 2);
     const volta = comMarcacao(comMarcacao(e, "ausencia"), "presenca");
     expect(volta.moradores[0].presencas).toEqual(dias("05", 3));
-  });
-
-  it("sem nada marcado, a lista nova começa vazia", () => {
-    const fora = comMarcacao(multi(), "ausencia");
-    expect(fora.moradores.every((m) => m.ausencias.length === 0)).toBe(true);
+    expect(volta.moradores[0].ausencias).toEqual(dias("20", 2));
+    expect(calcular(volta).moradores.map((m) => m.total)).toEqual(calcular(e).moradores.map((m) => m.total));
   });
 
   it("nos outros tipos a troca não faz nada", () => {

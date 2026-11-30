@@ -22,7 +22,7 @@ const parteDe = (e, r, nome) => {
   return r.moradores.find((x) => x.moradorId === m.id)?.total;
 };
 
-describe("a temporada pesa as estadias dentro do período", () => {
+describe("a temporada pesa os dias dentro do período (marcam-se as faltas)", () => {
   it("nasce sem despesas e com o período escolhido", () => {
     const e = estadoDeCriacao({ modo: "temporada", voce: "Ana", desde: "2026-07-01", ate: "2026-07-10" });
     expect(e.itens).toHaveLength(0);
@@ -31,8 +31,8 @@ describe("a temporada pesa as estadias dentro do período", () => {
 
   it("por dias: quem ficou o dobro paga o dobro", () => {
     const e = paraty("dias");
-    e.moradores[0].presencas = dias("01", 10);
-    e.moradores[1].presencas = dias("01", 5);
+    // Ana esteve os 10 dias; Bruno faltou os 5 últimos.
+    e.moradores[1].ausencias = dias("06", 5);
     const r = calcular(e);
     expect(r.diasContados[e.moradores[0].id]).toBe(10);
     const ana = parteDe(e, r, "Ana");
@@ -41,10 +41,10 @@ describe("a temporada pesa as estadias dentro do período", () => {
     expect(ana).toBeCloseTo((1000 * 10) / 15, 1);
   });
 
-  it("estadia fora do período não conta", () => {
+  it("falta fora do período não conta", () => {
     const e = paraty("dias");
-    e.moradores[0].presencas = [...dias("01", 5), "2026-07-20", "2026-07-21"];
-    e.moradores[1].presencas = dias("01", 5);
+    e.moradores[0].ausencias = [...dias("06", 5), "2026-07-20", "2026-07-21"];
+    e.moradores[1].ausencias = dias("06", 5);
     const r = calcular(e);
     expect(parteDe(e, r, "Ana")).toBeCloseTo(500, 1);
   });

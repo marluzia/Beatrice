@@ -95,7 +95,7 @@ const paraBR = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.sli
  * Um campo de data dd/mm/aaaa. `min` e `max` (ISO, incluídos) recusam o que
  * cair fora: o campo fica vermelho, diz o limite e não manda a data adiante.
  */
-export default function CampoData({ valor, aoMudar, aoInvalidar, rotulo, etiqueta, min, max }) {
+export default function CampoData({ valor, aoMudar, aoInvalidar, rotulo, etiqueta, min, max, desabilitado = false }) {
   const [texto, setTexto] = useState(() => paraBR(valor));
 
   useEffect(() => {
@@ -135,6 +135,7 @@ export default function CampoData({ valor, aoMudar, aoInvalidar, rotulo, etiquet
         autoComplete="off"
         aria-label={etiqueta}
         aria-invalid={invalido || undefined}
+        disabled={desabilitado}
       />
       {antes && <span className="campo-data__limite">A partir de {paraBR(min)}</span>}
       {depois && <span className="campo-data__limite">Até {paraBR(max)}</span>}

@@ -238,7 +238,7 @@ export default function CartaoItem({
     />
   ) : (
     <div className="grupo">
-      <Rotulo>Quem pagou</Rotulo>
+      <Rotulo>Quem paga</Rotulo>
       <p className="item-pagador-herdado">
         {contas.length === 0
           ? "Sai da fatura de quem pagou a conta."

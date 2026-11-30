@@ -74,7 +74,7 @@ describe("a mensagem de juntar dados de um evento", () => {
 
   it("não lista dias fora nem dias de estadia", () => {
     const m = montarMensagemDeColeta(evento());
-    expect(m).not.toContain("Dias fora");
+    expect(m).not.toContain("Faltas");
     expect(m).not.toContain("Dias de estadia");
   });
 

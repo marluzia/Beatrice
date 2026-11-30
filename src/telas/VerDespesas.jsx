@@ -1,9 +1,10 @@
 import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
-import { AbasDePasta, dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
+import { AbasDePasta, dinheiro } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
-import { hojeISO, todasAsDespesas } from "../nucleo/resumo.js";
-import { destinoDaDespesa, LinhaDaDespesa, OpcoesDoLancamento } from "./linhasDeDespesa.jsx";
+import { todasAsDespesas } from "../nucleo/resumo.js";
+import { destinoDaDespesa, LinhaDaDespesa } from "./linhasDeDespesa.jsx";
+import { naJanela } from "../nucleo/meses.js";
 
 const normal = (s) =>
   String(s ?? "")
@@ -12,14 +13,15 @@ const normal = (s) =>
     .toLowerCase();
 
 /** Ver despesas: todas, com busca e filtro por tipo, da mais recente para a mais antiga. */
-export default function VerDespesas({ app, rota }) {
-  const { estado, resultado, modo, acoes, ir, voltar } = app;
-  const [busca, setBusca] = useState("");
+export default function VerDespesas({ app, rota, embutida = null }) {
+  const { estado, resultado, modo, ir } = app;
+  const [buscaPropria, setBusca] = useState("");
+  // Dentro da tela Ver, a busca e o mês vêm de lá.
+  const busca = embutida ? embutida.busca : buscaPropria;
   const [tipo, setTipo] = useState(rota?.tipo ?? "todas");
-  const [escolhida, setEscolhida] = useState(null);
   const semFaturas = modo.faturas === false;
 
-  const todas = todasAsDespesas(estado, resultado);
+  const todas = todasAsDespesas(estado, resultado).filter((d) => naJanela(d.dia ?? d.quando, embutida?.janela));
   const filtros = [
     { valor: "todas", rotulo: "Todas" },
     ...[
@@ -49,29 +51,14 @@ export default function VerDespesas({ app, rota }) {
   );
   const total = lista.reduce((s, d) => s + (d.tipo === "registrada" || d.naConta === false ? 0 : d.valor), 0);
 
-  const duplicar = (d) => {
-    if (d.tipo === "avulsa") acoes.duplicarItem(d.id);
-    if (d.tipo === "registrada") acoes.duplicarRegistro(d.item, d.registro?.id ?? String(d.id).split(":").pop(), hojeISO());
-    setEscolhida(null);
-    mostrarAviso(
-      d.tipo === "registrada" ? "Registro duplicado com a data de hoje. A cópia é sua." : "Despesa duplicada. A cópia é sua.",
-    );
-  };
-
-  return (
-    <div className="tela tela--com-rodape">
-      <CabecalhoDaSecao app={app} secao="Ver despesas" subsecao={rotuloDaAba(filtros, tipo)} />
-
-      <label className="busca">
-        <Icone nome="busca" tamanho={22} />
-        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar despesa" aria-label="Buscar despesa" />
-      </label>
-
+  const pasta = (
       <AbasDePasta opcoes={filtros} valor={tipo} aoMudar={setTipo} rotulo="Filtrar despesas">
         {lista.length === 0 ? (
           <p className="vazio-suave vazio-suave--na-pasta">
             {todas.length === 0
-              ? "Nada lançado ainda."
+              ? embutida
+                ? "Nada lançado neste mês."
+                : "Nada lançado ainda."
               : termo
                 ? "Nenhuma despesa com essa busca."
                 : { aberta: "Nenhuma despesa em aberto.", paga: "Nenhuma despesa paga ainda.", atrasada: "Nenhuma despesa atrasada." }[tipo] ??
@@ -85,30 +72,25 @@ export default function VerDespesas({ app, rota }) {
             </p>
             <div className="cartao-lista">
               {lista.map((d) => (
-                <LinhaDaDespesa key={`${d.tipo}-${d.id}`} d={d} aoClicar={() => setEscolhida(d)} />
+                <LinhaDaDespesa key={`${d.tipo}-${d.id}`} d={d} aoClicar={() => ir(...destinoDaDespesa(d))} />
               ))}
             </div>
           </>
         )}
       </AbasDePasta>
+  );
+  if (embutida) return pasta;
 
+  return (
+    <div className="tela tela--com-rodape">
+      <CabecalhoDaSecao app={app} secao="Ver despesas" subsecao={rotuloDaAba(filtros, tipo)} />
 
-      {escolhida && (
-        <OpcoesDoLancamento
-          titulo={escolhida.nome}
-          detalhe={escolhida.detalhe}
-          podeDuplicar={escolhida.tipo !== "ciclica"}
-          porQueNao="Fatura não se duplica: cada conta tem uma por ciclo"
-          textoDeDuplicar={escolhida.tipo === "registrada" ? "O mesmo uso, com a data de hoje, lançado por você" : undefined}
-          aoFechar={() => setEscolhida(null)}
-          aoAbrir={() => {
-            const destino = destinoDaDespesa(escolhida);
-            setEscolhida(null);
-            ir(...destino);
-          }}
-          aoDuplicar={() => duplicar(escolhida)}
-        />
-      )}
+      <label className="busca">
+        <Icone nome="busca" tamanho={22} />
+        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar despesa" aria-label="Buscar despesa" />
+      </label>
+
+      {pasta}
 
       <div className="rodape-fixo">
         <button type="button" className="botao botao--largo" onClick={() => ir("despesas")}>

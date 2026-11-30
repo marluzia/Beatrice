@@ -54,7 +54,7 @@ export default function FiguraDoTotal({
   partes,
   tamanho = 140,
   espessura = 9,
-  folga = 0.018,
+  folga = 0,
   fundo = "var(--areia)",
   children,
 }) {

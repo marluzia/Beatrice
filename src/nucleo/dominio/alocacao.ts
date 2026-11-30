@@ -138,6 +138,20 @@ export function alocar(
     parcelas.push({ moradorId: id, porCiclo, reais, total });
   }
 
+  // Quem cede: num item só em dinheiro, cada parte vira centavos inteiros e o
+  // que sobra (ou falta) para fechar o total vai para quem a casa escolheu.
+  if (item.cede && ciclos.length === 0 && item.participantes.includes(item.cede)) {
+    const centavos = (v: number) => Math.round(v * 100);
+    const resto = centavos(custoTotal) - parcelas.reduce((s, p) => s + centavos(p.total), 0);
+    parcelas.forEach((p, i) => {
+      const exato = (centavos(p.total) + (p.moradorId === item.cede ? resto : 0)) / 100;
+      p.reais = exato;
+      p.total = exato;
+      fatias[i].total = exato;
+      fatias[i].proporcao = Math.abs(custoTotal) > 1e-12 ? exato / custoTotal : fatias[i].proporcao;
+    });
+  }
+
   return {
     calculado: {
       id: item.id,

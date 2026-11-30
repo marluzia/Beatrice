@@ -85,6 +85,37 @@ const DESENHOS = {
   ),
   raio: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />,
   gota: <path d="M12 3.5c3.5 4.4 6 7.7 6 10.6a6 6 0 0 1-12 0c0-2.9 2.5-6.2 6-10.6z" />,
+  // A despesa: a mão estendida e, acima dela, a moeda grande, furada pela
+  // seta para cima (o dinheiro que sai).
+  despesa: (
+    <>
+      <path d="M2.5 14v7" />
+      <path d="M2.5 15.4h2.6l3.1-1.5h4.6a1.6 1.6 0 0 1 0 3.2H10" />
+      <path d="M13.6 16.4l4.6-2.3a1.6 1.6 0 0 1 1.8 2.6l-5.4 3.9a3 3 0 0 1-1.7.6H2.5" />
+      <path
+        fill="currentColor"
+        stroke="none"
+        fillRule="evenodd"
+        d="M6.6 6.6a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0-10.8 0zM12 3.2l2.9 3h-1.8v3.9h-2.2V6.2H9.1z"
+      />
+    </>
+  ),
+  // Acertar: a mão estendida e, acima, meia seta para cima e meia para baixo.
+  acertar: (
+    <>
+      <path d="M2.5 14v7" />
+      <path d="M2.5 15.4h2.6l3.1-1.5h4.6a1.6 1.6 0 0 1 0 3.2H10" />
+      <path d="M13.6 16.4l4.6-2.3a1.6 1.6 0 0 1 1.8 2.6l-5.4 3.9a3 3 0 0 1-1.7.6H2.5" />
+      <path d="M9.5 11V2.8L6.8 5.5M14.5 2.8V11l2.7-2.7" />
+    </>
+  ),
+  // A pasta de arquivo: ver o que foi lançado.
+  pasta: (
+    <>
+      <path d="M3.5 7V18a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-6.3l-2-3H5.5a2 2 0 0 0-2 2z" />
+      <path d="M3.5 11h17" />
+    </>
+  ),
   sacola: (
     <>
       <path d="M5 8h14l-1 12H6z" />
@@ -168,6 +199,13 @@ const DESENHOS = {
       <circle cx="12" cy="12" r="2.8" />
     </>
   ),
+  // A calculadora do campo de valor: o visor e as teclas.
+  calculadora: (
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="2.5" />
+      <path d="M8 7h8M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01M15.5 18h.01" />
+    </>
+  ),
   // O alfinete de fixar no quadro.
   pin: <path d="M9 3.5h6M10 3.5v6L6.5 13.5h11L14 9.5v-6M12 13.5V21" />,
   // O assistente: uma estrela de quatro pontas.
@@ -177,6 +215,14 @@ const DESENHOS = {
       <circle cx="12" cy="5.5" r="1.1" />
       <circle cx="12" cy="12" r="1.1" />
       <circle cx="12" cy="18.5" r="1.1" />
+    </>
+  ),
+  // Os três pontos deitados: "tem mais".
+  reticencias: (
+    <>
+      <circle cx="5.5" cy="12" r="1.1" />
+      <circle cx="12" cy="12" r="1.1" />
+      <circle cx="18.5" cy="12" r="1.1" />
     </>
   ),
   saldos: <path d="M5 12h14M12 5v7M8 19h8" />,
@@ -233,7 +279,7 @@ const DESENHOS = {
 export default function Icone({ nome, tamanho = 22, espessura = 1.8, className = "", titulo }) {
   const desenho = DESENHOS[nome];
   if (!desenho) return null;
-  const cheio = nome === "pontos";
+  const cheio = nome === "pontos" || nome === "reticencias";
   return (
     <svg
       className={`icone ${className}`}

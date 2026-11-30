@@ -4,6 +4,7 @@ import { AbasDePasta, Chips, dinheiro } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { atividadeDe, curta, hojeISO, nomeDe, STATUS_DA_DESPESA, todasAsDespesas } from "../nucleo/resumo.js";
 import { destinoDaDespesa } from "./linhasDeDespesa.jsx";
+import { naJanela, normal } from "../nucleo/meses.js";
 
 const FILTROS = [
   { valor: "todos", rotulo: "Tudo" },
@@ -78,16 +79,18 @@ export function historicoDoConjunto(estado, resultado, hoje = hojeISO()) {
 }
 
 /** Histórico do conjunto, com filtro por tipo e, nas despesas, por status. */
-export default function Historico({ app, rota }) {
+export default function Historico({ app, rota, embutida = null }) {
   const { estado, resultado, ir, voltar } = app;
   const [filtro, setFiltro] = useState(rota?.filtro ?? "todos");
   const [status, setStatus] = useState("todos");
   const hoje = hojeISO();
 
-  const tudo = historicoDoConjunto(estado, resultado, hoje);
+  const tudo = historicoDoConjunto(estado, resultado, hoje).filter((h) => naJanela(h.quando, embutida?.janela));
+  const termo = normal((embutida?.busca ?? "").trim());
   const lista = tudo.filter(
     (h) =>
       (filtro === "todos" || h.grupo === filtro) &&
+      (!termo || normal(h.titulo).includes(termo) || normal(h.detalhe).includes(termo)) &&
       (filtro !== "despesa" || status === "todos" || h.status === status),
   );
 
@@ -98,10 +101,7 @@ export default function Historico({ app, rota }) {
     return destinoDaDespesa(h);
   };
 
-  return (
-    <div className="tela">
-      <CabecalhoDaSecao app={app} secao="Histórico" subsecao={rotuloDaAba(FILTROS, filtro)} />
-
+  const pasta = (
       <div className="pasta--compacta">
       <AbasDePasta opcoes={FILTROS} valor={filtro} aoMudar={setFiltro} rotulo="O que ver">
         {filtro === "despesa" && (
@@ -113,7 +113,11 @@ export default function Historico({ app, rota }) {
         {lista.length === 0 ? (
           <p className="vazio-suave vazio-suave--na-pasta">
             {tudo.length === 0
-              ? "Nada aconteceu ainda neste conjunto."
+              ? embutida
+                ? "Nada aconteceu neste mês."
+                : "Nada aconteceu ainda neste conjunto."
+              : termo
+                ? "Nada com essa busca."
               : filtro === "despesa" && status !== "todos"
                 ? `Nenhuma despesa ${FILTROS_DE_STATUS.find((f) => f.valor === status).rotulo.toLowerCase().replace(/s$/, "")}.`
                 : "Nada deste tipo ainda."}
@@ -154,6 +158,13 @@ export default function Historico({ app, rota }) {
         )}
       </AbasDePasta>
       </div>
+  );
+  if (embutida) return pasta;
+
+  return (
+    <div className="tela">
+      <CabecalhoDaSecao app={app} secao="Histórico" subsecao={rotuloDaAba(FILTROS, filtro)} />
+      {pasta}
     </div>
   );
 }

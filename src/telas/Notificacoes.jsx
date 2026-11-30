@@ -3,8 +3,8 @@ import { dinheiro } from "../componentes/Interface.jsx";
 import { CabecalhoDaAba, CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { AVISOS } from "../nucleo/perfil.js";
 import { dataAgendada, lembreteParaMim } from "../nucleo/lembretes.js";
-import { MESES } from "../nucleo/formato.js";
-import { curta, hojeISO, listaEmFrase, nomeDe, proximoVencimento } from "../nucleo/resumo.js";
+import { curta, hojeISO } from "../nucleo/resumo.js";
+import { avisosDasDespesas } from "../nucleo/divisaoDaDespesa.js";
 
 /** As notificações de hoje, montadas do que está nos conjuntos. */
 function avisosDeHoje(panorama, perfil, hoje) {
@@ -12,36 +12,16 @@ function avisosDeHoje(panorama, perfil, hoje) {
   for (const p of panorama) {
     const e = p.estado;
     const r = p.resumo;
-    const mes = MESES[e.periodo.mes - 1];
 
-    // Os seus Pix que faltam.
-    if (perfil.avisos.pagamento !== false && r?.eu) {
-      const meus = r.transferencias.filter((t) => t.de === r.eu && !t.confirmada);
-      if (meus.length > 0) {
+    // Despesas: atrasos, vencimentos, o dia agendado, e o que você paga ou recebe no acerto.
+    if (r) {
+      for (const n of avisosDasDespesas({ estado: e, resultado: r.resultado, resumo: r, eu: r.eu, hoje, avisos: perfil.avisos })) {
+        const valor = n.centavos !== undefined ? n.centavos / 100 : n.valor;
         lista.push({
-          id: `pix-${p.ficha.id}`,
-          tipo: "pix",
+          ...n,
+          id: `${p.ficha.id}-${n.id}`,
           conjunto: p.ficha.id,
-          titulo: `${meus.length === 1 ? "Falta seu Pix" : `Faltam seus ${meus.length} Pix`} do fechamento${e.modo === "evento" || e.modo === "temporada" ? "" : ` de ${mes}`}`,
-          texto: `${listaEmFrase(meus.map((t) => `${dinheiro(t.centavos / 100, { moeda: e.moeda })} para ${t.paraNome}`))} · ${p.ficha.nome}`,
-        });
-      }
-    }
-
-    // Vencimentos de hoje e dos próximos 3 dias.
-    if (perfil.avisos.vencimento !== false) {
-      const v = proximoVencimento(e, hoje);
-      if (v && v.dias <= 3) {
-        const quando = v.dias === 0 ? "hoje" : v.dias === 1 ? "amanhã" : `em ${v.dias} dias`;
-        lista.push({
-          id: `v-${p.ficha.id}-${v.ciclo.id}`,
-          tipo: v.pagoPor ? "ok" : "vencimento",
-          conjunto: p.ficha.id,
-          ciclo: v.ciclo.id,
-          titulo: `${v.ciclo.nome} de ${mes} vence ${quando}`,
-          texto: v.pagoPor
-            ? `Já paga por ${nomeDe(e, v.pagoPor)}${v.pagoEm ? ` em ${curta(v.pagoEm.slice(0, 10))}` : ""}. Nada a fazer.`
-            : `${dinheiro(v.valor, { moeda: e.moeda })} · ${p.ficha.nome} · ninguém marcou como paga.`,
+          texto: [valor > 0 ? dinheiro(valor, { moeda: e.moeda }) : null, n.texto, p.ficha.nome].filter(Boolean).join(" · "),
         });
       }
     }
@@ -84,13 +64,11 @@ export default function Notificacoes({ app, rota, aoVoltar }) {
     .sort((a, b) => String(b.quando).localeCompare(String(a.quando)))
     .slice(0, 12);
 
-  // Cada aviso abre o lançamento dele, sozinho; o Pix vai para o acerto.
+  // Cada aviso abre o lançamento dele, sozinho; pagar e receber vão para o acerto.
   const destino = (n) =>
-    n.tipo === "pix"
-      ? { tela: "fechar", passo: "rateio", secao: "acerto" }
-      : n.tipo === "vencimento" || n.tipo === "ok"
-        ? { tela: "lancamento", tipo: "ciclica", id: n.ciclo }
-        : n.ref
+    n.tipo === "pagar" || n.tipo === "receber"
+      ? { tela: "analise", acertar: n.tipo === "receber" ? "receber" : "pagar" }
+      : n.ref
           ? { tela: "lancamento", ...n.ref }
           : n.tipo === "lembrete"
             ? { tela: "verLembretes" }
@@ -103,7 +81,7 @@ export default function Notificacoes({ app, rota, aoVoltar }) {
       ) : (
         <CabecalhoDaAba titulo={rota?.soEste ? "Histórico" : "Notificações"} aoVoltar={aoVoltar ?? voltar} />
       )}
-      <p className="texto-apoio">Os avisos nascem do que acontece nas despesas: vencimentos, pagamentos, registros e fechamentos.</p>
+      <p className="texto-apoio">Das despesas, os avisos são: atrasos, o dia do vencimento ou o agendado, e o que você paga ou recebe.</p>
 
       <p className="rotulo-secao">Hoje</p>
       {deHoje.length === 0 ? (
@@ -114,7 +92,7 @@ export default function Notificacoes({ app, rota, aoVoltar }) {
             <button
               key={n.id}
               type="button"
-              className={`aviso ${n.tipo === "pix" ? "aviso--escuro" : ""}`}
+              className={`aviso ${n.tipo === "pagar" ? "aviso--escuro" : ""}`}
               onClick={() => abrir(n.conjunto, destino(n))}
             >
               <span className={`aviso__marca aviso__marca--${n.tipo}`} aria-hidden="true">
@@ -123,7 +101,7 @@ export default function Notificacoes({ app, rota, aoVoltar }) {
               <span className="aviso__textos">
                 <strong>{n.titulo}</strong>
                 <span>{n.texto}</span>
-                {n.tipo === "pix" && <span className="aviso__link">Abrir Fechar contas</span>}
+                {(n.tipo === "pagar" || n.tipo === "receber") && <span className="aviso__link">Abrir no Financeiro</span>}
               </span>
             </button>
           ))}

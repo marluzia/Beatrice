@@ -19,18 +19,22 @@ const ultimoDia = (item) => (typeof item.ate === "string" && item.ate > (item.da
 /** As despesas de antes do período: avulsas datadas e faturas que terminam antes. */
 export function antesDoPeriodo(estado) {
   const janela = janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte);
-  const itens = (estado.itens ?? []).filter((i) => avulsa(i) && ultimoDia(i) && ultimoDia(i) < janela.de);
+  const itens = (estado.itens ?? []).filter((i) => !i.fechadoEm && avulsa(i) && ultimoDia(i) && ultimoDia(i) < janela.de);
   const ciclos = ciclosForaDoCorte(estado.ciclos ?? [], estado.periodo, estado.corte)
     .filter((f) => f.quando === "anterior")
     .map((f) => f.ciclo);
   return { janela, itens, ciclos };
 }
 
-/** Os ids do que o grupo tirou da conta, e que continua antes do período. */
+/**
+ * Os ids do que o grupo tirou da conta, e que continua antes do período. As
+ * avulsas de um período já fechado (`fechadoEm`) ficam sempre de fora.
+ */
 export function foraDaConta(estado) {
   const { itens, ciclos } = antesDoPeriodo(estado);
+  const fechadas = (estado.itens ?? []).filter((i) => i.fechadoEm).map((i) => i.id);
   return {
-    itens: new Set(itens.filter((i) => i.naConta === false).map((i) => i.id)),
+    itens: new Set([...itens.filter((i) => i.naConta === false).map((i) => i.id), ...fechadas]),
     ciclos: new Set(ciclos.filter((c) => c.naConta === false).map((c) => c.id)),
   };
 }

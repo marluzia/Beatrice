@@ -2,7 +2,12 @@ import TecladoDeDivisao, { naOrdemDaCalculadora } from "../componentes/TecladoDe
 import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import { Campo, CampoData, Rotulo } from "../componentes/index.js";
-import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
+import ListaDePessoas, { ListaDeUma } from "../componentes/ListaDePessoas.jsx";
+import CalculadoraDoValor from "../componentes/CalculadoraDoValor.jsx";
+import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
+import AvisoDeSucesso from "../componentes/AvisoDeSucesso.jsx";
+import ModalQuemCede from "../componentes/ModalQuemCede.jsx";
+import { centavosQueSobram } from "../nucleo/divisaoDaDespesa.js";
 import { dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { EXPLICACOES_DOS_RATEIOS, TabelaDeclarada } from "../passos/CartaoItem.jsx";
@@ -46,39 +51,63 @@ const TABELA_DA_REGRA = {
   uso: "usosPorPessoa",
 };
 
-/** Um valor em dinheiro: o símbolo da moeda do conjunto dentro da caixa, antes do número. */
+/**
+ * Um valor em dinheiro: o símbolo da moeda do conjunto dentro da caixa, antes
+ * do número, e à direita a calculadora verde: tocar nela abre uma calculadora
+ * simples para fazer a conta e pôr o resultado no campo.
+ */
 export function CampoDeValor({ rotulo, valor, aoMudar }) {
+  const [calculando, setCalculando] = useState(false);
   return (
-    <label className="campo campo--valor">
-      <Rotulo solto>{rotulo}</Rotulo>
-      <span className="caixa-com-moeda">
-        <span className="caixa-com-moeda__simbolo">{simboloDe()}</span>
-        <input
-          type="text"
-          inputMode="decimal"
-          value={valor}
-          placeholder="0,00"
-          onChange={(e) => aoMudar(e.target.value)}
-          aria-label={rotulo}
+    <>
+      <label className="campo campo--valor">
+        <Rotulo solto>{rotulo}</Rotulo>
+        <span className="caixa-com-moeda">
+          <span className="caixa-com-moeda__simbolo">{simboloDe()}</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={valor}
+            placeholder="0,00"
+            onChange={(e) => aoMudar(e.target.value)}
+            aria-label={rotulo}
+          />
+          <button
+            type="button"
+            className="caixa-com-moeda__calculadora"
+            onClick={(e) => {
+              e.preventDefault();
+              setCalculando(true);
+            }}
+            aria-label={`Calcular ${rotulo.toLowerCase()}`}
+          >
+            <Icone nome="calculadora" tamanho={22} />
+          </button>
+        </span>
+      </label>
+      {calculando && (
+        <CalculadoraDoValor
+          valorInicial={valor}
+          aoCancelar={() => setCalculando(false)}
+          aoConfirmar={(v) => {
+            aoMudar(v);
+            setCalculando(false);
+          }}
         />
-      </span>
-    </label>
+      )}
+    </>
   );
 }
 
-/** O aviso que fica depois de lançar: nada da despesa, só onde conferir. */
+/** O aviso que fica depois de lançar (o modal continua aberto): "Ver despesa" leva à tela dela. */
 function Sucesso({ aoVer }) {
   return (
-    <div className="sucesso" role="status">
-      <Icone nome="check" tamanho={20} espessura={2.4} />
-      <span>
-        Sucesso. Confira em{" "}
-        <button type="button" className="link-sublinhado" onClick={aoVer}>
-          Ver despesas
-        </button>
-        .
-      </span>
-    </div>
+    <AvisoDeSucesso>
+      Sucesso.{" "}
+      <button type="button" className="link-sublinhado" onClick={aoVer}>
+        Ver despesa
+      </button>
+    </AvisoDeSucesso>
   );
 }
 
@@ -110,7 +139,8 @@ function Categorias({ opcoes, valor, aoMudar }) {
 function rascunhoDaAvulsa(modelo, ids, modo, eu, data = null) {
   const base = comRateioDoModo(criarItem(modelo, ids), modo);
   return {
-    nome: modelo.nome,
+    // O nome começa vazio: a categoria não preenche o nome (sem nome, a despesa leva o da categoria ao lançar).
+    nome: "",
     valor: "",
     pagoPor: eu ?? null,
     rateio: base.rateio,
@@ -155,7 +185,7 @@ export function rascunhoDoItem(item) {
  * O formulário clássico da avulsa. Para lançar, começa em branco; para editar
  * (`edicao`), começa com a despesa como ela está e o botão salva a edição.
  */
-export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
+export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta = null }) {
   const { estado, modo, indicePorId, acoes, eu } = app;
   const ids = estado.moradores.map((m) => m.id);
   const doModo = categoriasAvulsas(modo);
@@ -177,13 +207,12 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
     setCategoria(chave);
     setR((x) => ({
       ...x,
-      // O nome segue a categoria enquanto a pessoa não escreveu outro.
-      nome: !x.nome.trim() || x.nome === modelo.nome ? novo.nome : x.nome,
       rateio: comRateioDoModo(criarItem(novo, ids), modo).rateio,
     }));
   };
 
   const lancar = () => {
+    if (falta) return mostrarAviso(falta);
     if (!(custo > 0)) return mostrarAviso("Escreva o valor da despesa.");
     if (r.participantes.length === 0) return mostrarAviso("Marque quem divide a despesa.");
     const campos = {
@@ -204,24 +233,43 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
       usosPorPessoa: r.usosPorPessoa,
     };
     if (edicao) return edicao.aoSalvar({ ...campos, modelo: modelo.chave ?? edicao.item.modelo ?? null });
-    acoes.adicionarItem(modelo, campos);
-    setR(rascunhoDaAvulsa(modelo, ids, modo, eu));
-    aoLancar();
+    // A divisão não fecha (sobra ou falta centavo)? Antes de lançar, alguém cede.
+    const previa = { ...comRateioDoModo(criarItem(modelo, ids), modo), id: "__previa", ...campos };
+    const { sobra, partes } = centavosQueSobram(estado, previa);
+    if (sobra !== 0 && partes.length > 1) return setCedendo({ campos, sobra, partes });
+    efetivar(campos);
   };
+
+  const efetivar = (campos) => {
+    const id = acoes.adicionarItem(modelo, campos);
+    setR(rascunhoDaAvulsa(modelo, ids, modo, eu));
+    setCedendo(null);
+    aoLancar({ tipo: "avulsa", id });
+  };
+  const [cedendo, setCedendo] = useState(null);
 
   const naTabela = ["porcentagem", "valor", "cotas", "ajuste"].includes(r.rateio);
   const porUso = r.rateio === "uso" || r.rateio === "horas";
 
+  // Obrigatórios: o valor e quem divide. Sem eles, o botão de lançar fica esmaecido.
+  const pronto = !falta && custo > 0 && r.participantes.length > 0;
+
   return (
     <>
-      <Categorias
-        opcoes={categorias.map((m) => ({ valor: m.chave, rotulo: m.nome }))}
-        valor={categoria}
-        aoMudar={escolherCategoria}
-      />
-
       <div className="formulario formulario--classico">
-        <Campo rotulo="Nome" valor={r.nome} aoMudar={(v) => mudar("nome", v)} texto rotuloSolto />
+        <CampoDeValor rotulo="Valor" valor={r.valor} aoMudar={(v) => mudar("valor", v)} />
+
+        <Campo rotulo="Nome da despesa" valor={r.nome} aoMudar={(v) => mudar("nome", v)} texto rotuloSolto />
+
+        <div className="grupo">
+          <Rotulo>Categoria</Rotulo>
+          <ListaDeUma
+            rotulo="Categoria"
+            opcoes={categorias.map((m) => ({ valor: m.chave, rotulo: m.nome }))}
+            valor={categoria}
+            aoMudar={escolherCategoria}
+          />
+        </div>
 
         <QuemPagou
           pessoas={estado.moradores}
@@ -229,8 +277,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
           valor={r.pagoPor}
           aoMudar={(id) => mudar("pagoPor", id)}
         />
-
-        <CampoDeValor rotulo="Valor" valor={r.valor} aoMudar={(v) => mudar("valor", v)} />
 
         <div className="grupo">
           <Rotulo>Quem divide</Rotulo>
@@ -294,11 +340,22 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
 
       {edicao?.rodape}
 
-      <div className="rodape-fixo">
-        <button type="button" className="botao botao--largo" onClick={lancar}>
-          {edicao ? "Salvar edição" : `Lançar ${custo > 0 ? dinheiro(custo) : "despesa"}`}
-        </button>
-      </div>
+      <RodapeDeLancar
+        rotulo={edicao ? "Salvar edição" : `Lançar ${custo > 0 ? dinheiro(custo) : "despesa"}`}
+        aoLancar={lancar}
+        pronto={pronto}
+      />
+
+      {cedendo && (
+        <ModalQuemCede
+          estado={estado}
+          partes={cedendo.partes}
+          sobra={cedendo.sobra}
+          indicePorId={indicePorId}
+          aoEscolher={(id) => efetivar({ ...cedendo.campos, quemCede: id })}
+          aoCancelar={() => setCedendo(null)}
+        />
+      )}
     </>
   );
 }
@@ -418,7 +475,7 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
     const id = nova ? acoes.adicionarCiclo(r.nome.trim(), r.recurso || null) : qual;
     acoes.lancarCiclica(id, dados);
     if (nova) setQual(id);
-    aoLancar();
+    aoLancar({ tipo: "ciclica", id });
   };
 
   return (
@@ -452,13 +509,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
           </>
         )}
 
-        <QuemPagou
-          pessoas={estado.moradores}
-          indicePorId={indicePorId}
-          valor={r.pagoPor}
-          aoMudar={(id) => mudar("pagoPor", id)}
-        />
-
         {nova ? (
           <div className="linha-campos linha-campos--duas">
             <CampoDeValor rotulo="Valor da fatura" valor={r.total} aoMudar={(v) => mudar("total", v)} />
@@ -490,6 +540,14 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
             <p className="dica">Total da fatura: {dinheiro(total)}</p>
           </div>
         )}
+
+        {/* Quem pagou vem logo antes de quem divide, como na avulsa. */}
+        <QuemPagou
+          pessoas={estado.moradores}
+          indicePorId={indicePorId}
+          valor={r.pagoPor}
+          aoMudar={(id) => mudar("pagoPor", id)}
+        />
 
         <div className="grupo">
           <Rotulo>Quem divide</Rotulo>
@@ -576,11 +634,11 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
 
       {edicao?.rodape}
 
-      <div className="rodape-fixo">
-        <button type="button" className="botao botao--largo" onClick={lancar}>
-          {edicao ? "Salvar edição" : `Lançar ${total > 0 ? dinheiro(total) : "fatura"}`}
-        </button>
-      </div>
+      <RodapeDeLancar
+        rotulo={edicao ? "Salvar edição" : `Lançar ${total > 0 ? dinheiro(total) : "fatura"}`}
+        aoLancar={lancar}
+        pronto={(!nova || Boolean(r.nome.trim())) && total > 0 && quemDivide.length > 0}
+      />
     </>
   );
 }
@@ -590,26 +648,28 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
  * (quem pagou, valor, como divide, quem paga, quando foi). Depois de lançar,
  * só o aviso de sucesso: o que foi lançado se confere em Ver despesas.
  */
-export default function LancarDespesa({ app, rota }) {
+export default function LancarDespesa({ app, rota, falta = null }) {
   const { modo, ir, voltar } = app;
   const ciclica = rota?.tipo === "ciclica" && modo.faturas !== false;
   const [lancadas, setLancadas] = useState(0);
+  // A última despesa lançada: o "Ver despesa" do aviso abre a tela dela.
+  const [ultima, setUltima] = useState(null);
 
-  const depoisDeLancar = () => {
+  const depoisDeLancar = (ref) => {
     setLancadas((n) => n + 1);
-    window.scrollTo?.(0, 0);
+    setUltima(ref ?? null);
   };
 
   return (
     <div className="tela tela--com-rodape">
       <CabecalhoDaSecao app={app} secao="Lançar despesas" subsecao={ciclica ? "Cíclica" : "Avulsa"} />
 
-      {lancadas > 0 && <Sucesso aoVer={() => ir("verDespesas")} />}
+      {lancadas > 0 && <Sucesso key={lancadas} aoVer={() => (ultima ? ir("lancamento", ultima) : ir("verDespesas"))} />}
 
       {ciclica ? (
         <FormularioDaCiclica key={lancadas} app={app} aoLancar={depoisDeLancar} cicloInicial={rota?.ciclo} />
       ) : (
-        <FormularioDaAvulsa app={app} aoLancar={depoisDeLancar} data={rota?.data ?? null} />
+        <FormularioDaAvulsa app={app} aoLancar={depoisDeLancar} data={rota?.data ?? null} falta={falta} />
       )}
     </div>
   );

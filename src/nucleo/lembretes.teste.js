@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dataAgendada, lembreteParaMim, registrosDaNota, vinculosNosRegistros } from "./lembretes.js";
+import { ALTURA_MAXIMA_DO_BILHETE, alturaDoBilhete, colunasDoQuadro, dataAgendada, lembreteParaMim, noQuadro, registrosDaNota, vinculosNosRegistros } from "./lembretes.js";
 import { sanear } from "./persistencia.js";
 import { estadoDeCriacao } from "./estadoInicial.js";
 import { eventosDoDia } from "./resumo.js";
@@ -71,5 +71,33 @@ describe("o registro aponta para qualquer lembrete", async () => {
 
   it("títulos e textos de lembrete vão até 50 caracteres", () => {
     expect(MAXIMO_DO_LEMBRETE).toBe(50);
+  });
+});
+
+describe("o quadro de fixados", () => {
+  const bilhete = (titulo, i) => ({ chave: `b${i}`, titulo, detalhe: null });
+
+  it("cada bilhete tem a altura do que tem escrito", () => {
+    expect(alturaDoBilhete({ titulo: "Gás" })).toBeLessThan(alturaDoBilhete({ titulo: "x".repeat(50) }));
+    expect(alturaDoBilhete({ titulo: "x".repeat(50), detalhe: "02/11" })).toBe(ALTURA_MAXIMA_DO_BILHETE);
+  });
+
+  it("fechado, mostra no máximo oito bilhetes, mesmo os curtos; aberto, todos", () => {
+    const cheios = Array.from({ length: 9 }, (_, i) => bilhete("x".repeat(50), i));
+    expect(colunasDoQuadro(cheios.slice(0, 8)).escondidos).toBe(0);
+    expect(colunasDoQuadro(cheios).escondidos).toBe(1);
+    expect(colunasDoQuadro(cheios, true).colunas.flat()).toHaveLength(9);
+    const curtos = Array.from({ length: 10 }, (_, i) => bilhete("Gás", i));
+    expect(colunasDoQuadro(curtos).escondidos).toBe(2);
+  });
+
+  it("o registro fixado entra como nota azul: a data, o item e quem lançou", () => {
+    const estado = {
+      lembretes: [],
+      itens: [{ id: "maq", nome: "Máquina", registrosDeUso: [{ id: "u1", data: "2026-11-02", fixado: true, lancadoPor: "m1", lancadoEm: "2026-11-02T10:00:00Z" }, { id: "u2", data: "2026-11-03" }] }],
+    };
+    expect(noQuadro(estado)).toEqual([
+      expect.objectContaining({ cor: "azul", titulo: "Máquina", detalhe: "02/11", por: "m1", ref: { tipo: "registro", item: "maq", id: "u1" } }),
+    ]);
   });
 });

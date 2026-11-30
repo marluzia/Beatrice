@@ -24,7 +24,7 @@ const diaCurto = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : " ")
 
 /** Numa república marcam-se os dias fora; numa temporada, os dias de estadia. */
 const rotuloDasDatas = (estado) =>
-  polaridadeDoConjunto(estado) === "presenca" ? "dias de estadia marcados" : "dias fora marcados";
+  polaridadeDoConjunto(estado) === "presenca" ? "dias de estadia marcados" : "faltas marcadas";
 
 const diaLongo = (iso) =>
   iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : " ";

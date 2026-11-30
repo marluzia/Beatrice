@@ -165,7 +165,7 @@ export default function PassoAgenda({
           </Titulo>
         )}
 
-        {/* Na Multi o conjunto escolhe o que marcar: a estadia ou os dias fora. */}
+        {/* Na Multi o conjunto escolhe o que marcar: a estadia ou a falta. Trocar não converte as marcas. */}
         {modo.marcacaoEscolhida && acoes.definirMarcacao && (
           <div className="marcacao-da-agenda">
             <span className="rotulo">Marcar na agenda</span>
@@ -173,7 +173,7 @@ export default function PassoAgenda({
               rotuloDoGrupo="O que a agenda marca"
               opcoes={[
                 { valor: "presenca", texto: "Estadia" },
-                { valor: "ausencia", texto: "Dias fora" },
+                { valor: "ausencia", texto: "Falta" },
               ]}
               valor={polaridade}
               aoMudar={(v) => acoes.definirMarcacao(v)}
@@ -365,10 +365,14 @@ export default function PassoAgenda({
             <>
               <div className="grupo">
                 <span className="rotulo">
-                  {polaridade === "presenca" ? `Quem esteve ${modo.palavras.noLugar ?? "no espaço"} neste dia` : "Quem não dormiu em casa nesta noite"}
+                  {polaridade === "presenca"
+                    ? `Quem esteve ${modo.palavras.noLugar ?? "no espaço"} neste dia`
+                    : (modo.palavras.noLugar ?? "em casa") === "em casa"
+                      ? "Quem não dormiu em casa nesta noite"
+                      : `Quem faltou ${modo.palavras.noLugar} neste dia`}
                 </span>
                 <ListaDePessoas
-                  rotulo={polaridade === "presenca" ? "Estadia no dia" : "Dias fora no dia"}
+                  rotulo={polaridade === "presenca" ? "Estadia no dia" : "Falta no dia"}
                   pessoas={estado.moradores}
                   selecionados={estado.moradores.filter((m) => (m[campo] ?? []).includes(aberto)).map((m) => m.id)}
                   aoMudar={(depois) =>

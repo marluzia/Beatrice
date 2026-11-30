@@ -1,10 +1,10 @@
 // A mesma casa, perguntada de dois jeitos.
 //
-// Numa república marcam-se os dias FORA; numa casa de temporada, os dias de
-// ESTADIA. O domínio recebe a mesma coisa nos dois casos   quantos dias a
-// pessoa ficou fora   e o teste existe para garantir que a inversão mora só na
-// tradução, e que o padrão de cada modo é o certo: república vazia quer dizer
-// "todo mundo ficou", temporada vazia quer dizer "ninguém foi".
+// Numa república e numa temporada marcam-se as FALTAS; numa multipropriedade,
+// os dias de ESTADIA. O domínio recebe a mesma coisa nos dois casos   quantos
+// dias a pessoa ficou fora   e o teste existe para garantir que a inversão mora
+// só na tradução, e que o padrão de cada modo é o certo: república e temporada
+// vazias querem dizer "todo mundo ficou", multipropriedade vazia, "ninguém foi".
 
 import { describe, expect, it } from "vitest";
 import { comContasLigadas } from "./teste/conjuntoAntigo.js";
@@ -39,8 +39,13 @@ describe("o padrão de cada modo quando ninguém respondeu nada", () => {
     expect(diasEmCasa(estado, estado.moradores[0])).toBe(30);
   });
 
-  it("temporada vazia: ninguém foi", () => {
+  it("temporada vazia: com o período definido, todo mundo esteve", () => {
     const estado = casa("temporada");
+    expect(diasEmCasa(estado, estado.moradores[0])).toBe(30);
+  });
+
+  it("multipropriedade vazia: ninguém foi", () => {
+    const estado = casa("multipro");
     expect(diasEmCasa(estado, estado.moradores[0])).toBe(0);
   });
 });
@@ -59,35 +64,49 @@ describe("república: marcam-se os dias fora", () => {
   });
 });
 
-describe("temporada: marcam-se os dias de estadia", () => {
-  it("três dias de estadia contam três", () => {
+describe("temporada: marcam-se as faltas", () => {
+  it("três faltas deixam 27 contados", () => {
     const estado = casa("temporada");
+    estado.moradores[0].ausencias = corrido("2026-09-10", 3);
+    expect(diasEmCasa(estado, estado.moradores[0])).toBe(27);
+  });
+
+  it("estadia marcada não conta na temporada: o campo é o da falta", () => {
+    const estado = casa("temporada");
+    estado.moradores[0].presencas = corrido("2026-09-10", 3);
+    expect(diasEmCasa(estado, estado.moradores[0])).toBe(30);
+  });
+});
+
+describe("multipropriedade: marcam-se os dias de estadia", () => {
+  it("três dias de estadia contam três", () => {
+    const estado = casa("multipro");
     estado.moradores[0].presencas = corrido("2026-09-10", 3);
     expect(diasEmCasa(estado, estado.moradores[0])).toBe(3);
   });
 
   it("estadia fora do ciclo não conta", () => {
-    const estado = casa("temporada");
+    const estado = casa("multipro");
     estado.moradores[0].presencas = ["2026-09-10", "2026-08-20", "2026-10-05"];
     expect(diasEmCasa(estado, estado.moradores[0])).toBe(1);
   });
 
   it("estadia do ciclo inteiro conta o ciclo inteiro", () => {
-    const estado = casa("temporada");
+    const estado = casa("multipro");
     estado.moradores[0].presencas = corrido("2026-09-01", 30);
     expect(diasEmCasa(estado, estado.moradores[0])).toBe(30);
   });
 
-  it("uma república e uma temporada com a mesma resposta dão o mesmo número", () => {
+  it("uma república e uma multipropriedade com a mesma resposta dão o mesmo número", () => {
     // 10 dias na casa, dito dos dois jeitos.
     const republica = casa("moradia");
     republica.moradores[0].ausencias = corrido("2026-09-11", 20);
 
-    const temporada = casa("temporada");
-    temporada.moradores[0].presencas = corrido("2026-09-01", 10);
+    const multi = casa("multipro");
+    multi.moradores[0].presencas = corrido("2026-09-01", 10);
 
     expect(diasEmCasa(republica, republica.moradores[0])).toBe(10);
-    expect(diasEmCasa(temporada, temporada.moradores[0])).toBe(10);
+    expect(diasEmCasa(multi, multi.moradores[0])).toBe(10);
   });
 });
 

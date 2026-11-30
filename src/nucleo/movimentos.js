@@ -63,3 +63,15 @@ export function textoDoMovimento(m) {
 /** Quem fez o movimento: quem entra ou sai é a própria pessoa. */
 export const autorDoMovimento = (m) =>
   (m.tipo === "entrou" || m.tipo === "saiu" ? m.nomeDoAlvo || m.nomeDeQuem : m.nomeDeQuem) || "Alguém";
+
+/**
+ * Quando a pessoa entrou no conjunto: o dia em que foi adicionada (ou entrou
+ * pelo link). Quem estava desde o começo entrou quando o conjunto foi criado.
+ */
+export function entradaNoConjunto(estado, idDaPessoa) {
+  const movimentos = Array.isArray(estado?.movimentos) ? estado.movimentos : [];
+  const propria = movimentos.find((m) => (m.tipo === "adicionou" || m.tipo === "entrou") && m.alvo === idDaPessoa);
+  if (propria?.quando) return propria.quando;
+  const criou = movimentos.find((m) => m.tipo === "criou");
+  return criou?.quando ?? estado?.criadoEm ?? null;
+}
