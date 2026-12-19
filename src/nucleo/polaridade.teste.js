@@ -13,7 +13,10 @@ import { estadoInicial } from "./estadoInicial.js";
 import { calcular, diasContadosNaFatura, polaridadeDoConjunto } from "./adaptador.js";
 import { conferir, conferirEmCentavos } from "./motor.ts";
 
-const CICLO = { de: "2026-09-01", ate: "2026-10-01" }; // 30 dias
+const CICLO = { de: "2026-09-01", ate: "2026-10-01" };
+
+
+ // 30 dias
 
 function casa(modo, quantas = 2) {
   const estado = comContasLigadas(estadoInicial(modo, quantas));

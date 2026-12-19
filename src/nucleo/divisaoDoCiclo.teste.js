@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aceitaItens, divisaoDoCiclo, quemDivideOCiclo } from "./ciclos.js";
+import { aceitaItens, divisaoDoCiclo } from "./ciclos.js";
 import { calcular } from "./adaptador.js";
 import { estadoDeCriacao } from "./estadoInicial.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
@@ -45,7 +45,6 @@ describe("como uma cíclica divide", () => {
     const r = calcular(e);
     expect(totalDe(r, ids[0])).toBeCloseTo(150, 2);
     expect(totalDe(r, ids[2])).toBeCloseTo(0, 2);
-    expect(quemDivideOCiclo(luz, e)).toEqual([ids[0], ids[1]]);
   });
 });
 

@@ -24,15 +24,6 @@
 
 export const PADRAO = "moradia";
 
-/**
- * Como a tela pergunta quem estava em casa.
- *
- *  · ausencia   o normal é estar; marca-se quem saiu. (república, temporada)
- *  · presenca   o normal é não estar; marca-se quem foi. (multipropriedade)
- *  · nenhuma    não há dias a contar. (rolê)
- */
-export const POLARIDADES = ["ausencia", "presenca", "nenhuma"];
-
 // A ordem do "Fechar contas": as pessoas, os itens, as despesas (as contas), os dias e o rateio.
 const PASSOS_COM_CONTAS = ["moradores", "itens", "contas", "agenda", "rateio"];
 
@@ -278,9 +269,6 @@ export const LISTA_DE_MODOS = ORDEM_DOS_MODOS.map((chave) => MODOS[chave]);
 
 /** O modo de um conjunto, com o padrão para conjunto antigo sem modo. */
 export const modoDe = (chave) => MODOS[chave] ?? MODOS[PADRAO];
-
-/** As palavras deste modo, sempre completas. */
-export const palavrasDe = (chave) => modoDe(chave).palavras;
 
 /** Como este modo pergunta a presença. */
 export const polaridadeDe = (chave) => modoDe(chave).presenca;

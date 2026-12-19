@@ -3,7 +3,7 @@ import { calcular } from "./adaptador.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
 import { estadoDeCriacao } from "./estadoInicial.js";
 import { resumoDoConjunto } from "./resumo.js";
-import { avisosDasDespesas, centavosQueSobram, divisaoDaDespesa, voceNaDespesa } from "./divisaoDaDespesa.js";
+import { avisosDasDespesas, centavosQueSobram, divisaoDaDespesa } from "./divisaoDaDespesa.js";
 
 /** Um evento de Ana, Bia e Caio com uma pizza de 90 dividida por igual. */
 function pizza({ pagoPor = null, vencimento = null, data = null, criadoEm = "2026-11-01T10:00:00.000Z" } = {}) {
@@ -24,7 +24,6 @@ describe("a divisão de uma despesa", () => {
     d.partes.forEach((p) => expect(p.valor).toBeCloseTo(30, 2));
     expect(d.total).toBeCloseTo(90, 2);
     expect(d.transferencias).toEqual([]);
-    expect(voceNaDespesa(d, ids[0])).toEqual({ parte: d.partes[0].valor, paga: 0, recebe: 0 });
   });
 
   it("paga, cada um que divide transfere a sua parte para quem pagou", () => {
@@ -34,8 +33,6 @@ describe("a divisão de uma despesa", () => {
       [ids[0], ids[1]],
       [ids[2], ids[1]],
     ]);
-    expect(voceNaDespesa(d, ids[0]).paga).toBeCloseTo(30, 2);
-    expect(voceNaDespesa(d, ids[1]).recebe).toBeCloseTo(60, 2);
   });
 
   it("despesa que não existe não tem divisão", () => {

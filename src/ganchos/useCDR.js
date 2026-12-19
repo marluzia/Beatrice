@@ -160,7 +160,9 @@ export function useCDR() {
    * pessoas pelo nome (a primeira é você).
    */
   const criarConjuntoNovo = useCallback(({ nome, ...pedido }) => {
-    const inicial = criado(estadoDeCriacao(pedido));
+    // Criado pela tela, o conjunto nasce sem despesa nenhuma (nem os itens do
+    // tipo): logo depois de criar vêm os primeiros lançamentos.
+    const inicial = criado({ ...estadoDeCriacao(pedido), itens: [] });
     const id = criarConjunto(nome, inicial);
     setIdDoConjunto(id);
     definir(inicial);
@@ -455,8 +457,11 @@ export function useCDR() {
    * dia contado; guardado como `ate`, o dia seguinte). O mês em que cai a
    * maior parte dele vira o mês do fechamento. Vale também para as bolinhas
    * da barra do período, que mandam a janela pronta.
+   *
+   * `minimo` (logo depois de criar) solta o limite de baixo: o início pode ir
+   * até esse dia, mesmo antes dos 40 dias e da folga dos ciclos.
    */
-  const definirJanelaDeCorte = useCallback((pedida) => {
+  const definirJanelaDeCorte = useCallback((pedida, { minimo = null } = {}) => {
     let janela = pedida;
     if (!janela || !corteValido(janela)) return;
     definir((e) => {
@@ -467,7 +472,8 @@ export function useCDR() {
       const travado = inicioTravado(e);
       if (travado) janela = { de: travado, ate: janela.ate > travado ? janela.ate : somarDias(travado, 1) };
       const dosCiclos = corteNosLimites(janela, limitesDoCorte(e.ciclos, e.periodo));
-      const nosLimites = dosCiclos && janelaNosLimitesDeHoje(dosCiclos, hojeISO());
+      let nosLimites = dosCiclos && janelaNosLimitesDeHoje(dosCiclos, hojeISO());
+      if (minimo && nosLimites && !travado && janela.de >= minimo && janela.de < nosLimites.de) nosLimites = { ...nosLimites, de: janela.de };
       // O início travado não se move nem pelos limites.
       const nosLimitesTravado = nosLimites && travado ? { ...nosLimites, de: travado } : nosLimites;
       // E tem de 25 a 40 dias: mexe no lado que não foi mudado (com o início travado, no fim).

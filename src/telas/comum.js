@@ -1,9 +1,8 @@
 // O que mais de uma tela nova precisa saber sobre os conjuntos salvos.
 
 import { MOEDA_PADRAO, moedaValida } from "../nucleo/moedas.js";
-import { atrasosDe, curta, diasAte, eventosDoDia, hojeISO, nomeDe, quandoFoi, quandoNaLista } from "../nucleo/resumo.js";
+import { atrasosDe, curta, diasAte, eventosDoDia, hojeISO, nomeDe, quandoNaLista } from "../nucleo/resumo.js";
 import { num } from "../nucleo/formato.js";
-import { modoDe, presetDe } from "../nucleo/modos.js";
 import { lembreteParaMim } from "../nucleo/lembretes.js";
 
 /** O último lançamento de dinheiro: despesa, conta paga, Pix. Lembrete, edição e o que mexe nas pessoas não contam. */
@@ -46,19 +45,6 @@ export const momentoDe = (p) => ultimoLancamento(p)?.quando ?? p.ficha.criadaEm 
 export const porLancamento = (panorama) =>
   [...panorama].sort((a, b) => String(momentoDe(b)).localeCompare(String(momentoDe(a))));
 
-/** "MERCADO · HOJE", "LUZ PAGA · ONTEM", "SETEMBRO QUITADO · 12/10". */
-export function sobrescritoDoConjunto(p, hoje = hojeISO()) {
-  const a = ultimoLancamento(p);
-  if (!a) return "sem lançamentos";
-  const oque =
-    a.tipo === "pagamento"
-      ? `${(a.titulo ?? "conta").toLowerCase()} paga`
-      : a.tipo === "pix"
-        ? "pix confirmado"
-        : (a.titulo ?? a.texto ?? "").toLowerCase();
-  return `${oque} · ${quandoFoi(a.quando, hoje)}`;
-}
-
 /** A frase da lista de conjuntos: quem fez algo por último e quando ("Bia · 10:42", "Bia · ontem", "Bia · 12/10/2026"). */
 export function fraseDoConjunto(p, hoje = hojeISO()) {
   const a = ultimaAtividade(p);
@@ -75,14 +61,6 @@ export const TEXTO_DA_SITUACAO = {
   encerrado: "encerrado",
   "sem você": "sem você",
 };
-
-/** "MORADIA COMPARTILHADA · REPÚBLICA MODERADA · 4 PESSOAS" */
-export function partesDoTipo(estado) {
-  const modo = modoDe(estado.modo);
-  const preset = presetDe(estado);
-  const n = estado.moradores.length;
-  return [modo.nome, preset?.curto, `${n} ${n === 1 ? "pessoa" : "pessoas"}`, codigoSeNaoForReal(estado)];
-}
 
 /** "USD", "EUR"… no sobrescrito; em real, nada (o R$ já diz). */
 export const codigoSeNaoForReal = (estado) => {

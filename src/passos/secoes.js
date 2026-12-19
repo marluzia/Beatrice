@@ -6,7 +6,6 @@
 // `secao` indefinida mostra tudo de uma vez (é como os testes a montam).
 
 import { GRUPO_DA_FATURA, GRUPO_INDEPENDENTE, GRUPO_DOS_EQUIPAMENTOS } from "../nucleo/catalogo.js";
-import { presetDe } from "../nucleo/modos.js";
 
 /**
  * As seções de uma etapa, na ordem em que "Continuar" passa por elas.
@@ -29,12 +28,6 @@ export function secoesDaEtapa(chave, estado, modo) {
       return [{ chave: "tudo", titulo: "" }];
   }
 }
-
-/** O grupo do catálogo que cada seção de itens mostra. */
-export const GRUPO_DA_SECAO = {
-  fatura: GRUPO_DA_FATURA,
-  independente: GRUPO_INDEPENDENTE,
-};
 
 /**
  * Os grupos que cada seção mostra. "aparelhos" é Configurar conjunto → Itens:

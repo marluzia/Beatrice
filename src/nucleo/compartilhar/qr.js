@@ -321,14 +321,3 @@ export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null }
   return melhor;
 }
 
-/** O QR Code de um texto como SVG (string), com margem de 4 módulos. Null se não couber. */
-export function svgDoQR(texto, { escuro = "#1b1a17", claro = "#ffffff" } = {}) {
-  const m = matrizDoQR(new TextEncoder().encode(texto));
-  if (!m) return null;
-  const n = m.length;
-  const t = n + 8;
-  let caminho = "";
-  for (let l = 0; l < n; l++)
-    for (let c = 0; c < n; c++) if (m[l][c]) caminho += `M${c + 4} ${l + 4}h1v1h-1z`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="${claro}"/><path d="${caminho}" fill="${escuro}"/></svg>`;
-}

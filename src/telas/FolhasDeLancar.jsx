@@ -21,9 +21,14 @@ export const TITULO_DA_FOLHA = {
  * em branco, e o formulário inteiro logo abaixo (o da avulsa, até escolher a
  * cíclica). Sem marcar a escolha, não se lança. Sem faturas, só há a avulsa.
  */
-function DespesaNaFolha({ app, params }) {
-  const semFaturas = app.modo.faturas === false;
-  const [tipo, setTipo] = useState(semFaturas ? "avulsa" : params?.tipo === "ciclica" || params?.tipo === "avulsa" ? params.tipo : null);
+export function DespesaNaFolha({ app, params, comCiclica = app.modo.faturas !== false, aoMudarTipo = null }) {
+  // No "+", a cíclica aparece se algum conjunto da pessoa tem faturas (`comCiclica`).
+  const semFaturas = !comCiclica;
+  const [tipo, setTipoCru] = useState(semFaturas ? "avulsa" : params?.tipo === "ciclica" || params?.tipo === "avulsa" ? params.tipo : null);
+  const setTipo = (t) => {
+    setTipoCru(t);
+    aoMudarTipo?.(t);
+  };
   return (
     <>
       <div className="jeitos-de-lancar jeitos-de-lancar--teclas">

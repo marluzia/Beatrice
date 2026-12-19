@@ -5,7 +5,7 @@ import { acertoDe } from "./acerto.js";
 const chaveDe = (e, r) => chaveDaTransferencia(acertoDe(e, r).transferencias[0]);
 import { calcular } from "./adaptador.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
-import { dentroDoAnoDaTemporada, fecharPeriodo, rolarPeriodos, inicioTravado, mesDepois, ultimoDiaDaTemporada } from "./periodos.js";
+import { dentroDoAnoDaTemporada, fecharPeriodo, rolarPeriodos, inicioTravado, ultimoDiaDaTemporada } from "./periodos.js";
 import { foraDaConta } from "./naConta.js";
 
 describe("o período de um conjunto novo", () => {
@@ -52,10 +52,6 @@ describe("fechar o período", () => {
     expect(calcular(depois).somaDevida).toBeCloseTo(30);
   });
 
-  it("um mês depois, no último dia que existir", () => {
-    expect(mesDepois("2026-01-31")).toBe("2026-02-28");
-    expect(mesDepois("2026-12-01")).toBe("2027-01-01");
-  });
 });
 
 describe("as transferências pendentes ao fechar", () => {

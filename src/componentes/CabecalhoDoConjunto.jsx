@@ -11,16 +11,24 @@ export const mesEAno = (periodo) => {
 };
 
 /**
- * O título do período, logo abaixo do menu de cima (no painel e no
- * Financeiro): a engrenagem à esquerda e, ao lado, o mês e o ano. A
- * engrenagem faz o que a tela pedir (Configurar conjunto, Configurar período).
+ * Quem pode mudar os períodos de fechamento: o administrador do conjunto (ou
+ * qualquer um que já disse quem é, num conjunto que ainda não tem admin).
  */
-export function TituloDoPeriodo({ periodo, aoConfigurar, rotuloDoBotao }) {
+export const souAdmin = (app) => Boolean(app?.eu) && (!app.estado?.admin || app.eu === app.estado.admin);
+
+/**
+ * O título do período, logo abaixo do menu de cima (no painel e no
+ * Financeiro): o mês e o ano e, à esquerda, o lápis que edita o período.
+ * O lápis só aparece para o administrador (`podeEditar`).
+ */
+export function TituloDoPeriodo({ periodo, aoConfigurar, rotuloDoBotao, podeEditar = false }) {
   return (
     <div className="titulo-do-periodo">
-      <button type="button" className="icone-botao titulo-do-periodo__engrenagem" onClick={aoConfigurar} aria-label={rotuloDoBotao}>
-        <Icone nome="engrenagem" tamanho={22} />
-      </button>
+      {podeEditar && (
+        <button type="button" className="icone-botao titulo-do-periodo__engrenagem" onClick={aoConfigurar} aria-label={rotuloDoBotao}>
+          <Icone nome="lapis" tamanho={22} />
+        </button>
+      )}
       <h2 className="titulo-do-periodo__texto">{mesEAno(periodo)}</h2>
     </div>
   );

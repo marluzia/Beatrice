@@ -6,12 +6,16 @@
 // cada um e as transferências. O próximo período começa exatamente no fim do
 // anterior; dali em diante o início fica travado, e só o fim se escolhe.
 //
-//   periodosFechados: [{ id, de, ate, mes, ano, total, porPessoa, transferencias, fechadoEm }]
+//   periodosFechados: [{ id, de, ate, mes, ano, total, porPessoa, transferencias, retrato, fechadoEm }]
+//
+// O `retrato` (nucleo/retrato.js) guarda cada pessoa com a parte, o saldo e o
+// relatório individual: depois de fechado, o período não tem mais como refazer a conta.
 //
 // As despesas avulsas do período fechado ficam no conjunto (são história), mas
 // saem da conta (`fechadoEm`): nenhuma é cobrada duas vezes.
 
 import { acertoDe } from "./acerto.js";
+import { retratoSeguro } from "./retrato.js";
 import { cessaoDe } from "./cessao.js";
 import { janelaDoFechamento, mesDaMaiorParte, somarAnos, somarDias } from "./calendario.js";
 import { chaveDaTransferencia, diasAte } from "./resumo.js";
@@ -61,15 +65,6 @@ export function dentroDoAnoDaTemporada(janela, estado) {
   return janela.ate > teto ? { ...janela, ate: teto } : janela;
 }
 
-/** O mesmo dia no mês seguinte (31/01 → 28/02, o último dia que existir). */
-export function mesDepois(iso) {
-  const [ano, mes, dia] = iso.split("-").map(Number);
-  const alvo = new Date(Date.UTC(ano, mes, 1));
-  const ultimo = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate();
-  alvo.setUTCDate(Math.min(dia, ultimo));
-  return alvo.toISOString().slice(0, 10);
-}
-
 /** Os períodos fechados, do mais antigo ao mais novo. */
 export const periodosFechados = (estado) => (Array.isArray(estado?.periodosFechados) ? estado.periodosFechados : []);
 
@@ -96,7 +91,8 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
     porPessoa: cessao.porMorador,
     transferencias: acerto.precisaCeder
       ? []
-      : acerto.transferencias.map((t) => ({ de: t.de, para: t.para, centavos: t.centavos, confirmada: Boolean(pagamentos[chaveDaTransferencia(t)]) })),
+      : acerto.transferencias.map((t) => ({ de: t.de, para: t.para, deNome: t.deNome, paraNome: t.paraNome, centavos: t.centavos, confirmada: Boolean(pagamentos[chaveDaTransferencia(t)]) })),
+    retrato: retratoSeguro(estado, resultado),
     fechadoEm: agora,
     ...(automatico ? { automatico: true } : {}),
   };

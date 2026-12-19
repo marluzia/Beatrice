@@ -61,13 +61,6 @@ export function divisaoDoCiclo(ciclo) {
 /** Só uma conta medida dividida por registros + régua aceita itens vinculados a ela. */
 export const aceitaItens = (ciclo) => ehMedido(ciclo) && divisaoDoCiclo(ciclo) === "registros";
 
-/** Quem divide a conta: os marcados nela, ou, sem marca, todo o conjunto. */
-export function quemDivideOCiclo(ciclo, estado) {
-  const todos = (estado?.moradores ?? []).map((m) => m.id);
-  const marcados = Array.isArray(ciclo?.participantes) ? ciclo.participantes.filter((id) => todos.includes(id)) : [];
-  return marcados.length > 0 ? marcados : todos;
-}
-
 export const RECURSOS = {
   kwh: { chave: "kwh", unidade: "kWh", nome: "energia, em kWh" },
   m3: { chave: "m3", unidade: "m³", nome: "volume, em m³" },

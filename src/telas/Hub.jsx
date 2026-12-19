@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Icone from "../componentes/Icone.jsx";
+import { ApresentacaoDa } from "../componentes/Apresentacao.jsx";
 import FiguraDoTotal from "../componentes/FiguraDoTotal.jsx";
-import { TituloDoPeriodo, TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
-import { Anel, Avatar, centavosEmDinheiro, dinheiro, TituloDeSecao, tomDoSaldo } from "../componentes/Interface.jsx";
+import { souAdmin, TituloDoPeriodo, TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
+import { Anel, Avatar, centavosEmDinheiro, dinheiro, emBreve, TituloDeSecao, tomDoSaldo } from "../componentes/Interface.jsx";
 import { OpcoesDeAdicionar } from "./NovoConjunto.jsx";
 import FolhaDeCompartilhar from "./FolhaDeCompartilhar.jsx";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import { ModalDoPeriodo, temPeriodo } from "./Periodo.jsx";
 import { colunasDoQuadro, noQuadro } from "../nucleo/lembretes.js";
-import { atrasosDe, balancoDasDespesas, hojeISO, nomeDe, quandoFoi, atividadeDe } from "../nucleo/resumo.js";
-import { MESES } from "../nucleo/formato.js";
+import { balancoDasDespesas, hojeISO, nomeDe } from "../nucleo/resumo.js";
 import { entradaNoConjunto } from "../nucleo/movimentos.js";
 
 /** "05/11/2026", de uma data ISO (com ou sem hora). */
@@ -18,23 +18,6 @@ const dataCompleta = (iso) => {
   const d = String(iso).slice(0, 10);
   return `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 };
-
-/** O selo da linha "Fechar contas": quitado, em andamento, em aberto. */
-export function situacaoDoFechamento(resumo) {
-  const t = resumo?.transferencias ?? [];
-  if (resumo?.acerto?.precisaCeder) return { texto: "falta quem cede", tom: "ouro" };
-  if (t.length === 0) return null;
-  const feitas = t.filter((x) => x.confirmada).length;
-  if (feitas === t.length) return { texto: "quitado", tom: "verde" };
-  if (feitas > 0) return { texto: "em andamento", tom: "ouro" };
-  return { texto: "em aberto", tom: "ouro" };
-}
-
-/** O cabeçalho de toda tela de conjunto: "REPÚBLICA GIRASSOL · FECHAMENTO DE OUTUBRO". */
-export function sobrescritoDaTela(app) {
-  const { estado, modo, nomeDoConjunto } = app;
-  return [nomeDoConjunto, modo.faturas !== false ? `Fechamento de ${MESES[estado.periodo.mes - 1]}` : null];
-}
 
 export function Membros({ app }) {
   const { estado, modo, acoes, eu } = app;
@@ -197,7 +180,6 @@ function PainelDeSaldo({ rotulo, aoAbrir, children }) {
   );
 }
 
-
 /**
  * O quadro de fixados do painel, de madeira: os lembretes fixados, cada um num
  * post-it com o título e o nome de quem lançou. O alfinete fica no topo, no
@@ -275,15 +257,18 @@ function AvisoDeEncerrado({ app }) {
 }
 
 /**
- * As quatro teclas da calculadora do painel: só o símbolo. Lançar e Exportar
- * abrem um modal (o nome é o título dele); Ver vai direto à tela Ver, e
- * Acertar, à seção Acertar do Financeiro.
+ * As seis teclas do painel, em duas fileiras de três: o símbolo e o nome
+ * embaixo. Lançar e Exportar abrem um modal (o nome é o título dele); as
+ * outras vão direto: Acertar à seção Acertar do Financeiro, Arquivos à tela
+ * Ver, Histórico ao histórico do conjunto. AssessorIA ainda não existe.
  */
 const TECLAS = [
   { chave: "lancar", nome: "Lançar", icone: "importar" },
-  { chave: "ver", nome: "Arquivos", icone: "pasta", direto: (app) => app.ir("ver") },
   { chave: "acertar", nome: "Acertar", icone: "trocar", direto: (app) => app.irParaSecao("analise", { acertar: true }) },
   { chave: "exportar", nome: "Exportar", icone: "exportar" },
+  { chave: "ver", nome: "Arquivos", icone: "pasta", direto: (app) => app.ir("ver") },
+  { chave: "historico", nome: "Histórico", icone: "relogio", direto: (app) => app.ir("historico") },
+  { chave: "assessor", nome: "AssessorIA", icone: "assistente", direto: () => emBreve("AssessorIA") },
 ];
 
 /**
@@ -361,7 +346,6 @@ function CalculadoraDoConjunto({ app, aoCompartilhar }) {
             key={t.chave}
             type="button"
             className={`calculadora-do-conjunto__tecla ${operacao === t.chave ? "calculadora-do-conjunto__tecla--ativa" : ""}`}
-            aria-label={t.nome}
             aria-haspopup={t.direto ? undefined : "dialog"}
             aria-expanded={t.direto ? undefined : operacao === t.chave}
             onClick={() => {
@@ -372,6 +356,7 @@ function CalculadoraDoConjunto({ app, aoCompartilhar }) {
             }}
           >
             <Icone nome={t.icone} tamanho={26} />
+            <span className="calculadora-do-conjunto__nome">{t.nome}</span>
           </button>
         ))}
       </div>
@@ -408,14 +393,14 @@ function CalculadoraDoConjunto({ app, aoCompartilhar }) {
 /**
  * O painel de um conjunto, de cima para baixo: o cabeçalho (o nome e os
  * membros; tocar abre Configurar), o menu de cima (Painel, Financeiro, Agenda,
- * Pessoas), o quadro de madeira com o que é de hoje, os dois saldos, a
- * calculadora das operações e o Recente.
+ * Pessoas), o mês do período, os dois saldos, as seis teclas das operações
+ * e os Lembretes, no quadro de madeira.
  */
 export default function Hub({ app }) {
   const { estado, resultado, resumo, eu, ir } = app;
   const [compartilhando, setCompartilhando] = useState(false);
   const [menu, setMenu] = useState(false);
-  // A engrenagem ao lado do Mês/Ano abre Configurar período (como no Financeiro).
+  // O lápis ao lado do Mês/Ano (só do admin) abre Configurar período (como no Financeiro).
   const [configurandoPeriodo, setConfigurandoPeriodo] = useState(false);
   const { esconderBarra } = app;
   useEffect(() => {
@@ -428,9 +413,6 @@ export default function Hub({ app }) {
 
   const aberto = (resumo?.aberto ?? 0) / 100;
   const tom = eu ? tomDoSaldo(aberto) : "zero";
-
-  const atividade = atividadeDe(estado, { resultado });
-  const recentes = atividade.slice(0, 5);
 
   // O total: o que está em aberto (amarelo) e o que já foi pago (verde-água).
   // Quando tudo foi pago e o acerto entre vocês terminou, preto.
@@ -454,7 +436,12 @@ export default function Hub({ app }) {
       {configurandoPeriodo && <ModalDoPeriodo app={app} aoFechar={() => setConfigurandoPeriodo(false)} />}
 
       {temPeriodo(app.modo) && (
-        <TituloDoPeriodo periodo={estado.periodo} aoConfigurar={() => setConfigurandoPeriodo(true)} rotuloDoBotao="Configurar período" />
+        <TituloDoPeriodo
+          periodo={estado.periodo}
+          aoConfigurar={() => setConfigurandoPeriodo(true)}
+          rotuloDoBotao="Configurar período"
+          podeEditar={souAdmin(app)}
+        />
       )}
 
       {menu && (
@@ -557,42 +544,16 @@ export default function Hub({ app }) {
 
       <CalculadoraDoConjunto app={app} aoCompartilhar={() => setCompartilhando(true)} />
 
+      <TituloDeSecao>Lembretes</TituloDeSecao>
       <QuadroDoDia app={app} />
-
-      {recentes.length > 0 && (
-        <section className="recente" aria-label="Recente">
-          <h2 className="recente__titulo">Recente</h2>
-          {recentes.map((r, i) => (
-            <button
-              key={`${r.quando}-${i}`}
-              type="button"
-              className="faixa-aviso"
-              onClick={() => (r.ref ? ir("lancamento", r.ref) : ir("historico"))}
-            >
-              <span className={`ponto-atividade ponto-atividade--${r.tipo}`} aria-hidden="true" />
-              <span className="faixa-aviso__duas">
-                <strong>{r.texto}</strong>
-                <span>
-                  {quandoFoi(r.quando, hoje)}
-                  {r.tipo === "despesa" && r.regra ? ` · ${r.regra}${r.regra === "igual" ? ` entre ${r.participantes}` : ""}` : ""}
-                </span>
-              </span>
-              {r.valor > 0 && <strong className="faixa-aviso__valor">{dinheiro(r.valor)}</strong>}
-            </button>
-          ))}
-          {atividade.length > recentes.length && (
-            <button type="button" className="link-mono link-mono--centro" onClick={() => ir("historico")}>
-              mostrar mais
-            </button>
-          )}
-        </section>
-      )}
 
       {!eu && estado.moradores.length > 0 && (
         <p className="nota-tipo">Para ver o seu saldo, diga quem é você: em Pessoas, toque nos três pontinhos e escolha “Sou eu”.</p>
       )}
 
       {compartilhando && <FolhaDeCompartilhar app={app} aoFechar={() => setCompartilhando(false)} />}
+
+      <ApresentacaoDa secao="hub" />
     </div>
   );
 }

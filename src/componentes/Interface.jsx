@@ -170,12 +170,6 @@ export function NomeComItalico({ texto, italico }) {
   );
 }
 
-/** Rótulo mono pequeno em caixa alta, com pontos entre as partes. */
-export function Sobrescrito({ partes, children }) {
-  const lista = partes ? partes.filter(Boolean) : null;
-  return <p className="sobrescrito">{lista ? lista.join(" · ") : children}</p>;
-}
-
 /** Título de seção com um rótulo mono à direita. */
 export function TituloDeSecao({ children, direita, aoClicarDireita }) {
   return (
@@ -206,25 +200,6 @@ export function Abas({ opcoes, valor, aoMudar, rotulo }) {
           role="tab"
           aria-selected={o.valor === valor}
           className={`abas__aba ${o.valor === valor ? "abas__aba--ativa" : ""}`}
-          onClick={() => aoMudar(o.valor)}
-        >
-          {o.rotulo}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** Uma fileira de chips de filtro (Tudo, Despesas, Lembretes…). */
-export function Chips({ opcoes, valor, aoMudar }) {
-  return (
-    <div className="chips">
-      {opcoes.map((o) => (
-        <button
-          key={o.valor}
-          type="button"
-          className={`chip ${o.valor === valor ? "chip--ativo" : ""}`}
-          aria-pressed={o.valor === valor}
           onClick={() => aoMudar(o.valor)}
         >
           {o.rotulo}

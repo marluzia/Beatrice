@@ -2,7 +2,7 @@ import { simboloDe } from "../nucleo/moedas.js";
 import { podeEditar } from "../nucleo/autoria.js";
 import Icone from "../componentes/Icone.jsx";
 import { dinheiro, SeloPilula } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { janelaDaFatura, linhasPorComportamento } from "../nucleo/adaptador.js";
 import { janelaDoFechamento, ultimoDiaDaJanela } from "../nucleo/calendario.js";
 import { cicloPorId, ciclosLigados, unidadeDoRecurso } from "../nucleo/ciclos.js";

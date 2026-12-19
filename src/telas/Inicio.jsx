@@ -68,7 +68,7 @@ function guardarMoeda(codigo) {
   }
 }
 
-/** O Início: o saldo (na moeda escolhida), as ações rápidas e o que acontece hoje. */
+/** O Início: o saldo (na moeda escolhida), as quatro teclas (Acertar, Lançar, Escanear, AssessorIA) e o que acontece hoje. */
 export default function Inicio({ app }) {
   const { panorama, abrir, escolherAba, comecarACriar, abrirBusca, acoes, perfil } = app;
   const primeiroNome = (perfil?.nome ?? "").trim().split(/\s+/)[0];
@@ -176,23 +176,22 @@ export default function Inicio({ app }) {
         </div>
       </section>
 
-      <p className="rotulo-secao">Ação rápida</p>
       <div className="acoes-rapidas">
         <button type="button" className="acao-rapida" onClick={() => app.abrirAcertoRapido()}>
           <Icone nome="acertar" tamanho={30} />
           <strong>Acertar</strong>
         </button>
-        <button type="button" className="acao-rapida" onClick={() => emBreve("Entrar em conjunto")}>
-          <Icone nome="qr" tamanho={28} />
-          <strong>Entrar em conjunto</strong>
+        <button type="button" className="acao-rapida" onClick={() => app.abrirFolhaDeCriar()}>
+          <Icone nome="importar" tamanho={28} />
+          <strong>Lançar</strong>
         </button>
-        <button type="button" className="acao-rapida" onClick={() => emBreve("Escanear conta")}>
+        <button type="button" className="acao-rapida" onClick={() => emBreve("Escanear")}>
           <Icone nome="escanear" tamanho={28} />
-          <strong>Escanear conta</strong>
+          <strong>Escanear</strong>
         </button>
-        <button type="button" className="acao-rapida" onClick={() => emBreve("Assistente IA")}>
+        <button type="button" className="acao-rapida" onClick={() => emBreve("AssessorIA")}>
           <Icone nome="assistente" tamanho={28} />
-          <strong>Assistente IA</strong>
+          <strong>AssessorIA</strong>
         </button>
       </div>
 

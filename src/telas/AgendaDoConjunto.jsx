@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
+import { ApresentacaoDa } from "../componentes/Apresentacao.jsx";
 import PassoAgenda from "../passos/PassoAgenda.jsx";
 import { hojeISO } from "../nucleo/resumo.js";
 import { dentroDaJanela, janelaDoFechamento } from "../nucleo/calendario.js";
@@ -68,6 +69,8 @@ export default function AgendaDoConjunto({ app }) {
           </button>
         </div>
       )}
+
+      <ApresentacaoDa secao="agenda" />
     </div>
   );
 }

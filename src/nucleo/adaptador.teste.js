@@ -1,26 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { cicloPorId } from "./ciclos.js";
-import {
-  calcular,
-  diasContadosDe,
-  itemParaMotor,
-  consumoDaFatura,
-  consumoMedido,
-  faltaParaItem,
-  lavagensForaDoCiclo,
-  orfasDoItem,
-  parteNoRegistro,
-  tarifaDaFatura,
-  totalDaFatura,
-  valorDoConsumo,
-  paraMotor,
-  totalDeclaradoPorHora,
-} from "./adaptador.js";
+import { calcular, diasContadosDe, itemParaMotor, consumoDaFatura, consumoMedido, faltaParaItem, lavagensForaDoCiclo, parteNoRegistro, tarifaDaFatura, totalDaFatura, valorDoConsumo, paraMotor, totalDeclaradoPorHora } from "./adaptador.js";
 import { sanear } from "./persistencia.js";
 import { CATALOGO, criarItem, modeloPorChave, TODOS_OS_ITENS } from "./catalogo.js";
 import { estadoInicial } from "./estadoInicial.js";
 import { deDuasFaturas } from "./teste/conjuntoAntigo.js";
-import { cicloDe } from "./motor.ts";
 
 const MORADORES = ["m0", "m1", "m2"];
 

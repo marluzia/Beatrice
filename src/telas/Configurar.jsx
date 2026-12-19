@@ -2,7 +2,7 @@ import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import { useId, useState } from "react";
 import { AbasDePasta, LinhaDeMenu, mostrarAviso, SetaComBarra } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { nomeDeArquivo } from "../nucleo/arquivo.js";
 import EscolhaDePreset from "../passos/EscolhaDePreset.jsx";
 import CaixaComLista from "../componentes/CaixaComLista.jsx";

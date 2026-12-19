@@ -10,11 +10,8 @@ import {
   diasNaJanela,
   distanciaEmDias,
   janelaDoMes,
-  janelaPreenchida,
   janelaValida,
   diasEntre,
-  fimDoMes,
-  intervalosDe,
   mesPredominante,
   mesSeguinte,
   partesDoDia,
@@ -33,7 +30,6 @@ const janelaComum = (f, ...resto) => C.janelaComum(emLista(f), ...resto);
 const janelaDoFechamento = (f, ...resto) => C.janelaDoFechamento(emLista(f), ...resto);
 const janelaTotal = (f, ...resto) => C.janelaTotal(emLista(f), ...resto);
 const periodoDasFaturas = (f, ...resto) => C.periodoDasFaturas(emLista(f), ...resto);
-const temCicloInvalido = (f, ...resto) => C.temCicloInvalido(emLista(f), ...resto);
 
 describe("leitura de datas", () => {
   it("monta o ISO com zero à esquerda", () => {
@@ -166,25 +162,6 @@ describe("períodos fora", () => {
     expect(diasEntre("2026-09-02", "2026-08-30")).toHaveLength(4);
   });
 
-  it("junta dias corridos num trecho só", () => {
-    const trechos = intervalosDe(["2026-09-02", "2026-08-31", "2026-09-01", "2026-09-10"]);
-    expect(trechos).toEqual([
-      { de: "2026-08-31", ate: "2026-09-02" },
-      { de: "2026-09-10", ate: "2026-09-10" },
-    ]);
-  });
-
-  it("ignora repetido e lixo, e devolve em ordem", () => {
-    expect(intervalosDe(["2026-09-05", "2026-09-05", "nada", "2026-09-01"])).toEqual([
-      { de: "2026-09-01", ate: "2026-09-01" },
-      { de: "2026-09-05", ate: "2026-09-05" },
-    ]);
-  });
-
-  it("dá o último dia do mês, para limitar o seletor", () => {
-    expect(fimDoMes({ mes: 2, ano: 2024 })).toBe("2024-02-29");
-    expect(fimDoMes({ mes: 9, ano: 2026 })).toBe("2026-09-30");
-  });
 });
 
 describe("janela do fechamento", () => {
@@ -358,29 +335,6 @@ describe("ciclo de fatura plausível", () => {
     const padrao = { mes: 9, ano: 2026 };
     const absurdo = { luz: { ativa: true, janela: { de: "2022-06-24", ate: "2023-11-25" } } };
     expect(periodoDasFaturas(absurdo, padrao)).toEqual(padrao);
-  });
-
-  it("separa 'ainda não preencheu' de 'preencheu errado'", () => {
-    const branco = { luz: { ativa: true, janela: null }, agua: { ativa: true, janela: null } };
-    const errado = {
-      luz: { ativa: true, janela: { de: "2026-07-26", ate: "2026-08-25" } },
-      agua: { ativa: true, janela: { de: "2022-06-24", ate: "2023-11-25" } },
-    };
-    expect(temCicloInvalido(branco)).toBe(false);
-    expect(temCicloInvalido(errado)).toBe(true);
-  });
-
-  it("conta desligada com ciclo torto não trava o fechamento", () => {
-    const desligada = {
-      luz: { ativa: true, janela: { de: "2026-07-26", ate: "2026-08-25" } },
-      agua: { ativa: false, janela: { de: "2022-06-24", ate: "2023-11-25" } },
-    };
-    expect(temCicloInvalido(desligada)).toBe(false);
-  });
-
-  it("meia data não é preenchimento completo", () => {
-    expect(janelaPreenchida({ de: "2026-08-01", ate: null })).toBe(false);
-    expect(janelaPreenchida({ de: "2026-08-01", ate: "2026-09-01" })).toBe(true);
   });
 
   it("o ciclo torto cai no mês de referência, e não em 519 dias de rateio", () => {

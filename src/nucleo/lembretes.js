@@ -37,9 +37,6 @@ export function dataAgendada(l) {
   return diaLocal(l.lancadoEm ?? l.criadoEm);
 }
 
-/** O dia do lançamento, como "AAAA-MM-DD" (no fuso do aparelho). */
-export const dataDeLancamento = (l) => diaLocal(l?.lancadoEm ?? l?.criadoEm);
-
 /** Quem o lembrete marcou (ids). */
 export const pessoasDoLembrete = (l) => (Array.isArray(l?.pessoas) ? l.pessoas : []);
 

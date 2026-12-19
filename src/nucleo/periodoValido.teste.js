@@ -16,7 +16,6 @@ const emLista = (f) => (Array.isArray(f) ? f : listaDeCiclos(f ?? {}));
 const faltaNaFatura = (fatura, nome, hoje) =>
   C.faltaNaFatura(fatura && { ...fatura, id: nome === "água" || nome === "agua" ? "agua" : "luz" }, hoje);
 const faltasDoFechamento = (f, ...resto) => C.faltasDoFechamento(emLista(f), ...resto);
-const fechamentoPronto = (f, ...resto) => C.fechamentoPronto(emLista(f), ...resto);
 
 const HOJE = new Date(Date.UTC(2026, 8, 15));
 
@@ -109,13 +108,7 @@ describe("o fechamento inteiro", () => {
   };
 
   it("passa com os dois ciclos completos", () => {
-    expect(fechamentoPronto(pronto, HOJE)).toBe(true);
     expect(faltasDoFechamento(pronto, HOJE)).toEqual([]);
-  });
-
-  it("passa com tudo em branco", () => {
-    const branco = { luz: luz(null), agua: luz(null) };
-    expect(fechamentoPronto(branco, HOJE)).toBe(true);
   });
 
   it("reclama de cada fatura separadamente", () => {
@@ -129,20 +122,11 @@ describe("o fechamento inteiro", () => {
     expect(faltas[1]).toContain("água");
   });
 
-  it("desligar a fatura problemática libera o fechamento", () => {
-    const soLuz = {
-      luz: pronto.luz,
-      agua: luz({ de: "2026-02-23", ate: "2932-02-23" }, false),
-    };
-    expect(fechamentoPronto(soLuz, HOJE)).toBe(true);
-  });
-
   it("o caso exato do print não passa", () => {
     const doPrint = {
       luz: luz({ de: null, ate: "2039-09-03" }),
       agua: luz({ de: "2932-02-23", ate: null }),
     };
-    expect(fechamentoPronto(doPrint, HOJE)).toBe(false);
     expect(faltasDoFechamento(doPrint, HOJE)).toHaveLength(2);
   });
 });

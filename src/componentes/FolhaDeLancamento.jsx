@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import Icone from "./Icone.jsx";
 import { NaFolha } from "./CabecalhoDoConjunto.jsx";
 
@@ -8,7 +8,13 @@ import { NaFolha } from "./CabecalhoDoConjunto.jsx";
  * formulário de lançar à mão. Dentro dele, as telas de lançar não mostram o
  * cabeçalho do conjunto (o título é o da folha).
  */
-export default function FolhaDeLancamento({ titulo, aoFechar, classe = "folha--lancamento", children }) {
+export default function FolhaDeLancamento({
+  titulo,
+  aoFechar,
+  classe = "folha--lancamento",
+  children,
+}) {
+  const naFolha = useMemo(() => ({ aoFechar }), [aoFechar]);
   useEffect(() => {
     const tecla = (e) => e.key === "Escape" && aoFechar();
     document.addEventListener("keydown", tecla);
@@ -25,7 +31,7 @@ export default function FolhaDeLancamento({ titulo, aoFechar, classe = "folha--l
             <Icone nome="x" tamanho={22} />
           </button>
         </div>
-        <NaFolha.Provider value={{ aoFechar }}>{children}</NaFolha.Provider>
+        <NaFolha.Provider value={naFolha}>{children}</NaFolha.Provider>
       </section>
     </div>
   );

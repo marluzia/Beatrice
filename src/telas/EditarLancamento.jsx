@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Campo, CampoData, Rotulo } from "../componentes/index.js";
 import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
 import { dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { autoriaDe, podeEditar } from "../nucleo/autoria.js";
 import { modeloPorChave } from "../nucleo/catalogo.js";
 import { RECURSOS, unidadeDoRecurso } from "../nucleo/ciclos.js";
@@ -10,13 +10,7 @@ import { num } from "../nucleo/formato.js";
 import { listaEmFrase, medeHoras, nomeDaRegra, nomeDe, PALAVRA_DO_USO } from "../nucleo/resumo.js";
 import CartaoItem from "../passos/CartaoItem.jsx";
 import { acharLancamento, momento } from "./Lancamento.jsx";
-import {
-  FormularioDaAvulsa,
-  FormularioDaCiclica,
-  NOME_DA_REGRA_DO_CICLO,
-  rascunhoDaFatura,
-  rascunhoDoItem,
-} from "./LancarDespesa.jsx";
+import { FormularioDaAvulsa, FormularioDaCiclica, NOME_DA_REGRA_DO_CICLO, rascunhoDaFatura, rascunhoDoItem } from "./LancarDespesa.jsx";
 import { CamposDaLista, CamposDaNota, itensDaLista, rascunhoDoLembrete } from "./LancarLembrete.jsx";
 import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
 

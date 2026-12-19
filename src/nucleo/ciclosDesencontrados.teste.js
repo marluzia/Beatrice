@@ -17,7 +17,6 @@ const janelaComum = (f, ...resto) => C.janelaComum(emLista(f), ...resto);
 const janelaDoFechamento = (f, ...resto) => C.janelaDoFechamento(emLista(f), ...resto);
 const janelaTotal = (f, ...resto) => C.janelaTotal(emLista(f), ...resto);
 const periodoDasFaturas = (f, ...resto) => C.periodoDasFaturas(emLista(f), ...resto);
-const temCicloInvalido = (f, ...resto) => C.temCicloInvalido(emLista(f), ...resto);
 
 const LUZ = { de: "2026-07-25", ate: "2026-08-21" };
 const AGUA = { de: "2026-07-14", ate: "2026-08-12" };
@@ -41,7 +40,6 @@ describe("o tamanho de cada ciclo sai das datas de leitura", () => {
   it("os dois são ciclos plausíveis", () => {
     expect(cicloValido(LUZ)).toBe(true);
     expect(cicloValido(AGUA)).toBe(true);
-    expect(temCicloInvalido(faturas)).toBe(false);
   });
 });
 
@@ -123,20 +121,11 @@ describe("fatura desligada sai de todas as contas", () => {
     expect(diasDaJanela(janelaDoFechamento(nenhuma, periodo), periodo)).toBe(31);
   });
 
-  it("ciclo impossível numa fatura desligada não conta como erro", () => {
-    const desligadaComLixo = {
-      luz: faturas.luz,
-      agua: { ativa: false, janela: { de: "2026-07-14", ate: "2323-02-23" } },
-    };
-    expect(temCicloInvalido(desligadaComLixo)).toBe(false);
-  });
-
   it("ciclo impossível numa fatura ligada é acusado", () => {
     const comLixo = {
       luz: { ativa: true, janela: { de: "2026-07-14", ate: "2323-02-23" } },
       agua: faturas.agua,
     };
-    expect(temCicloInvalido(comLixo)).toBe(true);
     expect(mesPredominante(comLixo.luz.janela)).toBeNull();
   });
 });

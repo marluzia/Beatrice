@@ -1,4 +1,4 @@
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { ItensDoConjunto } from "./Configurar.jsx";
 
 /**

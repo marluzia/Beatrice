@@ -117,38 +117,10 @@ button {
 
 /* ------------------------------------------------------------ cabeçalho --- */
 
-.cabecalho {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
 .marca-r {
   flex-shrink: 0;
   display: block;
   color: var(--tinta);
-}
-
-.marca-bloco {
-  min-width: 0;
-}
-
-.marca-nome {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 30px;
-  letter-spacing: 0.2em;
-  line-height: 1;
-  /* A régua sob o nome: a linha que a casa assina. */
-  border-bottom: 3px solid var(--tinta);
-  padding-bottom: 5px;
-}
-
-@media (min-width: 640px) {
-  .marca-nome {
-    font-size: 36px;
-  }
 }
 
 .subtitulo {
@@ -157,49 +129,10 @@ button {
   color: var(--tinta-fraca);
 }
 
-/* "dividimos" com as sílabas abertas: a palavra faz na tela o que o produto
-   faz com a conta. */
-.subtitulo__silabas {
-  letter-spacing: 0.3em;
-}
-
-.lema {
-  display: none;
-}
-
-@media (min-width: 900px) {
-  .lema {
-    display: block;
-    max-width: 260px;
-    margin: 0 0 0 auto;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--tinta-fraca);
-    text-align: right;
-  }
-}
-
 /* ------------------------------------------------------------- navegação --- */
 
 /* As etapas: uma linha com nós. O nome fica em cima do nó, e a linha que
    liga os nós fica escura até a etapa atual. */
-/* As etapas ficam grudadas no topo da tela enquanto a pessoa rola. */
-.topo-fixo {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  margin: 0 -14px 18px;
-  padding: 10px 14px 8px;
-  background: var(--papel-fundo);
-  border-bottom: 1px solid var(--regua);
-}
-
-@media (min-width: 640px) {
-  .topo-fixo {
-    margin: 0 -20px 18px;
-    padding: 12px 20px 10px;
-  }
-}
 
 .etapas {
   margin: 0;
@@ -544,12 +477,6 @@ button {
   text-align: left;
 }
 
-.grade-catalogo {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
-}
-
 /* --------------------------------------------------------- segmentado --- */
 
 /* Barra segmentada.
@@ -678,41 +605,11 @@ button {
 
 /* -------------------------------------------------------- passo contas --- */
 
-.grade-faturas {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-}
-
-@media (min-width: 560px) {
-  .grade-faturas {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.bloco-fatura {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.bloco-fatura h3 {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
 .tarifa {
   margin: 0;
   font-family: var(--mono);
   font-size: 12px;
   color: var(--tinta-fraca);
-}
-
-.tarifa--viva {
-  color: var(--ok);
 }
 
 .selo {
@@ -730,23 +627,6 @@ button {
 
 /* ----------------------------------------------------- passo moradores --- */
 
-.contador-moradores {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.lista-moradores {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.cabeca-tabela {
-  display: none;
-}
-
 .morador {
   display: grid;
   grid-template-columns: 14px 1fr;
@@ -756,38 +636,7 @@ button {
   border-bottom: 1px solid var(--regua);
 }
 
-.morador-numeros {
-  grid-column: 2;
-  display: flex;
-  align-items: flex-end;
-  gap: 18px;
-}
-
-.dias-contados em {
-  font-style: normal;
-  font-size: 11px;
-  color: var(--tinta-fraca);
-}
-
-.dias-contados {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-family: var(--mono);
-  font-size: 15px;
-  color: var(--tinta-fraca);
-  font-variant-numeric: tabular-nums;
-}
-
 @media (min-width: 640px) {
-  /* Uma coluna de dias por conta ligada; o passo de moradores diz quantas. */
-  .cabeca-tabela {
-    display: grid;
-    grid-template-columns: 14px 1fr repeat(var(--colunas-de-dias, 2), 110px);
-    gap: 10px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--regua);
-  }
 
   .morador {
     grid-template-columns: 14px 1fr repeat(var(--colunas-de-dias, 2), 110px);
@@ -795,31 +644,13 @@ button {
     border-bottom: none;
   }
 
-  .morador-numeros {
-    display: contents;
-    grid-column: auto;
-  }
-
-  .morador-numeros .campo--minimo {
-    max-width: none;
-  }
-
   .morador .rotulo-solto {
     display: none;
   }
 
-  .dias-contados {
-    justify-content: center;
-  }
 }
 
 /* -------------------------------------------------------- passo itens --- */
-
-.lista-itens {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
 
 .cartao-item {
   background: var(--branco);
@@ -903,28 +734,6 @@ button {
   gap: 8px;
 }
 
-.grupo-catalogo {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.grupo-catalogo:last-child {
-  margin-bottom: 0;
-}
-
-/* Os botões de adicionar, dentro da ficha "O que o conjunto gasta": um fio
-   separa o que o conjunto já tem do que ele pode acrescentar. */
-.adicionar-itens {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px dashed var(--regua);
-}
-
 /* ------------------------------------------------------- passo rateio --- */
 
 .pessoa {
@@ -935,60 +744,11 @@ button {
   border-top: none;
 }
 
-.pessoa-linha {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 52px;
-  padding: 6px 0;
-  background: transparent;
-  border: none;
-  text-align: left;
-}
-
-.pessoa-nome {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 15px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pessoa-dias {
-  flex-shrink: 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--tinta-fraca);
-}
-
-.pessoa-total {
-  flex-shrink: 0;
-  font-family: var(--mono);
-  font-size: 17px;
-  font-variant-numeric: tabular-nums;
-}
-
 .detalhe {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 0 0 14px 22px;
-}
-
-.detalhe-linha {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 13px;
-  color: var(--tinta-fraca);
-}
-
-.detalhe-linha span:last-child {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
 }
 
 .detalhe-resumo {
@@ -1099,34 +859,6 @@ button {
 
 /* ---------------------------------------------------------- barra final --- */
 
-/* No celular a barra gruda no rodapé da tela: a pessoa nunca precisa rolar
-   até o fim da lista de itens para achar "Continuar". */
-.barra-acoes {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(
-    to bottom,
-    rgba(226, 230, 219, 0) 0%,
-    var(--papel-fundo) 26%
-  );
-}
-
-.barra-acoes .botao {
-  flex: 1 1 0;
-}
-
-@media (min-width: 640px) {
-  .barra-acoes .botao {
-    flex: 0 0 auto;
-  }
-}
-
 .rodape {
   margin-top: 28px;
   padding: 14px 0 28px;
@@ -1143,22 +875,6 @@ button {
 }
 
 /* Mensagem de coleta ------------------------------------------------------ */
-
-.mensagem-coleta {
-  margin: 0 0 1rem;
-  padding: 0.9rem 1rem;
-  background: #fff;
-  border: 1px solid var(--regua);
-  border-radius: var(--canto);
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  line-height: 1.65;
-  color: var(--tinta);
-  white-space: pre-wrap;
-  word-break: break-word;
-  overflow-x: auto;
-  user-select: all;
-}
 
 .linha-acoes {
   display: flex;
@@ -1253,23 +969,6 @@ button {
   white-space: pre-wrap;
 }
 
-/* Salvamento -------------------------------------------------------------- */
-
-.salvamento {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  margin-top: 1.25rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--regua);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.03em;
-  color: var(--tinta-fraca);
-}
-
 /* Barreira de erro -------------------------------------------------------- */
 
 .barreira {
@@ -1313,44 +1012,6 @@ button {
 
 /* Linhas da fatura -------------------------------------------------------- */
 
-.lista-linhas {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  margin-bottom: 0.7rem;
-}
-
-.linha-fatura {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.55rem;
-  background: var(--papel-fundo);
-  border-radius: var(--canto-pequeno);
-}
-
-.linha-fatura__baixo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.linha-fatura__valor {
-  width: 5.5rem;
-  flex: 0 0 auto;
-}
-
-.linha-fatura__baixo .segmentado {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.linha-fatura__baixo .segmentado button {
-  font-size: 0.66rem;
-  padding: 0.3rem 0.4rem;
-}
-
 .linha-fatura__remover {
   flex: 0 0 auto;
   border: none;
@@ -1360,33 +1021,6 @@ button {
   line-height: 1;
   cursor: pointer;
   padding: 0.2rem 0.35rem;
-}
-
-.resumo-fatura {
-  margin-top: 0.9rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--regua);
-}
-
-.resumo-fatura__nota,
-.total-fatura span {
-  display: block;
-  font-family: var(--sans, inherit);
-  font-size: 0.72rem;
-  font-weight: 400;
-  color: var(--tinta-fraca);
-  letter-spacing: 0;
-}
-
-.total-fatura {
-  margin: 0.5rem 0 0;
-  font-size: 0.82rem;
-  color: var(--tinta-fraca);
-}
-
-.total-fatura strong {
-  font-family: var(--mono);
-  color: var(--tinta);
 }
 
 /* Apoio ------------------------------------------------------------------- */
@@ -1426,21 +1060,6 @@ button {
   gap: 8px;
 }
 
-.ciclo-nome {
-  min-width: 44px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--tinta-fraca);
-}
-
-.ciclo-seta {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--tinta-fraca);
-}
-
 .campo-data {
   display: inline-flex;
   flex-direction: column;
@@ -1456,19 +1075,6 @@ button {
 .caixa--erro {
   border-color: var(--alerta);
   background: var(--alerta-fundo);
-}
-
-.periodo-deduzido {
-  margin: 10px 0 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--tinta-fraca);
-}
-
-.periodo-deduzido strong {
-  color: var(--tinta);
-  font-weight: 400;
 }
 
 /* Calendário de um mês, dentro da linha do morador. */
@@ -1554,49 +1160,6 @@ button {
   border-color: var(--regua);
 }
 
-.morador-ausencia {
-  grid-column: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.periodos-fora {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.periodo-fora {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 10px;
-  background: var(--branco);
-  border: 1px solid var(--regua);
-  border-radius: var(--canto-pequeno);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.usos-pessoa {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--regua);
-}
-
-.usos-pessoa:last-child {
-  border-bottom: none;
-}
-
 .detalhe-nota {
   margin: 8px 0 0;
   font-family: var(--sans);
@@ -1606,56 +1169,6 @@ button {
   border-left: 2px solid var(--aviso);
   border-radius: 0;
   padding-left: 8px;
-}
-
-.lista-orfas {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.lista-orfas strong {
-  font-weight: 500;
-}
-
-.uso-derivado {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 90px;
-  font-family: var(--mono);
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-  color: var(--tinta);
-}
-
-.uso-derivado em {
-  font-style: normal;
-  font-size: 11px;
-  color: var(--tinta-fraca);
-}
-
-.linha-fatura__quantidade {
-  max-width: 90px;
-  flex: 0 1 auto;
-}
-
-.consumo-somado {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-family: var(--mono);
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-  color: var(--tinta);
-}
-
-.consumo-somado em {
-  font-style: normal;
-  font-size: 11px;
-  color: var(--tinta-fraca);
 }
 
 .evento-uso {
@@ -1727,10 +1240,6 @@ button {
   border-radius: var(--canto-pequeno);
 }
 
-.consumo-somado--vazio {
-  color: var(--tinta-fraca);
-}
-
 .dica--alerta {
   color: var(--alerta, #b24232);
 }
@@ -1770,12 +1279,6 @@ button {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--tinta);
-}
-
-.marca-nome {
-  font-family: "Baron", "Baron Neue", var(--sans);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 /* Relatório impresso */
@@ -1941,106 +1444,8 @@ button {
   }
 }
 
-/* --------------------------------------------------- painel e modos --- */
-
-.cabecalho__conjunto {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-  text-align: right;
-}
-
-.cabecalho__conjunto-nome {
-  margin: 0;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.cabecalho__conjunto-modo {
-  margin: 2px 0 0;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--tinta-fraca);
-}
-
-@media (max-width: 520px) {
-  .cabecalho__conjunto {
-    flex-basis: 100%;
-    order: 3;
-    margin-left: 0;
-    justify-content: space-between;
-    text-align: left;
-    padding-top: 10px;
-    border-top: 1px solid var(--regua);
-  }
-
-  .cabecalho {
-    flex-wrap: wrap;
-  }
-}
-
 /* escolha de modo ---------------------------------------------------- */
 
-.modo-grade {
-  display: grid;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-@media (min-width: 640px) {
-  .modo-grade {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.modo-cartao {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px;
-  text-align: left;
-  background: var(--branco);
-  border: 1px solid var(--regua);
-  border-radius: var(--canto-grande);
-  transition: border-color 120ms ease, box-shadow 120ms ease;
-}
-
-.modo-cartao:hover {
-  border-color: var(--tinta-fraca);
-}
-
-.modo-cartao--ativo {
-  border-color: var(--tinta);
-  box-shadow: inset 0 0 0 1px var(--tinta);
-}
-
-.modo-cartao__topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.modo-cartao__nome {
-  font-family: var(--mono);
-  font-size: 14.5px;
-  letter-spacing: -0.01em;
-}
-
-.modo-cartao__exemplo {
-  font-size: 12.5px;
-  color: var(--tinta-fraca);
-}
-
-.modo-cartao__descricao {
-  margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.selo--livre,
 .selo--modo {
   min-height: 0;
   padding: 2px 8px;
@@ -2055,63 +1460,7 @@ button {
   background: transparent;
 }
 
-/* lista de casas ----------------------------------------------------- */
-
-.lista-conjuntos {
-  display: grid;
-  gap: 10px;
-}
-
-.conjunto-cartao {
-  padding: 14px;
-  background: var(--papel);
-  border: 1px solid var(--regua);
-  border-radius: var(--canto-grande);
-}
-
-.conjunto-cartao__topo {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.conjunto-cartao__nome {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 15.5px;
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-
-.conjunto-cartao__linha {
-  margin: 6px 0 0;
-  font-size: 13.5px;
-}
-
-.conjunto-cartao__quando {
-  margin: 2px 0 0;
-  font-size: 12.5px;
-  color: var(--tinta-fraca);
-}
-
-.conjunto-cartao__acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--regua);
-}
-
 /* ------------------------------------------------- agenda do mês --- */
-
-.tipos-resumo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
-}
 
 .calendario-grade--agenda .calendario-dia {
   position: relative;
@@ -2249,12 +1598,6 @@ button {
 
 /* ------------------------------------------------------- acerto --- */
 
-.pagador-fatura {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--regua);
-}
-
 .saldos,
 .transferencias {
   margin: 8px 0 0;
@@ -2275,32 +1618,6 @@ button {
   border-radius: var(--canto);
 }
 
-.saldo__nome {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.saldo__conta {
-  grid-column: 2 / -1;
-  grid-row: 2;
-  font-size: 12.5px;
-  color: var(--tinta-fraca);
-}
-
-.saldo__valor {
-  font-family: var(--mono);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.saldo__valor--receber {
-  color: var(--ok);
-}
-
-.saldo__valor--pagar {
-  color: var(--alerta);
-}
-
 .transferencia {
   display: flex;
   align-items: baseline;
@@ -2309,22 +1626,6 @@ button {
   background: var(--branco);
   border: 1px solid var(--tinta);
   border-radius: var(--canto);
-}
-
-.transferencia__quem {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.transferencia__seta {
-  color: var(--tinta-fraca);
-}
-
-.transferencia__valor {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 15px;
-  white-space: nowrap;
 }
 
 .diretas {
@@ -2348,40 +1649,11 @@ button {
 
 /* ------------------------------------------------- quem cede o centavo --- */
 
-.cessao-recado {
-  margin: 0 0 14px;
-  padding: 11px 13px;
-  background: var(--aviso-fundo);
-  border-left: 3px solid var(--aviso);
-  border-radius: var(--canto);
-  font-size: 13.5px;
-  line-height: 1.55;
-}
-
 .cessao-vitoria {
   margin: 0 0 8px;
   font-family: var(--mono);
   font-size: 16px;
   color: var(--ok);
-}
-
-/* A fileira de R: um por morador, na mesma ordem dos nomes acima. É o estado
-   da moeda em desenho   o ponto acende na posição de quem assumiu. */
-.cessao-fileira {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 18px;
-  margin: 16px 0 12px;
-  padding: 14px 10px;
-  border-top: 1px solid var(--regua);
-  border-bottom: 1px solid var(--regua);
-  color: var(--tinta);
-}
-
-.cessao-fileira__marca {
-  display: block;
 }
 
 .pessoa-cedeu {
@@ -2415,73 +1687,6 @@ button {
   margin: 0;
   font-size: 13.5px;
   font-weight: 600;
-}
-
-/* ------------------------------------------------------------- ciclos --- */
-
-/* Uma conta criada pelo conjunto: o nome se edita no próprio título. */
-.bloco-fatura__topo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.bloco-fatura__nome {
-  flex: 1;
-  font-weight: 600;
-}
-
-/* O formulário de conta nova: nome, o que ela mede e o botão, numa linha
-   que quebra no celular. */
-.nova-conta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--regua);
-}
-
-/* -------------------------------------------------------- quem cede --- */
-
-/* Uma caixa por pessoa: o nome e o R simples. A de quem cede troca para o R.
-   com o ponto, e só ela ganha a borda escura. */
-.cedentes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 12px 0;
-}
-
-.cedente {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 132px;
-  padding: 10px 14px;
-  border: 1px solid var(--regua);
-  border-left: 4px solid var(--cor-da-pessoa, var(--regua));
-  border-radius: var(--canto);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.cedente:disabled {
-  cursor: default;
-}
-
-.cedente--escolhido {
-  border-color: currentColor;
-  border-left-color: var(--cor-da-pessoa, currentColor);
-  font-weight: 600;
-}
-
-.cedente__marca {
-  flex: none;
 }
 
 /* -------------------------------------------------- linha do tempo --- */
@@ -2600,31 +1805,6 @@ button {
 
 /* ------------------------------------------------------- contas (faturas) --- */
 
-.contas-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.conta-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.bloco-fatura--aberto {
-  padding: 14px;
-  border: 1px solid var(--regua);
-  border-radius: var(--canto);
-}
-
-.bloco-fatura__cabeca {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 /* Um campo de consumo de aparelho com o x que tira a conta dele. */
 .campo-com-x {
   display: inline-flex;
@@ -2644,14 +1824,6 @@ button {
   border-left: 1.5px dashed #000;
   transform: translateX(-0.75px);
   pointer-events: none;
-}
-
-.linha-do-tempo__nome--dica {
-  font-family: var(--mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--tinta-fraca);
 }
 
 /* Duas bolinhas na própria barra do período: dois controles deslizantes
@@ -2734,78 +1906,7 @@ button {
 
 /* ----------------------------------------------------- fichário de contas --- */
 
-/* Uma aba por conta ligada, como as abas de um fichário: a aba aberta se
-   funde com a folha embaixo. No celular as abas rolam para o lado. */
-.fichario {
-  margin-top: 16px;
-}
-
-.fichario__abas {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 0 4px;
-  margin-bottom: -1px;
-}
-
-.fichario__abas::-webkit-scrollbar {
-  display: none;
-}
-
-.fichario__aba {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 6px 14px;
-  border: 1px solid var(--regua);
-  border-bottom: none;
-  border-radius: var(--canto) var(--canto) 0 0;
-  background: var(--fundo-suave, rgba(0, 0, 0, 0.04));
-  color: var(--tinta-fraca);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  position: relative;
-}
-
-.fichario__aba[aria-selected="true"] {
-  background: var(--papel, #fff);
-  color: var(--tinta, inherit);
-  font-weight: 600;
-  z-index: 1;
-}
-
-.fichario__folha {
-  border: 1px solid var(--regua);
-  border-radius: 0 var(--canto) var(--canto) var(--canto);
-  padding: 14px 12px;
-  background: var(--papel, #fff);
-}
-
-/* Dentro do fichário, a fatura não precisa de moldura própria. */
-.fichario__folha .bloco-fatura--aberto {
-  padding: 0;
-  border: none;
-}
-
-.fichario__vazio {
-  padding: 12px;
-  border: 1px dashed var(--regua);
-  border-radius: 0 var(--canto) var(--canto) var(--canto);
-}
-
 /* Linhas da fatura no celular: nome em cima, o resto quebra embaixo. */
-@media (max-width: 639px) {
-  .linha-fatura__baixo {
-    flex-wrap: wrap;
-  }
-  .fichario__folha {
-    padding: 12px 10px;
-  }
-}
 
 /* Cabeçalho do item no celular: o nome numa linha inteira em cima, e o valor
    e os controles (ajustar, duplicar, remover) numa linha embaixo. */

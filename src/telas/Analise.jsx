@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AbasDePasta, centavosEmDinheiro, dinheiro, TituloDeSecao } from "../componentes/Interface.jsx";
-import { mesEAno, TituloDoPeriodo, TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
+import { ApresentacaoDa } from "../componentes/Apresentacao.jsx";
+import { mesEAno, souAdmin, TituloDoPeriodo, TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
 import SecaoAcertar from "./AcertarNoFinanceiro.jsx";
 import { ModalDoPeriodo, temPeriodo } from "./Periodo.jsx";
 import { balancoDasDespesas, curta, historicoDosCiclos, hojeISO } from "../nucleo/resumo.js";
@@ -83,9 +84,10 @@ function Saldos({ app, rolar }) {
 /**
  * Períodos: cada um, do mais recente ao mais antigo, com o Mês/Ano, as datas e
  * o status. Fechado: o admin acertou o conjunto, ou já passou da data final.
- * Vigente: o período de agora.
+ * Vigente: o período de agora. Tocar num abre o período: Dados, Divisão e
+ * Transferências.
  */
-function Periodos({ estado }) {
+function Periodos({ estado, ir }) {
   const hoje = hojeISO();
   const aberto = periodoAberto(estado);
   const fechados = [...periodosFechados(estado)].reverse();
@@ -108,7 +110,7 @@ function Periodos({ estado }) {
       <TituloDeSecao>Períodos</TituloDeSecao>
       <div className="cartao-lista">
         {linhas.map((l) => (
-          <div key={l.chave} className="linha-despesa linha-despesa--estatica">
+          <button key={l.chave} type="button" className="linha-despesa" onClick={() => ir("periodoDoConjunto", { periodo: l.chave })}>
             <span>
               <strong>{l.titulo}</strong>
               <span>{l.detalhe}</span>
@@ -116,7 +118,7 @@ function Periodos({ estado }) {
             <span className="linha-despesa__fim">
               <span className={`status-despesa status-despesa--${l.fechado ? "agua" : "ouro"}`}>{l.fechado ? "fechado" : "vigente"}</span>
             </span>
-          </div>
+          </button>
         ))}
       </div>
     </section>
@@ -145,7 +147,12 @@ export default function Analise({ app, rota }) {
       <TopoDoConjunto app={app} atual="analise" />
 
       {temPeriodo(modo) && (
-        <TituloDoPeriodo periodo={estado.periodo} aoConfigurar={() => setConfigurando(true)} rotuloDoBotao="Configurar período" />
+        <TituloDoPeriodo
+          periodo={estado.periodo}
+          aoConfigurar={() => setConfigurando(true)}
+          rotuloDoBotao="Configurar período"
+          podeEditar={souAdmin(app)}
+        />
       )}
       {configurando && <ModalDoPeriodo app={app} aoFechar={fecharConfiguracao} />}
 
@@ -153,9 +160,11 @@ export default function Analise({ app, rota }) {
 
       <SecaoAcertar key={String(rota?.acertar ?? "")} app={app} rota={rota} />
 
-      {temPeriodo(modo) && <Periodos estado={estado} />}
+      {temPeriodo(modo) && <Periodos estado={estado} ir={app.ir} />}
 
       {!semFaturas && <GraficoDosCiclos estado={estado} historico={historicoDosCiclos(estado)} cores={CORES_DO_CICLO} />}
+
+      <ApresentacaoDa secao="analise" />
     </div>
   );
 }

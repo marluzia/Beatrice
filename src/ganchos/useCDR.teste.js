@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cicloPorId } from "../nucleo/ciclos.js";
-import { somarAnos, somarDias } from "../nucleo/calendario.js";
+import { somarDias } from "../nucleo/calendario.js";
 import { hojeISO } from "../nucleo/resumo.js";
 import { useCDR } from "./useCDR.js";
 import { modeloPorChave } from "../nucleo/catalogo.js";

@@ -15,6 +15,7 @@ import { acertoDe, despesasPagaveis, mensagemDoAcerto, transferenciasDe } from "
 
 const CICLO = { de: "2026-09-01", ate: "2026-10-01" };
 
+
 function conjunto(quantos = 3) {
   const e = comContasLigadas(estadoInicial("moradia", quantos));
   e.periodo = { mes: 9, ano: 2026 };

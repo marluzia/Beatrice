@@ -30,8 +30,6 @@ import VerRegistros from "./telas/VerRegistros.jsx";
 import Saldos from "./telas/Saldos.jsx";
 import FecharContas from "./telas/FecharContas.jsx";
 import AgendaDoConjunto from "./telas/AgendaDoConjunto.jsx";
-import Lembretes from "./telas/Lembretes.jsx";
-import Registros from "./telas/Registros.jsx";
 import DespesaCiclica from "./telas/DespesaCiclica.jsx";
 import Notificacoes from "./telas/Notificacoes.jsx";
 import Atividade from "./telas/Atividade.jsx";
@@ -40,6 +38,9 @@ import Configurar from "./telas/Configurar.jsx";
 import { TelaDoPeriodo } from "./telas/Periodo.jsx";
 import Ver, { SIMBOLO_DA_TELA } from "./telas/Ver.jsx";
 import AcertoRapido from "./telas/AcertoRapido.jsx";
+import LancarEm from "./telas/LancarEm.jsx";
+import PrimeirosLancamentos from "./telas/PrimeirosLancamentos.jsx";
+import DetalheDoPeriodo from "./telas/DetalheDoPeriodo.jsx";
 
 function aoTopo() {
   try {
@@ -71,42 +72,31 @@ const TELAS_DO_CONJUNTO = {
   verLembretes: VerLembretes,
   lancarRegistro: LancarRegistro,
   verRegistros: VerRegistros,
-  lembretes: Lembretes,
-  registros: Registros,
   ciclo: DespesaCiclica,
   configurar: Configurar,
   notificacoes: Notificacoes,
   periodo: TelaDoPeriodo,
   ver: Ver,
+  primeiros: PrimeirosLancamentos,
+  periodoDoConjunto: DetalheDoPeriodo,
 };
 
 /**
- * Dentro de um conjunto, a barra de baixo é a principal do app (Início,
- * Conjuntos, +, Atividade, Perfil) e só aparece no painel e nas seções do
- * menu de cima (Agenda, Financeiro, Pessoas). Toda outra tela   lançar, ver,
- * Fechar contas, Configurar   esconde a barra, para a pessoa ficar só no
- * que veio fazer.
+ * Dentro de um conjunto não há barra de baixo: o painel tem as próprias
+ * teclas, o menu de cima leva às seções e a seta de voltar sai do conjunto.
  */
-const SECOES_DO_CONJUNTO = ["agenda", "analise", "pessoas"];
-const COM_BARRA_DO_CONJUNTO = new Set(["hub", ...SECOES_DO_CONJUNTO]);
 /** As telas que mexem no conjunto: num conjunto encerrado, não abrem. */
 const SO_ATIVO = new Set(["lancar", "lancarLembrete", "lancarRegistro", "despesas", "fechar", "editarLancamento", "editarItem", "ciclo"]);
 /** A ordem do menu de cima: chegar numa seção à direita arrasta da direita, e vice-versa. */
 const ORDEM_DO_MENU = ["hub", "analise", "agenda", "pessoas"];
 
-/**
- * Lembretes, Registros e Período eram abas do painel; o painel agora lança e
- * vê pela calculadora. Quem ainda pede essas telas cai em Ver lembretes, Ver
- * registros e na tela do Período.
- */
-const PARA_ONDE_FOI = { lembretes: "verLembretes", registros: "verRegistros" };
 /** Ver despesas, lembretes e registros viraram uma tela só: Arquivos, no símbolo de cada um. */
 const VIROU_VER = new Set(["verDespesas", "verLembretes", "verRegistros"]);
 const naAba = (destino) => {
   if (!destino) return destino;
-  const tela = PARA_ONDE_FOI[destino.tela] ?? destino.tela;
+  const { tela } = destino;
   if (VIROU_VER.has(tela)) return { ...destino, tela: "ver", simbolo: destino.simbolo ?? SIMBOLO_DA_TELA[tela] };
-  return tela === destino.tela ? destino : { ...destino, tela };
+  return destino;
 };
 
 export default function App() {
@@ -123,6 +113,9 @@ export default function App() {
   // O modal de um lançamento aberto por cima do conjunto: { oque: "despesa" | "lembrete" | "item" | "registro", ...params }.
   const [lancando, setLancando] = useState(null);
   const fecharLancamento = useCallback(() => setLancando(null), []);
+  // O lançamento pelo "+" (despesa, registro ou lembrete): primeiro se escolhe o conjunto.
+  const [lancandoEm, setLancandoEm] = useState(null);
+  const fecharLancarEm = useCallback(() => setLancandoEm(null), []);
   // Uma tela pode tirar a barra de baixo por um tempo (a agenda, com um dia escolhido).
   const [barraOculta, setBarraOculta] = useState(false);
   // A última tela de conjunto mostrada, para o arrasto de lado ao chegar numa seção.
@@ -298,6 +291,13 @@ export default function App() {
       setFolha(false);
       setLancando({ oque, ...params });
     },
+    /** Lançar, no Início: abre a mesma folha do "+" (despesa, registro, lembrete). */
+    abrirFolhaDeCriar: () => setFolha(true),
+    /** Pelo "+": escolher o conjunto e, nele, o formulário de lançar. */
+    lancarEm: (oque) => {
+      setFolha(false);
+      setLancandoEm(oque);
+    },
     /** O acerto rápido do Início: uma tela, por cima de tudo. */
     abrirAcertoRapido: () => {
       setFora({ tela: "acertoRapido" });
@@ -327,7 +327,8 @@ export default function App() {
         aoCancelar={() => setFora(null)}
         aoCriar={(pedido) => {
           acoes.criarConjuntoNovo(pedido);
-          setPilha([{ tela: "hub" }]);
+          // Logo depois de criar, os primeiros lançamentos; o painel vem no fim deles.
+          setPilha([{ tela: "hub" }, { tela: "primeiros" }]);
           setFora(null);
           setAba("conjuntos");
           aoTopo();
@@ -346,7 +347,7 @@ export default function App() {
   } else if (estado) {
     const rota = pilha[pilha.length - 1] ?? { tela: "hub" };
     const Tela = TELAS_DO_CONJUNTO[rota.tela] ?? Hub;
-    comBarra = COM_BARRA_DO_CONJUNTO.has(rota.tela);
+    comBarra = false;
     abaAtiva = "conjuntos";
     const chave = `${idDoConjunto}-${pilha.length}-${rota.tela}-${rota.vez ?? ""}`;
     corpo = <Tela key={chave} app={app} rota={rota} />;
@@ -387,6 +388,7 @@ export default function App() {
   if (barraOculta) comBarra = false;
   // Com o modal de um lançamento aberto, a barra de baixo sai (o botão de lançar fica no fim do modal).
   if (estado && lancando) comBarra = false;
+  if (lancandoEm) comBarra = false;
 
   const sino = { abrir: app.abrirNotificacoes, pendente: panorama.some((p) => p.resumo?.aPagar > 0) };
 
@@ -396,6 +398,17 @@ export default function App() {
       <main className="app__corpo">{corpo}</main>
 
       {folha && <FolhaDeCriar app={app} aoFechar={() => setFolha(false)} />}
+
+      {lancandoEm && <LancarEm
+          key={lancandoEm}
+          app={app}
+          oque={lancandoEm}
+          aoFechar={fecharLancarEm}
+          aoVoltar={() => {
+            fecharLancarEm();
+            setFolha(true);
+          }}
+        />}
 
       {estado && lancando && (
         <FolhaDeLancamento key={lancando.oque} titulo={TITULO_DA_FOLHA[lancando.oque]} aoFechar={fecharLancamento}>
@@ -419,7 +432,6 @@ export default function App() {
         </FolhaDeLancamento>
       )}
 
-      {/* Dentro de um conjunto também vale a barra principal: tocar nela sai do conjunto. */}
       {comBarra && (
         <BarraInferior
           aba={abaAtiva}

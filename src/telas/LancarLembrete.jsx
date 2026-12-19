@@ -6,7 +6,7 @@ import EscolhaComLapis, { MarcaComLapis } from "../componentes/EscolhaComLapis.j
 import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
 import AvisoDeSucesso from "../componentes/AvisoDeSucesso.jsx";
 import { mostrarAviso } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { novoId } from "../nucleo/formato.js";
 import { MAXIMO_DO_LEMBRETE } from "../nucleo/lembretes.js";
 

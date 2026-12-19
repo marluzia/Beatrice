@@ -15,8 +15,8 @@
 
 import { acertoDe } from "./acerto.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "./precos.js";
-import { calcular, datasMarcadas, diasContadosNaFatura, janelaDaFatura, polaridadeDoConjunto } from "./adaptador.js";
-import { diasDaJanela, intervalosDe, janelaDoFechamento, ultimoDiaDaJanela } from "./calendario.js";
+import { calcular, datasMarcadas, janelaDaFatura, polaridadeDoConjunto } from "./adaptador.js";
+import { diasDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "./calendario.js";
 import { ciclosLigados, unidadeDoRecurso } from "./ciclos.js";
 import { MESES, nomeOu, num } from "./formato.js";
 import { modoDoConjunto } from "./modos.js";
@@ -54,9 +54,6 @@ export function diaPorExtenso(iso) {
   const d = dataDe(iso);
   return { semana: DIAS_POR_EXTENSO[d.getDay()], resto: `${d.getDate()} de ${MESES[d.getMonth()]}` };
 }
-
-/** "sáb, 14/11" */
-export const diaDaSemanaCurto = (iso) => `${DIAS_DA_SEMANA[dataDe(iso).getDay()]}, ${curta(iso)}`;
 
 /** Diferença em dias inteiros entre duas datas "aaaa-mm-dd". */
 export function diasAte(deISO, ateISO) {
@@ -328,35 +325,6 @@ export const nomeDaRegra = (regra) => NOME_DA_REGRA[regra] ?? regra ?? "";
 // ── os dias ────────────────────────────────────────────────────────────────
 
 /**
- * Como cada pessoa aparece na lista de membros: "em casa: luz 30/30 · água
- * 30/30" ou "fora de 05 a 10/10 · luz 24/30".
- */
-export function linhaDoMembro(estado, morador) {
-  const modo = modoDoConjunto(estado);
-  const polaridade = polaridadeDoConjunto(estado);
-  if (polaridade === "nenhuma") return "";
-
-  const ligados = ciclosLigados(estado);
-  const contas = ligados.map((c) => {
-    const janela = janelaDaFatura(c, estado.periodo);
-    const conta = (c.nome || "conta").toLowerCase();
-    return `${conta} ${diasContadosNaFatura(morador, c, estado.periodo, polaridade)}/${diasDaJanela(janela, estado.periodo)}`;
-  });
-
-  const marcados = datasMarcadas(morador, polaridade);
-  const trechos = intervalosDe(marcados).map(({ de, ate }) =>
-    de === ate ? curta(de) : de.slice(5, 7) === ate.slice(5, 7) ? `${de.slice(8, 10)} a ${curta(ate)}` : `${curta(de)} a ${curta(ate)}`,
-  );
-
-  if (polaridade === "presenca") {
-    const cabeca = trechos.length ? `esteve ${trechos.join(", ")}` : `nenhum dia marcado ${modo.palavras.noLugar}`;
-    return [cabeca, ...contas].join(" · ");
-  }
-  const cabeca = trechos.length ? `fora de ${trechos.join(", ")}` : "em casa";
-  return trechos.length ? [cabeca, ...contas].join(" · ") : `${cabeca}${contas.length ? `: ${contas.join(" · ")}` : ""}`;
-}
-
-/**
  * O que acontece num dia, de todas as naturezas. É o que a agenda marca
  * e o que o Início lista em "Hoje".
  */
@@ -408,27 +376,6 @@ export function eventosDoDia(estado, dia) {
   }
 
   return eventos;
-}
-
-/** Quais naturezas um dia tem, para as marquinhas da agenda. */
-export function marcasDoDia(estado, dia) {
-  const tipos = new Set(eventosDoDia(estado, dia).map((e) => e.tipo));
-  return {
-    despesa: tipos.has("vencimento") || tipos.has("despesa"),
-    ausencia: tipos.has("ausencia"),
-    registro: tipos.has("registro"),
-    lembrete: tipos.has("lembrete"),
-  };
-}
-
-/** O vencimento mais próximo de hoje (o de hoje primeiro, depois os seguintes). */
-export function proximoVencimento(estado, hoje = hojeISO()) {
-  const futuros = ciclosLigados(estado)
-    .filter((c) => c.vencimento && c.vencimento >= hoje)
-    .sort((a, b) => a.vencimento.localeCompare(b.vencimento));
-  const c = futuros[0];
-  if (!c) return null;
-  return { ciclo: c, dias: diasAte(hoje, c.vencimento), valor: totalDaFatura(c), pagoPor: c.pagoPor ?? null, pagoEm: c.pagoEm ?? null };
 }
 
 /**

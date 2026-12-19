@@ -2,7 +2,7 @@ import { dataAgendada } from "../nucleo/lembretes.js";
 import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import { AbasDePasta } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { autoriaDe } from "../nucleo/autoria.js";
 import { curta, nomeDe } from "../nucleo/resumo.js";
 import { naJanela } from "../nucleo/meses.js";

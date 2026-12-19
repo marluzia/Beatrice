@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Avatar, dinheiro, tomDoSaldo } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { CATEGORIAS_DA_PARTE, composicaoPorPessoa, listaEmFrase, nomeDe, oQueCadaUmPagou } from "../nucleo/resumo.js";
 import { despesasCiclicas, despesasAvulsas } from "../nucleo/resumo.js";
 import { reais } from "../nucleo/formato.js";

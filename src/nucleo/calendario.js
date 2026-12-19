@@ -121,10 +121,6 @@ export function faltasDoFechamento(ciclos, hoje) {
     .filter(Boolean);
 }
 
-export const fechamentoPronto = (ciclos, hoje) => faltasDoFechamento(ciclos, hoje).length === 0;
-
-export const janelaPreenchida = (janela) => Boolean(janela?.de) && Boolean(janela?.ate);
-
 export function dentroDaJanela(iso, janela) {
   if (!janelaValida(janela) || !partesDoDia(iso)) return false;
   return iso >= janela.de && iso < janela.ate;
@@ -146,21 +142,6 @@ export function diasEntre(deISO, ateISO) {
   const quantos = Math.min(90, distanciaEmDias(deISO, ateISO));
   return Array.from({ length: quantos + 1 }, (_, i) => somarDias(deISO, i));
 }
-
-export function intervalosDe(dias) {
-  const limpos = [...new Set((dias ?? []).filter((d) => partesDoDia(d)))].sort();
-  const trechos = [];
-
-  for (const dia of limpos) {
-    const ultimo = trechos[trechos.length - 1];
-    if (ultimo && somarDias(ultimo.ate, 1) === dia) ultimo.ate = dia;
-    else trechos.push({ de: dia, ate: dia });
-  }
-
-  return trechos;
-}
-
-export const fimDoMes = ({ mes, ano }) => diaISO(ano, mes, diasDoMes(mes, ano));
 
 export function semanasDoMes(mes, ano) {
   const total = diasDoMes(mes, ano);
@@ -375,10 +356,6 @@ export function diasSemSobreposicao(ciclos, periodo) {
   const total = janelaTotal(ciclos, periodo);
   const comum = janelaComum(ciclos, periodo);
   return diasDaJanela(total, periodo) - (comum ? diasDaJanela(comum, periodo) : 0);
-}
-
-export function temCicloInvalido(ciclos) {
-  return ciclosAtivos(ciclos).some((c) => janelaPreenchida(c.janela) && !cicloValido(c.janela));
 }
 
 /**

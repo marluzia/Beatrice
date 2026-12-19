@@ -1,6 +1,6 @@
 import { simboloDe } from "../nucleo/moedas.js";
 import { useState } from "react";
-import { Alerta, Botao, Ficha, Titulo } from "../componentes/index.js";
+import { Alerta, Ficha, Titulo } from "../componentes/index.js";
 import { Avatar, mostrarAviso } from "../componentes/Interface.jsx";
 import Icone from "../componentes/Icone.jsx";
 import EscolhaDePreset from "./EscolhaDePreset.jsx";
@@ -53,7 +53,6 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
   // O texto do resíduo é mostrado dentro de "Quem cede". Repeti-lo no topo
   // faria a mesma frase aparecer duas vezes na mesma tela.
   const alertasGerais = resultado.alertas.filter((a) => !a.texto.includes("sistema monetário"));
-
 
   const orfas = lavagensForaDoCiclo(estado);
   const orfasDe = (id) =>

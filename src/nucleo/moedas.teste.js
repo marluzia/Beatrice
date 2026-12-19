@@ -2,14 +2,11 @@ import { describe, expect, it } from "vitest";
 import { calcular } from "./adaptador.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
 import { estadoDeCriacao } from "./estadoInicial.js";
-import { definirMoedaAtual, emMoeda, moedaAtual, moedaValida, nomeDaMoeda, simboloDe, trocarSimbolo } from "./moedas.js";
+import { definirMoedaAtual, moedaAtual, moedaValida, nomeDaMoeda, simboloDe, trocarSimbolo } from "./moedas.js";
 import { sanear } from "./persistencia.js";
 
 describe("a moeda do conjunto", () => {
-  it("escreve o valor com o símbolo da moeda e o número no jeito brasileiro", () => {
-    expect(emMoeda(1234.5, "BRL")).toBe("R$ 1.234,50");
-    expect(emMoeda(1234.5, "USD")).toBe("US$ 1.234,50");
-    expect(emMoeda(9.9, "EUR")).toBe("€ 9,90");
+  it("dá o nome da moeda com o símbolo", () => {
     expect(nomeDaMoeda("GBP")).toBe("Libra esterlina (£)");
   });
 

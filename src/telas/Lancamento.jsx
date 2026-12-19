@@ -5,7 +5,7 @@ import Icone from "../componentes/Icone.jsx";
 import Segmentado from "../componentes/Segmentado.jsx";
 import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
 import { Avatar, dinheiro, LinhaDeMenu, mostrarAviso, SetaComBarra } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { autoriaDe, podeEditar } from "../nucleo/autoria.js";
 import { registrosDe } from "../nucleo/adaptador.js";
 import { ultimoDiaDaJanela } from "../nucleo/calendario.js";
@@ -48,7 +48,6 @@ const NOME_DO_TIPO = {
 
 /** A edição aponta para o lançamento editado: a mesma referência da rota. */
 const mesmaRef = (a, b) => a?.tipo === b?.tipo && a?.id === b?.id && (a?.item ?? null) === (b?.item ?? null);
-
 
 /** "04/11/2026, 10:20", no fuso de quem olha. */
 export function momento(iso) {

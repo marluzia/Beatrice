@@ -165,8 +165,7 @@ edição sozinha (a rota `lancamento` com `tipo: "edicao"`). Editar sem mudar
 nada não lança nada. As mudanças feitas dentro de Fechar contas são o
 assistente e não viram edição.
 
-**"O que o conjunto gasta"** (o `PassoItens`, com todas as despesas e o
-catálogo) só aparece em **Fechar contas**. Configurar → Itens é uma lista dos
+Configurar → Itens é uma lista dos
 aparelhos (e, na Multi, dos equipamentos), com os botões de adicionar; cada um
 abre **Editar item** (`telas/EditarItem.jsx`), o cartão daquele item sozinho.
 Ali o que muda vale na hora: é configuração, não lançamento.
@@ -209,18 +208,11 @@ ou no ciclo). `estadoDaConta` (`nucleo/naConta.js`) tira o que ficou de fora
 antes do motor e do acerto; a escolha só vale enquanto a despesa continua antes
 do período. Sem escolha, tudo entra, como sempre.
 
-**A barra de baixo do conjunto** (`componentes/BarraDoConjunto.jsx`) toma o
-lugar da barra do app enquanto se navega por um conjunto: na cor da barra
-padrão, com
-**Agenda**, **Pessoas** e **Análise** (círculos concêntricos), todas com
-ícone. Ela aparece no painel e nessas três seções; para sair do conjunto, a
-seta do topo. No evento, a Agenda avisa que evento não conta dias. Lançar
-despesas, Ver despesas, Ver saldos e toda tela de ação (lançar à mão, a
-despesa cíclica por dentro, Fechar contas, Configurar, Histórico) não têm
-barra nenhuma (`COM_BARRA_DO_CONJUNTO` em `App.jsx`). Não há mais os botões
-de Agenda, Lembretes e Registros no painel: Lembretes e Registros são
-abas do toggle (`ABAS_DO_PAINEL`; ir para eles, de qualquer lugar, abre o
-painel com a aba certa), e a agenda está na barra. **Pessoas**
+**Dentro de um conjunto não há barra de baixo**: o painel tem as próprias
+teclas (Lançar, Acertar, Exportar, Arquivos, Histórico), o menu de cima leva
+às seções (Agenda, Pessoas, Análise) e a seta do topo sai do conjunto. No
+evento, a Agenda avisa que evento não conta dias. Lembretes e registros se
+veem em **Arquivos** (`telas/Ver.jsx`). **Pessoas**
 (`telas/Pessoas.jsx`) tem os membros, adicionar convidado, "Sou eu" e admin.
 **Análise** (`telas/Analise.jsx`) mostra o em aberto e o pago, a parte de cada
 um, os ciclos e para onde foi.

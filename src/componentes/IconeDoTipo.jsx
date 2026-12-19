@@ -17,23 +17,23 @@ const arco = (x0, x1, topo, base) => {
 };
 
 const FIGURAS = {
-  // Um cone de cabeça para baixo com confete saindo: a festa.
+  // Um cone de cabeça para baixo com confete saindo: a festa (um pouco menor, para caber com folga no azulejo).
   evento: {
     fundo: "#e6dcc6",
     desenho: (
-      <>
+      <g transform="translate(24 24) scale(0.84) translate(-24 -24)">
         <path d="M12.5 22h23L24 42.5z" fill={TINTA} />
         <circle cx="18.5" cy="14.5" r="6.5" fill={AZUL} />
         <circle cx="31" cy="13" r="4.3" fill={VERMELHO} />
         <circle cx="25.5" cy="6.2" r="2.7" fill={OURO} />
-      </>
+      </g>
     ),
   },
+  // A montanha e o morro, sem o sol.
   temporada: {
     fundo: "#e6dcc6",
     desenho: (
       <>
-        <circle cx="31" cy="17" r="7.5" fill={OURO} />
         <path d="M22 39c0-6 4.5-10 10-10s8 3.5 8 10z" fill={VERDE} />
         <path d="M8 39 18 20l10 19z" fill={TINTA} />
       </>
@@ -45,16 +45,6 @@ const FIGURAS = {
       <>
         <path d={arco(21, 37, 13, 38)} fill={MARROM} />
         <path d={arco(10, 25, 16, 38)} fill={LARANJA} />
-      </>
-    ),
-  },
-  moradia: {
-    fundo: "#e6dcc6",
-    desenho: (
-      <>
-        <path d="M8 23 20 11l12 12z" fill={VERMELHO} />
-        <rect x="11" y="23" width="18" height="15" fill={TINTA} />
-        <rect x="24" y="28" width="13" height="10" fill={OURO} />
       </>
     ),
   },
@@ -143,6 +133,9 @@ const FIGURAS = {
     ),
   },
 };
+
+// A moradia tem a mesma figura do familiar: na criação, o familiar é uma categoria da moradia.
+FIGURAS.moradia = FIGURAS.familia;
 
 export default function IconeDoTipo({ tipo, tamanho = 56, semFundo = false }) {
   const figura = FIGURAS[tipo] ?? FIGURAS.evento;

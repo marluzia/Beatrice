@@ -1,5 +1,5 @@
 import { mostrarAviso } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import CartaoItem from "../passos/CartaoItem.jsx";
 import { ehEquipamento } from "../nucleo/catalogo.js";
 

@@ -19,9 +19,9 @@ import { aceitaItens, ciclosLigados, doCiclo } from "../ciclos.js";
 import { faturaParaMotor, janelaDaFatura } from "./fatura.js";
 import { diasForaNaJanela, polaridadeDoConjunto, presentesPorDia } from "./morador.js";
 import { itemParaMotor } from "./item.js";
-import { alertaDeLavagens } from "./uso.js";
 import { estadoDaConta } from "../naConta.js";
 import { MOEDA_PADRAO, moedaValida, trocarSimbolo } from "../moedas.js";
+import { alertaDeLavagens } from "./uso.js";
 
 /** O item sem o consumo que ele tiraria das contas que não aceitam itens. */
 function semContasDaCalculadora(item, naCalculadora) {

@@ -1,7 +1,6 @@
 import { simboloDe } from "../nucleo/moedas.js";
-import { dinheiro, TituloDeSecao } from "../componentes/Interface.jsx";
+import { TituloDeSecao } from "../componentes/Interface.jsx";
 import { ciclosLigados } from "../nucleo/ciclos.js";
-import { nomeDe } from "../nucleo/resumo.js";
 import { reais } from "../nucleo/formato.js";
 
 /** A cor de cada ciclo nos gráficos: luz mostarda, água azul, os outros na ordem. */
@@ -72,38 +71,3 @@ export function GraficoDosCiclos({ estado, historico, cores }) {
   );
 }
 
-const CORES_DAS_CATEGORIAS = ["#b4432f", "#3f7fae", "#c9962a", "#1b1a17", "#23633f", "#6b5b95", "#8c6a3d"];
-
-/** "Para onde foi": as despesas do evento numa barra só, por categoria. */
-export function ParaOndeFoi({ estado, despesas }) {
-  const lista = despesas.filter((d) => d.valor > 0).sort((a, b) => b.valor - a.valor);
-  const total = lista.reduce((s, d) => s + d.valor, 0);
-  if (total <= 0) return null;
-
-  return (
-    <section className="secao-grafico">
-      <TituloDeSecao direita="por categoria">
-        Para onde <em>foi</em>
-      </TituloDeSecao>
-      <div className="cartao-grafico">
-        <div className="barra-empilhada" role="img" aria-label="Divisão do total por despesa">
-          {lista.map((d, i) => (
-            <span key={d.id} style={{ flexGrow: d.valor, background: CORES_DAS_CATEGORIAS[i % CORES_DAS_CATEGORIAS.length] }} />
-          ))}
-        </div>
-        <ul className="lista-categorias">
-          {lista.map((d, i) => (
-            <li key={d.id}>
-              <i style={{ background: CORES_DAS_CATEGORIAS[i % CORES_DAS_CATEGORIAS.length] }} />
-              <span>
-                {d.nome}
-                {d.pagoPor ? ` · ${nomeDe(estado, d.pagoPor)} pagou` : ""}
-              </span>
-              <strong>{dinheiro(d.valor, { simbolo: false })}</strong>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}

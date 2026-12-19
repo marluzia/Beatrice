@@ -3,7 +3,7 @@ import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import { Avatar, emBreve } from "../componentes/Interface.jsx";
 import { CabecalhoDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
-import { LISTA_DE_MODOS, modoDe, presetsDe, presetValido } from "../nucleo/modos.js";
+import { MODOS, modoDe, presetValido } from "../nucleo/modos.js";
 import { hojeISO } from "../nucleo/resumo.js";
 import { somarDias } from "../nucleo/calendario.js";
 import { LISTA_DE_MOEDAS, MOEDA_PADRAO } from "../nucleo/moedas.js";
@@ -16,6 +16,18 @@ const EXEMPLO_DE_NOME = {
   moradia: "República Girassol",
   multipro: "Chalé da Serra",
 };
+
+/**
+ * Os tipos que a criação oferece. O Familiar não aparece sozinho: é uma
+ * categoria da Moradia, escolhida no passo seguinte.
+ */
+const TIPOS_NA_CRIACAO = ["evento", "temporada", "moradia", "multipro"].map((chave) => MODOS[chave]);
+
+/** As categorias da moradia: cada uma cria o conjunto do tipo dela. */
+const CATEGORIAS_DA_MORADIA = [
+  { chave: "familiar", nome: "Familiar", exemplos: "amig@s, casal, família", modo: "familia" },
+  { chave: "compartilhada", nome: "Compartilhada", exemplos: "república, coliving, flat dividido", modo: "moradia" },
+];
 
 /** As opções de "Adicionar pessoa": só Convidado funciona por enquanto. */
 export function OpcoesDeAdicionar({ aoConvidar, escuro = false }) {
@@ -78,13 +90,13 @@ export function OpcoesDeAdicionar({ aoConvidar, escuro = false }) {
 
 /**
  * Criar um conjunto, em duas telas: que tipo (o evento vem marcado), e depois
- * nome, moeda e pessoas   e, na moradia, como dividir o uso comum.
+ * nome, moeda e pessoas   e, na moradia, a categoria: familiar ou compartilhada.
  */
 export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
   const { perfil, acoes } = app;
   const [passo, setPasso] = useState("tipo");
   const [tipo, setTipo] = useState("evento");
-  const [preset, setPreset] = useState(undefined);
+  const [categoria, setCategoria] = useState("familiar");
 
   const [nome, setNome] = useState("");
   const [moeda, setMoeda] = useState(MOEDA_PADRAO);
@@ -92,8 +104,11 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
   const [convidados, setConvidados] = useState([]);
   const [adicionando, setAdicionando] = useState(false);
 
-  const modo = modoDe(tipo);
-  const presetAtual = presetValido(tipo, preset);
+  // O tipo que o conjunto vai ter de fato: na moradia, o da categoria escolhida.
+  const tipoFinal = tipo === "moradia" ? CATEGORIAS_DA_MORADIA.find((c) => c.chave === categoria).modo : tipo;
+  const modo = modoDe(tipoFinal);
+  // A moradia compartilhada nasce com o jeito padrão de dividir o uso comum (dá para trocar depois).
+  const presetAtual = presetValido(tipoFinal, undefined);
 
   if (passo === "tipo") {
     return (
@@ -102,7 +117,7 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
         <p className="texto-apoio">O tipo não muda o cálculo: muda com o que o conjunto abre e como as telas perguntam.</p>
 
         <div className="pilha" role="radiogroup" aria-label="Tipo de conjunto">
-          {LISTA_DE_MODOS.map((m) => {
+          {TIPOS_NA_CRIACAO.map((m) => {
             const ativo = m.chave === tipo;
             return (
               <button
@@ -111,10 +126,7 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
                 role="radio"
                 aria-checked={ativo}
                 className={`tipo-cartao ${ativo ? "tipo-cartao--ativo" : ""}`}
-                onClick={() => {
-                  setTipo(m.chave);
-                  setPreset(undefined);
-                }}
+                onClick={() => setTipo(m.chave)}
               >
                 <IconeDoTipo tipo={m.chave} tamanho={60} />
                 <span className="tipo-cartao__textos">
@@ -133,9 +145,6 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
           })}
         </div>
 
-        {tipo === "familia" && (
-          <p className="nota-tipo">O uso comum começa dividido por igual. A régua para pesar os dias em casa fica no rateio.</p>
-        )}
         {tipo === "multipro" && (
           <p className="nota-tipo">
             Calculadora completa: a régua do uso comum é livre a cada fechamento, e na agenda vocês escolhem marcar a estadia
@@ -159,8 +168,8 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
     // A temporada começa hoje com uma semana; o período se ajusta na aba Período.
     const hoje = hojeISO();
     aoCriar({
-      nome: nome.trim() || EXEMPLO_DE_NOME[tipo] || modo.nome,
-      modo: tipo,
+      nome: nome.trim() || EXEMPLO_DE_NOME[tipoFinal] || modo.nome,
+      modo: tipoFinal,
       preset: presetAtual ?? undefined,
       voce: eu || "Você",
       convidados,
@@ -170,7 +179,7 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
     });
   };
 
-  const nomeDoTipo = modo.nome.toLowerCase();
+  const nomeDoTipo = modoDe(tipo).nome.toLowerCase();
 
   return (
     <div className="tela tela--com-rodape">
@@ -183,7 +192,7 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
             className="caixa caixa--texto"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            placeholder={EXEMPLO_DE_NOME[tipo]}
+            placeholder={EXEMPLO_DE_NOME[tipoFinal]}
           />
         </label>
 
@@ -265,31 +274,32 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
         </div>
       </div>
 
-      {/* Na moradia, o jeito de dividir o uso comum fica no próprio formulário. */}
-      {presetsDe(tipo).length > 0 && (
+      {/* Na moradia, a categoria decide o tipo do conjunto: familiar ou compartilhada. */}
+      {tipo === "moradia" && (
         <>
-          <h2 className="titulo-secao__texto titulo-secao__texto--solto">Como quer dividir o uso comum?</h2>
-          <p className="texto-apoio">O uso comum é a parte das faturas que nenhum aparelho explica. Dá para trocar depois.</p>
-          <div className="cartao-lista" role="radiogroup" aria-label="Como dividir o uso comum">
-            {presetsDe(tipo).map((p) => {
-              const ativo = p.chave === presetAtual;
+          <h2 className="titulo-secao__texto titulo-secao__texto--solto">Selecione a melhor categoria desta moradia</h2>
+          <div className="cartao-lista" role="radiogroup" aria-label="Categoria da moradia">
+            {CATEGORIAS_DA_MORADIA.map((c) => {
+              const ativo = c.chave === categoria;
+              const maximo = modoDe(c.modo).maximoDeMoradores;
+              const naoCabe = convidados.length + 1 > maximo;
               return (
                 <button
-                  key={p.chave}
+                  key={c.chave}
                   type="button"
                   role="radio"
                   aria-checked={ativo}
                   className="opcao-radio"
-                  onClick={() => setPreset(p.chave)}
+                  disabled={naoCabe}
+                  onClick={() => setCategoria(c.chave)}
                 >
                   <span className={`radio ${ativo ? "radio--ativo" : ""}`} aria-hidden="true" />
                   <span className="opcao-radio__textos">
                     <span className="opcao-radio__nome">
-                      {p.curto}
-                      {p.chave === modo.presetPadrao ? " · padrão" : ""}
-                      {p.gratis && <span className="selo-gratis">grátis</span>}
+                      {c.nome}
+                      {!modoDe(c.modo).pago && <span className="selo-gratis">grátis</span>}
                     </span>
-                    <span>{p.resumo}</span>
+                    <span>{naoCabe ? `Até ${maximo} pessoas.` : c.exemplos}</span>
                   </span>
                 </button>
               );
@@ -297,7 +307,6 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
           </div>
         </>
       )}
-
 
       <div className="rodape-fixo">
         <button type="button" className="botao botao--largo" onClick={criar}>

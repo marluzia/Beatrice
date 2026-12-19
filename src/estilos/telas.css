@@ -78,14 +78,6 @@
   font-style: normal;
 }
 
-.titulo-tela--grande {
-  font-size: 38px;
-}
-
-.titulo-tela--sem-topo {
-  margin-top: 30px;
-}
-
 /*
  * O cabeçalho do conjunto, como o de um grupo de conversa: caixa creme com a
  * seta, o nome, os membros embaixo do nome e os três pontos à direita. Cada
@@ -223,19 +215,6 @@
   color: var(--tinta);
 }
 
-.titulo-tela--acerto {
-  font-size: 34px;
-}
-
-.titulo-assistente {
-  margin: 0;
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: 23px;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
 .sobrescrito {
   margin: 0;
   font-family: var(--mono);
@@ -249,23 +228,6 @@
 
 .sobrescrito + .titulo-tela {
   margin-top: -10px;
-}
-
-.sobrescrito--sem-margem {
-  display: block;
-  margin: 0;
-}
-
-.sobrescrito--icone {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.sobrescrito--icone .icone {
-  flex: none;
-  color: var(--ouro);
-  margin-top: -1px;
 }
 
 .texto-apoio {
@@ -328,16 +290,6 @@
   border: none;
   padding: 4px 0;
   color: var(--tinta-2);
-}
-
-.titulo-secao__direita .periodo-resumo,
-.periodo-resumo {
-  font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--tinta);
 }
 
 .link-mono {
@@ -511,25 +463,6 @@
   margin-right: -10px;
 }
 
-.topo-tela--so-direita {
-  margin-bottom: 0;
-}
-
-.pilula-config {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  min-height: 36px;
-  padding: 0 16px;
-  background: var(--cartao);
-  border: 1px solid var(--linha);
-  border-radius: 999px;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--tinta);
-}
-
 /* ------------------------------------------------------------ cartões --- */
 
 .cartao {
@@ -598,17 +531,6 @@
 
 .cartao-vazio p {
   margin: 0;
-}
-
-.cartao-vazio--botao {
-  flex-direction: row;
-  align-items: center;
-  width: 100%;
-}
-
-.cartao-vazio--botao .icone {
-  flex: none;
-  color: var(--ouro);
 }
 
 /* ------------------------------------------------------------ início --- */
@@ -811,23 +733,6 @@
   display: none;
 }
 
-.chip {
-  flex: none;
-  min-height: 34px;
-  padding: 0 13px;
-  background: transparent;
-  border: 1px solid var(--linha);
-  border-radius: 999px;
-  font-size: 14.5px;
-  color: var(--tinta-2);
-}
-
-.chip--ativo {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--cartao);
-}
-
 .cartao-evento {
   display: flex;
   align-items: center;
@@ -893,7 +798,6 @@
 }
 
 .cartao-evento__textos span,
-.cartao-recente__valor span,
 .linha-conjunto__textos span,
 .linha-conjunto__valor span {
   font-size: 13px;
@@ -909,41 +813,6 @@
   color: var(--tinta);
 }
 
-.cartao-recente {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 14px;
-  background: var(--cartao);
-  border: 1px solid var(--linha);
-  border-radius: 20px;
-  color: var(--tinta);
-  text-align: left;
-}
-
-.cartao-recente__textos {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.cartao-recente__textos strong {
-  font-family: var(--sans);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-
-.cartao-recente__textos .sobrescrito {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-}
-
-.cartao-recente__valor,
 .linha-conjunto__valor {
   display: flex;
   flex: none;
@@ -951,10 +820,6 @@
   align-items: flex-end;
   gap: 2px;
   text-align: right;
-}
-
-.cartao-recente__valor strong {
-  font-size: 15px;
 }
 
 /* ------------------------------------------------------------ conjuntos --- */
@@ -1280,12 +1145,6 @@
   background: var(--linha);
 }
 
-.folha__falta {
-  margin: 0;
-  font-size: 13px;
-  color: var(--tinta-2);
-}
-
 @keyframes aparecer {
   from {
     opacity: 0;
@@ -1316,8 +1175,7 @@
     box-shadow 90ms ease;
 }
 
-button.criar-cartao:active,
-.criar-cartao:has(.criar-cartao__linha--botao:active, .criar-cartao__seta:active) {
+button.criar-cartao:active {
   box-shadow: 0 0 0 var(--creme-escuro);
   transform: translateY(5px);
 }
@@ -1326,27 +1184,6 @@ button.criar-cartao {
   flex-direction: row;
   align-items: center;
   width: 100%;
-}
-
-.criar-cartao--escuro {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--cartao);
-}
-
-.criar-cartao__linha {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.criar-cartao__linha--botao {
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: none;
-  color: inherit;
-  text-align: left;
 }
 
 .criar-cartao__textos {
@@ -1369,68 +1206,6 @@ button.criar-cartao {
   font-size: 12.5px;
   line-height: 1.35;
   color: var(--tinta-2);
-}
-
-.criar-cartao--escuro .criar-cartao__textos > span {
-  color: #d6cbb3;
-}
-
-.criar-cartao__botoes {
-  display: flex;
-  gap: 8px;
-}
-
-.pilula {
-  min-height: 32px;
-  min-width: 96px;
-  padding: 0 16px;
-  background: var(--fundo);
-  border: 1px solid var(--linha);
-  border-radius: 12px;
-  font-size: 14.5px;
-  color: var(--tinta);
-}
-
-.pilula:disabled {
-  opacity: 0.4;
-}
-
-.em-qual {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 0 14px;
-  background: var(--fundo);
-  border: 1px solid var(--linha);
-  border-radius: 14px;
-}
-
-.em-qual__em {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--tinta-2);
-}
-
-.em-qual select {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 28px 10px 0;
-  appearance: none;
-  background: none;
-  border: none;
-  outline: none;
-  font-size: 16px;
-  color: var(--tinta);
-}
-
-.em-qual .icone {
-  position: absolute;
-  right: 14px;
-  pointer-events: none;
 }
 
 /* ------------------------------------------------------------ novo conjunto --- */
@@ -1519,10 +1294,6 @@ button.criar-cartao {
   border: none;
   color: var(--tinta);
   text-align: left;
-}
-
-.opcao-radio--apagada {
-  opacity: 0.55;
 }
 
 .radio {
@@ -1618,23 +1389,6 @@ button.criar-cartao {
   color: var(--tinta-3);
 }
 
-.caixa-com-icone {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.caixa-com-icone .icone {
-  position: absolute;
-  left: 14px;
-  color: var(--tinta-2);
-  pointer-events: none;
-}
-
-.caixa-com-icone .caixa {
-  padding-left: 48px;
-}
-
 .fichas-de-pessoa {
   display: flex;
   flex-wrap: wrap;
@@ -1675,16 +1429,6 @@ button.criar-cartao {
   background: transparent;
   border: 1.5px dashed var(--tinta-3);
   font-weight: 500;
-}
-
-.ficha-pessoa--escolha {
-  font-weight: 500;
-  opacity: 0.55;
-}
-
-.ficha-pessoa--ativa {
-  opacity: 1;
-  border-color: var(--tinta);
 }
 
 .ficha-pessoa__tirar {
@@ -1807,12 +1551,6 @@ button.cartao-anel__nota {
   flex: 1;
 }
 
-.faixa-aviso__icone {
-  flex: none;
-  color: var(--ouro);
-  fill: var(--ouro);
-}
-
 .faixa-aviso__duas {
   display: flex;
   flex-direction: column;
@@ -1832,14 +1570,6 @@ button.cartao-anel__nota {
 .faixa-aviso__valor {
   flex: none;
   font-size: 16px;
-}
-
-.ponto-azul {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--azul);
 }
 
 .selo-pilula {
@@ -1960,19 +1690,10 @@ button.cartao-anel__nota {
   color: var(--tinta-2);
 }
 
-.linha-menu__seta {
-  flex: none;
-  color: var(--tinta-2);
-}
-
 .ladrilhos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-}
-
-.ladrilhos--dois {
-  grid-template-columns: repeat(3, 1fr);
 }
 
 .ladrilho {
@@ -2189,121 +1910,7 @@ button.cartao-anel__nota {
   margin: 12px 0 4px;
 }
 
-.lista-categorias {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lista-categorias li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 0;
-  font-size: 15.5px;
-}
-
-.lista-categorias li + li {
-  border-top: 1px solid var(--linha);
-}
-
-.lista-categorias i {
-  flex: none;
-  width: 9px;
-  height: 22px;
-}
-
-.lista-categorias span {
-  flex: 1;
-}
-
-.lista-categorias strong {
-  font-size: 15.5px;
-}
-
 /* ------------------------------------------------------------ despesas --- */
-
-.cartao-ciclo {
-  padding: 16px 16px 14px;
-  background: var(--cartao);
-  border: 1px solid var(--linha);
-  border-radius: 20px;
-}
-
-.cartao-ciclo--destaque {
-  border: 1.5px solid var(--tinta);
-  padding: 15.5px 15.5px 13.5px;
-}
-
-.cartao-ciclo__topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--tinta);
-}
-
-.cartao-ciclo__nome {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.cartao-ciclo__nome--ouro .icone {
-  color: var(--ouro);
-  fill: var(--ouro);
-}
-
-.cartao-ciclo__nome--azul .icone {
-  color: var(--azul);
-  fill: var(--azul);
-}
-
-.cartao-ciclo__valor {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.cartao-ciclo__datas {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 14px 0 0;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--linha);
-}
-
-.cartao-ciclo__datas > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.cartao-ciclo__datas .rotulo {
-  font-size: 10.5px;
-}
-
-.cartao-ciclo__datas strong {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.cartao-ciclo__base {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 12px;
-  font-size: 14.5px;
-  color: var(--tinta-2);
-}
 
 .linha-solta {
   display: flex;
@@ -2524,29 +2131,6 @@ button.cartao-anel__nota {
   border-bottom: 1.5px solid var(--tinta);
 }
 
-.assistente-topo__titulo {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  margin-bottom: 12px;
-}
-
-.assistente-topo__titulo .topo-tela {
-  margin: 0 0 0 -10px;
-}
-
-.assistente-topo__titulo > div:last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 7px;
-}
-
-.assistente-topo__titulo .texto-apoio--colado {
-  margin-top: 0;
-  font-size: 14px;
-}
-
 .assistente-topo .etapa__nome {
   font-size: 9.5px;
   letter-spacing: 0.06em;
@@ -2568,79 +2152,9 @@ button.cartao-anel__nota {
   border-radius: 22px;
 }
 
-.pix__topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.pix__quem {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.pix__valor {
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  white-space: nowrap;
-}
-
-.pix__valor--menor {
-  font-size: 22px;
-}
-
-.pix__nota {
-  margin: 0;
-  font-size: 14.5px;
-  color: var(--tinta-2);
-}
-
-.pix__botoes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.pix__botoes .botao,
-.linha-dupla .botao,
 .rodape-fixo--dois .botao {
   padding: 0 10px;
   white-space: nowrap;
-}
-
-.pix--feito {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--areia);
-  border-color: var(--areia);
-}
-
-.pix--feito > div:first-child {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.pix__lado {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.pix__confirmado {
-  font-size: 13.5px;
-  color: var(--verde-texto);
-}
-
-.linha-dupla {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
 }
 
 .linha-solta--cartao strong {
@@ -2988,55 +2502,6 @@ button.cartao-anel__nota {
 
 /* ------------------------------------------------------------ lembretes --- */
 
-.cartao-listinha {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px 16px;
-  background: var(--cartao);
-  border: 1px solid var(--linha);
-  border-radius: 22px;
-}
-
-.cartao-listinha__topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.cartao-listinha__titulo {
-  padding: 0;
-  background: none;
-  border: none;
-  font-family: var(--sans);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--tinta);
-  text-align: left;
-}
-
-.cartao-listinha__conta {
-  flex: none;
-  font-size: 14px;
-  color: var(--tinta-2);
-}
-
-.progresso {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--areia);
-  overflow: hidden;
-}
-
-.progresso span {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--vermelho);
-}
-
 .fichas-da-lista {
   display: flex;
   flex-wrap: wrap;
@@ -3081,54 +2546,10 @@ button.cartao-anel__nota {
   border-bottom-left-radius: 6px;
 }
 
-.nota-papel__ver {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  width: 100%;
-  padding: 18px 40px 16px 18px;
-  background: none;
-  border: none;
-  color: var(--tinta);
-  text-align: left;
-}
-
-.nota-papel__edicao {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px 18px 16px;
-}
-
 .nota-papel__texto {
   font-family: var(--sans);
   font-size: 17px;
   line-height: 1.45;
-}
-
-.nota-papel__texto--campo {
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: none;
-  outline: none;
-  resize: vertical;
-  color: var(--tinta);
-}
-
-.nota-papel__campo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.nota-papel__rodape {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ouro-texto);
 }
 
 .vinculo {
@@ -3211,22 +2632,6 @@ button.cartao-anel__nota {
 
 .linha-registro__valor strong {
   font-size: 15px;
-}
-
-.linha-registro__acoes {
-  padding: 0 16px 14px 66px;
-}
-
-.formulario-registro {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  border: 1.5px solid var(--tinta);
-}
-
-/* Dentro da pasta, o formulário já tem a moldura dela. */
-.formulario-registro--na-pasta {
-  border: none;
 }
 
 /* ------------------------------------------------------------ despesa cíclica --- */
@@ -3688,17 +3093,6 @@ button.cartao-anel__nota {
   background: var(--tinta-3);
 }
 
-.perfil-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 8px;
-}
-
-.perfil-topo .marca-r {
-  color: var(--tinta);
-}
-
 .cartao--perfil {
   display: flex;
   align-items: flex-start;
@@ -3798,38 +3192,6 @@ button.cartao-anel__nota {
   margin: 4px 0 18px;
 }
 
-.alternador-ilustrado__opcao {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 8px 10px;
-  background: var(--cartao);
-  border: 1.5px solid var(--linha);
-  border-radius: 18px;
-  color: var(--tinta);
-  font-size: 15.5px;
-  font-weight: 600;
-}
-
-.alternador-ilustrado__opcao .icone-do-tipo {
-  transition: filter 0.15s ease, opacity 0.15s ease;
-}
-
-.alternador-ilustrado__opcao--ativa {
-  border-color: var(--tinta);
-  box-shadow: inset 0 0 0 1px var(--tinta);
-}
-
-.alternador-ilustrado__opcao:not(.alternador-ilustrado__opcao--ativa) {
-  color: var(--tinta-2);
-}
-
-.alternador-ilustrado__opcao:not(.alternador-ilustrado__opcao--ativa) .icone-do-tipo {
-  opacity: 0.6;
-  filter: grayscale(0.85);
-}
-
 /* Início · Hoje: conta que passou do vencimento sem ninguém pagar. */
 .evento-icone--atraso {
   background: var(--vermelho);
@@ -3852,16 +3214,6 @@ button.cartao-anel__nota {
   gap: 8px;
 }
 
-.recente__titulo {
-  margin: 4px 0 0;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--tinta-2);
-}
-
 .recente .link-mono--centro {
   margin-top: -2px;
 }
@@ -3881,16 +3233,6 @@ button.cartao-anel__nota {
 
 .ponto-atividade--lembrete {
   background: var(--ouro);
-}
-
-.faixa-aviso--atraso {
-  border-color: var(--vermelho);
-  background: var(--vermelho-fundo);
-}
-
-.faixa-aviso--atraso .faixa-aviso__icone {
-  color: var(--vermelho);
-  fill: none;
 }
 
 /* Compartilhar conjunto: link e QR Code. */
@@ -4050,14 +3392,6 @@ button.cartao-anel__nota {
   text-decoration-thickness: 1px;
 }
 
-/* O anel do total: os pontinhos dizem de que cor é o pago e o aberto. */
-.legenda-anel {
-  display: inline-flex;
-  gap: 3px;
-  margin-right: 5px;
-  vertical-align: 1px;
-}
-
 .legenda-anel__ponto {
   display: inline-block;
   width: 8px;
@@ -4103,80 +3437,6 @@ button.cartao-anel__nota {
   font-family: var(--mono);
   font-weight: 500;
   color: var(--tinta);
-}
-
-/* Histórico do conjunto. */
-.chips-secundarios {
-  margin: -2px 0 0;
-}
-
-.chips-secundarios .chips {
-  margin: 0;
-  padding: 0;
-}
-
-.chips-secundarios .chip {
-  min-height: 30px;
-  padding: 0 10px;
-  font-size: 13px;
-}
-
-.chips-secundarios .chips {
-  gap: 5px;
-}
-
-.linha-historia {
-  display: grid;
-  grid-template-columns: 44px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 12px 14px;
-  background: none;
-  border: none;
-  text-align: left;
-  color: var(--tinta);
-}
-
-.linha-historia__data {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--tinta-2);
-}
-
-.linha-historia__textos {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.linha-historia__textos > strong {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.linha-historia__textos > span {
-  font-size: 13px;
-  color: var(--tinta-2);
-}
-
-.linha-historia__fim {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-
-.linha-historia__fim strong {
-  font-variant-numeric: tabular-nums;
-}
-
-.linha-historia--fora .linha-historia__textos > strong {
-  color: var(--tinta-2);
-  text-decoration: line-through;
 }
 
 .tipo-despesa--lembrete {
@@ -4264,11 +3524,6 @@ button.cartao-anel__nota {
 .menu-pontos__item + .menu-pontos__item {
   border-top: 1px solid var(--linha);
   border-radius: 0 0 10px 10px;
-}
-
-.criar-cartao--escuro .seta-com-barra {
-  border-color: rgba(255, 255, 255, 0.22);
-  color: inherit;
 }
 
 /* Abas de pasta de arquivo: a escolhida se emenda com o conteúdo. */
@@ -4420,34 +3675,6 @@ button.cartao-anel__nota {
 
 .rotulo-secao--na-pasta {
   margin: 0;
-}
-
-/* Abrir ou duplicar uma despesa. */
-.linha-opcao {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 14px 16px;
-  background: none;
-  border: none;
-  text-align: left;
-  color: var(--tinta);
-}
-
-.linha-opcao > span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.linha-opcao > span > span {
-  font-size: 13.5px;
-  color: var(--tinta-2);
-}
-
-.linha-opcao:disabled {
-  opacity: 0.55;
 }
 
 /* Lançar despesas: importar arquivo, foto, à mão. */
@@ -4644,91 +3871,6 @@ button.cartao-anel__nota {
   color: var(--tinta);
 }
 
-/*
- * A barra de dentro de um conjunto: as seções usam as classes da barra do app
- * (mesma fonte, folga e ícone), em quantas colunas houver seções.
- */
-.barra-do-conjunto {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.barra-do-conjunto__secao {
-  position: relative;
-}
-
-.barra-do-conjunto__secao--ativa::before {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 36px;
-  height: 3px;
-  background: var(--tinta);
-  border-radius: 0 0 3px 3px;
-  transform: translateX(-50%);
-  content: "";
-}
-
-.barra-do-conjunto__secao--apagada {
-  opacity: 0.45;
-}
-
-/* Lembretes e Registros dentro do painel do conjunto, numa aba. */
-.aba-do-painel {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.acao-da-aba {
-  margin-top: 4px;
-}
-
-.acao-da-aba .botao {
-  width: 100%;
-}
-
-/* Análise: barras horizontais com nome e valor. */
-.cartao-analise {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-}
-
-.linha-barra {
-  display: grid;
-  grid-template-columns: minmax(72px, 30%) 1fr auto;
-  align-items: center;
-  gap: 10px;
-}
-
-.linha-barra__nome {
-  overflow: hidden;
-  font-size: 14.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.linha-barra__trilho {
-  display: block;
-  height: 10px;
-  background: var(--areia);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.linha-barra__trilho > span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-}
-
-.linha-barra__valor {
-  font-family: var(--mono);
-  font-size: 13.5px;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Hoje, no Início: os cartões do dia dentro da pasta. */
 .pasta__conteudo > .pilha .cartao-evento {
   background: var(--fundo);
@@ -4799,22 +3941,6 @@ button.cartao-anel__nota {
   color: var(--tinta);
 }
 
-/* Minha parte: um box só com o valor. */
-.minha-parte {
-  margin: 0;
-  padding: 12px 14px;
-  background: var(--cartao);
-  border: 1px solid var(--linha);
-  border-radius: 12px;
-  font-size: 15px;
-  color: var(--tinta-2);
-}
-
-.minha-parte strong {
-  color: var(--tinta);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Divisão e transferências: uma linha por pessoa (ou por transferência). */
 .lista-da-divisao {
   display: flex;
@@ -4871,13 +3997,6 @@ button.cartao-anel__nota {
   white-space: pre-wrap;
 }
 
-.cartao--edicao {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 16px;
-}
-
 .tipo-despesa--nota {
   background: rgba(201, 150, 42, 0.18);
   color: #7a5a12 !important;
@@ -4929,43 +4048,6 @@ button.cartao-anel__nota {
 .linha-do-dia__valor {
   font-family: var(--mono);
   font-size: 13.5px;
-}
-
-/*
- * "O que vamos criar?": a seta e a barra ficam numa coluna à direita do
- * cartão inteiro. A barra tem a mesma distância do topo e da base do cartão,
- * e o "em [conjunto]" termina antes dela.
- */
-.criar-cartao--com-seta {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0;
-  padding: 16px 0 16px 16px;
-}
-
-.criar-cartao__corpo {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-  padding-right: 12px;
-}
-
-.criar-cartao__seta {
-  display: flex;
-  align-items: stretch;
-  padding: 0 14px 0 0;
-  background: none;
-  border: none;
-  color: inherit;
-}
-
-.criar-cartao__seta .seta-com-barra {
-  margin: 0;
-}
-
-.criar-cartao__seta:disabled {
-  opacity: 0.4;
 }
 
 /*
@@ -5093,11 +4175,6 @@ button.cartao-anel__nota {
   display: flex;
   align-items: stretch;
   gap: 8px;
-}
-
-.adicionar-item__campo {
-  flex: 1;
-  min-width: 0;
 }
 
 .adicionar-item__botao {
@@ -5611,17 +4688,22 @@ button.cartao-anel__nota {
   color: var(--tinta-2);
 }
 
+/* Seis teclas, em duas fileiras de três: o símbolo e o nome embaixo. */
 .calculadora-do-conjunto__teclas {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
 }
 
 /* As teclas: a mesma paleta das ações rápidas do Início (areia, a sombra creme-escura embaixo). */
 .calculadora-do-conjunto__tecla {
-  display: grid;
-  place-items: center;
-  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 78px;
+  padding: 10px 6px;
   background: var(--areia);
   border: none;
   border-radius: 16px;
@@ -5630,6 +4712,12 @@ button.cartao-anel__nota {
   transition:
     transform 90ms ease,
     box-shadow 90ms ease;
+}
+
+.calculadora-do-conjunto__nome {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 /* Apertada (ou com o modal dela aberto): afunda, como a tecla do Início. */
@@ -5685,14 +4773,6 @@ button.cartao-anel__nota {
   box-shadow: -1px -1px 2px rgba(60, 40, 0, 0.12);
 }
 
-.post-it__tipo {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #7a6a2c;
-}
-
 .post-it__titulo {
   font-size: 15px;
   font-weight: 600;
@@ -5709,17 +4789,6 @@ button.cartao-anel__nota {
   font-size: 11.5px;
   font-style: italic;
   color: #6b5d2a;
-}
-
-/* Na lista de Ver lembretes: um mural de post-its, dois por linha. */
-.mural-de-post-its {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.mural-de-post-its .post-it {
-  min-height: 104px;
 }
 
 /* No quadro: o título e o nome, do tamanho do que tem escrito. */
@@ -6158,15 +5227,6 @@ button.cartao-anel__nota {
   color: var(--cartao);
 }
 
-.transferencia-da-despesa--feita .transferencia-da-despesa__legenda {
-  color: var(--tinta-2);
-}
-
-.transferencia-da-despesa__feita {
-  font-size: 13px;
-  color: var(--verde);
-}
-
 /* O modal Quem cede, ao lançar: cada pessoa com a parte dela e o que vira. */
 .modal-quem-cede .titulo-tela {
   margin: 0;
@@ -6210,35 +5270,6 @@ button.cartao-anel__nota {
   font-size: 22px;
 }
 
-/* Escolhida a pessoa: o R simples vira R. (com o ponto, a moeda). */
-.cessao-escolhida {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px;
-  background: var(--cartao);
-  border: 1px solid var(--linha);
-  border-radius: 14px;
-}
-
-.cessao-escolhida__marcas {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  color: var(--tinta);
-}
-
-.cessao-escolhida__seta {
-  font-family: var(--mono);
-  color: var(--tinta-2);
-  animation: aparecer 300ms ease-out 200ms both;
-}
-
-.cessao-escolhida__r--ponto {
-  animation: r-vira-r 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 350ms both;
-}
-
 .cessao-escolhida__texto {
   margin: 0;
   font-size: 14.5px;
@@ -6253,13 +5284,6 @@ button.cartao-anel__nota {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cessao-escolhida__seta,
-  .cessao-escolhida__r--ponto {
-    animation: none;
   }
 }
 
@@ -6318,17 +5342,11 @@ button.cartao-anel__nota {
   gap: 12px;
 }
 
-.transferencia-da-despesa__botoes {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .transferencias-do-fechamento .transferencia-da-despesa {
   flex-wrap: wrap;
 }
 
-/* O título do período (painel e Financeiro): a engrenagem à esquerda e o Mês/Ano ao lado. */
+/* O título do período (painel e Financeiro): o lápis (só do admin) à esquerda e o Mês/Ano ao lado. */
 .titulo-do-periodo {
   display: flex;
   align-items: center;
@@ -6464,6 +5482,112 @@ button.cartao-anel__nota {
 
 .secao-acertar__opcoes {
   overflow: hidden;
+}
+
+/* Períodos, no Financeiro: o título longe da lista na mesma medida de Acertar. */
+.periodos-do-conjunto {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.periodos-do-conjunto .linha-despesa {
+  cursor: pointer;
+}
+
+.periodos-do-conjunto .linha-despesa + .linha-despesa,
+.detalhe-do-periodo .cartao-lista > * + * {
+  border-top: 1px solid var(--linha);
+}
+
+/* ------------------------------------------- um período (Financeiro) --- */
+
+.detalhe-do-periodo__secao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detalhe-do-periodo__nome {
+  cursor: pointer;
+}
+
+.detalhe-do-periodo__nome > span:nth-child(2) {
+  flex: 1;
+}
+
+.detalhe-do-periodo__nome .linha-despesa__fim {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.detalhe-do-periodo__nome[aria-expanded="true"] .linha-despesa__fim svg {
+  transform: rotate(180deg);
+}
+
+/* O relatório individual, aberto embaixo do nome. */
+.detalhe-do-periodo__individual {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 16px;
+}
+
+.detalhe-do-periodo__numeros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.detalhe-do-periodo__numeros dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.detalhe-do-periodo__numeros dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+
+.detalhe-do-periodo__individual .rotulo {
+  margin: 8px 0 0;
+}
+
+.detalhe-do-periodo__linhas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detalhe-do-periodo__linhas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14.5px;
+}
+
+.detalhe-do-periodo__linhas li > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.detalhe-do-periodo__linhas small {
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+
+.detalhe-do-periodo__linhas strong {
+  flex: none;
+  font-weight: 600;
 }
 
 .acertar-modal {
@@ -6803,8 +5927,7 @@ button.cartao-anel__nota {
 
 /* Os botões dos modais ficam presos na base da tela. */
 .folha .acertar-modal__rodape,
-.folha .modal-do-periodo__rodape,
-.folha .modal-quem-cede__rodape {
+.folha .modal-do-periodo__rodape {
   position: sticky;
   bottom: calc(-16px - env(safe-area-inset-bottom));
   z-index: 2;
@@ -6817,7 +5940,6 @@ button.cartao-anel__nota {
 .folha .acertar-modal {
   flex: 1;
 }
-
 
 /*
  * Nos modais de lançar, os botões ficam sempre na base: os blocos que levam
@@ -6837,4 +5959,121 @@ button.cartao-anel__nota {
 /* Os ícones dos ciclos vigentes (os da legenda) no topo de cada dia, em toda agenda. */
 .agenda-solta .calendario-ciclos {
   display: flex;
+}
+
+/* ------------------------------------------------------ Lançar em (+) --- */
+
+/* A lista dos conjuntos do "Lançar em": a busca no alto, Voltar e Confirmar no fim. */
+.lancar-em {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lancar-em__lista {
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+}
+
+.lancar-em__conjunto + .lancar-em__conjunto {
+  border-top: 1px solid var(--linha);
+}
+
+.lancar-em__conjunto[aria-checked="true"] {
+  background: var(--areia);
+}
+
+/* O conjunto que não recebe este lançamento: esmaecido, com o motivo embaixo do nome. */
+.lancar-em__conjunto--fora {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------- primeiros lançamentos --- */
+
+.primeiros-lancamentos .titulo-tela {
+  margin: 6px 0 0;
+}
+
+.primeiros-lancamentos .texto-apoio {
+  margin-top: -4px;
+}
+
+/* -------------------------------------------------- a apresentação --- */
+
+/* A primeira visita a uma seção: a tela escurece e só a parte explicada fica acesa. */
+.apresentacao {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+
+.apresentacao__fundo {
+  position: absolute;
+  inset: 0;
+  background: rgb(20 18 14 / 0.62);
+}
+
+/* O recorte aceso: a sombra enorme escurece tudo em volta. */
+.apresentacao__foco {
+  position: fixed;
+  padding: 0;
+  background: transparent;
+  border: 2px solid var(--ouro);
+  border-radius: 18px;
+  box-shadow: 0 0 0 9999px rgb(20 18 14 / 0.62);
+  cursor: pointer;
+  transition:
+    top 220ms ease,
+    left 220ms ease,
+    width 220ms ease,
+    height 220ms ease;
+}
+
+.apresentacao__balao {
+  position: fixed;
+  left: 50%;
+  width: min(360px, calc(100vw - 32px));
+  margin-left: calc(min(360px, calc(100vw - 32px)) / -2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 16px 14px;
+  background: var(--cartao);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  color: var(--tinta);
+}
+
+.apresentacao__contagem {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.apresentacao__titulo {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.apresentacao__texto {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+
+.apresentacao__botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apresentacao__foco {
+    transition: none;
+  }
 }

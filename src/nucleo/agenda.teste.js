@@ -5,11 +5,12 @@
 import { describe, expect, it } from "vitest";
 import { cicloPorId } from "./ciclos.js";
 import { estadoInicial, novaTarefa } from "./estadoInicial.js";
-import { agendaDe, agendaPorDia, contagemPorNatureza, historicoEmTexto } from "./agenda.js";
+import { agendaDe, agendaPorDia, historicoEmTexto } from "./agenda.js";
 import { calcular } from "./adaptador.js";
 import { conferir } from "./motor.ts";
 
 const CICLO = { de: "2026-09-01", ate: "2026-10-01" };
+
 
 function conjunto(modo = "moradia", quantos = 2) {
   const estado = estadoInicial(modo, quantos);
@@ -128,15 +129,6 @@ describe("a agenda em ordem", () => {
     expect(Object.keys(porDia)).toHaveLength(3);
     expect(porDia["2026-09-03"]).toHaveLength(2);
     expect(Object.values(porDia).flat()).toHaveLength(agendaDe(cheio()).length);
-  });
-
-  it("conta por natureza", () => {
-    expect(contagemPorNatureza(cheio())).toEqual({
-      presenca: 1,
-      uso: 1,
-      despesa: 1,
-      tarefa: 1,
-    });
   });
 
   it("data inválida não entra na agenda", () => {

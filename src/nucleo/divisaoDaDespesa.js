@@ -59,16 +59,6 @@ export function centavosQueSobram(estado, item) {
   return { sobra, partes };
 }
 
-/** O que a despesa é para você: quanto é a sua parte, e se você paga ou recebe nela. */
-export function voceNaDespesa(divisao, eu) {
-  if (!divisao || !eu) return null;
-  const parte = divisao.partes.find((p) => p.moradorId === eu)?.valor ?? 0;
-  if (!divisao.pagoPor) return { parte, paga: 0, recebe: 0 };
-  const paga = divisao.transferencias.filter((t) => t.de === eu).reduce((s, t) => s + t.valor, 0);
-  const recebe = divisao.transferencias.filter((t) => t.para === eu).reduce((s, t) => s + t.valor, 0);
-  return { parte, paga, recebe };
-}
-
 /**
  * Quem recebe o "Notificar" de uma despesa: paga, os envolvidos nas
  * transferências pendentes (quem paga e quem recebe); sem pagador, quem

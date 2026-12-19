@@ -9,7 +9,7 @@ import AvisoDeSucesso from "../componentes/AvisoDeSucesso.jsx";
 import ModalQuemCede from "../componentes/ModalQuemCede.jsx";
 import { centavosQueSobram } from "../nucleo/divisaoDaDespesa.js";
 import { dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { EXPLICACOES_DOS_RATEIOS, TabelaDeclarada } from "../passos/CartaoItem.jsx";
 import QuemPagou from "../passos/QuemPagou.jsx";
 import { rateiosDoItem } from "../nucleo/adaptador.js";
@@ -21,6 +21,22 @@ import { comRateioDoModo } from "../nucleo/estadoInicial.js";
 import { num } from "../nucleo/formato.js";
 import { simboloDe } from "../nucleo/moedas.js";
 import { hojeISO, nomeDe } from "../nucleo/resumo.js";
+
+/** Como a cíclica divide e quem divide, no rascunho. Conta nova começa na calculadora. */
+function comoDivide(ciclo) {
+  const divisao = ciclo ? divisaoDoCiclo(ciclo) : "calculadora";
+  return {
+    divisao,
+    rateio: REGRAS_DA_CALCULADORA.includes(ciclo?.rateio) ? ciclo.rateio : "igual",
+    porcentagens: { ...(ciclo?.porcentagens ?? {}) },
+    valores: { ...(ciclo?.valores ?? {}) },
+    cotas: { ...(ciclo?.cotas ?? {}) },
+    ajustes: { ...(ciclo?.ajustes ?? {}) },
+    usosPorPessoa: { ...(ciclo?.usosPorPessoa ?? {}) },
+    participantes: Array.isArray(ciclo?.participantes) && ciclo.participantes.length > 0 ? [...ciclo.participantes] : null,
+  };
+}
+
 
 /** As categorias de despesa avulsa deste conjunto: o catálogo do que sai do bolso. */
 export function categoriasAvulsas(modo) {
@@ -368,25 +384,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
 // ── cíclica ────────────────────────────────────────────────────────────────
 
 const OUTRA = "__outra";
-
-/**
- * A fatura começa em branco, mesmo que a conta já tenha valores neste
- * fechamento: lançar não mostra o que já foi lançado (isso é em Ver despesas).
- */
-/** Como a cíclica divide e quem divide, no rascunho. Conta nova começa na calculadora. */
-function comoDivide(ciclo) {
-  const divisao = ciclo ? divisaoDoCiclo(ciclo) : "calculadora";
-  return {
-    divisao,
-    rateio: REGRAS_DA_CALCULADORA.includes(ciclo?.rateio) ? ciclo.rateio : "igual",
-    porcentagens: { ...(ciclo?.porcentagens ?? {}) },
-    valores: { ...(ciclo?.valores ?? {}) },
-    cotas: { ...(ciclo?.cotas ?? {}) },
-    ajustes: { ...(ciclo?.ajustes ?? {}) },
-    usosPorPessoa: { ...(ciclo?.usosPorPessoa ?? {}) },
-    participantes: Array.isArray(ciclo?.participantes) && ciclo.participantes.length > 0 ? [...ciclo.participantes] : null,
-  };
-}
 
 function rascunhoDaCiclica(ciclo, eu) {
   return {

@@ -13,7 +13,6 @@ import {
   despesasCiclicas,
   eventosDoDia,
   historicoDosCiclos,
-  linhaDoMembro,
   listaEmFrase,
   periodoDe,
   quandoFoi,
@@ -149,13 +148,6 @@ describe("as despesas e os dias", () => {
   it("o período do fechamento em texto", () => {
     const { e } = girassol();
     expect(periodoDe(e).texto).toBe("25/09 a 24/10 · 30 dias");
-  });
-
-  it("a linha de cada membro diz onde estava", () => {
-    const { e } = girassol();
-    expect(linhaDoMembro(e, e.moradores[0])).toBe("em casa: luz 30/30");
-    expect(linhaDoMembro(e, e.moradores[2])).toBe("fora de 05 a 10/10 · luz 24/30");
-    expect(linhaDoMembro(estadoInicial("evento", 1), estadoInicial("evento", 1).moradores[0])).toBe("");
   });
 
   it("um dia junta vencimento, registro, lembrete e ausência", () => {

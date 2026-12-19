@@ -8,8 +8,6 @@
 // chamado pelo App ao abrir o conjunto). Fora dele (o Início, a busca), quem
 // escreve diz a moeda de cada valor.
 
-import { reais } from "./formato.js";
-
 export const MOEDAS = {
   BRL: { codigo: "BRL", nome: "Real", simbolo: "R$" },
   USD: { codigo: "USD", nome: "Dólar americano", simbolo: "US$" },
@@ -43,9 +41,6 @@ export function definirMoedaAtual(codigo) {
 
 /** "R$", "US$", "€"… */
 export const simboloDe = (codigo = atual) => MOEDAS[moedaValida(codigo)].simbolo;
-
-/** "US$ 12,50": o símbolo da moeda e o número no jeito brasileiro. */
-export const emMoeda = (valor, codigo = atual) => `${simboloDe(codigo)} ${reais(valor)}`;
 
 /** "Dólar americano (US$)" */
 export const nomeDaMoeda = (codigo) => {

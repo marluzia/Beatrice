@@ -156,13 +156,6 @@ export function agendaPorDia(estado) {
   return mapa;
 }
 
-/** Quantas marcações de cada natureza existem no conjunto. */
-export function contagemPorNatureza(estado) {
-  const conta = Object.fromEntries(NATUREZAS.map((n) => [n, 0]));
-  for (const e of agendaDe(estado)) conta[e.natureza] += 1;
-  return conta;
-}
-
 const diaLongo = (iso) => {
   const p = partesDoDia(iso);
   return p ? `${p.dia} de ${MESES[p.mes - 1]}` : iso;
