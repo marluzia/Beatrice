@@ -102,8 +102,9 @@ export default function BoasVindas({ app, aoTerminar }) {
             <MarcaR tamanho={96} />
           </div>
           <p className="boas-vindas__texto">
-            A calculadora de despesas para quem divide: a casa, a viagem, o churrasco. Ela diz quanto cabe a cada um, com
-            justiça, e quem acerta com quem no fim.
+            A plataforma de finanças para quem vive coletivamente e divide experiências. Solucione divisões de despesas em
+            eventos, viagens, moradias e negócios com nossa calculadora CDR. Ela diz quanto cabe a cada um e como acertar as
+            contas.
           </p>
           <p className="texto-apoio">São quatro passos rápidos. Dá para pular.</p>
         </>
