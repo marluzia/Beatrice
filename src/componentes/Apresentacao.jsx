@@ -21,8 +21,8 @@ function marcarVista(secao) {
   }
 }
 
-const reduzMovimento = () =>
-  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** A altura dos botões presos embaixo (Pular, Próximo), com a borda. */
+const ALTURA_DO_RODAPE = 84;
 
 /** O retângulo do alvo na tela, com uma folga em volta. */
 function medir(seletor) {
@@ -69,7 +69,7 @@ export default function Apresentacao({ secao, nome, passos }) {
   // Leva o alvo para o meio da tela e acompanha rolagem e giro.
   useLayoutEffect(() => {
     if (!passo) return undefined;
-    document.querySelector(passo.alvo)?.scrollIntoView?.({ block: "center", behavior: reduzMovimento() ? "auto" : "smooth" });
+    document.querySelector(passo.alvo)?.scrollIntoView?.({ block: "center", behavior: "auto" });
     const atualizar = () => setCaixa(medir(passo.alvo));
     atualizar();
     const tempo = setTimeout(atualizar, 350);
@@ -105,7 +105,8 @@ export default function Apresentacao({ secao, nome, passos }) {
 
   const ultimo = indice + 1 >= lista.length;
   // O balão vai embaixo do alvo quando ele está na metade de cima da tela; senão, em cima.
-  const altura = typeof window !== "undefined" ? window.innerHeight : 800;
+  // Pular e Próximo ficam presos embaixo, no lugar da barra: o balão não desce até eles.
+  const altura = (typeof window !== "undefined" ? window.innerHeight : 800) - ALTURA_DO_RODAPE;
   const emCima = caixa ? caixa.top + caixa.height / 2 > altura / 2 : false;
   const lugarDoBalao = !caixa
     ? { top: "50%", transform: "translateY(-50%)" }
@@ -133,17 +134,17 @@ export default function Apresentacao({ secao, nome, passos }) {
         </span>
         <strong className="apresentacao__titulo">{passo.titulo}</strong>
         <p className="apresentacao__texto">{passo.texto}</p>
-        <div className="apresentacao__botoes">
-          {!ultimo && (
-            <button type="button" className="botao botao--fantasma botao--pequeno" onClick={encerrar}>
-              Pular
-            </button>
-          )}
-          <button type="button" className="botao botao--pequeno" onClick={avancar} autoFocus>
-            {ultimo ? "Entendi" : "Próximo"}
-          </button>
-        </div>
       </section>
+      <div className="rodape-fixo rodape-fixo--dois apresentacao__botoes">
+        {!ultimo && (
+          <button type="button" className="botao botao--fantasma" onClick={encerrar}>
+            Pular
+          </button>
+        )}
+        <button type="button" className="botao" onClick={avancar} autoFocus>
+          {ultimo ? "Entendi" : "Próximo"}
+        </button>
+      </div>
     </div>
   );
 }

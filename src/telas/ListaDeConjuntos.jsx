@@ -20,7 +20,7 @@ export default function ListaDeConjuntos({ app }) {
     <div className="tela">
       <CabecalhoDaAba titulo="Conjuntos" aoVoltar={() => escolherAba("inicio")} comSino />
 
-      <button type="button" className="busca busca--botao" onClick={() => abrirBusca({ aba: "conjuntos", animar: true })}>
+      <button type="button" className="busca busca--botao" onClick={() => abrirBusca({ aba: "conjuntos" })}>
         <Icone nome="busca" tamanho={22} />
         <span>Buscar conjunto</span>
       </button>

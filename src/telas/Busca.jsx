@@ -106,7 +106,7 @@ export function achados(panorama, termo) {
 }
 
 /** A busca geral do Início: um campo e as abas de pasta. */
-export default function Busca({ app, aoVoltar, abaInicial = "conjuntos", animar = false }) {
+export default function Busca({ app, aoVoltar, abaInicial = "conjuntos" }) {
   const { panorama, abrir } = app;
   const [termo, setTermo] = useState("");
   const [aba, setAba] = useState(abaInicial);
@@ -116,7 +116,7 @@ export default function Busca({ app, aoVoltar, abaInicial = "conjuntos", animar 
   const lista = vazio && aba === "conjuntos" ? todosOsConjuntos(panorama) : tudo[aba];
 
   return (
-    <div className={`tela tela--busca ${animar ? "tela--busca-entrando" : ""}`}>
+    <div className="tela tela--busca">
       <CabecalhoDaAba titulo="Buscar" aoVoltar={aoVoltar} comSino />
 
       <label className="busca">

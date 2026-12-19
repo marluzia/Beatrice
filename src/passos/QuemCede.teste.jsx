@@ -23,12 +23,12 @@ describe("Quem cede, no Fechar contas", () => {
     expect(lista.getAttribute("aria-multiselectable")).toBe("false");
     fireEvent.click(within(lista).getByRole("option", { name: /Bia/ }));
     expect(definirQuemCede).toHaveBeenCalledWith("b");
-    // Sem ninguém escolhido, o R simples fica centralizado embaixo da escolha.
+    // Sem ninguém escolhido, o monograma sem ponto fica centralizado embaixo da escolha.
     expect(document.querySelector(".cessao-r")).toBeTruthy();
     expect(document.querySelector(".cessao-r--escolhido")).toBeNull();
   });
 
-  it("escolhida a pessoa, o R vira R. e diz quanto ela cede", () => {
+  it("escolhida a pessoa, o ponto do monograma acende e diz quanto ela cede", () => {
     render(<QuemCede estado={estado("b")} resultado={{ residuoDeCentavos: 1 }} indicePorId={indicePorId} acoes={{ definirQuemCede: () => {} }} />);
     const r = document.querySelector(".cessao-r--escolhido");
     expect(r.querySelectorAll(".cessao-r__marca")).toHaveLength(1);

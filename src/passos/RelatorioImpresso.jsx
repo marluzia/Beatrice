@@ -19,7 +19,7 @@ export default function RelatorioImpresso({ estado, resultado }) {
   return (
     <div className="impresso" aria-hidden="true">
       <header className="impresso-topo">
-        {/* O R. assina o documento que sai da casa. */}
+        {/* O monograma assina o documento que sai da casa. */}
         <MarcaR tamanho={38} cor="#000000" titulo="CEDER" />
         <div>
           <h1>CEDER</h1>

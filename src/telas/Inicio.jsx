@@ -14,13 +14,19 @@ import {
 } from "../componentes/Interface.jsx";
 import { LISTA_DE_MOEDAS, MOEDA_PADRAO, MOEDAS, moedaValida } from "../nucleo/moedas.js";
 import { diaCurtoPorExtenso, hojeISO } from "../nucleo/resumo.js";
+import FolhaDeEntrar from "./FolhaDeEntrar.jsx";
 import { detalheDoEvento, destinoDoEvento, EH_DESPESA_DE_HOJE, hojeEmTudo } from "./comum.js";
 
+/**
+ * As abas do Hoje. Com algo dentro, a aba ganha a cor do que guarda
+ * (despesas vermelha, registros azul, lembretes amarela); escolhida, fica
+ * branca como as outras.
+ */
 const FILTROS = [
   { valor: "tudo", rotulo: "Tudo" },
-  { valor: "despesa", rotulo: "Despesas" },
-  { valor: "registro", rotulo: "Registros" },
-  { valor: "lembrete", rotulo: "Lembretes" },
+  { valor: "despesa", rotulo: "Despesas", tom: "vermelho" },
+  { valor: "registro", rotulo: "Registros", tom: "azul" },
+  { valor: "lembrete", rotulo: "Lembretes", tom: "amarelo" },
 ];
 
 /** Em Despesas, até sete; o resto fica na Atividade. */
@@ -68,12 +74,13 @@ function guardarMoeda(codigo) {
   }
 }
 
-/** O Início: o saldo (na moeda escolhida), as quatro teclas (Acertar, Lançar, Escanear, AssessorIA) e o que acontece hoje. */
+/** O Início: o saldo (na moeda escolhida), as três teclas (Acertar, Lançar, Escanear) e o que acontece hoje. */
 export default function Inicio({ app }) {
   const { panorama, abrir, escolherAba, comecarACriar, abrirBusca, acoes, perfil } = app;
   const primeiroNome = (perfil?.nome ?? "").trim().split(/\s+/)[0];
   const [filtro, setFiltro] = useState("tudo");
   const [tudoDeHoje, setTudoDeHoje] = useState(false);
+  const [entrando, setEntrando] = useState(false);
   const hoje = hojeISO();
 
   // O saldo é a soma do que você paga e recebe em cada conjunto, mas só se
@@ -92,10 +99,13 @@ export default function Inicio({ app }) {
 
   const deHoje = hojeEmTudo(panorama, hoje);
   const atrasos = deHoje.filter((e) => e.tipo === "atraso").length;
-  const filtros = FILTROS.map((f) =>
-    f.valor === "despesa" && atrasos > 0
+  const filtros = FILTROS.map((f) => {
+    // Sem nada dentro, a aba fica na cor de sempre.
+    const comAlgo = f.tom && deHoje.some((e) => passaNoFiltro(f.valor, e));
+    const comCor = { ...f, tom: comAlgo ? f.tom : undefined };
+    return f.valor === "despesa" && atrasos > 0
       ? {
-          ...f,
+          ...comCor,
           rotulo: (
             <>
               Despesas
@@ -103,8 +113,8 @@ export default function Inicio({ app }) {
             </>
           ),
         }
-      : f,
-  );
+      : comCor;
+  });
   const eventos = deHoje.filter((e) => passaNoFiltro(filtro, e));
   const emDespesas = filtro === "despesa";
   const limite = emDespesas ? LIMITE_DE_DESPESAS : 3;
@@ -133,6 +143,26 @@ export default function Inicio({ app }) {
           <BotaoSino />
         </div>
       </header>
+
+      {/* Sem conjunto nenhum: o convite vem antes de tudo, com Entrar e Criar. */}
+      {panorama.length === 0 && (
+        <section className="cartao-vazio cartao-vazio--conjunto" aria-label="Nenhum conjunto">
+          <IconeDoTipo tipo="novoConjunto" tamanho={56} />
+          <p>
+            Você ainda não está em nenhum conjunto. Um conjunto é um grupo dividindo despesas: um churrasco, uma viagem, a
+            casa, uma república. Entre no de alguém ou crie o seu.
+          </p>
+          <div className="dupla-botoes">
+            <button type="button" className="botao botao--fantasma" onClick={() => setEntrando(true)}>
+              Entrar
+            </button>
+            <button type="button" className="botao" onClick={comecarACriar}>
+              Criar
+            </button>
+          </div>
+        </section>
+      )}
+      {entrando && <FolhaDeEntrar app={app} aoFechar={() => setEntrando(false)} />}
 
       <section className="cartao-saldo" aria-label="Saldo">
         <div className="cartao-saldo__topo">
@@ -188,10 +218,6 @@ export default function Inicio({ app }) {
         <button type="button" className="acao-rapida" onClick={() => emBreve("Escanear")}>
           <Icone nome="escanear" tamanho={28} />
           <strong>Escanear</strong>
-        </button>
-        <button type="button" className="acao-rapida" onClick={() => emBreve("AssessorIA")}>
-          <Icone nome="assistente" tamanho={28} />
-          <strong>AssessorIA</strong>
         </button>
       </div>
 
@@ -249,16 +275,6 @@ export default function Inicio({ app }) {
         ))}
       </AbasDePasta>
       </div>
-
-      {panorama.length === 0 && (
-        <div className="cartao-vazio">
-          <IconeDoTipo tipo="novoConjunto" tamanho={56} />
-          <p>Um conjunto é um grupo dividindo despesas: um churrasco, uma viagem, a casa, uma república.</p>
-          <button type="button" className="botao" onClick={comecarACriar}>
-            Criar o primeiro conjunto
-          </button>
-        </div>
-      )}
     </div>
   );
 }

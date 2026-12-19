@@ -372,7 +372,7 @@ export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
                   type="button"
                   role="tab"
                   aria-selected={ativa}
-                  className={`pasta__aba ${ativa ? "pasta__aba--ativa" : ""}`}
+                  className={`pasta__aba ${ativa ? "pasta__aba--ativa" : o.tom ? `pasta__aba--${o.tom}` : ""}`}
                   data-rotulo={typeof o.rotulo === "string" ? o.rotulo : undefined}
                   onClick={() => escolher(o.valor)}
                 >

@@ -3,6 +3,7 @@ import Icone from "../componentes/Icone.jsx";
 import { Avatar, emBreve } from "../componentes/Interface.jsx";
 import { CabecalhoDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { AVISOS } from "../nucleo/perfil.js";
+import { abrirArquivoDeConjunto } from "./FolhaDeEntrar.jsx";
 
 /** Perfil: o seu nome, os avisos e os dados deste navegador. */
 export default function Perfil({ app }) {
@@ -10,20 +11,15 @@ export default function Perfil({ app }) {
   const arquivo = useRef(null);
 
   const escolherArquivo = (evento) => {
-    const escolhido = evento.target.files?.[0];
-    if (!escolhido) return;
-    const leitor = new FileReader();
-    leitor.onload = () => {
-      const id = acoes.importar(String(leitor.result));
-      if (!id) {
-        window.alert("Não consegui ler esse arquivo como um conjunto da CEDER. O arquivo certo termina em .ceder.json e sai de Configurar conjunto → Baixar.");
-        return;
-      }
-      abrir(id);
-    };
-    leitor.onerror = () => window.alert("Não consegui abrir esse arquivo. Tente baixá-lo de novo.");
-    leitor.readAsText(escolhido);
+    abrirArquivoDeConjunto(evento.target.files?.[0], { acoes, abrir });
     evento.target.value = "";
+  };
+
+  const apagarTudo = () => {
+    const quantos = panorama.length;
+    const oque = quantos === 0 ? "todos os dados do app" : quantos === 1 ? "o conjunto salvo e todos os dados do app" : `os ${quantos} conjuntos salvos e todos os dados do app`;
+    if (!window.confirm(`Apagar ${oque} deste navegador? Isso não tem volta. Se quiser guardar algum conjunto, use Configurar conjunto → Baixar antes.`)) return;
+    app.apagarTudo();
   };
 
   return (
@@ -84,6 +80,14 @@ export default function Perfil({ app }) {
         </button>
         <input type="file" accept=".json,application/json" ref={arquivo} onChange={escolherArquivo} style={{ display: "none" }} />
       </section>
+
+      <button type="button" className="linha-solta linha-solta--cartao linha-solta--perigo" onClick={apagarTudo}>
+        <span>
+          <strong>Apagar tudo</strong>
+          <span>Todos os conjuntos, o seu nome e as preferências somem deste navegador, sem volta</span>
+        </span>
+        <Icone nome="lixo" tamanho={18} />
+      </button>
 
       <p className="rodape-marca">CEDER | Finanças Coletivas</p>
     </div>

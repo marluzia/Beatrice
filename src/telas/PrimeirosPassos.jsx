@@ -40,7 +40,7 @@ export function primeiroDoMesAnterior(hoje = hojeISO()) {
  * dia 1 do seguinte (o último dia contado é o fim do mês). O início vai até o
  * dia 1 do mês anterior; o fim fica entre 25 e 40 dias depois do início.
  */
-function PassoDoPeriodo({ estado, acoes, aoContinuar }) {
+function PassoDoPeriodo({ estado, acoes, aoContinuar, aoVoltar }) {
   const janela = janelaDoFechamento(estado.ciclos, estado.periodo, estado.corte);
   const fim = ultimoDiaDaJanela(janela);
   const minimo = primeiroDoMesAnterior();
@@ -73,24 +73,39 @@ function PassoDoPeriodo({ estado, acoes, aoContinuar }) {
           />
         </div>
       </section>
-      <div className="rodape-fixo">
-        <button type="button" className="botao botao--largo" onClick={aoContinuar}>
-          Continuar
-        </button>
-      </div>
+      <RodapeDeVoltarEContinuar aoVoltar={aoVoltar} aoContinuar={aoContinuar} />
     </>
   );
 }
 
+/** Num passo sem nada para lançar: Voltar e Continuar, lado a lado. */
+function RodapeDeVoltarEContinuar({ aoVoltar, aoContinuar }) {
+  return (
+    <div className="rodape-fixo rodape-fixo--dois">
+      <button type="button" className="botao botao--fantasma" onClick={aoVoltar}>
+        Voltar
+      </button>
+      <button type="button" className="botao" onClick={aoContinuar}>
+        Continuar
+      </button>
+    </div>
+  );
+}
+
 /**
- * Os primeiros lançamentos, logo depois de criar um conjunto: as despesas e,
+ * Os Primeiros Passos, logo depois de criar um conjunto: as despesas e,
  * na moradia, o período; num conjunto com despesas cíclicas, os itens e (se algum item foi lançado)
  * os registros. Cada passo tem Continuar no lugar de Cancelar; o último leva
  * ao painel do conjunto.
  */
-export default function PrimeirosLancamentos({ app }) {
+export default function PrimeirosPassos({ app }) {
   const { estado, modo, acoes, nomeDoConjunto, irAoPainel } = app;
-  const [passo, setPasso] = useState("despesa");
+  // Os passos já vistos, para o Voltar: o último é o de agora.
+  const [caminho, setCaminho] = useState(["despesa"]);
+  const passo = caminho[caminho.length - 1];
+  const setPasso = (proximo) => setCaminho((c) => [...c, proximo]);
+  // Voltar leva ao passo anterior; no primeiro, ao painel (como a seta do cabeçalho).
+  const voltar = () => (caminho.length > 1 ? setCaminho((c) => c.slice(0, -1)) : irAoPainel());
   const comItens = modo.faturas !== false;
   // A moradia (e a familiar, que nasce dela) define o período logo depois das despesas.
   const comPeriodo = modo.chave === "moradia" || modo.chave === "familia";
@@ -108,20 +123,26 @@ export default function PrimeirosLancamentos({ app }) {
   };
   // Um item recém-lançado só recebe registro quando sai de uma conta cíclica ligada.
   const semRegistraveis = passo === "registro" && registraveisDe(estado).length === 0;
-  // Dentro dos passos, o botão da esquerda do rodapé é Continuar (não Cancelar).
-  const naFolha = useMemo(() => ({ aoFechar: continuar, rotuloDoFechar: "Continuar" }), [passo, estado, itensAntes]);
+  // Dentro dos passos, o rodapé de lançar tem Voltar, Lançar e Continuar (no lugar de Cancelar).
+  const naFolha = useMemo(
+    () => ({ aoFechar: continuar, rotuloDoFechar: "Continuar", aoVoltar: voltar }),
+    [caminho, estado, itensAntes],
+  );
 
   const { titulo, texto } = PASSOS[passo];
   return (
-    <div className="tela tela--com-rodape primeiros-lancamentos">
-      <CabecalhoDoConjunto nome={nomeDoConjunto} subtitulo={["Primeiros lançamentos", titulo]} aoVoltar={irAoPainel} />
-      <h2 className="titulo-tela">{titulo}</h2>
+    <div className="tela tela--com-rodape primeiros-passos">
+      {/* O cabeçalho e o título do passo ficam presos no alto; os botões, presos embaixo. */}
+      <div className="topo-fixo">
+        <CabecalhoDoConjunto nome={nomeDoConjunto} subtitulo={["Primeiros Passos", titulo]} aoVoltar={irAoPainel} />
+        <h2 className="titulo-tela">{titulo}</h2>
+      </div>
       <p className="texto-apoio">{texto}</p>
       <NaFolha.Provider value={naFolha}>
         {passo === "despesa" ? (
           <DespesaNaFolha app={app} params={{}} />
         ) : passo === "periodo" ? (
-          <PassoDoPeriodo estado={estado} acoes={acoes} aoContinuar={continuar} />
+          <PassoDoPeriodo estado={estado} acoes={acoes} aoContinuar={continuar} aoVoltar={voltar} />
         ) : passo === "item" ? (
           <ItensDoConjunto app={app} soAdicionar />
         ) : semRegistraveis ? (
@@ -130,11 +151,7 @@ export default function PrimeirosLancamentos({ app }) {
               O item que você lançou ainda não recebe registros: ele precisa sair de uma conta cíclica ligada (luz, água ou
               gás). Lance a fatura da conta e ligue o item a ela em Itens; depois os registros se lançam pelo painel.
             </p>
-            <div className="rodape-fixo">
-              <button type="button" className="botao botao--largo" onClick={continuar}>
-                Continuar
-              </button>
-            </div>
+            <RodapeDeVoltarEContinuar aoVoltar={voltar} aoContinuar={continuar} />
           </>
         ) : (
           <LancarRegistro app={app} rota={{}} />

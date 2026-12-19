@@ -14,7 +14,7 @@ import { fechouRedondo } from "../nucleo/cessao.js";
  * conta fica declaradamente em aberto.
  *
  * A escolha é o mesmo select de pessoas das despesas (uma só). Embaixo dele,
- * o R centralizado; escolhida a pessoa, ele vira o R. (o R com o ponto, que é
+ * o monograma sem o ponto, centralizado; escolhida a pessoa, o ponto acende (o ponto é
  * a moeda): o desenho diz que a moeda ficou com alguém.
  */
 export default function QuemCede({ estado, resultado, indicePorId, acoes }) {
@@ -61,7 +61,7 @@ export default function QuemCede({ estado, resultado, indicePorId, acoes }) {
         />
       </div>
 
-      {/* Embaixo da escolha, o R centralizado; escolhida a pessoa, ele vira o R. (com a moeda). */}
+      {/* Embaixo da escolha, o monograma sem o ponto; escolhida a pessoa, o ponto (a moeda) acende. */}
       <div className={`cessao-r ${escolhido ? "cessao-r--escolhido" : ""}`} key={escolhido ?? "ninguem"} aria-hidden="true">
         {escolhido ? <MarcaR tamanho={56} comPonto className="cessao-r__marca" /> : <MarcaR tamanho={56} simples comPonto={false} className="cessao-r__marca" />}
       </div>

@@ -346,6 +346,29 @@ export function removerConjunto(id) {
   });
 }
 
+/**
+ * Apaga tudo o que o app guardou neste navegador: os conjuntos, o índice, o
+ * perfil, as apresentações já vistas e as preferências. As cópias de antes da
+ * v10 (`cdr:*`) vão junto: se ficassem, a próxima leitura sem índice as
+ * copiaria de volta, e os conjuntos voltariam. Devolve quantas chaves saíram.
+ */
+export function apagarTudo() {
+  const guarda = deposito();
+  if (!guarda) return 0;
+
+  const chaves = [];
+  for (let i = 0; i < guarda.length; i++) {
+    const chave = guarda.key(i);
+    if (chave && (chave.startsWith("ceder:") || chave.startsWith("cdr:"))) chaves.push(chave);
+  }
+  for (const chave of chaves) {
+    try {
+      guarda.removeItem(chave);
+    } catch {}
+  }
+  return chaves.length;
+}
+
 // ── sair e voltar do navegador ─────────────────────────────────────────────
 
 /** O conjunto num texto que dá para guardar em arquivo e trazer de volta. */

@@ -4,7 +4,7 @@ import Icone from "../componentes/Icone.jsx";
 import { ApresentacaoDa } from "../componentes/Apresentacao.jsx";
 import FiguraDoTotal from "../componentes/FiguraDoTotal.jsx";
 import { souAdmin, TituloDoPeriodo, TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
-import { Anel, Avatar, centavosEmDinheiro, dinheiro, emBreve, TituloDeSecao, tomDoSaldo } from "../componentes/Interface.jsx";
+import { Anel, Avatar, centavosEmDinheiro, dinheiro, TituloDeSecao, tomDoSaldo } from "../componentes/Interface.jsx";
 import { OpcoesDeAdicionar } from "./NovoConjunto.jsx";
 import FolhaDeCompartilhar from "./FolhaDeCompartilhar.jsx";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
@@ -257,18 +257,16 @@ function AvisoDeEncerrado({ app }) {
 }
 
 /**
- * As seis teclas do painel, em duas fileiras de três: o símbolo e o nome
- * embaixo. Lançar e Exportar abrem um modal (o nome é o título dele); as
- * outras vão direto: Acertar à seção Acertar do Financeiro, Arquivos à tela
- * Ver, Histórico ao histórico do conjunto. AssessorIA ainda não existe.
+ * As quatro teclas do painel, numa fileira: o símbolo e o nome embaixo.
+ * Lançar e Exportar abrem um modal (o nome é o título dele); as outras vão
+ * direto: Acertar à seção Acertar do Financeiro, Consultar à tela Ver (os
+ * arquivos do conjunto). O histórico fica nos três pontos do topo.
  */
 const TECLAS = [
   { chave: "lancar", nome: "Lançar", icone: "importar" },
   { chave: "acertar", nome: "Acertar", icone: "trocar", direto: (app) => app.irParaSecao("analise", { acertar: true }) },
   { chave: "exportar", nome: "Exportar", icone: "exportar" },
-  { chave: "ver", nome: "Arquivos", icone: "pasta", direto: (app) => app.ir("ver") },
-  { chave: "historico", nome: "Histórico", icone: "relogio", direto: (app) => app.ir("historico") },
-  { chave: "assessor", nome: "AssessorIA", icone: "assistente", direto: () => emBreve("AssessorIA") },
+  { chave: "ver", nome: "Consultar", icone: "pasta", direto: (app) => app.ir("ver") },
 ];
 
 /**

@@ -31,7 +31,7 @@ export default function FolhaDeCriar({ app, aoFechar }) {
   const semConjunto = ativos.length === 0 ? "Crie um conjunto primeiro." : null;
   const semItens = ativos.some((p) => aceitaOTipo(p.estado, "registro"))
     ? null
-    : semConjunto ?? "Registros precisam de um item lançado num conjunto com despesas cíclicas.";
+    : semConjunto ?? "Registros precisam de um item lançado.";
 
   return (
     <div className="folha-fundo" onClick={aoFechar}>

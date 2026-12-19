@@ -152,8 +152,11 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
           </p>
         )}
 
-        <div className="rodape-fixo">
-          <button type="button" className="botao botao--largo" onClick={() => setPasso("dados")}>
+        <div className="rodape-fixo rodape-fixo--dois">
+          <button type="button" className="botao botao--fantasma" onClick={aoCancelar}>
+            Voltar
+          </button>
+          <button type="button" className="botao" onClick={() => setPasso("dados")}>
             Continuar
           </button>
         </div>
@@ -308,8 +311,11 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
         </>
       )}
 
-      <div className="rodape-fixo">
-        <button type="button" className="botao botao--largo" onClick={criar}>
+      <div className="rodape-fixo rodape-fixo--dois">
+        <button type="button" className="botao botao--fantasma" onClick={() => setPasso("tipo")}>
+          Voltar
+        </button>
+        <button type="button" className="botao" onClick={criar}>
           Criar
         </button>
       </div>

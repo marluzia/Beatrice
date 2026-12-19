@@ -14,7 +14,7 @@ import { comMovimento } from "../nucleo/movimentos.js";
 import { carimbo } from "../nucleo/autoria.js";
 import { comMarcacao } from "../nucleo/marcacao.js";
 import { DIAS_DA_TEMPORADA, dentroDoAnoDaTemporada, fecharPeriodo, inicioTravado, noTamanhoDoPeriodo, rolarPeriodos } from "../nucleo/periodos.js";
-import { guardarPerfil, lerPerfil } from "../nucleo/perfil.js";
+import { guardarPerfil, lerPerfil, perfilVazio } from "../nucleo/perfil.js";
 import {
   corteNosLimites,
   corteValido,
@@ -31,6 +31,7 @@ import { calibragemFixa, modoDoConjunto, PADRAO, presetValido } from "../nucleo/
 import { novoId } from "../nucleo/formato.js";
 import { ehDeFabrica, MAXIMO_DE_CICLOS, novoCiclo, RECURSOS } from "../nucleo/ciclos.js";
 import {
+  apagarTudo as apagarTudoDoNavegador,
   carregarConjunto,
   criarConjunto,
   definirConjuntoAtual,
@@ -161,7 +162,7 @@ export function useCDR() {
    */
   const criarConjuntoNovo = useCallback(({ nome, ...pedido }) => {
     // Criado pela tela, o conjunto nasce sem despesa nenhuma (nem os itens do
-    // tipo): logo depois de criar vêm os primeiros lançamentos.
+    // tipo): logo depois de criar vêm os Primeiros Passos.
     const inicial = criado({ ...estadoDeCriacao(pedido), itens: [] });
     const id = criarConjunto(nome, inicial);
     setIdDoConjunto(id);
@@ -193,6 +194,20 @@ export function useCDR() {
     },
     [idDoConjunto],
   );
+
+  /**
+   * Apaga todos os dados do app neste navegador (conjuntos, perfil,
+   * preferências) e volta ao começo, como na primeira visita. Não tem volta.
+   */
+  const apagarTudo = useCallback(() => {
+    // Nada pendente pode gravar o conjunto aberto de novo depois de apagar.
+    clearTimeout(agendado.current);
+    setIdDoConjunto(null);
+    definir(null);
+    apagarTudoDoNavegador();
+    definirPerfilBruto(perfilVazio());
+    revisar((n) => n + 1);
+  }, []);
 
   /** Relê todos os conjuntos do navegador (o botão de atualizar do Início). */
   const recarregar = useCallback(() => revisar((n) => n + 1), []);
@@ -1169,6 +1184,7 @@ export function useCDR() {
       recarregar,
       fecharConjunto,
       apagarConjunto,
+      apagarTudo,
       renomear,
       duplicarParaOProximoMes,
       exportar,

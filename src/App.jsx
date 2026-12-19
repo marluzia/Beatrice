@@ -9,6 +9,8 @@ import Inicio from "./telas/Inicio.jsx";
 import ListaDeConjuntos from "./telas/ListaDeConjuntos.jsx";
 import FolhaDeCriar from "./telas/FolhaDeCriar.jsx";
 import FolhaDeLancamento from "./componentes/FolhaDeLancamento.jsx";
+import BotaoIA from "./componentes/BotaoIA.jsx";
+import BoasVindas, { jaViuAsBoasVindas, marcarBoasVindasVistas } from "./telas/BoasVindas.jsx";
 import ConteudoDaFolha, { TITULO_DA_FOLHA } from "./telas/FolhasDeLancar.jsx";
 import NovoConjunto from "./telas/NovoConjunto.jsx";
 import Hub from "./telas/Hub.jsx";
@@ -39,7 +41,7 @@ import { TelaDoPeriodo } from "./telas/Periodo.jsx";
 import Ver, { SIMBOLO_DA_TELA } from "./telas/Ver.jsx";
 import AcertoRapido from "./telas/AcertoRapido.jsx";
 import LancarEm from "./telas/LancarEm.jsx";
-import PrimeirosLancamentos from "./telas/PrimeirosLancamentos.jsx";
+import PrimeirosPassos from "./telas/PrimeirosPassos.jsx";
 import DetalheDoPeriodo from "./telas/DetalheDoPeriodo.jsx";
 
 function aoTopo() {
@@ -77,7 +79,7 @@ const TELAS_DO_CONJUNTO = {
   notificacoes: Notificacoes,
   periodo: TelaDoPeriodo,
   ver: Ver,
-  primeiros: PrimeirosLancamentos,
+  primeiros: PrimeirosPassos,
   periodoDoConjunto: DetalheDoPeriodo,
 };
 
@@ -87,8 +89,6 @@ const TELAS_DO_CONJUNTO = {
  */
 /** As telas que mexem no conjunto: num conjunto encerrado, não abrem. */
 const SO_ATIVO = new Set(["lancar", "lancarLembrete", "lancarRegistro", "despesas", "fechar", "editarLancamento", "editarItem", "ciclo"]);
-/** A ordem do menu de cima: chegar numa seção à direita arrasta da direita, e vice-versa. */
-const ORDEM_DO_MENU = ["hub", "analise", "agenda", "pessoas"];
 
 /** Ver despesas, lembretes e registros viraram uma tela só: Arquivos, no símbolo de cada um. */
 const VIROU_VER = new Set(["verDespesas", "verLembretes", "verRegistros"]);
@@ -105,6 +105,8 @@ export default function App() {
 
   // A aba de baixo, quando nenhum conjunto está aberto.
   const [aba, setAba] = useState("inicio");
+  // A primeira visita à CEDER: as boas-vindas antes do Início.
+  const [boasVindasVistas, setBoasVindasVistas] = useState(jaViuAsBoasVindas);
   // As telas abertas dentro do conjunto, a última por cima.
   const [pilha, setPilha] = useState([{ tela: "hub" }]);
   // Telas que não são de conjunto nenhum: criar, notificações.
@@ -118,10 +120,6 @@ export default function App() {
   const fecharLancarEm = useCallback(() => setLancandoEm(null), []);
   // Uma tela pode tirar a barra de baixo por um tempo (a agenda, com um dia escolhido).
   const [barraOculta, setBarraOculta] = useState(false);
-  // A última tela de conjunto mostrada, para o arrasto de lado ao chegar numa seção.
-  const telaAnterior = useRef(null);
-  const secaoAnterior = useRef("hub");
-  const chegada = useRef({ chave: null, lado: null });
   const esconderBarra = useCallback((sim) => setBarraOculta(Boolean(sim)), []);
 
   // Encerrado (evento ou temporada que fechou as contas), o conjunto só se vê.
@@ -226,6 +224,26 @@ export default function App() {
     aoTopo();
   }, [acoes, estado]);
 
+  /** Abre a cópia de um conjunto que veio nos dados de um link. Diz se deu certo. */
+  const abrirDadosDoLink = useCallback(
+    async (dados) => {
+      let id = null;
+      try {
+        id = acoes.importar(await lerLink(dados));
+      } catch {
+        id = null;
+      }
+      if (!id) {
+        mostrarAviso("Não consegui abrir esse link de conjunto. Peça um link novo para quem enviou.");
+        return false;
+      }
+      abrir(id);
+      mostrarAviso("Conjunto aberto pelo link. É uma cópia: o que mudar aqui não muda para quem enviou.");
+      return true;
+    },
+    [acoes, abrir],
+  );
+
   // Um link de conjunto (…#conjunto=…) abre a cópia que veio nele.
   const ultimoLink = useRef(null);
   useEffect(() => {
@@ -238,23 +256,12 @@ export default function App() {
       } catch {
         /* sem history: o # fica, e o ref impede abrir duas vezes */
       }
-      let id = null;
-      try {
-        id = acoes.importar(await lerLink(dados));
-      } catch {
-        id = null;
-      }
-      if (!id) {
-        mostrarAviso("Não consegui abrir esse link de conjunto. Peça um link novo para quem enviou.");
-        return;
-      }
-      abrir(id);
-      mostrarAviso("Conjunto aberto pelo link. É uma cópia: o que mudar aqui não muda para quem enviou.");
+      await abrirDadosDoLink(dados);
     };
     abrirDoLink();
     window.addEventListener("hashchange", abrirDoLink);
     return () => window.removeEventListener("hashchange", abrirDoLink);
-  }, [acoes, abrir]);
+  }, [abrirDadosDoLink]);
 
   const nomeDoConjunto = conjuntos.find((c) => c.id === idDoConjunto)?.nome;
 
@@ -291,6 +298,20 @@ export default function App() {
       setFolha(false);
       setLancando({ oque, ...params });
     },
+    /**
+     * Entrar num conjunto pelo link que alguém mandou (colado inteiro ou só o
+     * #conjunto=…). Devolve null se o texto não é um link de conjunto.
+     */
+    entrarPeloLink: (texto) => {
+      const dados = dadosDoLink(String(texto ?? "").trim());
+      return dados ? abrirDadosDoLink(dados) : null;
+    },
+    /** Apagar tudo: os dados do app somem e ele volta à primeira visita (boas-vindas e Início). */
+    apagarTudo: () => {
+      acoes.apagarTudo();
+      setBoasVindasVistas(false);
+      escolherAba("inicio");
+    },
     /** Lançar, no Início: abre a mesma folha do "+" (despesa, registro, lembrete). */
     abrirFolhaDeCriar: () => setFolha(true),
     /** Pelo "+": escolher o conjunto e, nele, o formulário de lançar. */
@@ -303,8 +324,8 @@ export default function App() {
       setFora({ tela: "acertoRapido" });
       aoTopo();
     },
-    abrirBusca: ({ aba: abaDaBusca = "conjuntos", animar = false } = {}) => {
-      setFora({ tela: "busca", aba: abaDaBusca, animar });
+    abrirBusca: ({ aba: abaDaBusca = "conjuntos" } = {}) => {
+      setFora({ tela: "busca", aba: abaDaBusca });
       aoTopo();
     },
     abrirNotificacoes: () => {
@@ -315,11 +336,24 @@ export default function App() {
   };
 
   let corpo;
-  let marcarTela = null;
   let comBarra = true;
   let abaAtiva = aba;
 
-  if (fora?.tela === "criar") {
+  // A primeira visita (sem conjunto nenhum): as boas-vindas, sem a barra de baixo.
+  // Quem chega por um link já tem conjunto, e cai direto nele.
+  if (!boasVindasVistas && !estado && !fora && panorama.length === 0) {
+    comBarra = false;
+    corpo = (
+      <BoasVindas
+        app={app}
+        aoTerminar={() => {
+          marcarBoasVindasVistas();
+          setBoasVindasVistas(true);
+          aoTopo();
+        }}
+      />
+    );
+  } else if (fora?.tela === "criar") {
     comBarra = false;
     corpo = (
       <NovoConjunto
@@ -327,7 +361,7 @@ export default function App() {
         aoCancelar={() => setFora(null)}
         aoCriar={(pedido) => {
           acoes.criarConjuntoNovo(pedido);
-          // Logo depois de criar, os primeiros lançamentos; o painel vem no fim deles.
+          // Logo depois de criar, os Primeiros Passos; o painel vem no fim deles.
           setPilha([{ tela: "hub" }, { tela: "primeiros" }]);
           setFora(null);
           setAba("conjuntos");
@@ -340,7 +374,7 @@ export default function App() {
     corpo = <AcertoRapido app={app} aoVoltar={() => setFora(null)} />;
   } else if (fora?.tela === "busca") {
     comBarra = false;
-    corpo = <Busca app={app} abaInicial={fora.aba} animar={fora.animar} aoVoltar={() => setFora(null)} />;
+    corpo = <Busca app={app} abaInicial={fora.aba} aoVoltar={() => setFora(null)} />;
   } else if (fora?.tela === "notificacoes" && !estado) {
     comBarra = false;
     corpo = <Notificacoes app={app} aoVoltar={() => setFora(null)} />;
@@ -350,25 +384,8 @@ export default function App() {
     comBarra = false;
     abaAtiva = "conjuntos";
     const chave = `${idDoConjunto}-${pilha.length}-${rota.tela}-${rota.vez ?? ""}`;
+    // Sem transição: a tela nova chega pronta.
     corpo = <Tela key={chave} app={app} rota={rota} />;
-    // Chegar numa seção do menu de cima (Painel, Financeiro, Agenda, Pessoas)
-    // vindo de outra tela: a seção entra arrastada de lado.
-    const naSecao = ORDEM_DO_MENU.indexOf(rota.tela);
-    if (naSecao >= 0) {
-      // O lado é decidido uma vez, quando a tela chega, e fica com ela.
-      if (chegada.current.chave !== chave) {
-        const veioDeOutra = telaAnterior.current && telaAnterior.current !== chave;
-        const antes = ORDEM_DO_MENU.indexOf(secaoAnterior.current);
-        chegada.current = { chave, lado: veioDeOutra ? (naSecao >= antes ? "da-direita" : "da-esquerda") : null };
-      }
-      const { lado } = chegada.current;
-      corpo = (
-        <div key={chave} className={`arrasto ${lado ? `arrasto--${lado}` : ""}`}>
-          {corpo}
-        </div>
-      );
-    }
-    marcarTela = { chave, secao: naSecao >= 0 ? rota.tela : null };
   } else if (aba === "conjuntos") {
     corpo = <ListaDeConjuntos app={app} />;
   } else if (aba === "atividade") {
@@ -377,12 +394,6 @@ export default function App() {
     corpo = <Perfil app={app} />;
   } else {
     corpo = <Inicio app={app} />;
-  }
-
-  // Depois de mostrar, guarda onde se estava (para o próximo arrasto).
-  if (marcarTela) {
-    telaAnterior.current = marcarTela.chave;
-    if (marcarTela.secao) secaoAnterior.current = marcarTela.secao;
   }
 
   if (barraOculta) comBarra = false;
@@ -440,6 +451,9 @@ export default function App() {
           criando={folha}
         />
       )}
+
+      {/* O atalho do chat com IA: arrastável, sempre acima do menu de baixo. */}
+      <BotaoIA />
 
       <Avisos />
     </div>
