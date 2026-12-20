@@ -1,0 +1,358 @@
+/* A moldura do app e a tipografia das telas. */
+
+/* ---------------------------------------------------------------- moldura --- */
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app__corpo {
+  padding: 0 16px;
+}
+
+.tela {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(env(safe-area-inset-top) + 14px) 0 32px;
+}
+
+.app--com-barra .tela {
+  padding-bottom: calc(var(--barra-inferior) + 28px + env(safe-area-inset-bottom));
+}
+
+.tela--com-rodape {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+}
+
+.app--com-barra .tela--com-rodape {
+  padding-bottom: calc(var(--barra-inferior) + 104px + env(safe-area-inset-bottom)) !important;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.icone-do-tipo {
+  flex: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------- tipografia --- */
+
+.marca-ceder {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.titulo-tela {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+/* Sem serifa, o fim dos títulos não tem mais itálico: é o mesmo texto. */
+.titulo-tela em,
+.titulo-secao__texto em,
+.titulo-do-dia em,
+.calendario-titulo em {
+  font-style: normal;
+}
+
+/*
+ * O cabeçalho do conjunto, como o de um grupo de conversa: caixa creme com a
+ * seta, o nome, os membros embaixo do nome e os três pontos à direita. Cada
+ * círculo ocupa um lugar que encolhe quando não cabe: com pouca gente, eles
+ * mal se tocam; com muita, sobra de cada um só a borda.
+ */
+/* De ponta a ponta, encostado no topo, como a barra de baixo: sem cantos e com um fio embaixo. */
+.cabecalho-conjunto {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: calc(-14px - env(safe-area-inset-top)) -16px 0;
+  padding: calc(8px + env(safe-area-inset-top)) 6px 8px;
+  background: var(--areia);
+  border-bottom: 1px solid var(--linha);
+}
+
+.cabecalho-conjunto__meio {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cabecalho-conjunto__titulo {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--sans);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tinta);
+}
+
+.cabecalho-conjunto__titulo em {
+  font-style: normal;
+}
+
+/* Nas seções, embaixo do nome: o nome da seção. */
+.cabecalho-conjunto__subtitulo {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.cabecalho-conjunto__subtitulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cabecalho-conjunto__seta {
+  color: var(--tinta-3);
+}
+
+/* As ações da tela (editar, duplicar) à direita, no lugar dos três pontos. */
+.cabecalho-conjunto__acoes {
+  display: flex;
+  flex: none;
+}
+
+/* Sem menu, o lado direito guarda o lugar dos três pontos: o nome fica onde estava. */
+.cabecalho-conjunto__vazio {
+  flex: none;
+  width: 44px;
+}
+
+/* Tocar no nome abre Configurar conjunto: um botão por cima de tudo. */
+.cabecalho-conjunto__abrir {
+  position: absolute;
+  inset: -6px 0;
+  z-index: 2;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+/*
+ * O topo do painel e das seções (o cabeçalho e o menu de cima) fica preso no
+ * alto ao rolar: as margens que encostavam o cabeçalho nas bordas passam
+ * para o bloco dos dois.
+ */
+.topo-do-conjunto {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  margin: calc(-14px - env(safe-area-inset-top)) -16px 0;
+}
+
+.topo-do-conjunto > .cabecalho-conjunto,
+.topo-do-conjunto > .menu-do-conjunto {
+  margin: 0;
+}
+
+/* Só o nome: ele fica no meio da altura, que é a de antes (nome e membros). */
+.topo-do-conjunto .cabecalho-conjunto {
+  min-height: calc(64px + env(safe-area-inset-top));
+}
+
+/* O menu de cima do conjunto: logo abaixo do cabeçalho, de ponta a ponta, sem ícones. */
+.menu-do-conjunto {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: -14px -16px 0;
+  background: var(--cartao);
+  border-bottom: 1px solid var(--linha);
+}
+
+.menu-do-conjunto__secao {
+  min-height: 46px;
+  padding: 0 4px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--tinta-2);
+}
+
+.menu-do-conjunto__secao--atual {
+  border-bottom-color: var(--tinta);
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.sobrescrito {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.sobrescrito + .titulo-tela {
+  margin-top: -10px;
+}
+
+.texto-apoio {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+
+.texto-apoio--colado {
+  margin-top: -8px;
+}
+
+.texto-apoio--sem-margem {
+  margin: 0 0 12px;
+}
+
+.rotulo-secao {
+  margin: 10px 0 -4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.titulo-secao {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.titulo-secao__texto {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 23px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.titulo-secao__texto--solto {
+  margin-top: 14px;
+}
+
+.titulo-secao__direita {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.titulo-secao__direita--botao {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: var(--tinta-2);
+}
+
+.link-mono {
+  padding: 4px 0;
+  background: none;
+  border: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.link-mono--centro {
+  align-self: center;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+.link-forte {
+  padding: 2px 0;
+  background: none;
+  border: none;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--tinta);
+}
+
+.link-forte--direita {
+  display: block;
+  margin: 10px 0 0 auto;
+}
+
+.link-sublinhado {
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: var(--tinta-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vazio-suave {
+  margin: 4px 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+
+.nota-tipo {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--areia);
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+
+.ajuda-campo {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}

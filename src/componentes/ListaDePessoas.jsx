@@ -87,7 +87,7 @@ export default function ListaDePessoas({ pessoas, indicePorId = {}, selecionados
           ))}
         </span>
         <span className="lista-de-pessoas__resumo">{resumo}</span>
-        <Icone nome="baixo" tamanho={18} />
+        <Icone nome="baixo" tamanho={20} />
       </button>
 
       {aberta && (
@@ -181,9 +181,10 @@ function Marca({ ligada, redonda = false }) {
 /**
  * A mesma caixa que abre uma lista, para escolher uma coisa só que não é
  * gente (a categoria de uma despesa): a busca pelo nome, a janela que rola e
- * a bolinha de quem está escolhido. Escolher fecha a lista.
+ * a bolinha de quem está escolhido. Escolher fecha a lista. Com `aoCriar`, o
+ * que foi escrito na busca e não existe vira uma opção nova ("+ Criar …").
  */
-export function ListaDeUma({ opcoes, valor, aoMudar, rotulo, vazio = "Escolher" }) {
+export function ListaDeUma({ opcoes, valor, aoMudar, rotulo, vazio = "Escolher", aoCriar = null }) {
   const [aberta, setAberta] = useState(false);
   const [termo, setTermo] = useState("");
   const caixa = useRef(null);
@@ -209,6 +210,8 @@ export function ListaDeUma({ opcoes, valor, aoMudar, rotulo, vazio = "Escolher" 
   const escolhida = opcoes.find((o) => o.valor === valor) ?? null;
   const busca = normal(termo);
   const achadas = opcoes.filter((o) => !busca || normal(o.rotulo).includes(busca));
+  const novo = termo.trim();
+  const podeCriar = Boolean(aoCriar) && novo && !opcoes.some((o) => normal(o.rotulo).replace(/^\P{L}+/u, "") === busca);
 
   return (
     <div className={`lista-de-pessoas ${aberta ? "lista-de-pessoas--aberta" : ""}`} ref={caixa}>
@@ -222,7 +225,7 @@ export function ListaDeUma({ opcoes, valor, aoMudar, rotulo, vazio = "Escolher" 
         onClick={() => setAberta((v) => !v)}
       >
         <span className="lista-de-pessoas__resumo">{escolhida?.rotulo ?? vazio}</span>
-        <Icone nome="baixo" tamanho={18} />
+        <Icone nome="baixo" tamanho={20} />
       </button>
 
       {aberta && (
@@ -233,13 +236,13 @@ export function ListaDeUma({ opcoes, valor, aoMudar, rotulo, vazio = "Escolher" 
               type="search"
               value={termo}
               onChange={(e) => setTermo(e.target.value)}
-              placeholder="Escreva o nome"
+              placeholder={aoCriar ? "Busque ou crie uma nova" : "Escreva o nome"}
               aria-label={`Buscar em ${rotulo}`}
             />
           </label>
           <div className="lista-de-pessoas__opcoes" role="listbox" aria-label={rotulo}>
             <div className="lista-de-pessoas__rolo">
-              {achadas.length === 0 && <p className="lista-de-pessoas__vazio">Nada com esse nome.</p>}
+              {achadas.length === 0 && !podeCriar && <p className="lista-de-pessoas__vazio">Nada com esse nome.</p>}
               {achadas.map((o) => (
                 <button
                   key={o.valor}
@@ -256,6 +259,19 @@ export function ListaDeUma({ opcoes, valor, aoMudar, rotulo, vazio = "Escolher" 
                   <Marca ligada={o.valor === valor} redonda />
                 </button>
               ))}
+              {podeCriar && (
+                <button
+                  type="button"
+                  className="lista-de-pessoas__opcao lista-de-pessoas__criar"
+                  onClick={() => {
+                    aoCriar(novo);
+                    setAberta(false);
+                  }}
+                >
+                  <Icone nome="mais" tamanho={18} espessura={2.2} />
+                  <span className="lista-de-pessoas__nome">Criar “{novo}”</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

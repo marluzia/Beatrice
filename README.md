@@ -15,7 +15,8 @@ O que sobra das faturas depois dos itens de consumo vira uso comum, dividido por
 
 A CEDER divide despesas de **conjuntos**. O app abre no **Início** (meu saldo
 somado de todos os conjuntos, o que vence e o que foi lançado hoje, os
-conjuntos recentes) e tem quatro abas embaixo: Início, Conjuntos, Atividade e
+conjuntos recentes) e tem quatro abas embaixo: Início, Conjuntos, Atividade (por
+enquanto, só "Aguardando Sir Artur, Sir Charles e Sir Gabriel.") e
 Perfil, com o **+** no meio para criar conjunto, despesa, registro ou lembrete.
 Cada conjunto guarda o próprio fechamento, e dá para ter quantos quiser no mesmo
 navegador.
@@ -81,11 +82,21 @@ usam a mesma sans do texto (`--sans`, Instrument Sans), e o fim dos títulos
 (`<em>`) não tem mais itálico. As telas novas moram em `src/telas/`, a
 moldura e a barra de baixo em `App.jsx` e `componentes/BarraInferior.jsx`, as
 peças pequenas em `componentes/Interface.jsx`, `Icone.jsx` e `IconeDoTipo.jsx`,
-e o estilo em `estilos/telas.css` (os tokens de cor e tipo ficam no topo de
-`estilos/base.css`).
+e o estilo em `estilos/`: `estilos/index.css` importa, na ordem da cascata,
+os módulos de `estilos/base/` (os tokens de cor e tipo ficam em
+`base/01-tokens.css`) e os de `estilos/telas/`, um por tela ou parte. O mapa
+completo do projeto está em `ESTRUTURA.md`.
 
 **Criar** pede só **Nome, Moeda e Pessoas** (depois do tipo). A data do conjunto
 é a de criação (`desde`), e ela e a moeda aparecem em Configurar sem poder mudar.
+As pessoas ficam num tubo branco com o rosto de cada uma e o "+" redondo, que
+abre as teclas Link, QR code, Contato (pelo @) e Convidado; a seta do tubo abre
+a lista, com o x de tirar.
+
+**Exportar** um relatório tem sempre as mesmas três opções
+(`componentes/ExportarRelatorio.jsx`): PDF (a impressão do navegador, só com o
+relatório: a classe `imprimindo-relatorio` no body esconde o resto), JPG (o
+relatório em texto desenhado numa imagem) e Compartilhar.
 
 **A moeda** (`estado.moeda`, `nucleo/moedas.js`): real, dólar, euro, libra,
 pesos argentino, uruguaio, mexicano e colombiano, sol peruano, dólares canadense
@@ -93,7 +104,7 @@ e australiano e franco suíço   todas de duas casas decimais, que é como o mot
 arredonda. O cálculo não muda com a moeda; muda o símbolo. Dentro de um
 conjunto, o App chama `definirMoedaAtual` e todo `dinheiro()` e todo texto que
 escrevia "R$" escreve o símbolo dele; os avisos do motor passam por
-`trocarSimbolo`. Fora de um conjunto (Início, Atividade, busca), cada valor
+`trocarSimbolo`. Fora de um conjunto (Início, busca), cada valor
 leva a moeda do seu conjunto. No Início, no lugar de "Meu saldo", um seletor de
 moeda: o saldo soma o que você paga e recebe nos conjuntos daquela moeda (só se
 soma dinheiro da mesma moeda). Conjuntos de antes da v13 são em real.
@@ -138,7 +149,7 @@ Notas e, ao tocar, Abrir ou Duplicar.
 **Um lançamento sozinho** (`telas/Lancamento.jsx`, a rota `lancamento` com
 `tipo` avulsa, cíclica, registro ou lembrete): fora das seções "Ver", tocar em
 qualquer lançamento (Recente, Histórico, Hoje, atrasos, notificações, busca
-geral, Atividade, o dia da agenda, Registros) abre só ele, com os dados,
+geral, o dia da agenda, Registros) abre só ele, com os dados,
 **Lançado por** e **Lançado em**. No topo, o lápis no papel (editar) para quem
 tem direito e o ícone de duplicar. Quem lançou e o admin editam
 (`podeEditar`, `nucleo/autoria.js`); o que foi lançado antes de existir autoria
@@ -259,8 +270,9 @@ do momento. O QR Code é gerado aqui mesmo (`qr.js`, sem dependência); um
 conjunto grande demais para caber num QR pede o link.
 
 **Ainda não funcionam** (aparecem e avisam "em breve"): Cobrar, Entrar em
-conjunto, Escanear conta, convidar por Link / QR code / Contato e Adicionar
-amigos. Convidado funciona: entra na divisão pelo nome, sem conta.
+conjunto, Escanear conta, convidar por Link / QR code e Adicionar amigos.
+Convidado entra na divisão pelo nome, sem conta; Contato entra pelo @, mas, sem
+contas no app ainda, fica como um nome (sem a foto do perfil).
 
 ### Campos novos do estado (v12)
 

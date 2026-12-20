@@ -1,19 +1,13 @@
-import { useState } from "react";
+import { createPortal } from "react-dom";
+import { useCallback, useState } from "react";
+import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
+import OpcoesDeExportar, { compartilharTexto, imprimirRelatorio, relatorioEmJPG } from "../componentes/ExportarRelatorio.jsx";
 import Icone from "../componentes/Icone.jsx";
-import { Avatar, centavosEmDinheiro, dinheiro, mostrarAviso, TituloDeSecao, tomDoSaldo } from "../componentes/Interface.jsx";
+import { Avatar, centavosEmDinheiro, dinheiro, TituloDeSecao, tomDoSaldo } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { periodoDetalhado } from "../nucleo/retrato.js";
 import { curta, hojeISO } from "../nucleo/resumo.js";
 
-/** Baixa o relatório do período em texto. */
-function baixar(nome, texto) {
-  const url = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = nome;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 /** O relatório de uma pessoa: de onde veio o valor, a participação em cada item e os dias contados. */
 function RelatorioIndividual({ pessoa }) {
@@ -99,6 +93,8 @@ function RelatorioIndividual({ pessoa }) {
 export default function DetalheDoPeriodo({ app, rota }) {
   const { estado, resultado, nomeDoConjunto, eu } = app;
   const [aberta, setAberta] = useState(null);
+  const [exportando, setExportando] = useState(false);
+  const fecharExportar = useCallback(() => setExportando(false), []);
   const d = periodoDetalhado(estado, resultado, rota?.periodo ?? "aberto", { hoje: hojeISO(), nomeDoConjunto });
 
   if (!d) {
@@ -110,10 +106,9 @@ export default function DetalheDoPeriodo({ app, rota }) {
     );
   }
 
-  const exportar = () => {
-    baixar(d.arquivo, d.texto());
-    mostrarAviso("Relatório do período exportado.");
-  };
+  // Exportar: as três opções de sempre (PDF, JPG e Compartilhar), num modal.
+  const exportar = () => setExportando(true);
+  const titulo = nomeDoConjunto ? `${nomeDoConjunto} · ${d.titulo}` : d.titulo;
 
   return (
     <div className="tela detalhe-do-periodo">
@@ -123,6 +118,28 @@ export default function DetalheDoPeriodo({ app, rota }) {
         subsecao={d.titulo}
         acoes={[{ icone: "exportar", rotulo: "Exportar relatório do período", aoClicar: exportar }]}
       />
+
+      {exportando &&
+        createPortal(
+          <FolhaDeLancamento titulo="Exportar relatório" aoFechar={fecharExportar} classe="folha--operacoes">
+            <OpcoesDeExportar
+              aoPDF={() => {
+                fecharExportar();
+                imprimirRelatorio(d.texto());
+              }}
+              aoJPG={() => {
+                fecharExportar();
+                relatorioEmJPG(d.texto(), { titulo, arquivo: d.arquivo });
+              }}
+              aoCompartilhar={() => {
+                fecharExportar();
+                compartilharTexto(titulo, d.texto(), "Relatório do período copiado.");
+              }}
+              sobreCompartilhar="o relatório do período, para o grupo"
+            />
+          </FolhaDeLancamento>,
+          document.body,
+        )}
 
       <section className="detalhe-do-periodo__secao" aria-label="Dados">
         <TituloDeSecao>Dados</TituloDeSecao>

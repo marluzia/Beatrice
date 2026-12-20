@@ -1,0 +1,152 @@
+/* As abas de pasta de arquivo. */
+
+/* Abas de pasta de arquivo: a escolhida se emenda com o conteúdo. */
+.pasta {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+/*
+ * As abas nunca se espremem nem rolam: cada uma tem o tamanho do próprio
+ * nome. Quando não cabem numa linha, o componente as divide em fileiras, uma
+ * em cima da outra.
+ */
+.pasta__abas {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.pasta__fileira {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  column-gap: 3px;
+}
+
+.pasta__aba {
+  flex: none;
+  max-width: 100%;
+  min-height: 38px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 12px;
+  background: var(--areia);
+  border: 1px solid var(--linha);
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  font-size: 14px;
+  color: var(--tinta-2);
+  transform: translateY(2px);
+}
+
+.pasta__aba {
+  transition:
+    background-color 260ms ease,
+    color 260ms ease,
+    min-height 260ms ease;
+}
+
+.pasta__aba--ativa {
+  min-height: 42px;
+  background: var(--cartao);
+  font-weight: 600;
+  color: var(--tinta);
+  /* cobre a borda de cima do conteúdo, para a aba e a pasta serem uma peça só */
+  transform: translateY(1px);
+}
+
+.pasta__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+}
+
+.pasta__conteudo--primeira {
+  border-top-left-radius: 0;
+}
+
+/*
+ * Duas camadas de folhas: as abas de trás ficam em cima de uma folha (areia),
+ * que desce por trás da fileira da frente até o conteúdo. Cada aba de trás é
+ * uma peça só com essa folha; a da frente escolhida, com o conteúdo.
+ */
+.pasta--em-camadas .pasta__fileira--atras {
+  z-index: 1;
+}
+
+.pasta--em-camadas .pasta__fileira--frente {
+  z-index: 0;
+  padding-top: 6px;
+}
+
+.pasta--em-camadas .pasta__fileira--frente::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--areia);
+  border: 1px solid var(--linha);
+  border-bottom: none;
+  border-radius: 0 12px 0 0;
+  box-shadow: 0 -1px 0 rgba(27, 26, 23, 0.03);
+  content: "";
+}
+
+/* Enquanto as abas trocam de fileira, as que vêm para a frente passam por cima. */
+.pasta--em-camadas .pasta__abas--animando .pasta__fileira--frente {
+  z-index: 2;
+}
+
+.pasta--em-camadas .pasta__fileira--atras .pasta__aba {
+  background: var(--areia);
+  color: var(--tinta-2);
+}
+
+.pasta--em-camadas .pasta__fileira--frente .pasta__aba:not(.pasta__aba--ativa) {
+  background: color-mix(in srgb, var(--areia) 45%, var(--cartao));
+}
+
+/* A folha de trás encosta no conteúdo: os cantos de cima ficam retos. */
+.pasta--em-camadas .pasta__conteudo {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pasta__aba {
+    transition: none;
+  }
+}
+
+/* Uma lista dentro da pasta não precisa de moldura própria. */
+.pasta__conteudo > .cartao-lista {
+  margin: 0 -14px;
+  border: none;
+  border-top: 1px solid var(--linha);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pasta__conteudo > .cartao-lista:first-child {
+  margin-top: -14px;
+  border-top: none;
+}
+
+.pasta__conteudo > .cartao-lista:last-child {
+  margin-bottom: -14px;
+}
+
+.vazio-suave--na-pasta {
+  margin: 4px 0;
+}
+
+.rotulo-secao--na-pasta {
+  margin: 0;
+}

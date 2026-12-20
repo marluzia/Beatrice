@@ -1,0 +1,75 @@
+/* Os gráficos. */
+
+/* ------------------------------------------------------------ gráficos --- */
+
+.secao-grafico {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cartao-grafico {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 15px;
+}
+
+.legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legenda i {
+  width: 14px;
+  height: 14px;
+}
+
+.legenda--solta {
+  font-size: 14.5px;
+}
+
+.grafico {
+  width: 100%;
+  height: auto;
+}
+
+.grafico__mes {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  fill: var(--tinta);
+}
+
+.grafico__valor {
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--tinta);
+}
+
+.barra-empilhada {
+  display: flex;
+  gap: 3px;
+  height: 30px;
+}
+
+.barra-empilhada span {
+  min-width: 3px;
+}
+
+.barra-empilhada--fina {
+  height: 16px;
+  margin: 12px 0 4px;
+}

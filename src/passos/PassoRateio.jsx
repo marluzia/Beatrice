@@ -1,8 +1,7 @@
 import { simboloDe } from "../nucleo/moedas.js";
 import { useState } from "react";
 import { Alerta, Ficha, Titulo } from "../componentes/index.js";
-import { Avatar, mostrarAviso } from "../componentes/Interface.jsx";
-import Icone from "../componentes/Icone.jsx";
+import { Avatar } from "../componentes/Interface.jsx";
 import EscolhaDePreset from "./EscolhaDePreset.jsx";
 import { acertoDe, mensagemDoAcerto } from "../nucleo/acerto.js";
 import { nomeOu, reais } from "../nucleo/formato.js";
@@ -12,6 +11,7 @@ import { cessaoDe } from "../nucleo/cessao.js";
 import { presetDe, reguaVisivel } from "../nucleo/modos.js";
 import { ciclosLigados, deConta } from "../nucleo/ciclos.js";
 import RelatorioImpresso from "./RelatorioImpresso.jsx";
+import OpcoesDeExportar, { compartilharTexto, imprimirRelatorio, relatorioEmJPG } from "../componentes/ExportarRelatorio.jsx";
 import Regua from "./Regua.jsx";
 import Acerto from "./Acerto.jsx";
 import QuemCede from "./QuemCede.jsx";
@@ -58,32 +58,12 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
   const orfasDe = (id) =>
     orfas.filter((o) => (o.participantes ?? [o.moradorId]).includes(id));
 
-  const imprimir = () => window.print();
-
-  const exportarTexto = () => {
-    const texto = montarRelatorio(estado, resultado);
-    const url = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = nomeDoArquivo(estado);
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
+  const imprimir = () => imprimirRelatorio();
+  const emJPG = () =>
+    relatorioEmJPG(montarRelatorio(estado, resultado), { titulo: nomeDoConjunto || "Relatório", arquivo: nomeDoArquivo(estado) });
   // Compartilhar: o resumo do acerto pelo compartilhar do aparelho; sem ele, copiado.
-  const compartilhar = async () => {
-    const texto = mensagemDoAcerto(acertoDe(estado, resultado), estado.periodo, nomeDoConjunto);
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: nomeDoConjunto, text: texto });
-        return;
-      }
-      await navigator.clipboard.writeText(texto);
-      mostrarAviso("Resumo do acerto copiado.");
-    } catch {
-      /* cancelado ou sem área de transferência */
-    }
-  };
+  const compartilhar = () =>
+    compartilharTexto(nomeDoConjunto, mensagemDoAcerto(acertoDe(estado, resultado), estado.periodo, nomeDoConjunto), "Resumo do acerto copiado.");
 
   const calibragem = Number(estado.calibragem) || 0;
   const emIgual = Math.round(calibragem * 100);
@@ -267,38 +247,7 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
           <p className="texto-apoio texto-apoio--colado">
             O relatório do período: as faturas linha a linha, os dias de cada um, a divisão e as transferências. Emita ou compartilhe antes de concluir.
           </p>
-          <div className="cartao-lista">
-            <button type="button" className="calculadora-do-conjunto__opcao" aria-label="Emitir em PDF" onClick={imprimir}>
-              <span className="calculadora-do-conjunto__icone" aria-hidden="true">
-                <Icone nome="documento" tamanho={20} />
-              </span>
-              <span className="calculadora-do-conjunto__textos" aria-hidden="true">
-                <strong>Emitir em PDF</strong>
-                <span>imprimir ou salvar o relatório</span>
-              </span>
-              <Icone nome="seta" tamanho={18} />
-            </button>
-            <button type="button" className="calculadora-do-conjunto__opcao" aria-label="Compartilhar" onClick={compartilhar}>
-              <span className="calculadora-do-conjunto__icone" aria-hidden="true">
-                <Icone nome="enviar" tamanho={20} />
-              </span>
-              <span className="calculadora-do-conjunto__textos" aria-hidden="true">
-                <strong>Compartilhar</strong>
-                <span>o resumo do acerto, para o grupo</span>
-              </span>
-              <Icone nome="seta" tamanho={18} />
-            </button>
-            <button type="button" className="calculadora-do-conjunto__opcao" aria-label="Baixar em texto" onClick={exportarTexto}>
-              <span className="calculadora-do-conjunto__icone" aria-hidden="true">
-                <Icone nome="baixar" tamanho={20} />
-              </span>
-              <span className="calculadora-do-conjunto__textos" aria-hidden="true">
-                <strong>Baixar em texto</strong>
-                <span>o relatório completo, num arquivo</span>
-              </span>
-              <Icone nome="seta" tamanho={18} />
-            </button>
-          </div>
+          <OpcoesDeExportar aoPDF={imprimir} aoJPG={emJPG} aoCompartilhar={compartilhar} sobreCompartilhar="o resumo do acerto, para o grupo" />
         </section>
       )}
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import { Avatar, emBreve } from "../componentes/Interface.jsx";
@@ -29,80 +29,167 @@ const CATEGORIAS_DA_MORADIA = [
   { chave: "compartilhada", nome: "Compartilhada", exemplos: "república, coliving, flat dividido", modo: "moradia" },
 ];
 
-/** As opções de "Adicionar pessoa": só Convidado funciona por enquanto. */
-export function OpcoesDeAdicionar({ aoConvidar, escuro = false }) {
-  const [convidando, setConvidando] = useState(false);
+/**
+ * As opções de "Adicionar pessoa", como teclas de calculadora: Link, QR code,
+ * Contato e Convidado. Embaixo, o nome e Adicionar. Contato é quem tem conta
+ * no app (pelo @); convidado entra na divisão sem conta. Link e QR code ainda
+ * não funcionam.
+ */
+export function OpcoesDeAdicionar({ aoConvidar }) {
+  const [forma, setForma] = useState("convidado");
   const [nome, setNome] = useState("");
+  const campo = useRef(null);
+  const contato = forma === "contato";
 
+  // Adicionado, o campo esvazia e continua com o foco, pronto para o próximo nome.
   const confirmar = () => {
-    if (!nome.trim()) return;
-    aoConvidar(nome.trim());
+    const limpo = nome.trim().replace(/^@+/, "").trim();
+    if (!limpo) return;
+    aoConvidar(limpo, forma);
     setNome("");
+    campo.current?.focus();
   };
+
+  const tecla = (chave, rotulo, icone, aoTocar) => (
+    <button
+      type="button"
+      className={`opcao-pessoa ${forma === chave ? "opcao-pessoa--ativa" : ""}`}
+      aria-pressed={chave === "contato" || chave === "convidado" ? forma === chave : undefined}
+      onClick={aoTocar}
+    >
+      <Icone nome={icone} tamanho={24} />
+      <span>{rotulo}</span>
+    </button>
+  );
 
   return (
     <div className="adicionar-pessoa">
       <div className="adicionar-pessoa__opcoes">
-        <button type="button" className={`opcao-pessoa ${escuro ? "opcao-pessoa--escura" : ""}`} onClick={() => emBreve("Convite por link")}>
-          <Icone nome="link" tamanho={24} />
-          <span>Link</span>
+        {tecla("link", "Link", "link", () => emBreve("Convite por link"))}
+        {tecla("qr", "QR code", "qr", () => emBreve("Convite por QR code"))}
+        {tecla("contato", "Contato", "contato", () => setForma("contato"))}
+        {tecla("convidado", "Convidado", "convidado", () => setForma("convidado"))}
+      </div>
+
+      <div className="convidar">
+        <input
+          ref={campo}
+          className="caixa caixa--texto"
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") confirmar();
+          }}
+          placeholder={contato ? "@ do contato" : "Nome do convidado"}
+          aria-label={contato ? "@ do contato" : "Nome do convidado"}
+          autoCapitalize={contato ? "none" : "words"}
+        />
+        {/* Tocar em Adicionar não tira o foco do campo: o teclado do celular fica aberto. */}
+        <button type="button" className="botao" onMouseDown={(e) => e.preventDefault()} onClick={confirmar} disabled={!nome.trim().replace(/^@+/, "")}>
+          Adicionar
         </button>
-        <button type="button" className="opcao-pessoa" onClick={() => emBreve("Convite por QR code")}>
-          <Icone nome="qr" tamanho={24} />
-          <span>QR code</span>
-        </button>
-        <button type="button" className="opcao-pessoa" onClick={() => emBreve("Adicionar amigos dos contatos")}>
-          <Icone nome="contato" tamanho={24} />
-          <span>Contato</span>
-        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * O tubo das pessoas: um campo com o rosto de cada uma (a inicial, ou a foto
+ * de quem entrou como contato e tem foto no app) e, no canto direito, a seta
+ * que abre a lista, com o x de tirar cada uma. Ao lado do tubo, na mesma
+ * linha, o "+" redondo de adicionar.
+ */
+function TuboDePessoas({ eu, pessoas, aoAdicionar, aoTirar, cheio }) {
+  const [adicionando, setAdicionando] = useState(false);
+  const [aberta, setAberta] = useState(false);
+  // Quem acaba de entrar desliza da direita para a esquerda: a fila rola até o fim para mostrar.
+  const rostos = useRef(null);
+  useEffect(() => {
+    const fila = rostos.current;
+    if (fila) fila.scrollLeft = fila.scrollWidth;
+  }, [pessoas.length]);
+
+  return (
+    <>
+      <div className="tubo-pessoas__fila">
+        <div className={`tubo-pessoas ${aberta ? "tubo-pessoas--aberto" : ""}`}>
+          <div className="tubo-pessoas__linha">
+            <div className="tubo-pessoas__rostos" role="list" aria-label="Pessoas do conjunto" ref={rostos}>
+              <span role="listitem" title={eu}>
+                <Avatar nome={eu} indice={0} tamanho={34} />
+              </span>
+              {pessoas.map((p, i) => (
+                <span role="listitem" key={p.id} title={p.nome} className="tubo-pessoas__rosto--novo">
+                  <Avatar nome={p.nome} indice={i + 1} tamanho={34} foto={p.foto} />
+                </span>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="tubo-pessoas__seta"
+              aria-label="Ver as pessoas"
+              aria-expanded={aberta}
+              onClick={() => setAberta((v) => !v)}
+            >
+              <Icone nome="baixo" tamanho={20} />
+            </button>
+          </div>
+
+          {aberta && (
+            <ul className="tubo-pessoas__lista" aria-label="Lista de pessoas">
+              <li className="tubo-pessoas__item">
+                <Avatar nome={eu} indice={0} tamanho={34} />
+                <span className="tubo-pessoas__nome">{eu} (você)</span>
+              </li>
+              {pessoas.map((p, i) => (
+                <li className="tubo-pessoas__item" key={p.id}>
+                  <Avatar nome={p.nome} indice={i + 1} tamanho={34} foto={p.foto} />
+                  <span className="tubo-pessoas__nome">
+                    {p.nome}
+                    <small>{p.forma === "contato" ? `@${p.nome}` : "convidado"}</small>
+                  </span>
+                  <button type="button" className="tubo-pessoas__tirar" aria-label={`Tirar ${p.nome}`} onClick={() => aoTirar(i)}>
+                    <Icone nome="x" tamanho={16} espessura={2.2} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <button
           type="button"
-          className={`opcao-pessoa ${convidando ? "opcao-pessoa--ativa" : ""}`}
-          aria-pressed={convidando}
-          onClick={() => setConvidando((v) => !v)}
+          className={`tubo-pessoas__mais ${adicionando ? "tubo-pessoas__mais--ativo" : ""}`}
+          aria-label="Adicionar pessoa"
+          aria-expanded={adicionando}
+          disabled={cheio && !adicionando}
+          onClick={() => setAdicionando((v) => !v)}
         >
-          <Icone nome="convidado" tamanho={24} />
-          <span>Convidado</span>
+          <Icone nome="mais" tamanho={18} espessura={2.2} />
         </button>
       </div>
 
-      {convidando && (
-        <div className="convidar">
-          <input
-            className="caixa caixa--texto"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") confirmar();
-            }}
-            placeholder="Nome do convidado"
-            aria-label="Nome do convidado"
-            autoFocus
-          />
-          <button type="button" className="botao" onClick={confirmar} disabled={!nome.trim()}>
-            Adicionar
-          </button>
-        </div>
-      )}
-    </div>
+      {/* As teclas e o campo ficam abertos para adicionar várias pessoas seguidas; o "+" os fecha. */}
+      {adicionando && <OpcoesDeAdicionar aoConvidar={aoAdicionar} />}
+    </>
   );
 }
 
 /**
  * Criar um conjunto, em duas telas: que tipo (o evento vem marcado), e depois
  * nome, moeda e pessoas   e, na moradia, a categoria: familiar ou compartilhada.
+ * Com `rascunho` (quem voltou dos Lançamentos iniciais), abre na segunda tela
+ * com tudo como estava; `aoCriar` recebe o pedido e o rascunho.
  */
-export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
+export default function NovoConjunto({ app, aoCancelar, aoCriar, rascunho = null }) {
   const { perfil, acoes } = app;
-  const [passo, setPasso] = useState("tipo");
-  const [tipo, setTipo] = useState("evento");
-  const [categoria, setCategoria] = useState("familiar");
+  const [passo, setPasso] = useState(rascunho ? "dados" : "tipo");
+  const [tipo, setTipo] = useState(rascunho?.tipo ?? "evento");
+  const [categoria, setCategoria] = useState(rascunho?.categoria ?? "familiar");
 
-  const [nome, setNome] = useState("");
-  const [moeda, setMoeda] = useState(MOEDA_PADRAO);
-  const [meuNome, setMeuNome] = useState(perfil?.nome ?? "");
-  const [convidados, setConvidados] = useState([]);
-  const [adicionando, setAdicionando] = useState(false);
+  const [nome, setNome] = useState(rascunho?.nome ?? "");
+  const [moeda, setMoeda] = useState(rascunho?.moeda ?? MOEDA_PADRAO);
+  const [meuNome, setMeuNome] = useState(rascunho?.meuNome ?? perfil?.nome ?? "");
+  const [convidados, setConvidados] = useState(rascunho?.convidados ?? []);
 
   // O tipo que o conjunto vai ter de fato: na moradia, o da categoria escolhida.
   const tipoFinal = tipo === "moradia" ? CATEGORIAS_DA_MORADIA.find((c) => c.chave === categoria).modo : tipo;
@@ -175,11 +262,11 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
       modo: tipoFinal,
       preset: presetAtual ?? undefined,
       voce: eu || "Você",
-      convidados,
+      convidados: convidados.map((c) => c.nome),
       moeda,
       desde: hoje,
       ate: tipo === "temporada" ? somarDias(hoje, 6) : null,
-    });
+    }, { tipo, categoria, nome, moeda, meuNome, convidados });
   };
 
   const nomeDoTipo = modoDe(tipo).nome.toLowerCase();
@@ -209,7 +296,7 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
           >
             {LISTA_DE_MOEDAS.map((m) => (
               <option key={m.codigo} value={m.codigo}>
-                {m.nome} ({m.simbolo})
+                {m.bandeira} {m.nome} ({m.simbolo})
               </option>
             ))}
           </select>
@@ -233,44 +320,17 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar }) {
 
         <div className="campo-novo">
           <span className="rotulo">Pessoas · pode adicionar depois</span>
-          <div className="fichas-de-pessoa">
-            <span className="ficha-pessoa ficha-pessoa--eu">
-              <Avatar nome={meuNome || "Você"} indice={0} tamanho={40} />
-              {meuNome.trim() ? `${meuNome.trim()} (você)` : "Você"}
-            </span>
-            {convidados.map((c, i) => (
-              <span className="ficha-pessoa" key={`${c}-${i}`}>
-                <Avatar nome={c} indice={i + 1} tamanho={34} />
-                {c}
-                <button
-                  type="button"
-                  className="ficha-pessoa__tirar"
-                  aria-label={`Tirar ${c}`}
-                  onClick={() => setConvidados((l) => l.filter((_, j) => j !== i))}
-                >
-                  <Icone nome="x" tamanho={14} espessura={2.2} />
-                </button>
-              </span>
-            ))}
-            <button
-              type="button"
-              className="ficha-pessoa ficha-pessoa--adicionar"
-              aria-expanded={adicionando}
-              onClick={() => setAdicionando((v) => !v)}
-            >
-              <Icone nome="mais" tamanho={18} espessura={2} /> Adicionar pessoa
-            </button>
-          </div>
-          {adicionando ? (
-            <OpcoesDeAdicionar
-              aoConvidar={(n) => {
-                if (convidados.length + 1 >= modo.maximoDeMoradores) return;
-                setConvidados((l) => [...l, n]);
-              }}
-            />
-          ) : (
-            <span className="ajuda-campo">Por link, QR code, contato ou como convidado.</span>
-          )}
+          <TuboDePessoas
+            eu={meuNome.trim() || "Você"}
+            pessoas={convidados}
+            cheio={convidados.length + 1 >= modo.maximoDeMoradores}
+            aoAdicionar={(n, forma) => {
+              if (convidados.length + 1 >= modo.maximoDeMoradores) return;
+              // A foto vem do perfil no app de quem entra como contato (quando houver contas).
+              setConvidados((l) => [...l, { id: `p${Date.now()}-${l.length}`, nome: n, forma, foto: null }]);
+            }}
+            aoTirar={(i) => setConvidados((l) => l.filter((_, j) => j !== i))}
+          />
           {convidados.length + 1 >= modo.maximoDeMoradores && (
             <span className="ajuda-campo">Este tipo vai até {modo.maximoDeMoradores} pessoas.</span>
           )}

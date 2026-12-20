@@ -30,16 +30,17 @@ export const tomDoSaldo = (v) => (v < -0.004 ? "pagar" : v > 0.004 ? "receber" :
 export const CORES_DAS_PESSOAS = ["#b4432f", "#2f6a95", "#c9962a", "#23633f", "#6b5b95", "#1f7a7a", "#8c6a3d", "#a34f76", "#4a7c2f", "#8a4b7d"];
 export const corDaPessoa = (i) => CORES_DAS_PESSOAS[(i ?? 0) % CORES_DAS_PESSOAS.length];
 
-export function Avatar({ nome, indice, tamanho = 44 }) {
+export function Avatar({ nome, indice, tamanho = 44, foto = null }) {
   const cor = corDaPessoa(indice);
   const claro = cor === "#c9962a";
   return (
     <span
-      className="avatar"
+      className={`avatar ${foto ? "avatar--foto" : ""}`}
       style={{ background: cor, color: claro ? "#1b1a17" : "#faf6ec", width: tamanho, height: tamanho, fontSize: tamanho * 0.38 }}
       aria-hidden="true"
     >
-      {(String(nome ?? "").trim()[0] ?? "?").toUpperCase()}
+      {/* Com foto (quem tem conta no app), a foto; sem, a inicial. */}
+      {foto ? <img src={foto} alt="" /> : (String(nome ?? "").trim()[0] ?? "?").toUpperCase()}
     </span>
   );
 }
@@ -96,11 +97,7 @@ export function Anel({ partes, tamanho = 200, espessura = 9, folga = 0, children
 
 // ── topo e títulos ─────────────────────────────────────────────────────────
 
-/** A barra de cima: voltar (ou fechar) à esquerda e ícones à direita. */
-/**
- * O sino de toda tela: o App diz o que ele abre e se há aviso pendente. O
- * TopoDaTela sempre o põe no canto direito, depois das outras ações.
- */
+/** O sino de toda tela: o App diz o que ele abre e se há aviso pendente. */
 export const SinoContexto = createContext(null);
 
 /** O botão do sino, igual em toda tela. */
@@ -112,35 +109,6 @@ export function BotaoSino() {
       <Icone nome="sino" tamanho={24} />
       {sino.pendente && <span className="ponto-aviso" />}
     </button>
-  );
-}
-
-export function TopoDaTela({ aoVoltar, fechar = false, acoes = [], esquerda = null, semSino = false }) {
-  const outras = acoes.filter((a) => a.icone !== "sino");
-  return (
-    <div className="topo-tela">
-      {aoVoltar ? (
-        <button type="button" className="icone-botao" onClick={aoVoltar} aria-label={fechar ? "Fechar" : "Voltar"}>
-          <Icone nome={fechar ? "x" : "voltar"} tamanho={24} />
-        </button>
-      ) : (
-        esquerda ?? <span />
-      )}
-      <div className="topo-tela__acoes">
-        {outras.map((a) => (
-          <button
-            key={a.icone}
-            type="button"
-            className={`icone-botao ${a.marcado ? "icone-botao--marcado" : ""}`}
-            onClick={a.aoClicar}
-            aria-label={a.rotulo}
-          >
-            <Icone nome={a.icone} tamanho={24} />
-          </button>
-        ))}
-        {!semSino && <BotaoSino />}
-      </div>
-    </div>
   );
 }
 
@@ -188,26 +156,6 @@ export function TituloDeSecao({ children, direita, aoClicarDireita }) {
 }
 
 // ── abas, chips, linhas ────────────────────────────────────────────────────
-
-/** Duas ou três abas grandes (Despesas | Pessoas). */
-export function Abas({ opcoes, valor, aoMudar, rotulo }) {
-  return (
-    <div className="abas" role="tablist" aria-label={rotulo}>
-      {opcoes.map((o) => (
-        <button
-          key={o.valor}
-          type="button"
-          role="tab"
-          aria-selected={o.valor === valor}
-          className={`abas__aba ${o.valor === valor ? "abas__aba--ativa" : ""}`}
-          onClick={() => aoMudar(o.valor)}
-        >
-          {o.rotulo}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 /** Uma linha de menu: ícone num quadrado, título, subtítulo, selo e seta. */
 export function LinhaDeMenu({ icone, iconeEscuro = false, titulo, subtitulo, selo, aoClicar, desabilitado }) {
@@ -396,17 +344,6 @@ export function SetaComBarra({ tamanho = 18 }) {
     <span className="seta-com-barra" aria-hidden="true">
       <Icone nome="seta" tamanho={tamanho} />
     </span>
-  );
-}
-
-/** Ladrilho quadrado com ícone e nome (Agenda, Lembretes, Registros). */
-export function Ladrilho({ icone, titulo, subtitulo, aoClicar, apagado = false }) {
-  return (
-    <button type="button" className={`ladrilho ${apagado ? "ladrilho--apagado" : ""}`} onClick={aoClicar}>
-      <Icone nome={icone} tamanho={28} />
-      <strong>{titulo}</strong>
-      {subtitulo && <span>{subtitulo}</span>}
-    </button>
   );
 }
 

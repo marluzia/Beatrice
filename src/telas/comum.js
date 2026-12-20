@@ -1,6 +1,5 @@
 // O que mais de uma tela nova precisa saber sobre os conjuntos salvos.
 
-import { MOEDA_PADRAO, moedaValida } from "../nucleo/moedas.js";
 import { atrasosDe, curta, diasAte, eventosDoDia, hojeISO, nomeDe, quandoNaLista } from "../nucleo/resumo.js";
 import { num } from "../nucleo/formato.js";
 import { lembreteParaMim } from "../nucleo/lembretes.js";
@@ -38,35 +37,12 @@ export const porAtividade = (panorama) =>
     String(ultimaAtividade(b)?.quando ?? b.ficha.salvaEm ?? "").localeCompare(String(ultimaAtividade(a)?.quando ?? a.ficha.salvaEm ?? "")),
   );
 
-/** O momento mais recente em que algo foi lançado num conjunto. */
-export const momentoDe = (p) => ultimoLancamento(p)?.quando ?? p.ficha.criadaEm ?? p.ficha.salvaEm ?? "";
-
-/** Os conjuntos do panorama, do lançamento mais recente para o mais antigo. */
-export const porLancamento = (panorama) =>
-  [...panorama].sort((a, b) => String(momentoDe(b)).localeCompare(String(momentoDe(a))));
-
 /** A frase da lista de conjuntos: quem fez algo por último e quando ("Bia · 10:42", "Bia · ontem", "Bia · 12/10/2026"). */
 export function fraseDoConjunto(p, hoje = hojeISO()) {
   const a = ultimaAtividade(p);
   if (!a) return "Nada lançado ainda";
   return `${a.autor || "Alguém"} · ${quandoNaLista(a.quando, hoje)}`;
 }
-
-/** O que aparece embaixo do valor: "a pagar", "previsto", "em dia". */
-export const TEXTO_DA_SITUACAO = {
-  "a pagar": "a pagar",
-  "a receber": "a receber",
-  previsto: "previsto",
-  "em dia": "em dia",
-  encerrado: "encerrado",
-  "sem você": "sem você",
-};
-
-/** "USD", "EUR"… no sobrescrito; em real, nada (o R$ já diz). */
-export const codigoSeNaoForReal = (estado) => {
-  const codigo = moedaValida(estado?.moeda);
-  return codigo === MOEDA_PADRAO ? null : codigo;
-};
 
 /**
  * Uma despesa envolve você se você pagou ou está entre quem divide. Sem saber

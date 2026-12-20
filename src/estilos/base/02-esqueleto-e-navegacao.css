@@ -1,0 +1,207 @@
+/* O esqueleto da página, o cabeçalho e a navegação por etapas. */
+
+/* ------------------------------------------------------------ esqueleto --- */
+
+.folha {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px 14px 0;
+}
+
+@media (min-width: 640px) {
+  .folha {
+    padding: 32px 20px 0;
+  }
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ------------------------------------------------------------ cabeçalho --- */
+
+.marca-r {
+  flex-shrink: 0;
+  display: block;
+  color: var(--tinta);
+}
+
+.subtitulo {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--tinta-fraca);
+}
+
+/* ------------------------------------------------------------- navegação --- */
+
+/* As etapas: uma linha com nós. O nome fica em cima do nó, e a linha que
+   liga os nós fica escura até a etapa atual. */
+
+.etapas {
+  margin: 0;
+}
+
+/* As macrosseções da etapa atual, embaixo da linha de nós. */
+.subetapas {
+  display: flex;
+  justify-content: safe center;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.subetapas::-webkit-scrollbar {
+  display: none;
+}
+
+.subetapa {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.subetapa + .subetapa::before {
+  content: "›";
+  color: var(--tinta-fraca);
+}
+
+.subetapa__botao {
+  padding: 6px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+@media (max-width: 639px) {
+  .subetapas {
+    gap: 2px;
+  }
+
+  .subetapa {
+    gap: 2px;
+  }
+
+  .subetapa__botao {
+    padding: 3px 7px;
+    font-size: 11.5px;
+  }
+}
+
+.subetapa--atual .subetapa__botao {
+  border-color: var(--tinta);
+  background: var(--cartao);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.etapas__lista {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etapa {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* O trecho de linha que liga este nó ao anterior. */
+.etapa + .etapa::before {
+  content: "";
+  position: absolute;
+  left: -50%;
+  right: 50%;
+  bottom: 23px;
+  height: 2px;
+  background: var(--linha);
+}
+
+.etapa--feita + .etapa::before,
+.etapa--feita + .etapa--atual::before {
+  background: var(--tinta);
+}
+
+.etapa__botao {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0 2px;
+  background: transparent;
+  border: none;
+  color: var(--tinta-fraca);
+  font: inherit;
+  cursor: pointer;
+}
+
+.etapa__botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.etapa__nome {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.etapa__no {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--linha);
+  border-radius: 50%;
+  background: var(--cartao);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.etapa__no svg {
+  width: 20px;
+  height: 20px;
+}
+
+.etapa--feita .etapa__no {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.etapa--atual .etapa__no {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.etapa--atual .etapa__nome {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .etapa__nome {
+    font-size: 11px;
+  }
+}

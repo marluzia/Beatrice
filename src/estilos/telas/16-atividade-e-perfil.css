@@ -1,0 +1,73 @@
+/* Atividade e Perfil. */
+
+/* ------------------------------------------------------------ atividade e perfil --- */
+
+/* A Atividade, por enquanto: só o aviso de espera, no meio da tela. */
+.atividade-aguardando {
+  margin: 48px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--tinta-2);
+}
+
+.barrinha {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--areia);
+  overflow: hidden;
+}
+
+.barrinha__valor {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.barrinha__valor--pagar {
+  background: var(--vermelho);
+}
+
+.barrinha__valor--receber {
+  background: var(--verde);
+}
+
+.barrinha__valor--zero {
+  background: var(--tinta-3);
+}
+
+.cartao--perfil {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.cartao--tipo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cartao--tipo > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cartao--tipo strong {
+  font-size: 16.5px;
+}
+
+.cartao--tipo span span {
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.rodape-marca {
+  margin: 16px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--tinta-3);
+  text-align: center;
+}

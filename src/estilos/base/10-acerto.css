@@ -1,0 +1,94 @@
+/* O acerto, quem cede o centavo e o pagador herdado. */
+
+/* ------------------------------------------------------- acerto --- */
+
+.saldos,
+.transferencias {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.saldo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--branco);
+  border: 1px solid var(--regua);
+  border-radius: var(--canto);
+}
+
+.transferencia {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--branco);
+  border: 1px solid var(--tinta);
+  border-radius: var(--canto);
+}
+
+.diretas {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.diretas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  padding: 6px 10px;
+  background: var(--branco);
+  border: 1px solid var(--regua);
+  border-radius: var(--canto);
+}
+
+/* ------------------------------------------------- quem cede o centavo --- */
+
+.cessao-vitoria {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 16px;
+  color: var(--ok);
+}
+
+.pessoa-cedeu {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--aviso);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--aviso);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------ acerto ainda travado --- */
+
+.acerto-travado {
+  padding: 14px;
+  background: var(--papel-fundo);
+  border: 1px dashed var(--regua);
+  border-radius: var(--canto);
+}
+
+.acerto-travado__texto {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+/* ------------------------------------------- pagador herdado da fatura --- */
+
+.item-pagador-herdado {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}

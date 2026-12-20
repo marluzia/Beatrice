@@ -1,0 +1,355 @@
+/* A caixa que é lista, o teclado de divisão e quem pagou / quem divide. */
+
+/* ------------------------------------------------------ caixa que é lista --- */
+
+/* Tocar abre a lista; escrever filtra. A seta à direita só abre e fecha. */
+.caixa-lista {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.caixa-lista__campo {
+  padding-right: 44px;
+}
+
+.caixa-lista__seta {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--tinta-2);
+  transition: transform 160ms ease;
+}
+
+.caixa-lista--aberta .caixa-lista__seta {
+  transform: rotate(180deg);
+}
+
+.caixa-lista__opcoes {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 264px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--cartao);
+  border: 1px solid var(--tinta);
+  border-radius: var(--canto-pequeno);
+  box-shadow: 0 12px 28px rgba(27, 26, 23, 0.14);
+  animation: aparecer 140ms ease-out;
+}
+
+.caixa-lista__opcao {
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.caixa-lista__opcao--marcada {
+  background: var(--areia);
+}
+
+/* ------------------------------------------- como divide: teclado de calculadora --- */
+
+/* As teclas sempre centralizadas na linha: quatro por linha, e a linha que
+   sobra fica no meio. */
+.teclado-divisao {
+  --teclas-por-linha: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: var(--areia);
+  border: 1px solid var(--linha);
+  border-radius: var(--canto);
+}
+
+.teclado-divisao__tecla {
+  flex: 0 0 calc((100% - (var(--teclas-por-linha) - 1) * 8px) / var(--teclas-por-linha));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 8px 4px 7px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--linha);
+  color: var(--tinta);
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.teclado-divisao__tecla:active {
+  box-shadow: 0 0 0 var(--linha);
+  transform: translateY(3px);
+}
+
+.teclado-divisao__simbolo {
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.teclado-divisao__nome {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+/* A tecla escolhida acende como o "=" da calculadora: preta, com a sombra mostarda. */
+.teclado-divisao__tecla--ativa {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  box-shadow: 0 3px 0 var(--ouro);
+  color: var(--cartao);
+}
+
+.teclado-divisao__tecla--ativa .teclado-divisao__nome {
+  color: var(--cartao);
+  opacity: 0.8;
+}
+
+.teclado-divisao__tecla--ativa:active {
+  box-shadow: 0 0 0 var(--ouro);
+}
+
+@media (max-width: 340px) {
+  .teclado-divisao {
+    --teclas-por-linha: 3;
+  }
+}
+
+/* O "único": a borda tracejada, porque acende sozinha. */
+.teclado-divisao__tecla--tracejada {
+  border: 1.5px dashed var(--tinta-2);
+  box-shadow: none;
+}
+
+.teclado-divisao__tecla--tracejada.teclado-divisao__tecla--ativa {
+  border-color: var(--ouro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teclado-divisao__tecla,
+  .caixa-lista__seta {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------- quem pagou, quem divide --- */
+
+/* A caixa que abre a lista das pessoas: quem está marcado, e a seta. */
+.lista-de-pessoas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lista-de-pessoas__caixa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lista-de-pessoas__caixa > .icone,
+.lista-de-pessoas__caixa > svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--tinta-2);
+  transition: transform 160ms ease;
+}
+
+.lista-de-pessoas--aberta .lista-de-pessoas__caixa > svg {
+  transform: rotate(180deg);
+}
+
+.lista-de-pessoas__rostos {
+  display: flex;
+  flex: none;
+}
+
+.lista-de-pessoas__rostos:empty {
+  display: none;
+}
+
+.lista-de-pessoas__rostos .avatar {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--cartao);
+}
+
+.lista-de-pessoas__rostos .avatar + .avatar {
+  margin-left: -6px;
+}
+
+.lista-de-pessoas__resumo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A lista aberta, logo embaixo da caixa: "Selecionar todos" (ou "Ninguém") no topo. */
+.lista-de-pessoas__lista {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: var(--canto-pequeno);
+  box-shadow: 0 6px 18px rgba(27, 26, 23, 0.08);
+  animation: busca-aparece 180ms ease-out both;
+}
+
+.lista-de-pessoas__opcao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--tinta);
+  text-align: left;
+}
+
+/* "+ Criar …": o que foi escrito na busca vira uma opção nova (uma categoria). */
+.lista-de-pessoas__criar {
+  font-weight: 600;
+}
+
+.lista-de-pessoas__opcao + .lista-de-pessoas__opcao,
+.lista-de-pessoas__rolo > .lista-de-pessoas__opcao,
+.lista-de-pessoas__rolo > .lista-de-pessoas__vazio {
+  border-top: 1px solid var(--linha);
+}
+
+/* Escrever o nome para achar a pessoa. */
+.lista-de-pessoas__busca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--linha);
+  color: var(--tinta-2);
+}
+
+.lista-de-pessoas__busca input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--tinta);
+}
+
+.lista-de-pessoas__busca input::placeholder {
+  color: var(--tinta-3);
+}
+
+.lista-de-pessoas__opcoes {
+  display: flex;
+  flex-direction: column;
+}
+
+/* As pessoas rolam numa janela do tamanho de três linhas (48px cada). */
+.lista-de-pessoas__rolo {
+  display: flex;
+  flex-direction: column;
+  max-height: 144px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lista-de-pessoas__rolo > * {
+  flex: none;
+}
+
+.lista-de-pessoas__vazio {
+  margin: 0;
+  padding: 14px;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.lista-de-pessoas__opcao--topo {
+  background: var(--areia);
+  font-weight: 600;
+}
+
+.lista-de-pessoas__opcao .avatar {
+  border-radius: 50%;
+}
+
+.lista-de-pessoas__nome {
+  flex: 1;
+  min-width: 0;
+}
+
+.lista-de-pessoas__marca {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--tinta-3);
+  border-radius: 6px;
+  color: var(--cartao);
+}
+
+.lista-de-pessoas__marca--redonda {
+  border-radius: 50%;
+}
+
+.lista-de-pessoas__marca--ligada {
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lista-de-pessoas__lista {
+    animation: none;
+  }
+
+  .lista-de-pessoas__caixa > svg {
+    transition: none;
+  }
+}

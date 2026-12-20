@@ -9,7 +9,7 @@ import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { autoriaDe, podeEditar } from "../nucleo/autoria.js";
 import { registrosDe } from "../nucleo/adaptador.js";
 import { ultimoDiaDaJanela } from "../nucleo/calendario.js";
-import { modeloPorChave } from "../nucleo/catalogo.js";
+import { categoriaDoItem, rotuloDaCategoria } from "../nucleo/categorias.js";
 import { divisaoDoCiclo, RECURSOS, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { num, reais } from "../nucleo/formato.js";
 import { foraDaConta } from "../nucleo/naConta.js";
@@ -27,6 +27,7 @@ import {
   valorDeclarado,
 } from "../nucleo/resumo.js";
 import { totalDaFatura } from "../nucleo/traducao/fatura.js";
+import { pagaSozinho } from "../componentes/TecladoDeDivisao.jsx";
 import { centavosQueSobram, divisaoDaDespesa, quemNotificar } from "../nucleo/divisaoDaDespesa.js";
 
 /** "Bia (1 centavo)": quem cedeu o centavo que a divisão desta despesa não fecha. */
@@ -93,9 +94,9 @@ export function acharLancamento(app, rota) {
       fora: foraDaConta(estado).itens.has(item.id),
       duplicavel: true,
       dados: [
-        ["Categoria", modeloPorChave(item.modelo)?.nome ?? null],
+        ["Categoria", rotuloDaCategoria(categoriaDoItem(estado, item))],
         ["Quem paga", item.pagoPor ? pessoa(item.pagoPor) : "ninguém ainda"],
-        ["Como divide", nomeDaRegra(item.rateio)],
+        ["Como divide", pagaSozinho(item.pagoPor, item.participantes) ? "único" : nomeDaRegra(item.rateio)],
         ["Quem cede", quemCedeNaDespesa(estado, item, pessoa)],
         [
           "Data agendada",

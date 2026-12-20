@@ -1,0 +1,48 @@
+/*
+ * Todos os estilos, na ordem da cascata: primeiro a base (tokens, campos,
+ * botões, os passos do Fechar contas), depois as telas. A ordem importa:
+ * um módulo de baixo pode sobrepor um de cima. Para uma regra nova, use o
+ * módulo da tela (ou crie um novo e importe-o aqui, no lugar certo).
+ */
+
+@import "./base/01-tokens.css";
+@import "./base/02-esqueleto-e-navegacao.css";
+@import "./base/03-campos-e-botoes.css";
+@import "./base/04-segmentado-pastilhas-alertas.css";
+@import "./base/05-passos-do-fechamento.css";
+@import "./base/06-ajuda-e-apoio.css";
+@import "./base/07-calendario.css";
+@import "./base/08-relatorio-impresso.css";
+@import "./base/09-agenda-e-historico.css";
+@import "./base/10-acerto.css";
+@import "./base/11-linha-do-tempo.css";
+@import "./base/12-contas.css";
+
+@import "./telas/01-moldura-e-tipografia.css";
+@import "./telas/02-valores-topo-cartoes.css";
+@import "./telas/03-inicio.css";
+@import "./telas/04-conjuntos.css";
+@import "./telas/05-barra-de-baixo.css";
+@import "./telas/06-folha-de-criar.css";
+@import "./telas/07-novo-conjunto.css";
+@import "./telas/08-hub.css";
+@import "./telas/09-graficos.css";
+@import "./telas/10-despesas.css";
+@import "./telas/11-saldos-e-fechar.css";
+@import "./telas/12-agenda.css";
+@import "./telas/13-lembretes-e-registros.css";
+@import "./telas/14-despesa-ciclica.css";
+@import "./telas/15-notificacoes.css";
+@import "./telas/16-atividade-e-perfil.css";
+@import "./telas/17-avisos-e-ajustes.css";
+@import "./telas/18-abas-de-pasta.css";
+@import "./telas/19-lancar-e-busca.css";
+@import "./telas/20-lancamento-e-edicao.css";
+@import "./telas/21-campos-de-escolha.css";
+@import "./telas/22-painel-e-post-it.css";
+@import "./telas/23-modal-de-lancamento.css";
+@import "./telas/24-financeiro.css";
+@import "./telas/25-fluxos.css";
+@import "./telas/26-atalho-ia.css";
+@import "./telas/27-boas-vindas.css";
+@import "./telas/28-categorias.css";

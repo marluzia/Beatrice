@@ -44,12 +44,6 @@ const DESENHOS = {
   seta: <path d="M9 5l7 7-7 7" />,
   baixo: <path d="M6 9l6 6 6-6" />,
   enviar: <path d="M20 4 3.5 10.6l6.8 2.9L13.2 20.4z M10.3 13.5 20 4" />,
-  info: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 11v5.5M12 7.6v.4" />
-    </>
-  ),
   relogio: (
     <>
       <circle cx="12" cy="12" r="8.5" />
@@ -84,20 +78,14 @@ const DESENHOS = {
     </>
   ),
   raio: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />,
-  gota: <path d="M12 3.5c3.5 4.4 6 7.7 6 10.6a6 6 0 0 1-12 0c0-2.9 2.5-6.2 6-10.6z" />,
-  // A despesa: a mão estendida e, acima dela, a moeda grande, furada pela
-  // seta para cima (o dinheiro que sai).
+  // A despesa: a moeda e, um pouco sobre o lado direito dela, a seta para cima,
+  // centrada na altura da moeda (o dinheiro que sai). O contorno da moeda se
+  // abre em volta da seta, sem encostar nela.
   despesa: (
     <>
-      <path d="M2.5 14v7" />
-      <path d="M2.5 15.4h2.6l3.1-1.5h4.6a1.6 1.6 0 0 1 0 3.2H10" />
-      <path d="M13.6 16.4l4.6-2.3a1.6 1.6 0 0 1 1.8 2.6l-5.4 3.9a3 3 0 0 1-1.7.6H2.5" />
-      <path
-        fill="currentColor"
-        stroke="none"
-        fillRule="evenodd"
-        d="M6.6 6.6a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0-10.8 0zM12 3.2l2.9 3h-1.8v3.9h-2.2V6.2H9.1z"
-      />
+      <path d="M13.5 18.06A7 7 0 1 1 13.5 5.94" />
+      <path d="M12.2 9.6c-.4-.7-1.2-1.1-2.2-1.1-1.3 0-2.3.7-2.3 1.7 0 2.3 4.6 1.2 4.6 3.4 0 1-1 1.8-2.3 1.8-1.1 0-2-.5-2.4-1.3M10 7.3v1.2M10 15.5v1.2" />
+      <path d="M16.5 17V7M14.3 9.2 16.5 7l2.2 2.2" />
     </>
   ),
   // Acertar: a mão estendida e, acima, meia seta para cima e meia para baixo.
@@ -114,12 +102,6 @@ const DESENHOS = {
     <>
       <path d="M3.5 7V18a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-6.3l-2-3H5.5a2 2 0 0 0-2 2z" />
       <path d="M3.5 11h17" />
-    </>
-  ),
-  sacola: (
-    <>
-      <path d="M5 8h14l-1 12H6z" />
-      <path d="M9 10V7a3 3 0 0 1 6 0v3" />
     </>
   ),
   agenda: (
@@ -141,11 +123,11 @@ const DESENHOS = {
       <path d="M14 3.5V8h4M9 12h6M9 15.5h6" />
     </>
   ),
+  // O registro: o medidor, só o arco da meia-lua e o ponteiro.
   registro: (
     <>
-      <rect x="4.5" y="4" width="15" height="16" rx="2.5" />
-      <circle cx="12" cy="13" r="4" />
-      <path d="M12 13l1.6-1.6M8 7h.01" />
+      <path d="M3.5 16a8.5 8.5 0 0 1 17 0" />
+      <path d="M12 16l3.8-4.6" />
     </>
   ),
   link: (
@@ -154,16 +136,20 @@ const DESENHOS = {
       <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
     </>
   ),
+  // Contato: o boneco e, ao lado, o @ de quem tem conta no app.
   contato: (
     <>
-      <circle cx="10" cy="8.5" r="3.5" />
-      <path d="M3.5 19.5a6.5 6.5 0 0 1 13 0M18.5 7v6M15.5 10h6" />
+      <circle cx="9" cy="8.5" r="3.5" />
+      <path d="M2.5 19.5a6.5 6.5 0 0 1 13 0" />
+      <circle cx="18.3" cy="10.2" r="1.4" />
+      <path d="M19.7 9.2v1.7a1.1 1.1 0 0 0 2.2 0v-.7a3.6 3.6 0 1 0-1.5 2.9" />
     </>
   ),
+  // Convidado: o boneco de contorno tracejado (entra sem conta no app).
   convidado: (
     <>
-      <circle cx="12" cy="9" r="3.5" />
-      <path d="M5.5 20a6.5 6.5 0 0 1 13 0M10 4.2c.6-.8 3.4-.8 4 0" />
+      <circle cx="12" cy="8.5" r="3.5" strokeDasharray="2.2 1.9" />
+      <path d="M5.5 20a6.5 6.5 0 0 1 13 0" strokeDasharray="2.4 2" />
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
@@ -193,12 +179,6 @@ const DESENHOS = {
       <path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5" />
     </>
   ),
-  olho: (
-    <>
-      <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
-      <circle cx="12" cy="12" r="2.8" />
-    </>
-  ),
   // A calculadora do campo de valor: o visor e as teclas.
   calculadora: (
     <>
@@ -208,8 +188,6 @@ const DESENHOS = {
   ),
   // O alfinete de fixar no quadro.
   pin: <path d="M9 3.5h6M10 3.5v6L6.5 13.5h11L14 9.5v-6M12 13.5V21" />,
-  // O assistente: uma estrela de quatro pontas.
-  assistente: <path d="M12 3.5c.6 4.2 2.3 5.9 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5 4.2-.6 5.9-2.3 6.5-6.5zM18.5 15.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5z" />,
   pontos: (
     <>
       <circle cx="12" cy="5.5" r="1.1" />
@@ -234,11 +212,6 @@ const DESENHOS = {
     </>
   ),
   lixo: <path d="M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5" />,
-  arquivo: (
-    <>
-      <path d="M4 7.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-6l-2-3H6a2 2 0 0 0-2 2z" />
-    </>
-  ),
   baixar: <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14" />,
   subir: <path d="M12 20V9M7.5 13.5 12 9l4.5 4.5M5 4h14" />,
   lista: <path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01" />,

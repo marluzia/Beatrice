@@ -4,7 +4,7 @@ import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
 import { dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { autoriaDe, podeEditar } from "../nucleo/autoria.js";
-import { modeloPorChave } from "../nucleo/catalogo.js";
+import { categoriaDoItem, categoriaPorChave, rotuloDaCategoria } from "../nucleo/categorias.js";
 import { RECURSOS, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { num } from "../nucleo/formato.js";
 import { listaEmFrase, medeHoras, nomeDaRegra, nomeDe, PALAVRA_DO_USO } from "../nucleo/resumo.js";
@@ -240,14 +240,14 @@ export default function EditarLancamento({ app, rota }) {
           item: original,
           rodape,
           aoSalvar: (preenchidos) => {
-            const antes = { ...rascunhoDoItem(original), modelo: original.modelo ?? null };
+            const antes = { ...rascunhoDoItem(original), categoria: categoriaDoItem(app.estado, original)?.chave ?? null };
             // Uma despesa sem data própria continua sem, se ninguém mexeu no dia.
             const { data, ...resto } = preenchidos;
             const campos = !original.data && data === antes.data ? resto : preenchidos;
             const depois = { ...antes, ...preenchidos };
             salvar(
               soOQueMudou([
-                ["Categoria", modeloPorChave(antes.modelo)?.nome, modeloPorChave(depois.modelo)?.nome],
+                ["Categoria", rotuloDaCategoria(categoriaPorChave(app.estado, antes.categoria)), rotuloDaCategoria(categoriaPorChave(app.estado, depois.categoria))],
                 ["Nome", antes.nome, depois.nome],
                 ["Quem paga", pagador(antes.pagoPor), pagador(depois.pagoPor)],
                 ["Valor", dinheiro(num(antes.valor)), dinheiro(num(depois.valor))],

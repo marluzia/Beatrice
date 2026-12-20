@@ -41,7 +41,7 @@ navegador dele, vai em **Perfil → Trazer de um arquivo**, escolhe o `.ceder.js
 conjunto abre já carregado   ele pode mexer na régua, trocar quem cede e refazer
 a conta por conta própria.
 
-Mande os dois: o **relatório** (PDF ou texto), que é o que ele lê, e o **JSON**,
+Mande os dois: o **relatório** (PDF ou JPG), que é o que ele lê, e o **JSON**,
 que é o que ele abre. Um é a conclusão, o outro é a conta aberta.
 
 Atalho: no painel do conjunto, o ícone de **enviar** (ao lado do info) gera um
@@ -330,7 +330,7 @@ E dois avisos amarelos que **devem ir no relatório, não ser escondidos**:
 
 ## Passo 5   entregar e pedir o feedback
 
-Exporte pelo botão da tela de Rateio (PDF ou texto) e mande. O cabeçalho do
+Exporte pelo botão da tela de Rateio (PDF ou JPG) e mande. O cabeçalho do
 relatório traz o R. e **diz que tipo de conjunto é**   moradia,
 multipropriedade, casa ou família, evento   e se a presença foi marcada por
 ausência ou por estadia. Quem recebe lê os mesmos números de jeitos diferentes
@@ -338,7 +338,7 @@ conforme isso, então confira se o modo está certo antes de enviar.
 
 O relatório agora registra o dinheiro inteiro: além de quanto cada um deve,
 ele traz **Quem pagou** (cada despesa com quem desembolsou) e **O acerto**
-(quanto cada um adiantou e as transferências). Vale para o PDF e para o texto.
+(quanto cada um adiantou e as transferências). Vale para o PDF e para o JPG.
 Se faltar decidir quem cede, o relatório sai dizendo **em aberto** em vez de
 imprimir transferências que não fecham   nesse caso, volte e feche o Quem cede
 antes de enviar.
@@ -347,8 +347,8 @@ No envio, diga quatro coisas, nesta ordem:
 
 1. quanto cada pessoa paga;
 2. **a diferença em relação a como eles dividiam antes**   é isto que convence;
-3. **o acerto**: quem transfere para quem, e quanto. O botão *Copiar mensagem
-   do acerto* já monta o texto pronto para o grupo;
+3. **o acerto**: quem transfere para quem, e quanto. O *Compartilhar* do
+   Exportar já monta o texto pronto para o grupo;
 4. o que foi suposto e o que ficou de fora.
 
 Depois marque **Relatório entregue** no painel e pergunte duas coisas: se o

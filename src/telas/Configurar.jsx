@@ -5,6 +5,7 @@ import { AbasDePasta, LinhaDeMenu, mostrarAviso, SetaComBarra } from "../compone
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { nomeDeArquivo } from "../nucleo/arquivo.js";
 import EscolhaDePreset from "../passos/EscolhaDePreset.jsx";
+import CategoriasDoConjunto from "./CategoriasDoConjunto.jsx";
 import CaixaComLista from "../componentes/CaixaComLista.jsx";
 import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
 import EscolhaComLapis from "../componentes/EscolhaComLapis.jsx";
@@ -140,33 +141,29 @@ export function ItensDoConjunto({ app, soAdicionar = false }) {
             grupo={g.grupo}
             aoAdicionar={aoAdicionar}
           />
-          {soAdicionar ? null : (
-            <>
-              <h2 className="rotulo-secao rotulo-secao--na-pasta">{g.grupo}</h2>
-              {g.itens.length > 0 ? (
-                <div className="cartao-lista">
-                  {g.itens.map((i) => {
-                    const registros = registrosDe(i).length;
-                    return (
-                      <LinhaDeMenu
-                        key={i.id}
-                        icone="registro"
-                        titulo={i.nome?.trim() || "Item"}
-                        subtitulo={[
-                          COMO_MEDE[i.especie] ?? i.especie,
-                          registros ? `${registros} ${registros === 1 ? "registro" : "registros"}` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                        aoClicar={() => abrirItem(i.id)}
-                      />
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="vazio-suave vazio-suave--na-pasta">Nenhum ainda. Escolha um tipo acima.</p>
-              )}
-            </>
+          <h2 className="rotulo-secao rotulo-secao--na-pasta">{g.grupo}</h2>
+          {g.itens.length > 0 ? (
+            <div className="cartao-lista">
+              {g.itens.map((i) => {
+                const registros = registrosDe(i).length;
+                return (
+                  <LinhaDeMenu
+                    key={i.id}
+                    icone="registro"
+                    titulo={i.nome?.trim() || "Item"}
+                    subtitulo={[
+                      COMO_MEDE[i.especie] ?? i.especie,
+                      registros ? `${registros} ${registros === 1 ? "registro" : "registros"}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    aoClicar={() => abrirItem(i.id)}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <p className="vazio-suave vazio-suave--na-pasta">Nenhum ainda. Escolha um tipo acima.</p>
           )}
         </section>
       </AbasDePasta>
@@ -189,7 +186,7 @@ function baixar(nome, texto) {
   }
 }
 
-/** Configurar conjunto: nome, descrição, data, tipo, uso comum, você, e as ações do conjunto. */
+/** Configurar conjunto: nome, descrição, data, tipo, uso comum, você, as categorias e as ações do conjunto. */
 export default function Configurar({ app }) {
   const { estado, modo, acoes, idDoConjunto, nomeDoConjunto, eu, voltar, abrir } = app;
   const preset = presetDe(estado);
@@ -302,6 +299,8 @@ export default function Configurar({ app }) {
       {(estado.modo === "familia" || estado.modo === "multipro" || preset?.chave === "livre") && (
         <p className="nota-tipo">A régua do uso comum (por igual ↔ por dias) fica no rateio, em Fechar contas.</p>
       )}
+
+      <CategoriasDoConjunto app={app} />
 
       <h2 className="titulo-secao__texto titulo-secao__texto--solto">Ações</h2>
       <div className="cartao-lista">

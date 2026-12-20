@@ -1,0 +1,148 @@
+# Estrutura do projeto CEDER
+
+O mapa de onde fica cada coisa. Para o que o app faz e as decisões de
+produto, veja o `README.md`; para o fluxo de trabalho da equipe, o `EQUIPE.md`.
+
+## Visão geral
+
+```
+beatrice/
+├── index.html            a página: fontes, ícone e o <div id="raiz">
+├── public/icone.svg      o ícone do app
+├── src/
+│   ├── main.jsx          monta o <App> e importa os estilos (estilos/index.css)
+│   ├── App.jsx           o roteador: abas, telas do conjunto, folhas, barra de baixo e a .IA
+│   ├── ganchos/          o estado do app (useCDR)
+│   ├── nucleo/           a regra de negócio, sem React
+│   ├── componentes/      peças de interface reaproveitadas
+│   ├── telas/            uma tela (ou folha) por arquivo
+│   ├── passos/           os passos do Fechar contas e peças da divisão
+│   ├── estilos/          o CSS, em módulos
+│   └── marca/            o monograma (PNG de origem da MarcaR)
+├── dist/                 a build (gerada; não editar)
+├── vite.config.js        build e servidor de desenvolvimento
+├── vitest.config.js      testes (arquivos *.teste.*)
+└── tsconfig.json         checagem de tipos (npm run checar)
+```
+
+Como os dados andam: **`nucleo/`** calcula, **`ganchos/useCDR.js`** guarda o
+estado e oferece as `acoes`, **`App.jsx`** monta o objeto `app` (estado +
+navegação) e o passa a cada **tela**, que usa **componentes** e **estilos**.
+
+## `src/nucleo/`: a regra de negócio
+
+Funções puras, sem React. O motor de divisão é TypeScript.
+
+| Arquivo / pasta | O que tem |
+| --- | --- |
+| `motor.ts` | a porta do motor: só reexporta o domínio (`dominio/`) |
+| `dominio/` | o motor em si (TS): `regras.ts` (igual, cotas, %, valor, ajuste, dias, horas, uso, presença), `fechamento.ts`, `alocacao.ts`, `consumo.ts`, `custo.ts`, `fatura.ts`, `morador.ts`, `uso.ts`, `explicacao.ts`, `tipos.ts`, `numeros.ts` |
+| `traducao/` | do estado guardado ao que o motor lê: `conjunto.js`, `item.js`, `fatura.js`, `morador.js`, `uso.js` |
+| `adaptador.js` | reexporta o que as telas usam da tradução |
+| `estadoInicial.js` | conjunto, item e lembrete novos |
+| `persistencia.js` | o `localStorage`: salvar, listar, migrar versões, apagar tudo |
+| `modos.js` | os tipos de conjunto (evento, temporada, moradia, familiar, multi) e os presets |
+| `catalogo.js` | os itens/equipamentos de fábrica e o modelo da despesa avulsa |
+| `categorias.js` | as categorias de despesa (com emoji) de cada tipo de conjunto e as criadas pelo grupo |
+| `ciclos.js` | as despesas cíclicas (faturas) e as regras da calculadora delas |
+| `divisaoDaDespesa.js`, `cessao.js` | a parte de cada um numa despesa e quem cede o centavo |
+| `acerto.js`, `acertoRapido.js` | quem transfere para quem; o acerto rápido do Início |
+| `periodos.js`, `retrato.js` | fechar um período e o retrato guardado dele |
+| `relatorio.js` | o relatório em texto (base do PDF de período e do JPG) |
+| `resumo.js` | números e listas para as telas (saldos, nomes, datas) |
+| `agenda.js`, `calendario.js`, `meses.js`, `quandoFoi.js` | datas, agenda e calendário |
+| `lembretes.js`, `marcacao.js`, `movimentos.js`, `autoria.js` | lembretes, marcações, histórico e quem lançou |
+| `moedas.js`, `formato.js`, `conta.js`, `precos.js`, `naConta.js`, `lancarEm.js`, `arquivo.js`, `perfil.js` | utilidades |
+| `compartilhar/` | `link.js` (o conjunto dentro de um link) e `qr.js` (QR Code sem dependências) |
+| `teste/` | estados de exemplo usados só pelos testes |
+
+## `src/ganchos/`
+
+- `useCDR.js`: o estado inteiro (conjunto aberto, lista de conjuntos, perfil)
+  e todas as `acoes` que o mudam e salvam.
+
+## `src/componentes/`: peças reaproveitadas
+
+| Grupo | Arquivos |
+| --- | --- |
+| Básicos de interface | `Interface.jsx` (dinheiro, Avatar, anel, abas de pasta, aviso flutuante, sino), `Botao`, `Campo`, `CampoData`, `Rotulo`, `Titulo`, `Ficha`, `Pastilha`, `Alerta`, `Ajuda`, `Seletor`, `Segmentado`, `index.js` (reexporta os pequenos) |
+| Ícones e marca | `Icone.jsx` (ícones de traço), `IconeDoTipo.jsx` (figuras dos conjuntos), `MarcaR.jsx` (o monograma), `SimboloDoCiclo.jsx` |
+| Moldura | `BarraInferior.jsx`, `CabecalhoDoConjunto.jsx`, `Navegacao.jsx`, `FolhaDeLancamento.jsx` (o modal que sobe), `Apresentacao.jsx`, `BarreiraDeErro.jsx` |
+| Escolhas | `TecladoDeDivisao.jsx` (as regras e a tecla "único"), `ListaDePessoas.jsx`, `SeletorDePessoas.jsx`, `SeletorDeDia.jsx`, `CaixaComLista.jsx`, `EscolhaComLapis.jsx`, `Calendario.jsx` |
+| Lançar | `CalculadoraDoValor.jsx`, `RodapeDeLancar.jsx`, `AvisoDeSucesso.jsx`, `ModalQuemCede.jsx`, `FiguraDoTotal.jsx` |
+| Exportar | `ExportarRelatorio.jsx` (PDF, JPG e Compartilhar de todo relatório) |
+| Atalho | `BotaoIA.jsx` (a .IA: surgir, arrastar, lixeira; guarda se está ligada) |
+
+## `src/telas/`: as telas
+
+| Área | Arquivos |
+| --- | --- |
+| Primeira visita | `BoasVindas.jsx` (onboarding), `PrimeirosPassos.jsx` (logo depois de criar) |
+| Abas de baixo | `Inicio.jsx`, `ListaDeConjuntos.jsx`, `Atividade.jsx`, `Perfil.jsx`, `Busca.jsx`, `Notificacoes.jsx`, `AcertoRapido.jsx` |
+| Criar e entrar | `FolhaDeCriar.jsx` ("O que vamos criar?"), `NovoConjunto.jsx` (tipo, campos, tubo das pessoas), `FolhaDeEntrar.jsx`, `LancarEm.jsx` (escolher o conjunto do "+") |
+| Painel do conjunto | `Hub.jsx` (painel e as teclas Lançar/Acertar/Exportar/Consultar), `Pessoas.jsx`, `Configurar.jsx` (com `CategoriasDoConjunto.jsx`), `FolhaDeCompartilhar.jsx`, `Historico.jsx`, `AgendaDoConjunto.jsx` |
+| Lançar | `FolhasDeLancar.jsx` (o que cada modal mostra), `Despesas.jsx`, `LancarDespesa.jsx` (avulsa e cíclica), `LancarLembrete.jsx`, `LancarRegistro.jsx`, `EditarLancamento.jsx`, `EditarItem.jsx` |
+| Consultar | `Ver.jsx`, `VerDespesas.jsx`, `VerLembretes.jsx`, `VerRegistros.jsx`, `Lancamento.jsx` (um lançamento sozinho), `DespesaCiclica.jsx`, `Itens.jsx` |
+| Financeiro | `Analise.jsx`, `Saldos.jsx`, `AcertarNoFinanceiro.jsx`, `Periodo.jsx`, `DetalheDoPeriodo.jsx`, `FecharContas.jsx` |
+| Apoio das telas | `comum.js`, `graficos.jsx`, `linhasDeDespesa.jsx` |
+
+## `src/passos/`: o Fechar contas
+
+`FecharContas.jsx` (em telas) conduz os passos; aqui ficam eles e suas peças:
+`Revisao.jsx`, `PassoAgenda.jsx`, `PassoRateio.jsx` (rateio, quem cede,
+exportar), `Acerto.jsx`, `QuemCede.jsx`, `QuemPagou.jsx`, `Regua.jsx`,
+`EscolhaDePreset.jsx`, `CartaoItem.jsx` (um item e as explicações das regras),
+`LinhaDoTempo.jsx`, `RelatorioImpresso.jsx` (o PDF), `Apoio.jsx`, `ajudas.jsx`
+e `secoes.js` (a ordem das seções).
+
+## `src/estilos/`: o CSS, em módulos
+
+`index.css` importa tudo **na ordem da cascata**: primeiro `base/`, depois
+`telas/`. A numeração de cada arquivo é a ordem; um módulo de baixo pode
+sobrepor um de cima, então não troque a ordem sem conferir.
+
+| `base/` | |
+| --- | --- |
+| `01-tokens.css` | cores, fontes, cantos (`--canto-campo` é o de todo campo), reset |
+| `02-esqueleto-e-navegacao.css` | esqueleto da página, cabeçalho, etapas |
+| `03-campos-e-botoes.css` | fichas, `.caixa`, `.botao` |
+| `04-segmentado-pastilhas-alertas.css` | toggles, pastilhas, alertas |
+| `05-passos-do-fechamento.css` | os passos do Fechar contas |
+| `06-ajuda-e-apoio.css` | mensagens, ajuda, barreira de erro, apoio |
+| `07-calendario.css` | ciclos de leitura, calendário, dia do uso |
+| `08-relatorio-impresso.css` | o relatório impresso (`body.imprimindo-relatorio`) |
+| `09-agenda-e-historico.css` | modo, agenda do mês, histórico |
+| `10-acerto.css` | acerto e quem cede |
+| `11-linha-do-tempo.css` | linha do tempo, símbolos de ciclo, seletor de pessoas |
+| `12-contas.css` | contas (faturas) e o fichário |
+
+| `telas/` | |
+| --- | --- |
+| `01-moldura-e-tipografia.css` … `06-folha-de-criar.css` | a moldura, o Início, Conjuntos, a barra de baixo e "O que vamos criar?" |
+| `07-novo-conjunto.css` | criar um conjunto e o tubo das pessoas |
+| `08-hub.css`, `22-painel-e-post-it.css` | o painel do conjunto |
+| `09-graficos.css` … `16-atividade-e-perfil.css` | gráficos, despesas, saldos, agenda, lembretes, registros, cíclica, notificações, atividade e perfil |
+| `17-avisos-e-ajustes.css` | aviso flutuante e ajustes de várias telas |
+| `18-abas-de-pasta.css`, `19-lancar-e-busca.css`, `20-lancamento-e-edicao.css` | abas de pasta, lançar, busca, um lançamento e a edição |
+| `21-campos-de-escolha.css` | caixa que é lista, teclado de divisão, quem pagou/divide |
+| `23-modal-de-lancamento.css`, `24-financeiro.css`, `25-fluxos.css` | o modal de lançar, o Financeiro, Lançar em, Primeiros Passos e apresentações |
+| `26-atalho-ia.css`, `27-boas-vindas.css` | a .IA e as boas-vindas |
+| `28-categorias.css` | as categorias do conjunto, em Configurar |
+
+Estilo novo: ponha no módulo da tela; para uma área nova, crie
+`telas/NN-nome.css` e importe-o em `index.css` no lugar certo da ordem.
+
+## Testes
+
+- Ficam ao lado do código, com o nome `*.teste.js|jsx|ts` (`vitest.config.js`).
+- `src/App.teste.jsx` percorre o app inteiro pelas telas; os de `nucleo/`
+  testam as regras; `estilos/semSerifa.teste.js` varre todos os módulos de CSS.
+- `npm test` roda tudo; `npm run checar`, os tipos; `npm run build`, os dois e
+  a build.
+
+## Guardado no navegador (`localStorage`)
+
+Tudo com o prefixo `ceder:` (e `cdr:` dos dados antigos); **Perfil → Apagar
+tudo** limpa os dois. Chaves de interface: `ceder:boasVindas`,
+`ceder:apresentacoes`, `ceder:atalhoIA`, `ceder:posicaoDaIA`. Os conjuntos e o
+perfil são de `nucleo/persistencia.js`.

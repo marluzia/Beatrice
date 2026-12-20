@@ -1,0 +1,189 @@
+/* Fichas, campos de escrever e botões. */
+
+/* ----------------------------------------------------------------- ficha --- */
+
+.ficha {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: var(--canto-grande);
+  padding: 18px 16px;
+}
+
+@media (min-width: 640px) {
+  .ficha {
+    padding: 20px;
+  }
+}
+
+.titulo {
+  margin: 0 0 6px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.nota {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--tinta-fraca);
+}
+
+.vazio {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tinta-fraca);
+}
+
+/* -------------------------------------------------------------- campos --- */
+
+.rotulo {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-fraca);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.campo-corpo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 16px é o mínimo que impede o iOS de dar zoom ao focar o campo. */
+.caixa {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 14px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: var(--canto-campo);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  outline-offset: -1px;
+}
+
+.caixa:focus {
+  border-color: var(--tinta);
+  outline: none;
+}
+
+.caixa--texto {
+  font-family: var(--sans);
+}
+
+.sufixo {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--tinta-fraca);
+}
+
+.campo--curto {
+  max-width: 120px;
+}
+
+.campo--minimo {
+  max-width: 96px;
+}
+
+.campo--medio {
+  max-width: 230px;
+}
+
+@media (min-width: 640px) {
+  .caixa {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+
+.linha-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  align-items: flex-end;
+}
+
+/* -------------------------------------------------------------- botões --- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  background: var(--tinta);
+  color: var(--cartao);
+  border: 1.5px solid var(--tinta);
+  border-radius: var(--canto-pequeno);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.botao:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.botao:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.botao--fantasma {
+  background: var(--cartao);
+  color: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.botao--quadrado {
+  width: var(--toque);
+  padding: 0;
+  font-size: 18px;
+}
+
+.botao--catalogo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 14px;
+  background: var(--fundo);
+  color: var(--tinta);
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+/* A lista que se abre (select): a mesma seta para baixo das listas de pessoas
+   (o "baixo" de 20px, na cor do texto de apoio), no lugar da seta do sistema. */
+select.caixa {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e584d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 20px 20px;
+}

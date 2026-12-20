@@ -47,6 +47,7 @@ import {
 } from "../nucleo/quandoFoi.js";
 
 export const EXPLICACOES_DOS_RATEIOS = {
+  unico: "Quem pagou é o único que divide: a despesa fica toda com essa pessoa, sem acerto com ninguém. Acende sozinha quando só quem pagou está marcado.",
   igual: "Todo mundo marcado paga a mesma fatia, não importa quanto usou nem quanto tempo ficou.",
   dias: "Cada um paga na proporção dos dias que passou em casa.",
   presenca:

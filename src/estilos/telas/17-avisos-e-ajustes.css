@@ -1,0 +1,398 @@
+/* O aviso flutuante e ajustes de várias telas (status, Período, menu dos três pontos). */
+
+/* ------------------------------------------------------------ aviso flutuante --- */
+
+.aviso-flutuante {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--barra-inferior) + 28px + env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: min(92vw, 420px);
+  padding: 12px 18px;
+  background: var(--tinta);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(27, 26, 23, 0.25);
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--cartao);
+  transform: translateX(-50%);
+  animation: aparecer 160ms ease-out;
+}
+
+@media print {
+  .barra-inferior,
+  .rodape-fixo,
+  .assistente-topo,
+  .aviso-flutuante,
+  .folha-fundo {
+    display: none !important;
+  }
+}
+
+/* Ver despesas: o tipo de cada lançamento, antes do detalhe. */
+.tipo-despesa {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--fundo-2, #efebe3);
+  font-size: 12px !important;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+
+.tipo-despesa--ciclica {
+  background: rgba(201, 148, 37, 0.16);
+  color: #7a5a12 !important;
+}
+
+.tipo-despesa--registrada {
+  background: rgba(60, 130, 90, 0.14);
+  color: #2f6b47 !important;
+}
+
+.tela .busca + .chips {
+  margin-top: 12px;
+}
+
+/* Configurar: Dados gerais | Itens, com a ilustração em cima do nome. */
+.alternador-ilustrado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 4px 0 18px;
+}
+
+/* Início · Hoje: conta que passou do vencimento sem ninguém pagar. */
+.evento-icone--atraso {
+  background: var(--vermelho);
+  color: var(--cartao);
+}
+
+.cartao-evento--atraso {
+  border-color: var(--vermelho);
+  box-shadow: inset 3px 0 0 var(--vermelho);
+}
+
+.cartao-evento--atraso .cartao-evento__valor {
+  color: var(--vermelho-texto);
+}
+
+/* Hub: a atividade mais recente, logo abaixo dos dois anéis. */
+.recente {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recente .link-mono--centro {
+  margin-top: -2px;
+}
+
+.ponto-atividade {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--azul);
+}
+
+.ponto-atividade--pagamento,
+.ponto-atividade--pix {
+  background: var(--verde);
+}
+
+.ponto-atividade--lembrete {
+  background: var(--ouro);
+}
+
+/* Compartilhar conjunto: link e QR Code. */
+.alternador-ilustrado--icones {
+  margin: 0;
+}
+
+.link-gerado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  color: var(--tinta-2);
+}
+
+.link-gerado__texto {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--tinta);
+}
+
+.dupla-botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.qr-moldura {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+  text-align: center;
+}
+
+.qr {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  border-radius: 8px;
+}
+
+.qr-moldura__nome {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--tinta);
+}
+
+.campo-data__limite {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--vermelho-texto);
+}
+
+/* Status de uma despesa: aberta, a vencer, atrasada, paga. */
+.status-despesa {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-despesa--neutro {
+  background: var(--areia);
+  color: var(--tinta-2) !important;
+}
+
+.status-despesa--ouro {
+  background: rgba(201, 150, 42, 0.2);
+  color: #7a5a12 !important;
+}
+
+.status-despesa--vermelho {
+  background: var(--vermelho-fundo);
+  color: var(--vermelho-texto) !important;
+}
+
+.status-despesa--agua {
+  background: var(--agua-fundo);
+  color: var(--agua-texto) !important;
+}
+
+/* A aba Período do painel. */
+.painel-do-periodo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.periodo-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.periodo-cabecalho strong {
+  font-family: var(--sans);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--tinta);
+}
+
+.antes-do-periodo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.linha-antes {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.linha-antes__textos {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.linha-antes__textos > span {
+  font-size: 13.5px;
+  color: var(--tinta-2);
+}
+
+.linha-antes__escolha {
+  width: auto;
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.linha-antes--fora .linha-antes__textos strong {
+  color: var(--tinta-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.legenda-anel__ponto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legenda-anel__ponto--agua {
+  background: var(--agua);
+}
+
+.legenda-anel__ponto--ouro {
+  background: var(--ouro);
+}
+
+.legenda-anel__ponto--vermelho {
+  background: var(--vermelho);
+}
+
+.legenda-anel__ponto--verde {
+  background: var(--verde);
+}
+
+/* A legenda de cada anel do painel: bolinha, nome e valor, um embaixo do outro. */
+.legenda-do-anel {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 0 6px;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.legenda-do-anel__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legenda-do-anel__item strong {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--tinta);
+}
+
+.tipo-despesa--lembrete {
+  background: rgba(63, 127, 174, 0.14);
+  color: #2b5f86 !important;
+}
+
+.linha-despesa__fim {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.linha-despesa--fora > span > strong {
+  color: var(--tinta-2);
+  text-decoration: line-through;
+}
+
+/* Um campo que só mostra: a moeda e a data de criação do conjunto. */
+.caixa--fixa {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  background: var(--areia);
+  color: var(--tinta-2);
+  cursor: default;
+}
+
+.ajuda-campo--colada {
+  margin-top: -8px;
+}
+
+/* A seta do fim da linha, separada do texto por uma barra. */
+.seta-com-barra {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 1px solid var(--linha);
+  color: var(--tinta-2);
+}
+
+/* O menu dos três pontos, no topo do conjunto: Compartilhar e Histórico. */
+.menu-pontos__fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.menu-pontos {
+  position: absolute;
+  top: 52px;
+  right: max(14px, calc((100vw - 560px) / 2 + 14px));
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 6px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(27, 26, 23, 0.16);
+}
+
+.menu-pontos__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.menu-pontos__item:hover,
+.menu-pontos__item:focus-visible {
+  background: var(--areia);
+}
+
+.menu-pontos__item + .menu-pontos__item {
+  border-top: 1px solid var(--linha);
+  border-radius: 0 0 10px 10px;
+}

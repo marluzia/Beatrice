@@ -21,8 +21,8 @@ function marcarVista(secao) {
   }
 }
 
-/** A altura dos botões presos embaixo (Pular, Próximo), com a borda. */
-const ALTURA_DO_RODAPE = 84;
+/** A altura que o balão pode ter (texto, Pular e Próximo), para não sair da tela. */
+const ALTURA_DO_BALAO = 230;
 
 /** O retângulo do alvo na tela, com uma folga em volta. */
 function medir(seletor) {
@@ -37,8 +37,9 @@ function medir(seletor) {
 /**
  * A apresentação de uma seção (Painel, Financeiro, Agenda, Pessoas), na
  * primeira vez que a pessoa entra nela: a tela escurece, cada parte da seção
- * se acende por vez e um balão explica para que ela serve. Próximo avança,
- * Pular encerra; tocar na parte acesa também avança. Vista uma vez, não volta.
+ * se acende por vez e um balão explica para que ela serve. No próprio balão,
+ * Próximo avança e Pular encerra; tocar na parte acesa também avança. Vista
+ * uma vez, não volta.
  *
  * `passos`: [{ alvo: ".seletor", titulo, texto }]. Um passo cujo alvo não está
  * na tela (a seção não tem aquela parte neste conjunto) é pulado.
@@ -104,18 +105,18 @@ export default function Apresentacao({ secao, nome, passos }) {
   if (!ativa || !passo) return null;
 
   const ultimo = indice + 1 >= lista.length;
-  // O balão vai embaixo do alvo quando ele está na metade de cima da tela; senão, em cima.
-  // Pular e Próximo ficam presos embaixo, no lugar da barra: o balão não desce até eles.
-  const altura = (typeof window !== "undefined" ? window.innerHeight : 800) - ALTURA_DO_RODAPE;
+  // O balão (com Pular e Próximo dentro) vai embaixo do alvo quando ele está na
+  // metade de cima da tela; senão, em cima.
+  const altura = typeof window !== "undefined" ? window.innerHeight : 800;
   const emCima = caixa ? caixa.top + caixa.height / 2 > altura / 2 : false;
   const lugarDoBalao = !caixa
     ? { top: "50%", transform: "translateY(-50%)" }
     : emCima
       ? { bottom: Math.max(12, altura - caixa.top + 12) }
-      : { top: Math.min(altura - 180, caixa.top + caixa.height + 12) };
+      : { top: Math.max(12, Math.min(altura - ALTURA_DO_BALAO, caixa.top + caixa.height + 12)) };
 
   return (
-    <div className="apresentacao" role="dialog" aria-modal="true" aria-label={`Conheça ${nome}`}>
+    <div className="apresentacao" role="dialog" aria-modal="true" aria-label={`Conheça a seção ${nome}`}>
       {caixa ? (
         <button
           type="button"
@@ -134,17 +135,17 @@ export default function Apresentacao({ secao, nome, passos }) {
         </span>
         <strong className="apresentacao__titulo">{passo.titulo}</strong>
         <p className="apresentacao__texto">{passo.texto}</p>
-      </section>
-      <div className="rodape-fixo rodape-fixo--dois apresentacao__botoes">
-        {!ultimo && (
-          <button type="button" className="botao botao--fantasma" onClick={encerrar}>
-            Pular
+        <div className="apresentacao__botoes">
+          {!ultimo && (
+            <button type="button" className="botao botao--fantasma" onClick={encerrar}>
+              Pular
+            </button>
+          )}
+          <button type="button" className="botao" onClick={avancar} autoFocus>
+            {ultimo ? "Entendi" : "Próximo"}
           </button>
-        )}
-        <button type="button" className="botao" onClick={avancar} autoFocus>
-          {ultimo ? "Entendi" : "Próximo"}
-        </button>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -152,16 +153,16 @@ export default function Apresentacao({ secao, nome, passos }) {
 /** O que cada seção apresenta, de cima para baixo. */
 export const APRESENTACOES = {
   hub: {
-    nome: "o Painel",
+    nome: "Painel",
     passos: [
       {
         alvo: ".menu-do-conjunto",
-        titulo: "As quatro seções",
+        titulo: "Seções",
         texto: "Painel, Financeiro, Agenda e Pessoas. Toque para trocar de seção; a seta do topo volta ao painel e, dele, sai do conjunto.",
       },
       {
         alvo: ".titulo-do-periodo",
-        titulo: "O período",
+        titulo: "Período",
         texto: "O mês do fechamento em andamento. Quem administra o conjunto vê o lápis ao lado, que muda o período.",
       },
       {
@@ -171,7 +172,7 @@ export const APRESENTACOES = {
       },
       {
         alvo: ".calculadora-do-conjunto",
-        titulo: "As operações",
+        titulo: "Operações",
         texto: "Lançar despesas, lembretes, itens e registros; acertar as contas; exportar o relatório; ver os arquivos e o histórico.",
       },
       {
@@ -182,7 +183,7 @@ export const APRESENTACOES = {
     ],
   },
   analise: {
-    nome: "o Financeiro",
+    nome: "Financeiro",
     passos: [
       {
         alvo: ".saldos-do-financeiro",
@@ -202,16 +203,16 @@ export const APRESENTACOES = {
     ],
   },
   agenda: {
-    nome: "a Agenda",
+    nome: "Agenda",
     passos: [
       {
         alvo: ".calendario-topo",
-        titulo: "O mês",
+        titulo: "Mês",
         texto: "As setas trocam de mês.",
       },
       {
         alvo: ".calendario-dia--hoje",
-        titulo: "Os dias",
+        titulo: "Dias",
         texto: "Toque num dia para ver o que foi lançado nele e marcar quem esteve (ou não) no conjunto: é isso que pesa nas divisões por dias.",
       },
       {

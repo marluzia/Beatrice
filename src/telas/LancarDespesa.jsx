@@ -1,4 +1,4 @@
-import TecladoDeDivisao, { naOrdemDaCalculadora } from "../componentes/TecladoDeDivisao.jsx";
+import TecladoDeDivisao, { naOrdemDaCalculadora, regraDaDespesa, UNICO } from "../componentes/TecladoDeDivisao.jsx";
 import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import { Campo, CampoData, Rotulo } from "../componentes/index.js";
@@ -14,7 +14,8 @@ import { EXPLICACOES_DOS_RATEIOS, TabelaDeclarada } from "../passos/CartaoItem.j
 import QuemPagou from "../passos/QuemPagou.jsx";
 import { rateiosDoItem } from "../nucleo/adaptador.js";
 import { somarDias, ultimoDiaDaJanela } from "../nucleo/calendario.js";
-import { catalogoDe, criarItem, GRUPO_INDEPENDENTE, modeloPorChave } from "../nucleo/catalogo.js";
+import { catalogoDe, criarItem, modeloPorChave } from "../nucleo/catalogo.js";
+import { categoriaDoItem, categoriaPeloNome, categoriasDoConjunto, OUTRAS, rotuloDaCategoria } from "../nucleo/categorias.js";
 import { divisaoDoCiclo, naOrdemDaTela, RECURSOS, REGRAS_DA_CALCULADORA, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import Segmentado from "../componentes/Segmentado.jsx";
 import { comRateioDoModo } from "../nucleo/estadoInicial.js";
@@ -38,12 +39,8 @@ function comoDivide(ciclo) {
 }
 
 
-/** As categorias de despesa avulsa deste conjunto: o catálogo do que sai do bolso. */
-export function categoriasAvulsas(modo) {
-  const grupos = catalogoDe(modo);
-  const doBolso = modo.faturas === false ? grupos : grupos.filter((g) => g.grupo === GRUPO_INDEPENDENTE);
-  return doBolso.flatMap((g) => g.itens).filter((m) => !m.equipamento);
-}
+/** O modelo do catálogo em que toda despesa avulsa nasce: "Outra despesa", em reais. */
+const modeloDaAvulsa = (modo) => catalogoDe(modo).flatMap((g) => g.itens).find((m) => m.chave === "outra");
 
 export const NOME_DA_REGRA_DO_CICLO = {
   igual: "igual",
@@ -204,39 +201,42 @@ export function rascunhoDoItem(item) {
 export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta = null }) {
   const { estado, modo, indicePorId, acoes, eu } = app;
   const ids = estado.moradores.map((m) => m.id);
-  const doModo = categoriasAvulsas(modo);
-  // A categoria de uma despesa antiga pode não estar mais no catálogo do modo.
-  const daDespesa = edicao ? modeloPorChave(edicao.item.modelo) : null;
-  const categorias = daDespesa && !doModo.some((m) => m.chave === daDespesa.chave) ? [daDespesa, ...doModo] : doModo;
-  const [categoria, setCategoria] = useState(daDespesa?.chave ?? categorias[0]?.chave);
-  const modelo = modeloPorChave(categoria) ?? categorias[0];
+  // As categorias do conjunto, em ordem alfabética; a despesa começa sem nenhuma (em Outras).
+  const categorias = categoriasDoConjunto(estado);
+  const [categoria, setCategoria] = useState(() => (edicao ? categoriaDoItem(estado, edicao.item)?.chave ?? null : null));
+  const escolhida = categorias.find((c) => c.chave === categoria) ?? null;
+  // A editada mantém o modelo dela; a nova nasce do modelo da avulsa.
+  const modelo = (edicao && modeloPorChave(edicao.item.modelo)) || modeloDaAvulsa(modo);
   const [r, setR] = useState(() => (edicao ? rascunhoDoItem(edicao.item) : rascunhoDaAvulsa(modelo, ids, modo, eu, data)));
   const mudar = (campo, valor) => setR((x) => ({ ...x, [campo]: valor }));
 
   // A despesa como item, para saber quais divisões ela aceita.
   const comoItem = { ...criarItem(modelo, ids), especie: "reais", ...r };
-  const regras = naOrdemDaCalculadora(rateiosDoItem(comoItem, modo));
+  const regras = [...naOrdemDaCalculadora(rateiosDoItem(comoItem, modo)), UNICO];
   const custo = num(r.valor);
-
-  const escolherCategoria = (chave) => {
-    const novo = modeloPorChave(chave);
-    setCategoria(chave);
-    setR((x) => ({
-      ...x,
-      rateio: comRateioDoModo(criarItem(novo, ids), modo).rateio,
-    }));
+  // Quem pagou é o único que divide: a tecla "único" acende sozinha.
+  const { regra, guardada, mudar: mudancaDaRegra } = regraDaDespesa({ ...r, todos: ids });
+  const escolherRegra = (v) => {
+    const mudanca = mudancaDaRegra(v);
+    if (!mudanca) return mostrarAviso("Escolha quem pagou.");
+    setR((x) => ({ ...x, ...mudanca }));
   };
+
+
+  // Uma categoria nova, criada pela busca da lista: entra no conjunto e já fica escolhida.
+  const criarCategoria = (nome) => setCategoria(categoriaPeloNome(estado, nome)?.chave ?? acoes.adicionarCategoria(nome));
 
   const lancar = () => {
     if (falta) return mostrarAviso(falta);
     if (!(custo > 0)) return mostrarAviso("Escreva o valor da despesa.");
     if (r.participantes.length === 0) return mostrarAviso("Marque quem divide a despesa.");
     const campos = {
-      nome: r.nome.trim() || modelo.nome,
+      nome: r.nome.trim() || escolhida?.nome || modelo.nome,
+      categoria,
       especie: "reais",
       valor: r.valor,
       pagoPor: r.pagoPor,
-      rateio: r.rateio,
+      rateio: guardada,
       participantes: r.participantes,
       // Sem data agendada, a do lançamento: hoje, ou o dia em que a despesa
       // editada foi lançada (a que nunca teve data continua sem).
@@ -264,13 +264,14 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
     }
     const id = acoes.adicionarItem(modelo, campos);
     setR(rascunhoDaAvulsa(modelo, ids, modo, eu));
+    setCategoria(null);
     setCedendo(null);
     aoLancar({ tipo: "avulsa", id });
   };
   const [cedendo, setCedendo] = useState(null);
 
-  const naTabela = ["porcentagem", "valor", "cotas", "ajuste"].includes(r.rateio);
-  const porUso = r.rateio === "uso" || r.rateio === "horas";
+  const naTabela = ["porcentagem", "valor", "cotas", "ajuste"].includes(regra);
+  const porUso = regra === "uso" || regra === "horas";
 
   // Obrigatórios: o valor e quem divide. Sem eles, o botão de lançar fica esmaecido.
   const pronto = !falta && custo > 0 && r.participantes.length > 0;
@@ -286,9 +287,10 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
           <Rotulo>Categoria</Rotulo>
           <ListaDeUma
             rotulo="Categoria"
-            opcoes={categorias.map((m) => ({ valor: m.chave, rotulo: m.nome }))}
-            valor={categoria}
-            aoMudar={escolherCategoria}
+            opcoes={[...categorias.map((c) => ({ valor: c.chave, rotulo: rotuloDaCategoria(c) })), { valor: "", rotulo: rotuloDaCategoria(OUTRAS) }]}
+            valor={categoria ?? ""}
+            aoMudar={(v) => setCategoria(v || null)}
+            aoCriar={criarCategoria}
           />
         </div>
 
@@ -312,8 +314,8 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
 
         <div className="campo-novo">
           <span className="rotulo">Como divide</span>
-          <TecladoDeDivisao opcoes={regras} valor={r.rateio} aoMudar={(v) => mudar("rateio", v)} />
-          <span className="ajuda-campo">{EXPLICACOES_DOS_RATEIOS[r.rateio]}</span>
+          <TecladoDeDivisao opcoes={regras} valor={regra} aoMudar={escolherRegra} />
+          <span className="ajuda-campo">{EXPLICACOES_DOS_RATEIOS[regra]}</span>
         </div>
 
         {naTabela && (
@@ -445,6 +447,14 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
 
   const todos = estado.moradores.map((m) => m.id);
   const quemDivide = r.participantes ?? todos;
+  // Quem pagou é o único que divide: a tecla "único" acende sozinha.
+  const { regra, guardada, mudar: mudancaDaRegra } = regraDaDespesa({ ...r, participantes: quemDivide, todos: null });
+  const escolherRegra = (v) => {
+    const mudanca = mudancaDaRegra(v);
+    if (!mudanca) return mostrarAviso("Escolha quem pagou.");
+    setR((x) => ({ ...x, ...mudanca }));
+  };
+
   // Itens que hoje saem desta conta (na calculadora, deixam de sair).
   const itensVinculados = nova || !ciclo
     ? 0
@@ -469,9 +479,9 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
       divisao: r.divisao,
       // Quem divide: todos marcados é o mesmo que ninguém marcado (o conjunto inteiro).
       participantes: quemDivide.length === todos.length ? null : quemDivide,
-      rateio: r.divisao === "calculadora" ? r.rateio : "comum",
+      rateio: r.divisao === "calculadora" ? guardada : "comum",
       // A tabela da regra escolhida (percentual, valor, cotas, ajuste, horas ou uso de cada um).
-      ...(r.divisao === "calculadora" && TABELA_DA_REGRA[r.rateio] ? { [TABELA_DA_REGRA[r.rateio]]: r[TABELA_DA_REGRA[r.rateio]] } : {}),
+      ...(r.divisao === "calculadora" && TABELA_DA_REGRA[regra] ? { [TABELA_DA_REGRA[regra]]: r[TABELA_DA_REGRA[regra]] } : {}),
     };
     if (edicao) return edicao.aoSalvar(dados, r);
     const id = nova ? acoes.adicionarCiclo(r.nome.trim(), r.recurso || null) : qual;
@@ -581,9 +591,9 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
             </p>
           ) : (
             <>
-              <TecladoDeDivisao opcoes={REGRAS_DA_CALCULADORA} valor={r.rateio} aoMudar={(v) => mudar("rateio", v)} />
-              <span className="ajuda-campo">{EXPLICACOES_DOS_RATEIOS[r.rateio]}</span>
-              {["porcentagem", "valor", "cotas", "ajuste"].includes(r.rateio) && (
+              <TecladoDeDivisao opcoes={[...REGRAS_DA_CALCULADORA, UNICO]} valor={regra} aoMudar={escolherRegra} />
+              <span className="ajuda-campo">{EXPLICACOES_DOS_RATEIOS[regra]}</span>
+              {["porcentagem", "valor", "cotas", "ajuste"].includes(regra) && (
                 <TabelaDeclarada
                   item={{ ...r, participantes: quemDivide }}
                   moradores={estado.moradores}
@@ -592,7 +602,7 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
                   set={(campo, valor) => mudar(campo, valor)}
                 />
               )}
-              {(r.rateio === "horas" || r.rateio === "uso") && (
+              {(regra === "horas" || regra === "uso") && (
                 <div className="grupo">
                   <Rotulo>{r.rateio === "horas" ? "Horas de cada um" : "Usos de cada um"}</Rotulo>
                   <div className="linha-campos">

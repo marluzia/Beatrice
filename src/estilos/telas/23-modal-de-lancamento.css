@@ -1,0 +1,353 @@
+/* O modal de um lançamento e a escolha riscada pelo lápis. */
+
+/* ------------------------------------------------- o modal de um lançamento --- */
+
+/* Sobe como "O que vamos criar?": o título e o X, e o formulário logo embaixo. */
+.folha--lancamento {
+  gap: 14px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.folha__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.folha__topo .titulo-tela {
+  margin: 0;
+}
+
+/* A tela de lançar, dentro do modal: sem o respiro de tela, e o botão de lançar preso no fim do modal. */
+.folha--lancamento .tela {
+  padding: 0 !important;
+}
+
+.folha--lancamento .rodape-fixo {
+  position: sticky;
+  left: auto;
+  bottom: calc(-16px - env(safe-area-inset-bottom));
+  margin: 0 -16px;
+  width: auto;
+  max-width: none;
+  transform: none;
+}
+
+/* Importar arquivo e foto, no topo do modal de despesa: duas teclas pequenas de calculadora. */
+.jeitos-de-lancar--teclas {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.jeito-de-lancar--tecla {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 10px;
+  background: var(--cartao);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--linha);
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease;
+}
+
+.jeito-de-lancar--tecla:active {
+  box-shadow: 0 0 0 var(--linha);
+  transform: translateY(3px);
+}
+
+.jeito-de-lancar--tecla strong {
+  font-size: 14px;
+}
+
+/* No modal, Cancelar à esquerda e o botão de lançar ao lado, ocupando o resto. */
+.rodape-fixo--com-cancelar {
+  display: flex;
+  gap: 10px;
+}
+
+.rodape-fixo--com-cancelar .botao--fantasma {
+  flex: none;
+}
+
+.rodape-fixo--com-cancelar .botao--largo {
+  flex: 1;
+  width: auto;
+}
+
+/* Nos Primeiros Passos: Voltar, Lançar e Continuar. Lançar ocupa o que sobra. */
+.rodape-fixo--tres {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.rodape-fixo--tres .botao {
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.rodape-fixo--tres .botao--largo {
+  width: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Falta algo obrigatório: o botão de lançar fica esmaecido (tocar diz o que falta). */
+.botao--esmaecido {
+  opacity: 0.38;
+}
+
+.botao--esmaecido:active {
+  transform: none !important;
+}
+
+/* A calculadora verde dentro do campo de valor, à direita. */
+.caixa-com-moeda__calculadora {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  padding: 0;
+  background: var(--verde-fundo);
+  border: none;
+  border-radius: 10px;
+  color: var(--verde);
+}
+
+/* A calculadora simples do valor: por cima de tudo, até do modal de lançar. */
+.calculadora-valor__fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: end center;
+  background: rgba(27, 26, 23, 0.42);
+}
+
+.calculadora-valor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--fundo);
+  border-radius: 24px 24px 0 0;
+}
+
+.calculadora-valor__visor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+}
+
+.calculadora-valor__conta {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--tinta-2);
+}
+
+.calculadora-valor__resultado {
+  font-family: var(--sans);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+/* Teclas redondas, quatro por fileira; o = desce duas fileiras (fica em pílula). */
+.calculadora-valor__teclas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  justify-items: center;
+}
+
+.calculadora-valor__tecla {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 68px;
+  aspect-ratio: 1;
+  padding: 0;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--linha);
+  font-family: var(--sans);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.calculadora-valor__tecla:active {
+  box-shadow: 0 0 0 var(--linha);
+  transform: translateY(3px);
+}
+
+.calculadora-valor__tecla--operacao {
+  background: var(--areia);
+}
+
+.calculadora-valor__tecla--apagar {
+  color: var(--tinta-2);
+}
+
+.calculadora-valor__tecla--potencia {
+  font-size: 16px;
+}
+
+.calculadora-valor__potencia {
+  white-space: nowrap;
+}
+
+.calculadora-valor__potencia sup {
+  margin-left: 1px;
+  font-size: 11px;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.calculadora-valor__tecla--igual {
+  grid-row: span 2;
+  aspect-ratio: auto;
+  height: 100%;
+  background: var(--tinta);
+  border-color: var(--tinta);
+  box-shadow: 0 3px 0 rgba(27, 26, 23, 0.35);
+  color: var(--fundo);
+}
+
+.calculadora-valor__rodape {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ----------------------------------------- a escolha riscada pelo lápis --- */
+
+/* Avulsa | Cíclica, Lista | Nota: botões lado a lado, cada um com o quadradinho. */
+.escolha-lapis {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.escolha-lapis__opcao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--linha);
+  font: inherit;
+  font-size: 15px;
+  color: var(--tinta-2);
+}
+
+.escolha-lapis__opcao--marcada {
+  border-color: var(--tinta);
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+/* Sozinho (fixar no quadro): à esquerda, do tamanho do texto. */
+.escolha-lapis__opcao--sozinha {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.escolha-lapis__caixa {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--tinta-3);
+  border-radius: 6px;
+  background: var(--fundo);
+}
+
+.escolha-lapis__caixa--marcada {
+  border-color: var(--tinta);
+}
+
+/* O ✓ se desenha do começo ao fim, como escrito à mão. */
+.escolha-lapis__risco {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.escolha-lapis__caixa--marcada .escolha-lapis__risco {
+  animation: lapis-risca 420ms ease-out 60ms forwards;
+}
+
+/* O lápis anda pelo traço do ✓ (a ponta dele é o canto de baixo à esquerda) e some. */
+.escolha-lapis__lapis {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  line-height: 0;
+  color: var(--tinta);
+  pointer-events: none;
+  animation: lapis-anda 520ms ease-out forwards;
+}
+
+@keyframes lapis-risca {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lapis-anda {
+  0% {
+    opacity: 1;
+    transform: translate(3px, -1px);
+  }
+  35% {
+    transform: translate(8px, 3px);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(16px, -5px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(19px, -8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escolha-lapis__caixa--marcada .escolha-lapis__risco {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .escolha-lapis__lapis {
+    display: none;
+  }
+}

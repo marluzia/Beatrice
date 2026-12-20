@@ -171,11 +171,11 @@ export default function Inicio({ app }) {
             <select value={moeda} onChange={(e) => escolherMoeda(e.target.value)} aria-label="Moeda do saldo">
               {moedas.map((codigo) => (
                 <option key={codigo} value={codigo}>
-                  {MOEDAS[codigo].simbolo} · {MOEDAS[codigo].nome}
+                  {MOEDAS[codigo].simbolo} · {MOEDAS[codigo].bandeira} {MOEDAS[codigo].nome}
                 </option>
               ))}
             </select>
-            <Icone nome="baixo" tamanho={14} />
+            <Icone nome="baixo" tamanho={20} />
           </label>
           <button type="button" className="link-mono" onClick={() => escolherAba("atividade")}>
             Atividade ›

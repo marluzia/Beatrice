@@ -1,0 +1,139 @@
+/* Saldos e Fechar contas. */
+
+/* ------------------------------------------------------------ saldos --- */
+
+.linha-saldo {
+  background: var(--cartao);
+}
+
+.linha-saldo--eu {
+  background: var(--ouro-fundo);
+}
+
+.linha-saldo__botao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  background: none;
+  border: none;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.linha-saldo__topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.linha-saldo__nome {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.linha-saldo__valor {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.barra-parte {
+  display: flex;
+  gap: 3px;
+  height: 15px;
+  min-width: 12px;
+}
+
+.barra-parte i {
+  min-width: 4px;
+}
+
+.linha-saldo__nota {
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.parte-detalhe {
+  margin: -4px 16px 14px;
+  padding: 10px 12px;
+  list-style: none;
+  background: var(--fundo);
+  border-radius: 12px;
+}
+
+.parte-detalhe li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.linha-soma {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  background: var(--tinta);
+  color: var(--cartao);
+  font-size: 14.5px;
+}
+
+.cartao-lista > .linha-soma {
+  border-top: none;
+}
+
+.linha-soma strong {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ fechar contas --- */
+
+.tela--assistente {
+  gap: 16px;
+  padding-top: 0;
+}
+
+.assistente-topo {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  margin: 0 -16px;
+  padding: calc(env(safe-area-inset-top) + 8px) 16px 14px;
+  background: var(--fundo);
+  border-bottom: 1.5px solid var(--tinta);
+}
+
+.assistente-topo .etapa__nome {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+}
+
+.acerto {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pix {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px 16px;
+  background: var(--cartao);
+  border: 1.5px solid var(--tinta);
+  border-radius: 22px;
+}
+
+.rodape-fixo--dois .botao {
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.linha-solta--cartao strong {
+  font-size: 16px;
+}

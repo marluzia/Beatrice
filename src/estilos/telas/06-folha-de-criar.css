@@ -1,0 +1,142 @@
+/* "O que vamos criar?". */
+
+/* ------------------------------------------------------------ folha de criar --- */
+
+.folha-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(27, 26, 23, 0.42);
+}
+
+.folha {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 10px 16px calc(var(--barra-inferior) + 26px + env(safe-area-inset-bottom));
+  background: var(--fundo);
+  border-radius: 28px 28px 0 0;
+  transform: translateX(-50%);
+}
+
+/* O título de todo modal fica preso no alto ao rolar o que tem dentro. */
+.folha > .folha__topo,
+.folha > .titulo-tela {
+  position: sticky;
+  top: -10px;
+  z-index: 3;
+  margin: -10px -16px 0;
+  padding: 10px 16px 8px;
+  background: var(--fundo);
+}
+
+/* A alça vem por cima do título, presa com ele. */
+.folha > .folha__alca {
+  position: sticky;
+  top: -6px;
+  z-index: 4;
+  flex: none;
+}
+
+.folha__alca {
+  align-self: center;
+  width: 44px;
+  height: 5px;
+  margin-bottom: 4px;
+  border-radius: 3px;
+  background: var(--linha);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Os cartões de "O que vamos criar?": todos iguais, com a sombra de tecla de calculadora. */
+.criar-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--creme-escuro);
+  color: var(--tinta);
+  text-align: left;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease;
+}
+
+button.criar-cartao:active {
+  box-shadow: 0 0 0 var(--creme-escuro);
+  transform: translateY(5px);
+}
+
+button.criar-cartao {
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+}
+
+/* O ícone de lançar, como em Lançar no conjunto, do tamanho das figuras dos conjuntos. */
+.criar-cartao__icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--areia);
+  border: 1px solid var(--linha);
+  border-radius: 11px;
+}
+
+/* Em "O que vamos criar?", o fundo de cada tipo, como em Hoje. */
+.criar-cartao__icone.evento-icone--vermelho {
+  background: var(--vermelho-fundo);
+  border-color: transparent;
+  color: var(--vermelho);
+}
+
+.criar-cartao__icone.evento-icone--azul {
+  background: var(--azul-fundo);
+  border-color: transparent;
+  color: var(--azul-escuro);
+}
+
+.criar-cartao__icone.evento-icone--ouro {
+  background: var(--ouro-claro);
+  border-color: transparent;
+  color: var(--ouro-escuro);
+}
+
+.criar-cartao__textos {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.criar-cartao__textos > strong {
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.criar-cartao__textos > span {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--tinta-2);
+}

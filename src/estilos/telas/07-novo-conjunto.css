@@ -1,0 +1,440 @@
+/* Criar um conjunto: tipo, campos e o tubo das pessoas. */
+
+/* ------------------------------------------------------------ novo conjunto --- */
+
+.tipo-cartao {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 14px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.tipo-cartao--ativo {
+  border: 1.5px solid var(--tinta);
+  padding: 15.5px 13.5px;
+}
+
+.tipo-cartao__textos {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tipo-cartao__nome {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+.tipo-cartao__exemplo {
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--tinta-2);
+}
+
+.tipo-cartao__descricao {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+
+.selo-gratis {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  background: var(--verde-fundo);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--verde-texto);
+}
+
+.marcador {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--linha);
+  border-radius: 50%;
+}
+
+.marcador--ativo {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--cartao);
+}
+
+.opcao-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 15px 16px;
+  background: none;
+  border: none;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 1.5px solid var(--linha);
+  border-radius: 50%;
+}
+
+.radio--ativo {
+  border: 6.5px solid var(--tinta);
+}
+
+.opcao-radio__textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--tinta-2);
+}
+
+.opcao-radio__nome {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.rodape-fixo {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 20;
+  width: 100%;
+  max-width: 560px;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--fundo);
+  border-top: 1px solid var(--linha);
+  transform: translateX(-50%);
+}
+
+/* Nas seções com a barra de baixo, o rodapé fica logo acima dela; nas telas sem barra, encosta no fim. */
+.app--com-barra .rodape-fixo {
+  bottom: calc(var(--barra-inferior) + env(safe-area-inset-bottom));
+  padding-bottom: 14px;
+}
+
+.rodape-fixo--dois {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.rodape-fixo--dois > :only-child {
+  grid-column: 1 / -1;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.campo-novo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campo-novo--cheio {
+  flex: 1;
+}
+
+.caixa--area {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.4;
+  padding-top: 12px;
+}
+
+.caixa--compacta {
+  min-height: 40px;
+  padding: 6px 12px;
+}
+
+.caixa::placeholder {
+  color: var(--tinta-3);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.adicionar-pessoa {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adicionar-pessoa__opcoes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+/* As teclas de adicionar pessoa, como as da calculadora: cartão com a sombra de tecla. */
+.opcao-pessoa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 74px;
+  padding: 8px 4px 7px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--linha);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tinta);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.opcao-pessoa:active {
+  box-shadow: 0 0 0 var(--linha);
+  transform: translateY(3px);
+}
+
+.opcao-pessoa--ativa {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  box-shadow: 0 3px 0 var(--ouro);
+  color: var(--cartao);
+}
+
+.opcao-pessoa--ativa:active {
+  box-shadow: 0 0 0 var(--ouro);
+}
+
+/* A foto de quem tem conta no app, no lugar da inicial. */
+.avatar--foto {
+  overflow: hidden;
+}
+
+.avatar--foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* -- o tubo das pessoas, ao criar um conjunto -- */
+
+/* O tubo e o "+" dividem a mesma linha; o tubo tem a cor e o canto dos campos. */
+.tubo-pessoas__fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tubo-pessoas {
+  flex: 1;
+  min-width: 0;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: var(--canto-campo);
+  overflow: hidden;
+}
+
+.tubo-pessoas__linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 6px 6px 8px;
+}
+
+/* Os rostos, em fila e sobrepostos; se não couberem, a fila rola de lado. */
+.tubo-pessoas__rostos {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  /* Folga para o anel dos rostos não ser cortado. */
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tubo-pessoas__rostos::-webkit-scrollbar {
+  display: none;
+}
+
+.tubo-pessoas__rostos > span {
+  display: inline-flex;
+  flex: none;
+}
+
+.tubo-pessoas__rostos .avatar,
+.tubo-pessoas__item .avatar {
+  border-radius: 50%;
+}
+
+/* Os rostos se sobrepõem, cada um com um anel da cor do campo. */
+.tubo-pessoas__rostos .avatar {
+  box-shadow: 0 0 0 2px var(--cartao);
+}
+
+.tubo-pessoas__rostos > span + span {
+  margin-left: -10px;
+}
+
+/* Quem entra vem da direita e desliza até encostar no anterior. */
+.tubo-pessoas__rosto--novo {
+  animation: rosto-entra 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes rosto-entra {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tubo-pessoas__rosto--novo {
+    animation: none;
+  }
+}
+
+.tubo-pessoas__mais {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: var(--tinta);
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--ouro);
+  color: var(--cartao);
+}
+
+.tubo-pessoas__mais:active,
+.tubo-pessoas__mais--ativo {
+  box-shadow: 0 0 0 var(--ouro);
+  transform: translateY(3px);
+}
+
+.tubo-pessoas__mais:disabled {
+  opacity: 0.35;
+}
+
+.tubo-pessoas__seta {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--tinta-2);
+  transition: transform 160ms ease;
+}
+
+.tubo-pessoas--aberto .tubo-pessoas__seta {
+  transform: rotate(180deg);
+}
+
+.tubo-pessoas__lista {
+  margin: 0;
+  padding: 4px 8px 8px;
+  list-style: none;
+  border-top: 1px solid var(--linha);
+}
+
+.tubo-pessoas__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+}
+
+.tubo-pessoas__item + .tubo-pessoas__item {
+  border-top: 1px solid var(--linha);
+}
+
+.tubo-pessoas__nome {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.tubo-pessoas__nome small {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--tinta-2);
+}
+
+.tubo-pessoas__tirar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: var(--areia);
+  border: none;
+  border-radius: 50%;
+  color: var(--tinta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opcao-pessoa,
+  .tubo-pessoas__seta {
+    transition: none;
+  }
+}
+
+.convidar {
+  display: flex;
+  gap: 8px;
+}
+
+.convidar .caixa {
+  flex: 1;
+}
+
+.convidar .botao {
+  min-height: 48px;
+  padding: 0 18px;
+}

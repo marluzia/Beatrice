@@ -12,7 +12,35 @@ const TECLAS = {
   cotas: { simbolo: "÷", nome: "cotas" },
   ajuste: { simbolo: "±", nome: "ajuste" },
   comum: { simbolo: "Σ", nome: "uso comum" },
+  // Único: quem pagou é o único que divide. A tecla tracejada acende sozinha.
+  unico: { simbolo: "•", nome: "único" },
 };
+
+/** A tecla de quem paga sozinho: acende sozinha quando quem pagou é o único que divide. */
+export const UNICO = "unico";
+
+/** Quem pagou é o único que divide? */
+export const pagaSozinho = (pagoPor, participantes) =>
+  Boolean(pagoPor) && participantes?.length === 1 && participantes[0] === pagoPor;
+
+/**
+ * A tecla acesa de uma despesa e o que tocar numa tecla muda no rascunho. O
+ * "único" deixa só quem pagou (sem quem pagou, `mudar` devolve null); outra
+ * tecla, saindo do "único", volta a dividir com `todos`.
+ */
+export function regraDaDespesa({ pagoPor, participantes, rateio, todos }) {
+  const sozinho = pagaSozinho(pagoPor, participantes);
+  return {
+    sozinho,
+    regra: sozinho ? UNICO : rateio,
+    // Sozinho, qualquer regra dá o mesmo: guarda "igual".
+    guardada: sozinho ? "igual" : rateio,
+    mudar: (v) => {
+      if (v === UNICO) return pagoPor ? { participantes: [pagoPor] } : null;
+      return { rateio: v, ...(sozinho ? { participantes: todos } : {}) };
+    },
+  };
+}
 
 /**
  * A ordem das teclas em toda calculadora: primeiro o que se declara (igual,
@@ -32,7 +60,8 @@ export const naOrdemDaCalculadora = (regras) => {
 
 /**
  * "Como divide" como o teclado de uma calculadora: uma tecla por regra, com o
- * símbolo grande e o nome embaixo. A tecla escolhida fica acesa.
+ * símbolo grande e o nome embaixo. A tecla escolhida fica acesa. As teclas
+ * ficam sempre centralizadas na linha; a do "único" tem a borda tracejada.
  *
  * `opcoes` são as chaves das regras (["igual", "dias", …]) ou objetos
  * { valor, texto } para dar outro nome a uma delas.
@@ -52,7 +81,7 @@ export default function TecladoDeDivisao({ opcoes, valor, aoMudar, rotulo = "Com
             role="radio"
             aria-checked={ativa}
             aria-label={nome}
-            className={`teclado-divisao__tecla ${ativa ? "teclado-divisao__tecla--ativa" : ""}`}
+            className={`teclado-divisao__tecla ${chave === UNICO ? "teclado-divisao__tecla--tracejada" : ""} ${ativa ? "teclado-divisao__tecla--ativa" : ""}`}
             onClick={() => aoMudar(chave)}
           >
             <span className="teclado-divisao__simbolo" aria-hidden="true">

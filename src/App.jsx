@@ -9,7 +9,8 @@ import Inicio from "./telas/Inicio.jsx";
 import ListaDeConjuntos from "./telas/ListaDeConjuntos.jsx";
 import FolhaDeCriar from "./telas/FolhaDeCriar.jsx";
 import FolhaDeLancamento from "./componentes/FolhaDeLancamento.jsx";
-import BotaoIA from "./componentes/BotaoIA.jsx";
+import BotaoIA, { guardarAtalhoDaIA, lerAtalhoDaIA } from "./componentes/BotaoIA.jsx";
+import Icone from "./componentes/Icone.jsx";
 import BoasVindas, { jaViuAsBoasVindas, marcarBoasVindasVistas } from "./telas/BoasVindas.jsx";
 import ConteudoDaFolha, { TITULO_DA_FOLHA } from "./telas/FolhasDeLancar.jsx";
 import NovoConjunto from "./telas/NovoConjunto.jsx";
@@ -107,10 +108,14 @@ export default function App() {
   const [aba, setAba] = useState("inicio");
   // A primeira visita à CEDER: as boas-vindas antes do Início.
   const [boasVindasVistas, setBoasVindasVistas] = useState(jaViuAsBoasVindas);
+  // Rever as boas-vindas pelo Perfil, sem apagar nada (nem precisar de aba anônima).
+  const [revendoBoasVindas, setRevendoBoasVindas] = useState(false);
   // As telas abertas dentro do conjunto, a última por cima.
   const [pilha, setPilha] = useState([{ tela: "hub" }]);
   // Telas que não são de conjunto nenhum: criar, notificações.
   const [fora, setFora] = useState(null);
+  // O conjunto que acabou de ser criado e o rascunho da criação, para o Voltar dos Lançamentos iniciais.
+  const [criacao, setCriacao] = useState(null);
   const [folha, setFolha] = useState(false);
   // O modal de um lançamento aberto por cima do conjunto: { oque: "despesa" | "lembrete" | "item" | "registro", ...params }.
   const [lancando, setLancando] = useState(null);
@@ -121,6 +126,21 @@ export default function App() {
   // Uma tela pode tirar a barra de baixo por um tempo (a agenda, com um dia escolhido).
   const [barraOculta, setBarraOculta] = useState(false);
   const esconderBarra = useCallback((sim) => setBarraOculta(Boolean(sim)), []);
+  // O atalho da .IA: na tela ou não; cada surgimento novo explode a nuvem; e,
+  // enquanto é arrastado, a lixeira no lugar do "+" ("arrastando" ou "sobre" ela).
+  const [atalhoDaIA, setAtalhoDaIA] = useState(lerAtalhoDaIA);
+  const [surgimentoDaIA, setSurgimentoDaIA] = useState(0);
+  const [arrastandoIA, setArrastandoIA] = useState(null);
+  const ativarAtalhoDaIA = useCallback(() => {
+    guardarAtalhoDaIA(true);
+    setAtalhoDaIA(true);
+    setSurgimentoDaIA((n) => n + 1);
+  }, []);
+  const desativarAtalhoDaIA = useCallback(() => {
+    guardarAtalhoDaIA(false);
+    setAtalhoDaIA(false);
+    setArrastandoIA(null);
+  }, []);
 
   // Encerrado (evento ou temporada que fechou as contas), o conjunto só se vê.
   const encerrado = Boolean(estado?.encerrado);
@@ -148,6 +168,25 @@ export default function App() {
     setLancando(null);
     aoTopo();
   }, []);
+
+  /**
+   * O Voltar do primeiro passo dos Lançamentos iniciais: o conjunto recém-criado
+   * é desfeito e a criação reabre na segunda tela, com tudo como estava. Se algo
+   * já foi lançado, pergunta antes. Sem criação guardada (o app recarregou), vai ao painel.
+   */
+  const voltarParaACriacao = () => {
+    if (!criacao || criacao.id !== idDoConjunto) return irAoPainel();
+    const lancado =
+      (estado?.itens ?? []).length > 0 ||
+      (estado?.lembretes ?? []).length > 0 ||
+      (estado?.ciclos ?? []).some((c) => c.pagoPor || (c.linhas ?? []).some((l) => String(l.valor ?? "").trim()));
+    if (lancado && !window.confirm("Voltar à criação desfaz este conjunto, com o que já foi lançado nele. Continuar?")) return;
+    acoes.apagarConjunto(criacao.id);
+    setPilha([]);
+    setFora({ tela: "criar", rascunho: criacao.rascunho });
+    setCriacao(null);
+    aoTopo();
+  };
 
   /** Troca a tela de cima por outra (sem empilhar). */
   const trocar = useCallback((tela, params = {}) => {
@@ -290,8 +329,12 @@ export default function App() {
     escolherAba,
     comecarACriar,
     esconderBarra,
+    atalhoDaIA,
+    ativarAtalhoDaIA,
+    desativarAtalhoDaIA,
     irParaSecao,
     irAoPainel,
+    voltarParaACriacao,
     /** Abre o modal de um lançamento (despesa, lembrete, item, registro) por cima da tela. */
     lancarNaFolha: (oque, params = {}) => {
       if (encerrado) return mostrarAviso("Este conjunto está encerrado: só o administrador reativa.");
@@ -310,7 +353,14 @@ export default function App() {
     apagarTudo: () => {
       acoes.apagarTudo();
       setBoasVindasVistas(false);
+      // O atalho da .IA volta a surgir nas boas-vindas.
+      setAtalhoDaIA(false);
       escolherAba("inicio");
+    },
+    /** Rever as boas-vindas, pelo Perfil: os dados ficam como estão. */
+    reverBoasVindas: () => {
+      setRevendoBoasVindas(true);
+      aoTopo();
     },
     /** Lançar, no Início: abre a mesma folha do "+" (despesa, registro, lembrete). */
     abrirFolhaDeCriar: () => setFolha(true),
@@ -341,14 +391,17 @@ export default function App() {
 
   // A primeira visita (sem conjunto nenhum): as boas-vindas, sem a barra de baixo.
   // Quem chega por um link já tem conjunto, e cai direto nele.
-  if (!boasVindasVistas && !estado && !fora && panorama.length === 0) {
+  if (revendoBoasVindas || (!boasVindasVistas && !estado && !fora && panorama.length === 0)) {
     comBarra = false;
     corpo = (
       <BoasVindas
         app={app}
         aoTerminar={() => {
+          // Quem não passou por "Lançou, dividiu, acertou" fica sem o atalho (o Perfil o ativa).
+          if (!atalhoDaIA) guardarAtalhoDaIA(false);
           marcarBoasVindasVistas();
           setBoasVindasVistas(true);
+          setRevendoBoasVindas(false);
           aoTopo();
         }}
       />
@@ -358,9 +411,11 @@ export default function App() {
     corpo = (
       <NovoConjunto
         app={app}
+        rascunho={fora.rascunho ?? null}
         aoCancelar={() => setFora(null)}
-        aoCriar={(pedido) => {
-          acoes.criarConjuntoNovo(pedido);
+        aoCriar={(pedido, rascunho) => {
+          // Guardado para o Voltar dos Lançamentos iniciais reabrir a criação como estava.
+          setCriacao({ id: acoes.criarConjuntoNovo(pedido), rascunho });
           // Logo depois de criar, os Primeiros Passos; o painel vem no fim deles.
           setPilha([{ tela: "hub" }, { tela: "primeiros" }]);
           setFora(null);
@@ -449,11 +504,21 @@ export default function App() {
           aoEscolher={escolherAba}
           aoCriar={() => setFolha((f) => !f)}
           criando={folha}
+          lixeira={arrastandoIA}
         />
       )}
 
-      {/* O atalho do chat com IA: arrastável, sempre acima do menu de baixo. */}
-      <BotaoIA />
+      {/* Sem a barra, a lixeira da .IA surge sozinha, no lugar do "+". */}
+      {arrastandoIA && !comBarra && (
+        <div className={`lixeira-ia ${arrastandoIA === "sobre" ? "lixeira-ia--sobre" : ""}`} data-lixeira-ia aria-hidden="true">
+          <Icone nome="lixo" tamanho={26} espessura={2} />
+        </div>
+      )}
+
+      {/* O atalho do chat com IA: arrastável, sempre acima do menu de baixo; na lixeira, sai da tela. */}
+      {atalhoDaIA && (
+        <BotaoIA surgimento={surgimentoDaIA} aoArrastar={setArrastandoIA} aoDescartar={desativarAtalhoDaIA} />
+      )}
 
       <Avisos />
     </div>

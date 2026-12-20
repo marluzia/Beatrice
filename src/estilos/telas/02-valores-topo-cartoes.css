@@ -1,0 +1,167 @@
+/* Valores, o topo e os cartões. */
+
+/* ------------------------------------------------------------ valores --- */
+
+.valor--pagar {
+  color: var(--vermelho-texto);
+}
+
+.valor--receber {
+  color: var(--verde-texto);
+}
+
+.valor--zero {
+  color: var(--tinta-2);
+}
+
+.valor-grande {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.valor-medio {
+  display: block;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.valor-gigante {
+  margin: -4px 0 0;
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.valor-anel {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ topo --- */
+
+.topo-tela__acoes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.icone-botao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  color: var(--tinta);
+}
+
+.icone-botao:active {
+  background: var(--areia);
+}
+
+.ponto-aviso {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--vermelho);
+}
+
+.icone-botao--cheio {
+  flex: none;
+  background: var(--tinta);
+  color: var(--cartao);
+}
+
+.inicio-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.inicio-topo .topo-tela__acoes {
+  margin-right: -10px;
+}
+
+/* ------------------------------------------------------------ cartões --- */
+
+.cartao {
+  padding: 16px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+}
+
+.cartao-lista {
+  display: flex;
+  flex-direction: column;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.cartao-lista > :not(:first-child) {
+  border-top: 1px solid var(--linha);
+}
+
+.cartao-lista > .menu-flutuante,
+.cartao-lista > .linha-soma {
+  border-top: none;
+}
+
+.pilha {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cartao-areia {
+  padding: 16px;
+  background: var(--areia);
+  border-radius: 20px;
+}
+
+.cartao-areia h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.cartao-areia p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+
+.cartao-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  background: var(--cartao);
+  border: 1px dashed var(--linha);
+  border-radius: 20px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--tinta-2);
+  text-align: left;
+}
+
+.cartao-vazio p {
+  margin: 0;
+}

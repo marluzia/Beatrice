@@ -1,0 +1,114 @@
+/* Despesas e o editor embutido. */
+
+/* ------------------------------------------------------------ despesas --- */
+
+.linha-solta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.linha-solta > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.linha-solta strong {
+  font-size: 15.5px;
+}
+
+.linha-solta span span {
+  font-size: 13.5px;
+  color: var(--tinta-2);
+}
+
+.linha-solta--cartao {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+}
+
+.linha-solta--perigo strong,
+.linha-solta--perigo .icone {
+  color: var(--vermelho-texto);
+}
+
+.pilha + .linha-solta:not(.linha-solta--cartao),
+.cartao-vazio + .linha-solta {
+  border-radius: 18px;
+  border: 1px dashed var(--linha);
+}
+
+.linha-despesa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.linha-despesa > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.linha-despesa strong {
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.linha-despesa span span {
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.linha-despesa__valor {
+  flex: none;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+}
+
+.linha-despesa--mais {
+  padding: 16px;
+}
+
+.cartao--periodo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cartao--periodo .segmentado {
+  grid-template-columns: 1fr 1.25fr;
+}
+
+.linha-campos--duas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ------------------------------------------------------------ editor embutido --- */
+
+.embutido > .coluna {
+  gap: 12px;
+}
+
+.tela--assistente .ficha {
+  border-radius: 20px;
+}

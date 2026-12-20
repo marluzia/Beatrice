@@ -1,0 +1,313 @@
+/* A agenda do conjunto. */
+
+/* ------------------------------------------------------------ agenda --- */
+
+/* Na agenda, cada quadro respira: folga igual nas bordas e entre as partes. */
+.embutido--agenda .ficha {
+  gap: 12px;
+  padding: 18px 18px 20px;
+  border-radius: 22px;
+}
+
+.embutido--agenda .coluna {
+  gap: 14px;
+}
+
+.embutido--agenda .calendario-topo {
+  padding: 0 2px;
+}
+
+.embutido--agenda .legenda-alternar {
+  margin-top: 4px;
+}
+
+.embutido--agenda .legenda-agenda {
+  gap: 16px;
+  margin-top: 0;
+  padding: 16px 4px 2px;
+}
+
+.embutido--agenda .legenda-agenda__coluna {
+  gap: 10px;
+}
+
+.embutido--agenda .legenda-agenda__acoes {
+  gap: 10px 14px;
+}
+
+.embutido--agenda .titulo-do-dia {
+  margin: 0;
+}
+
+.embutido--agenda .linha-acoes {
+  margin: 0;
+  gap: 8px;
+}
+
+.embutido--agenda .linha-do-dia,
+.embutido--agenda .linha-do-dia + .linha-do-dia {
+  margin: 0;
+  padding: 14px 16px;
+}
+
+.titulo-do-dia {
+  margin: 0 0 4px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.marca--losango {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 1px !important;
+  transform: rotate(45deg);
+}
+
+.marca--canto {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--linha);
+  border-radius: 3px;
+  background: linear-gradient(225deg, var(--ouro) 0 30%, transparent 30%);
+}
+
+/* O mês da agenda (agenda do conjunto e passo Agenda). */
+.marcacao-da-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.calendario-topo {
+  margin-bottom: 14px;
+}
+
+.calendario-topo .calendario-titulo {
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--tinta);
+}
+
+.calendario-topo .calendario-titulo::first-letter {
+  text-transform: uppercase;
+}
+
+.calendario-topo .calendario-seta {
+  min-width: 40px;
+  min-height: 40px;
+  background: none;
+  border: none;
+  font-family: var(--sans);
+  font-size: 26px;
+  font-weight: 300;
+}
+
+.calendario-grade--agenda {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px 4px;
+}
+
+.calendario-topo .calendario-titulo em {
+  font-style: normal;
+}
+
+.vencimento-do-dia {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.vencimento-do-dia > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vencimento-do-dia strong {
+  font-size: 16px;
+}
+
+.vencimento-do-dia span span {
+  font-size: 13.5px;
+  color: var(--tinta-2);
+}
+
+.vencimento-do-dia .marca--losango {
+  flex: none;
+  width: 12px !important;
+  height: 12px !important;
+  margin: 0 4px;
+}
+
+.calendario-grade--agenda .calendario-cabeca {
+  padding-bottom: 8px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.calendario-grade--agenda .calendario-dia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  aspect-ratio: auto;
+  padding: 0 0 12px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--tinta);
+}
+
+.calendario-grade--agenda .calendario-dia--fora {
+  color: var(--tinta-3);
+}
+
+.calendario-grade--agenda .calendario-dia--hoje {
+  box-shadow: inset 0 0 0 1.5px var(--tinta);
+}
+
+.calendario-grade--agenda .calendario-dia--lembrete {
+  background: var(--areia);
+}
+
+.calendario-grade--agenda .calendario-dia--lembrete::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border-top-right-radius: 12px;
+  background: linear-gradient(225deg, var(--ouro) 50%, transparent 50%);
+}
+
+.calendario-grade--agenda .calendario-dia--aberto {
+  background: var(--tinta);
+  color: var(--cartao);
+  box-shadow: none;
+}
+
+.calendario-grade--agenda .marcas {
+  bottom: 9px;
+  gap: 4px;
+}
+
+.calendario-grade--agenda .calendario-ciclos {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+}
+
+.agenda-solta .calendario-ciclos {
+  display: none;
+}
+
+.legenda-alternar {
+  display: block;
+  margin: 12px auto 0;
+  padding: 6px 12px;
+  background: none;
+  border: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Duas colunas gerais: os ciclos e as ações. Dentro das ações, os itens se
+   espalham em duas colunas para a legenda ocupar menos altura. */
+.legenda-agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+  font-size: 14px;
+  color: var(--tinta);
+}
+
+.legenda-agenda--so-acoes {
+  grid-template-columns: 1fr;
+}
+
+.legenda-agenda__coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.legenda-agenda__coluna > span:not(.rotulo),
+.legenda-agenda__acoes > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legenda-agenda__acoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.legenda-agenda--so-acoes .legenda-agenda__acoes {
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+}
+
+.legenda-agenda__ciclo {
+  align-items: flex-start !important;
+}
+
+.legenda-agenda__ciclo small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+
+.legenda-agenda .marca--losango {
+  flex: none;
+  width: 9px !important;
+  height: 9px !important;
+  margin: 0 2px;
+}
+
+.pastilhas .pastilha {
+  opacity: 1;
+  border-color: var(--linha) !important;
+  background: transparent !important;
+  font-size: 15px;
+}
+
+.pastilhas .pastilha[aria-pressed="true"] {
+  border-color: var(--tinta) !important;
+  background: var(--tinta) !important;
+  color: var(--cartao);
+}
+
+.pastilhas .pastilha .ponto {
+  border-radius: 50%;
+}

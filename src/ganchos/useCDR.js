@@ -27,6 +27,7 @@ import {
 } from "../nucleo/calendario.js";
 import { calcular } from "../nucleo/adaptador.js";
 import { criarItem, duplicarItem, modeloPorChave } from "../nucleo/catalogo.js";
+import { comCategoriaNova, comCategoriaRenomeada, semCategoria } from "../nucleo/categorias.js";
 import { calibragemFixa, modoDoConjunto, PADRAO, presetValido } from "../nucleo/modos.js";
 import { novoId } from "../nucleo/formato.js";
 import { ehDeFabrica, MAXIMO_DE_CICLOS, novoCiclo, RECURSOS } from "../nucleo/ciclos.js";
@@ -715,6 +716,22 @@ export function useCDR() {
     return id;
   }, []);
 
+  /** Uma categoria de despesa criada pelo grupo, dentro do conjunto. Devolve a chave. */
+  const adicionarCategoria = useCallback((nome) => {
+    const chave = novoId("cat");
+    definir((e) => comCategoriaNova(e, nome, chave));
+    return chave;
+  }, []);
+
+  const renomearCategoria = useCallback((chave, nome) => {
+    definir((e) => comCategoriaRenomeada(e, chave, nome));
+  }, []);
+
+  /** Apaga uma categoria do conjunto: as despesas dela ficam em Outras. */
+  const apagarCategoria = useCallback((chave) => {
+    definir((e) => semCategoria(e, chave));
+  }, []);
+
   const removerItem = useCallback((id) => {
     definir((e) => ({ ...e, itens: e.itens.filter((i) => i.id !== id) }));
   }, []);
@@ -1239,6 +1256,9 @@ export function useCDR() {
       recomecar,
       // pessoas, lembretes, acerto, perfil
       adicionarPessoa,
+      adicionarCategoria,
+      renomearCategoria,
+      apagarCategoria,
       removerPessoa,
       definirVoce,
       definirMarcacao,

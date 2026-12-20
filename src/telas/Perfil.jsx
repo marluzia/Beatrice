@@ -67,6 +67,24 @@ export default function Perfil({ app }) {
       </div>
 
       <h2 className="titulo-secao__texto titulo-secao__texto--solto">
+        Atalho da <em>.IA</em>
+      </h2>
+      <div className="cartao-lista">
+        <label className="linha-alternar">
+          <span>Mostrar a nuvem .IA na tela (arraste-a até a lixeira para tirá-la)</span>
+          <input
+            type="checkbox"
+            checked={app.atalhoDaIA}
+            onChange={(e) => (e.target.checked ? app.ativarAtalhoDaIA() : app.desativarAtalhoDaIA())}
+            aria-label="Atalho da .IA"
+          />
+          <span className="caixinha" aria-hidden="true">
+            {app.atalhoDaIA && <Icone nome="check" tamanho={16} espessura={2.6} />}
+          </span>
+        </label>
+      </div>
+
+      <h2 className="titulo-secao__texto titulo-secao__texto--solto">
         Seus <em>dados</em>
       </h2>
       <section className="cartao">
@@ -80,6 +98,14 @@ export default function Perfil({ app }) {
         </button>
         <input type="file" accept=".json,application/json" ref={arquivo} onChange={escolherArquivo} style={{ display: "none" }} />
       </section>
+
+      <button type="button" className="linha-solta linha-solta--cartao" onClick={() => app.reverBoasVindas()}>
+        <span>
+          <strong>Rever as boas-vindas</strong>
+          <span>Os passos da primeira visita, sem apagar nada</span>
+        </span>
+        <Icone nome="seta" tamanho={18} />
+      </button>
 
       <button type="button" className="linha-solta linha-solta--cartao linha-solta--perigo" onClick={apagarTudo}>
         <span>

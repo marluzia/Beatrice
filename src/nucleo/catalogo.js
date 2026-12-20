@@ -222,6 +222,8 @@ export const criarItem = (modelo, participantes = []) => ({
   id: novoId("i"),
   /** De qual modelo do catálogo o item nasceu. */
   modelo: modelo.chave ?? null,
+  /** A categoria da despesa (`nucleo/categorias.js`), pela chave. */
+  categoria: modelo.categoria ?? null,
   nome: modelo.nome,
   especie: modelo.especie,
   especies: [...(modelo.especies ?? [modelo.especie])],

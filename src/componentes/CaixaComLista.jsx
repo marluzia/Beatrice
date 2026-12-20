@@ -96,7 +96,7 @@ export default function CaixaComLista({ opcoes, valor, aoMudar, aoConfirmar, pla
           }
         }}
       >
-        <Icone nome="baixo" tamanho={18} />
+        <Icone nome="baixo" tamanho={20} />
       </button>
       {aberta && visiveis.length > 0 && (
         <ul className="caixa-lista__opcoes" role="listbox" id={lista} aria-label={rotulo}>

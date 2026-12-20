@@ -1,0 +1,237 @@
+/* Ciclos de leitura, o calendário do mês e o dia do uso. */
+
+/* Ciclos de leitura, calendário e ausências ------------------------------ */
+
+.ciclos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ciclo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.campo-data {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caixa--data {
+  width: auto;
+  max-width: 8.5rem;
+  flex: 0 1 auto;
+}
+
+.caixa--erro {
+  border-color: var(--alerta);
+  background: var(--alerta-fundo);
+}
+
+/* Calendário de um mês, dentro da linha do morador. */
+
+.calendario {
+  width: 100%;
+  max-width: 21rem;
+}
+
+.calendario-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.calendario-titulo {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-fraca);
+}
+
+.calendario-seta {
+  min-width: 30px;
+  min-height: 30px;
+  background: var(--branco);
+  border: 1px solid var(--regua);
+  border-radius: var(--canto-pequeno);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--tinta);
+}
+
+.calendario-grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendario-cabeca {
+  padding: 2px 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-align: center;
+  color: var(--tinta-fraca);
+}
+
+.calendario-vazio {
+  aspect-ratio: 1;
+}
+
+.calendario-dia {
+  aspect-ratio: 1;
+  padding: 0;
+  background: var(--branco);
+  border: 1px solid var(--regua);
+  border-radius: var(--canto-pequeno);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+
+.calendario-dia--marcado {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+}
+
+/* Dia que nenhuma fatura cobre: visível para dar noção do mês, mas apagado. */
+.calendario-dia--fora {
+  background: transparent;
+  border-color: transparent;
+  color: var(--regua);
+}
+
+.calendario-seta:disabled {
+  color: var(--regua);
+  border-color: var(--regua);
+}
+
+.detalhe-nota {
+  margin: 8px 0 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--tinta-fraca);
+  border-left: 2px solid var(--aviso);
+  border-radius: 0;
+  padding-left: 8px;
+}
+
+.evento-uso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--regua);
+}
+
+.evento-uso:last-of-type {
+  border-bottom: none;
+}
+
+.evento-uso__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.botao--ligado {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+}
+
+.selo--erro {
+  background: var(--alerta-fundo);
+  border-color: var(--alerta);
+  color: var(--alerta);
+}
+
+.item-falta {
+  margin: 0;
+  padding: 8px 12px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--tinta-fraca);
+  border-top: 1px solid var(--regua);
+}
+
+.item-acao:disabled {
+  color: var(--regua);
+}
+
+/* Dia do uso -------------------------------------------------------------- */
+
+.dia-do-uso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.dia-do-uso .calendario {
+  flex: 1 1 100%;
+}
+
+.dia-do-uso__marca {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--tinta);
+  padding: 0.25rem 0.5rem;
+  background: var(--papel-fundo);
+  border-radius: var(--canto-pequeno);
+}
+
+.dica--alerta {
+  color: var(--alerta, #b24232);
+}
+
+.calibragem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+}
+
+.calibragem__ponta {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-fraca);
+  white-space: nowrap;
+}
+
+.calibragem__barra {
+  flex: 1;
+  min-width: 0;
+  height: var(--toque);
+  accent-color: var(--tinta);
+}
+
+.dia-do-uso__topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dia-do-uso__marca {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}

@@ -1,0 +1,127 @@
+/* Barra segmentada, pastilhas e alertas. */
+
+/* --------------------------------------------------------- segmentado --- */
+
+/* Barra segmentada.
+ *
+ * Era `inline-flex` com `overflow: hidden`, e a barra de "como divide" tem
+ * sete opções: num celular cabiam três e meia, e as outras   por horas, % e
+ * R$   ficavam cortadas, sem scroll, sem jeito nenhum de alcançar. Três
+ * regras de divisão simplesmente não existiam no telefone.
+ *
+ * Agora é uma grade que quebra linha: cabe quantas couber por linha e o resto
+ * desce. Nenhuma opção some, e a largura mínima da coluna é a da legenda mais
+ * longa, para nada ser cortado.
+ *
+ * Os traços entre os botões são o `gap` deixando o fundo aparecer, e não
+ * bordas   com quebra de linha, borda lateral deixa sobra solta no fim de cada
+ * linha. */
+.segmentado {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 1px;
+  width: 100%;
+  /* Mesmo fundo dos botões: assim a sobra da última linha, quando as opções
+     não fecham a grade, fica invisível em vez de virar uma célula cinza. */
+  background: var(--areia);
+  border: 1px solid var(--areia);
+  border-radius: var(--canto-pequeno);
+  overflow: hidden;
+  padding: 4px;
+  gap: 4px;
+}
+
+.segmentado button {
+  /* `min-width: 0` é o que deixa a coluna encolher: sem ele o botão não desce
+     da largura do texto, estoura a grade e volta a cortar opção. */
+  min-width: 0;
+  min-height: var(--toque);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 8px;
+  background: transparent;
+  color: var(--tinta);
+  border: none;
+  border-radius: 10px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-align: center;
+  /* A legenda quebra em duas linhas em vez de ser cortada. "por presença" não
+     cabe numa coluna de celular em uma linha só, e sumir é pior que dobrar. */
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.segmentado button:hover {
+  color: var(--tinta);
+}
+
+.segmentado button[aria-pressed="true"] {
+  background: var(--tinta);
+  color: var(--cartao);
+}
+
+@media (max-width: 420px) {
+  .segmentado button {
+    padding: 7px 5px;
+    letter-spacing: 0;
+  }
+}
+
+/* ---------------------------------------------------------- pastilhas --- */
+
+.pastilhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pastilha {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid var(--tinta);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--tinta);
+  opacity: 0.5;
+  transition: opacity 120ms ease;
+}
+
+.pastilha[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.ponto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--regua);
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------- alertas --- */
+
+.alerta {
+  padding: 14px 16px;
+  border-radius: var(--canto);
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--aviso-fundo);
+  border: 1px solid var(--aviso);
+}
+
+.alerta--erro {
+  background: var(--alerta-fundo);
+  border-color: var(--alerta);
+}

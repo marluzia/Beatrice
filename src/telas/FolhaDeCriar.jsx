@@ -1,15 +1,20 @@
+import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import { SetaComBarra } from "../componentes/Interface.jsx";
 import { aceitaOTipo } from "../nucleo/lancarEm.js";
 
 /**
  * Um cartão de lançar (despesa, registro, lembrete): tocar leva à escolha do
- * conjunto, e nele abre o formulário.
+ * conjunto, e nele abre o formulário. O ícone é o mesmo de Lançar no conjunto,
+ * no fundo da cor de cada tipo, como em Hoje: despesa vermelha, registro azul
+ * e lembrete amarelo.
  */
-function CartaoDeLancar({ tipo, nome, texto, falta, aoAbrir }) {
+function CartaoDeLancar({ icone, cor, nome, texto, falta, aoAbrir }) {
   return (
     <button type="button" className="criar-cartao" disabled={Boolean(falta)} onClick={aoAbrir}>
-      <IconeDoTipo tipo={tipo} tamanho={44} />
+      <span className={`criar-cartao__icone evento-icone--${cor}`} aria-hidden="true">
+        <Icone nome={icone} tamanho={24} />
+      </span>
       <span className="criar-cartao__textos">
         <strong>{nome}</strong>
         <span>{falta ?? texto}</span>
@@ -55,21 +60,24 @@ export default function FolhaDeCriar({ app, aoFechar }) {
         </button>
 
         <CartaoDeLancar
-          tipo="novaDespesa"
+          icone="despesa"
+          cor="vermelho"
           nome="Despesa"
           texto="Avulsa ou cíclica, por arquivo, foto ou à mão"
           falta={semConjunto}
           aoAbrir={() => app.lancarEm("despesa")}
         />
         <CartaoDeLancar
-          tipo="novoRegistro"
+          icone="registro"
+          cor="azul"
           nome="Registro"
           texto="Uso de itens, aparelhos etc."
           falta={semItens}
           aoAbrir={() => app.lancarEm("registro")}
         />
         <CartaoDeLancar
-          tipo="novoLembrete"
+          icone="nota"
+          cor="ouro"
           nome="Lembrete"
           texto="Lista ou nota, para o grupo"
           falta={semConjunto}

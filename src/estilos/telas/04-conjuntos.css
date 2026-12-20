@@ -1,0 +1,136 @@
+/* A aba Conjuntos. */
+
+/* ------------------------------------------------------------ conjuntos --- */
+
+.busca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 16px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: var(--canto-campo);
+  color: var(--tinta-2);
+}
+
+.busca input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 16px;
+}
+
+.busca input::placeholder {
+  color: var(--tinta-3);
+}
+
+/* Em Conjuntos, a barra é um botão: leva à Busca, já na aba Conjuntos. */
+.busca--botao {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: text;
+}
+
+.busca--botao span {
+  color: var(--tinta-3);
+}
+
+@keyframes busca-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * As telas não têm transição: chegam prontas, sem nada subindo ou aparecendo.
+ *
+ * Toda tela com botões de ação presos embaixo (Voltar, Continuar, Criar,
+ * Pular, Lançar…) prende também o título no alto: o cabeçalho (ou o bloco
+ * .topo-fixo, quando o título da ação vem logo embaixo dele) fica no topo ao
+ * rolar, e os botões ficam no lugar da barra de baixo.
+ */
+.tela--com-rodape > .cabecalho-conjunto,
+.tela > .topo-fixo {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+}
+
+.tela > .topo-fixo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: calc(-14px - env(safe-area-inset-top)) -16px 0;
+  padding: 0 16px 10px;
+  background: var(--fundo);
+  border-bottom: 1px solid var(--linha);
+}
+
+.topo-fixo > .cabecalho-conjunto {
+  margin: 0 -16px;
+}
+
+.botao--largo {
+  width: 100%;
+}
+
+.linha-conjunto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  background: none;
+  border: none;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.linha-conjunto__textos {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.linha-conjunto__textos strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.linha-conjunto__textos span {
+  font-size: 14px;
+}
+
+.linha-conjunto__valor strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Quantas movimentações houve desde a última vez que a pessoa abriu o conjunto. */
+.linha-conjunto__valor .contador-novidades {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background: var(--tinta);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cartao);
+}

@@ -11,9 +11,10 @@ const ABAS = [
 
 /**
  * A barra de baixo: quatro abas e, no meio, o botão de criar (o "+" preto com
- * a sombra mostarda). Com a folha de criar aberta, o "+" vira "×".
+ * a sombra mostarda). Com a folha de criar aberta, o "+" vira "×"; enquanto a
+ * .IA é arrastada (`lixeira`: "arrastando" ou "sobre" ela), vira a lixeira.
  */
-export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = false }) {
+export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = false, lixeira = null }) {
   return (
     <nav className="barra-inferior" aria-label="Seções do app">
       {ABAS.map((a, i) =>
@@ -21,14 +22,15 @@ export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = fals
           <div className="barra-inferior__meio" key="meio">
             <button
               type="button"
-              className="botao-criar"
+              className={`botao-criar ${lixeira ? "botao-criar--lixeira" : ""} ${lixeira === "sobre" ? "botao-criar--lixeira-sobre" : ""}`}
               onClick={aoCriar}
-              aria-label={criando ? "Fechar" : "Criar"}
+              aria-label={lixeira ? "Lixeira" : criando ? "Fechar" : "Criar"}
               aria-expanded={criando}
+              data-lixeira-ia={lixeira ? "" : undefined}
             >
               <span className="botao-criar__sombra" aria-hidden="true" />
               <span className="botao-criar__face">
-                <Icone nome={criando ? "x" : "mais"} tamanho={26} espessura={2} />
+                <Icone nome={lixeira ? "lixo" : criando ? "x" : "mais"} tamanho={26} espessura={2} />
               </span>
             </button>
           </div>

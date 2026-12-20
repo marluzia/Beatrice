@@ -1,0 +1,766 @@
+/* Financeiro: pagar ou receber, o rateio do Fechar e um período. */
+
+/* ------------------------------------------- Financeiro: pagar ou receber --- */
+
+/* O toggle: Pagar em vermelho, Receber em verde; o escolhido fica cheio. */
+.toggle-acerto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.toggle-acerto__opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid currentColor;
+  background: var(--cartao);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.toggle-acerto__opcao strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.toggle-acerto__opcao--pagar {
+  color: var(--vermelho);
+}
+
+.toggle-acerto__opcao--receber {
+  color: var(--verde);
+}
+
+.toggle-acerto__opcao--pagar[aria-pressed="true"] {
+  background: var(--vermelho);
+  border-color: var(--vermelho);
+  color: var(--cartao);
+}
+
+.toggle-acerto__opcao--receber[aria-pressed="true"] {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: var(--cartao);
+}
+
+/* O modal Quem cede, ao lançar: cada pessoa com a parte dela e o que vira. */
+.modal-quem-cede .titulo-tela {
+  margin: 0;
+}
+
+/* Com muita gente, a lista rola; o título fica preso no alto e Cancelar, na base. */
+.modal-quem-cede {
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+
+.modal-quem-cede > .titulo-tela {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  margin: -16px -16px 0;
+  padding: 16px 16px 6px;
+  background: var(--fundo);
+}
+
+.modal-quem-cede > .calculadora-valor__rodape {
+  position: sticky;
+  bottom: calc(-16px - env(safe-area-inset-bottom));
+  z-index: 2;
+  margin: 0 -16px calc(-16px - env(safe-area-inset-bottom));
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--fundo);
+  border-top: 1px solid var(--linha);
+}
+
+.modal-quem-cede__pessoa {
+  width: 100%;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.modal-quem-cede__valores {
+  font-size: 14px;
+  color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-quem-cede__valores strong {
+  color: var(--tinta);
+}
+
+.calculadora-valor__rodape--um {
+  grid-template-columns: 1fr;
+}
+
+/* ------------------------------------------------ Fechar contas: o rateio --- */
+
+.quem-cede,
+.divisao-do-fechamento,
+.transferencias-do-fechamento {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.titulo-tela--secao {
+  margin: 0;
+  font-size: 22px;
+}
+
+.cessao-escolhida__texto {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+@keyframes r-vira-r {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A Divisão: uma linha por pessoa (o ícone, o nome, os dias e o valor), que abre o detalhe. */
+.divisao-do-fechamento__pessoa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.divisao-do-fechamento__item + .divisao-do-fechamento__item {
+  border-top: 1px solid var(--linha);
+}
+
+.divisao-do-fechamento__dias {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.divisao-do-fechamento__detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 0 12px 44px;
+  font-size: 13.5px;
+  color: var(--tinta-2);
+}
+
+.divisao-do-fechamento__detalhe > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.conferencia-do-fechamento > summary {
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+  padding: 8px 0;
+}
+
+.conferencia-do-fechamento[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.transferencias-do-fechamento .transferencia-da-despesa {
+  flex-wrap: wrap;
+}
+
+/* O título do período (painel e Financeiro): o lápis (só do admin) à esquerda e o Mês/Ano ao lado. */
+.titulo-do-periodo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 -4px;
+}
+
+.titulo-do-periodo__engrenagem {
+  margin-left: -8px;
+  color: var(--tinta-2);
+}
+
+.titulo-do-periodo__texto {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Ver: a barra de meses, que se arrasta de lado. */
+/* O centro da barra é a marca: o mês que para nele é o escolhido. */
+.barra-de-meses-caixa {
+  position: relative;
+  margin: 0 -16px;
+}
+
+.barra-de-meses-caixa::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tinta);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.barra-de-meses {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Sobra dos dois lados para o primeiro e o último mês chegarem ao centro. */
+  position: relative;
+  padding: 2px calc(50% - 44px);
+  cursor: grab;
+  user-select: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.barra-de-meses::-webkit-scrollbar {
+  display: none;
+}
+
+.barra-de-meses__mes {
+  flex: none;
+  scroll-snap-align: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--linha);
+  background: var(--cartao);
+  color: var(--tinta-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.barra-de-meses__mes[aria-pressed="true"] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--cartao);
+}
+
+/* Ver: os símbolos (Despesas, Lembretes, Itens, Registros, Histórico), num toggle. */
+.simbolos-de-ver {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--areia);
+}
+
+.simbolos-de-ver__simbolo {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--tinta-2);
+}
+
+.simbolos-de-ver__simbolo[aria-pressed="true"] {
+  background: var(--cartao);
+  color: var(--tinta);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.ver__pasta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* A divisão e as transferências da despesa: o que é seu vem no topo, destacado. */
+.lista-da-divisao__linha--eu,
+.transferencia-da-despesa--eu {
+  margin: 0 -12px;
+  padding-left: 12px;
+  padding-right: 12px;
+  border-radius: 12px;
+  background: var(--ouro-claro);
+}
+
+.lista-da-divisao__linha--eu .lista-da-divisao__nome,
+.lista-da-divisao__linha--eu .lista-da-divisao__valor {
+  font-weight: 700;
+}
+
+/* Acertar, no Financeiro. */
+.secao-acertar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 130px;
+}
+
+.secao-acertar__opcoes {
+  overflow: hidden;
+}
+
+/* Períodos, no Financeiro: o título longe da lista na mesma medida de Acertar. */
+.periodos-do-conjunto {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.periodos-do-conjunto .linha-despesa {
+  cursor: pointer;
+}
+
+.periodos-do-conjunto .linha-despesa + .linha-despesa,
+.detalhe-do-periodo .cartao-lista > * + * {
+  border-top: 1px solid var(--linha);
+}
+
+/* ------------------------------------------- um período (Financeiro) --- */
+
+.detalhe-do-periodo__secao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detalhe-do-periodo__nome {
+  cursor: pointer;
+}
+
+.detalhe-do-periodo__nome > span:nth-child(2) {
+  flex: 1;
+}
+
+.detalhe-do-periodo__nome .linha-despesa__fim {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.detalhe-do-periodo__nome[aria-expanded="true"] .linha-despesa__fim svg {
+  transform: rotate(180deg);
+}
+
+/* O relatório individual, aberto embaixo do nome. */
+.detalhe-do-periodo__individual {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 16px;
+}
+
+.detalhe-do-periodo__numeros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.detalhe-do-periodo__numeros dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.detalhe-do-periodo__numeros dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+
+.detalhe-do-periodo__individual .rotulo {
+  margin: 8px 0 0;
+}
+
+.detalhe-do-periodo__linhas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detalhe-do-periodo__linhas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14.5px;
+}
+
+.detalhe-do-periodo__linhas li > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.detalhe-do-periodo__linhas small {
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+
+.detalhe-do-periodo__linhas strong {
+  flex: none;
+  font-weight: 600;
+}
+
+.acertar-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acertar-modal__lista {
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.acertar-modal__rodape {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* Uma linha com a marca à direita, dentro dela. */
+.linha-marcavel {
+  cursor: pointer;
+}
+
+.linha-marcavel + .linha-marcavel {
+  border-top: 1px solid var(--linha);
+}
+
+.linha-marcavel > .escolha-lapis__caixa {
+  flex: none;
+}
+
+.linha-marcavel--marcada {
+  background: var(--ouro-claro);
+}
+
+.linha-marcavel--feita {
+  color: var(--tinta-2);
+}
+
+.linha-marcavel .linha-marcavel__pessoa {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.linha-marcavel__pessoa > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.linha-marcavel__pessoa > span > span {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+/* Os painéis de saldo do conjunto: os status numa linha, sem valores; tocar leva ao Financeiro. */
+.legenda-do-anel--linha {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+}
+
+.cartao-anel--abre {
+  cursor: pointer;
+}
+
+.cartao-anel--abre:active {
+  transform: scale(0.98);
+}
+
+/* Financeiro › Saldos: o total e as barrinhas em relação a 100%. */
+.saldos-do-financeiro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 130px;
+}
+
+.saldos-do-financeiro__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.saldos-do-financeiro__total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.saldos-do-financeiro__total span {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.saldos-do-financeiro__total strong {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.linha-do-saldo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.linha-do-saldo__topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.linha-do-saldo__topo strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.linha-do-saldo__trilho {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--areia);
+  overflow: hidden;
+}
+
+.linha-do-saldo__trilho > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+/* Acerto rápido: o campo do conjunto sem a margem de formulário. */
+.campo--sem-margem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+/*
+ * Todos os modais que sobem de baixo têm a mesma altura: a de "O que vamos
+ * criar?". O que passa disso rola dentro do modal.
+ */
+:root {
+  --altura-da-folha: 600px;
+}
+
+.folha {
+  height: min(var(--altura-da-folha), calc(100dvh - 36px));
+}
+
+/* Quem cede: o monograma sem ponto embaixo da escolha; escolhida a pessoa, o ponto acende. */
+.cessao-r {
+  display: grid;
+  place-items: center;
+  padding: 8px 0;
+}
+
+.cessao-r--escolhido .cessao-r__marca {
+  animation: r-vira-r 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* A tag "cede", ao lado do nome na Divisão. */
+.lista-da-divisao__nome .pessoa-cedeu {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* A barra de meses do Ver: sem cara de botão; o mês do centro em destaque, os outros menores. */
+.barra-de-meses__mes {
+  padding: 6px 4px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--tinta-2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: font-size 160ms ease, color 160ms ease;
+}
+
+.barra-de-meses__mes[aria-pressed="true"] {
+  background: none;
+  color: var(--tinta);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.barra-de-meses {
+  gap: 14px;
+  align-items: center;
+  min-height: 40px;
+}
+
+/* Os passos de revisão do Acertar conjunto. */
+.revisao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.revisao__dias {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta-2);
+}
+
+.exportar-do-fechamento,
+.calibrar-do-fechamento {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Acertar conjunto: sem a linha preta entre os passos e a seção; mais respiro entre o cabeçalho e os passos. */
+.assistente-topo {
+  border-bottom: none;
+}
+
+.assistente-topo > .cabecalho-conjunto {
+  margin-bottom: 14px;
+}
+
+/* Configurar período: o resumo, as datas, os intervalos, o corte e os botões. */
+.modal-do-periodo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-do-periodo__resumo {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-do-periodo__rodape {
+  margin-top: auto;
+}
+
+/* A barra de meses: no centro, embaixo, um pequeno triângulo (no lugar do ponto); em cima do mês escolhido, um triângulo invertido. */
+.barra-de-meses-caixa::after {
+  bottom: -4px;
+  width: 0;
+  height: 0;
+  border-radius: 0;
+  background: none;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 7px solid var(--tinta);
+}
+
+.barra-de-meses {
+  padding-top: 12px;
+}
+
+.barra-de-meses__mes {
+  position: relative;
+}
+
+.barra-de-meses__mes[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--tinta);
+}
+
+/* O conjunto encerrado: o aviso no painel. */
+.aviso-encerrado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--areia);
+  border: 1px solid var(--linha);
+}
+
+.aviso-encerrado span {
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+/* Os botões dos modais ficam presos na base da tela. */
+.folha .acertar-modal__rodape,
+.folha .modal-do-periodo__rodape {
+  position: sticky;
+  bottom: calc(-16px - env(safe-area-inset-bottom));
+  z-index: 2;
+  margin: auto -16px calc(-16px - env(safe-area-inset-bottom));
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--fundo);
+  border-top: 1px solid var(--linha);
+}
+
+.folha .acertar-modal {
+  flex: 1;
+}
+
+/*
+ * Nos modais de lançar, os botões ficam sempre na base: os blocos que levam
+ * até o rodapé esticam até o fim do modal, e o rodapé vai para o fim deles
+ * (mesmo com pouco conteúdo, como no Lançar item).
+ */
+.folha--lancamento :is(div, section, form):has(.rodape-fixo) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.folha--lancamento .rodape-fixo {
+  margin-top: auto;
+}
+
+/* Os ícones dos ciclos vigentes (os da legenda) no topo de cada dia, em toda agenda. */
+.agenda-solta .calendario-ciclos {
+  display: flex;
+}

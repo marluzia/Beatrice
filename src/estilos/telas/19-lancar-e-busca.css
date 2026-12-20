@@ -1,0 +1,217 @@
+/* Lançar despesas, a busca geral e o Hoje do Início. */
+
+/* Lançar despesas: importar arquivo, foto, à mão. */
+.jeitos-de-lancar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.jeito-de-lancar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 132px;
+  padding: 14px 12px;
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  text-align: left;
+  color: var(--tinta);
+}
+
+.jeito-de-lancar strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.jeito-de-lancar span {
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+
+.jeito-de-lancar--escuro {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--cartao);
+}
+
+.jeito-de-lancar--escuro span {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Lançar à mão: as categorias e o aviso de sucesso. */
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.categorias .botao--catalogo[aria-checked="true"] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--cartao);
+}
+
+.formulario--classico {
+  margin-top: 6px;
+}
+
+.sucesso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 12px;
+  padding: 12px 14px;
+  background: var(--agua-fundo);
+  border: 1px solid var(--agua);
+  border-radius: 14px;
+  color: var(--agua-texto);
+  font-size: 15px;
+}
+
+.sucesso .link-sublinhado {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* Início: no lugar de "Meu saldo", a moeda do saldo. */
+.seletor-moeda {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.seletor-moeda select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 4px 20px 4px 0;
+  background: transparent;
+  border: none;
+  /* Do tamanho do "Atividade ›" ao lado. */
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.seletor-moeda svg {
+  position: absolute;
+  right: 2px;
+  pointer-events: none;
+  color: var(--tinta-2);
+}
+
+/* Busca geral: cinco abas cabem numa tela de celular. */
+.pasta--compacta .pasta__fileira {
+  column-gap: 2px;
+}
+
+.pasta--compacta .pasta__aba {
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+/* O Hoje do Início: quatro abas, cabem com a letra um pouco maior. */
+.pasta--hoje .pasta__aba {
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+/*
+ * No Hoje, a aba com algo dentro ganha a cor do que guarda: despesas
+ * vermelha, registros azul, lembretes amarela. A escolhida fica branca.
+ */
+.pasta__aba--vermelho {
+  background: var(--vermelho-fundo);
+  border-color: #e2b4a7;
+  color: var(--vermelho-texto);
+}
+
+.pasta__aba--azul {
+  background: var(--azul-fundo);
+  border-color: #b3c9d9;
+  color: var(--azul-escuro);
+}
+
+.pasta__aba--amarelo {
+  background: #fde68a;
+  border-color: #e9cf6c;
+  color: var(--ouro-texto);
+}
+
+/* Um pontinho vermelho na aba quando há o que ver (os atrasos). */
+.pasta__ponto {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 5px;
+  background: var(--vermelho);
+  border-radius: 50%;
+  vertical-align: 2px;
+}
+
+.linha-achado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--tinta);
+}
+
+.linha-achado__textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.linha-achado__textos > span {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+/* Valor em dinheiro: o símbolo da moeda dentro da caixa. */
+.caixa-com-moeda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: var(--canto-campo);
+}
+
+.caixa-com-moeda:focus-within {
+  border-color: var(--tinta);
+}
+
+.caixa-com-moeda__simbolo {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.caixa-com-moeda input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--sans);
+  font-size: 17px;
+  color: var(--tinta);
+}

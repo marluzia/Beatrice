@@ -26,6 +26,7 @@ import { calibragemFixa, CHAVES_ANTIGAS, PADRAO, presetValido } from "./modos.js
 import { DIVISOES_DO_CICLO, divisaoDoCiclo, RECURSOS, REGRAS_DO_CICLO } from "./ciclos.js";
 import { corteValido, janelaTotal, somarDias } from "./calendario.js";
 import { especiesDe } from "./catalogo.js";
+import { categoriasGuardadas } from "./categorias.js";
 import { movimentosLimpos } from "./movimentos.js";
 import { vinculosNosRegistros } from "./lembretes.js";
 
@@ -783,6 +784,8 @@ function sanearCampos(estado) {
     // v13: a moeda do conjunto. Quem veio antes dela era em real.
     moeda: moedaValida(estado.moeda),
     lembretes: lembretesLimpos(estado.lembretes),
+    // As categorias de despesa do conjunto, se o grupo já mexeu nelas (senão, null: valem as do tipo).
+    categorias: categoriasGuardadas(estado.categorias),
     edicoes: edicoesLimpas(estado.edicoes),
     movimentos: movimentosLimpos(estado.movimentos),
     pagamentos: tabela(estado.pagamentos),
@@ -840,6 +843,8 @@ function sanearCampos(estado) {
       data: typeof i.data === "string" ? i.data : null,
       // O vencimento de uma avulsa (opcional): sem ele, a despesa não vence.
       vencimento: typeof i.vencimento === "string" && i.vencimento ? i.vencimento : null,
+      // A categoria da despesa, pela chave (sem ela, a do modelo antigo, se houver).
+      categoria: typeof i.categoria === "string" && i.categoria ? i.categoria : null,
       // Fim do período. Só vale com um começo: `ate` sem `data` seria um
       // período que não começa, e isso não é uma data nem é nada.
       ate: typeof i.data === "string" && typeof i.ate === "string" ? i.ate : null,

@@ -6,8 +6,9 @@ import { definirMoedaAtual, moedaAtual, moedaValida, nomeDaMoeda, simboloDe, tro
 import { sanear } from "./persistencia.js";
 
 describe("a moeda do conjunto", () => {
-  it("dá o nome da moeda com o símbolo", () => {
-    expect(nomeDaMoeda("GBP")).toBe("Libra esterlina (£)");
+  it("dá o nome da moeda com a bandeira antes e o símbolo depois", () => {
+    expect(nomeDaMoeda("GBP")).toBe("🇬🇧 Libra esterlina (£)");
+    expect(nomeDaMoeda("EUR")).toBe("🇪🇺 Euro (€)");
   });
 
   it("moeda desconhecida vira real", () => {

@@ -1,0 +1,220 @@
+/* A despesa cíclica. */
+
+/* ------------------------------------------------------------ despesa cíclica --- */
+
+.linha-das-datas {
+  width: 100%;
+  height: auto;
+}
+
+.ldd__rotulo {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  fill: var(--tinta);
+}
+
+.ldd__barra {
+  font-family: var(--sans);
+  font-size: 8px;
+  font-weight: 700;
+  fill: var(--tinta);
+}
+
+.ldd__pequeno {
+  font-family: var(--sans);
+  font-size: 7.5px;
+  fill: var(--tinta-2);
+}
+
+.ldd__data {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  fill: var(--tinta);
+}
+
+.tabela-datas {
+  margin: 8px 0 0;
+}
+
+.tabela-datas > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.tabela-datas > div + div {
+  border-top: 1px solid var(--linha);
+}
+
+.tabela-datas dt {
+  font-size: 15px;
+  color: var(--tinta-2);
+}
+
+.tabela-datas dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.tabela-datas small {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--tinta-2);
+}
+
+.composicao-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.composicao-topo > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.composicao-topo strong {
+  font-size: 17px;
+}
+
+.composicao-topo span span {
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.lista-pecas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-pecas li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.lista-pecas li + li {
+  border-top: 1px solid var(--linha);
+}
+
+.lista-pecas i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+}
+
+.lista-pecas li > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lista-pecas li > span strong {
+  font-size: 15.5px;
+}
+
+.lista-pecas li > span span {
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--tinta-2);
+}
+
+.cartao--taxa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cartao--taxa > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cartao--taxa > span strong {
+  font-size: 16px;
+}
+
+.cartao--taxa > span span {
+  font-size: 13.5px;
+  color: var(--tinta-2);
+}
+
+.cartao--taxa > strong {
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.tabela-pessoas {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+  overflow: hidden;
+  font-size: 15px;
+}
+
+.tabela-pessoas__cabeca,
+.tabela-pessoas__linha {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 0.8fr 1fr;
+  align-items: center;
+  gap: 4px;
+  padding: 11px 14px;
+}
+
+.tabela-pessoas__cabeca {
+  background: var(--areia);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.tabela-pessoas__cabeca span:not(:first-child),
+.tabela-pessoas__linha span:not(:first-child) {
+  text-align: right;
+}
+
+.tabela-pessoas__linha + .tabela-pessoas__linha {
+  border-top: 1px solid var(--linha);
+}
+
+.tabela-pessoas__linha span:first-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.tabela-pessoas__linha small {
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+
+.tabela-pessoas__linha--eu {
+  background: var(--ouro-fundo);
+}
+
+.tabela-pessoas__soma {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  background: var(--tinta);
+  color: var(--cartao);
+}
+
+.tabela-pessoas__soma strong {
+  font-size: 18px;
+}

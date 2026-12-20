@@ -1,0 +1,127 @@
+/* A barra de baixo e o botão de criar. */
+
+/* ------------------------------------------------------------ barra de baixo --- */
+
+.barra-inferior {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  width: 100%;
+  max-width: 560px;
+  height: calc(var(--barra-inferior) + env(safe-area-inset-bottom));
+  padding: 0 6px env(safe-area-inset-bottom);
+  background: var(--cartao);
+  border-top: 1px solid var(--linha);
+  transform: translateX(-50%);
+}
+
+.barra-inferior__aba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+  padding: 0 0 14px;
+  background: none;
+  border: none;
+  color: var(--tinta-2);
+}
+
+.barra-inferior__aba {
+  min-width: 0;
+}
+
+.barra-inferior__aba span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Telas estreitas: o nome inteiro cabe tirando um pouco do espaço entre as letras. */
+@media (max-width: 380px) {
+  .barra-inferior {
+    padding-inline: 2px;
+  }
+
+  .barra-inferior__aba span {
+    letter-spacing: 0.06em;
+  }
+}
+
+@media (max-width: 330px) {
+  .barra-inferior__aba span {
+    letter-spacing: 0;
+  }
+}
+
+.barra-inferior__aba--ativa {
+  color: var(--tinta);
+}
+
+.barra-inferior__aba--ativa span {
+  font-weight: 700;
+}
+
+.barra-inferior__marca {
+  display: block;
+  height: 24px;
+  width: auto;
+  color: currentColor;
+}
+
+.barra-inferior__meio {
+  position: relative;
+  height: 100%;
+}
+
+.botao-criar {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  background: none;
+  border: none;
+  transform: translateX(-50%);
+}
+
+/* Redondo, preto, com a sombra mostarda logo embaixo, como uma tecla. */
+.botao-criar__sombra {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ouro);
+  transform: translateY(5px);
+}
+
+.botao-criar__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--cartao);
+  transition: transform 90ms ease;
+}
+
+.botao-criar:active .botao-criar__face {
+  transform: translateY(5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-criar__face {
+    transition: none;
+  }
+}

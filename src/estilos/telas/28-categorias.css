@@ -1,0 +1,73 @@
+/* As categorias do conjunto, em Configurar: emoji, nome, renomear e apagar. */
+
+.lista-de-categorias {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha-categoria {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 8px 6px 14px;
+}
+
+.linha-categoria + .linha-categoria {
+  border-top: 1px solid var(--linha);
+}
+
+.linha-categoria__emoji {
+  flex: none;
+  width: 28px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.linha-categoria__textos {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.linha-categoria__textos strong {
+  font-size: 15.5px;
+}
+
+.linha-categoria__textos span {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.linha-categoria__campo {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+
+.linha-categoria__botao {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--tinta-2);
+}
+
+.linha-nova-categoria {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.linha-nova-categoria .caixa {
+  flex: 1;
+  min-width: 0;
+}

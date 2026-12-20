@@ -1,0 +1,180 @@
+/* Início sem conjunto, Entrar e as boas-vindas. */
+
+/* ------------------------------------------- Início sem conjunto, Entrar --- */
+
+/* O convite do Início, quando não há conjunto: Entrar e Criar lado a lado. */
+.cartao-vazio--conjunto .dupla-botoes {
+  align-self: stretch;
+}
+
+.entrar-conjunto {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* --------------------------------------------- as boas-vindas (1ª visita) --- */
+
+/* O título e o progresso ficam presos no alto; Pular/Voltar e Continuar/Começar, embaixo. */
+.boas-vindas__topo {
+  padding-top: calc(env(safe-area-inset-top) + 18px);
+}
+
+.boas-vindas__topo .titulo-tela {
+  margin: 0;
+}
+
+.boas-vindas__topo .titulo-tela em {
+  font-style: normal;
+  color: var(--ouro);
+}
+
+.boas-vindas__progresso {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+
+.boas-vindas__ponto {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--linha);
+}
+
+.boas-vindas__ponto--feito {
+  background: var(--tinta);
+}
+
+.boas-vindas__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.boas-vindas__marca {
+  display: grid;
+  place-items: center;
+  padding: 12px 0 0;
+  color: var(--tinta);
+}
+
+.boas-vindas__texto {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--tinta);
+}
+
+/* Os símbolos dos quatro conjuntos, numa fileira, no meio do texto do primeiro passo. */
+.boas-vindas__tipos {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.boas-vindas__texto--destaque {
+  font-weight: 600;
+  text-align: center;
+}
+
+/* A tela inteira, para a abertura poder ficar no meio, entre o título e os botões. */
+.boas-vindas {
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+
+/* A abertura (1º passo): tudo no meio da tela, centralizado, com mais ar entre
+   os ícones e o texto, e antes do "Juntos dividimos justo". */
+.boas-vindas__corpo--abertura {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.boas-vindas__corpo--abertura .boas-vindas__marca {
+  padding: 0;
+}
+
+.boas-vindas__corpo--abertura .boas-vindas__tipos {
+  margin-bottom: 18px;
+}
+
+.boas-vindas__corpo--abertura .boas-vindas__texto--destaque {
+  margin-top: 18px;
+}
+
+.boas-vindas__explicacao {
+  min-height: 3em;
+  margin: 0;
+}
+
+.boas-vindas__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boas-vindas__linha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+}
+
+.boas-vindas__linha > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.boas-vindas__linha strong {
+  font-size: 16px;
+  color: var(--tinta);
+}
+
+.boas-vindas__icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--areia);
+  border-radius: 14px;
+  color: var(--tinta);
+}
+
+/* No onboarding: Pular e Voltar em branco; Continuar e Começar em preto. */
+.boas-vindas .rodape-fixo .botao--fantasma {
+  background: #ffffff;
+  color: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.boas-vindas .rodape-fixo .botao:not(.botao--fantasma) {
+  background: var(--tinta);
+  color: #ffffff;
+  border-color: var(--tinta);
+}
+
+/* Três botões do mesmo tamanho, lado a lado (o onboarding, depois do primeiro passo). */
+.rodape-fixo--tres-iguais {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rodape-fixo--tres-iguais .botao {
+  padding: 0 8px;
+  white-space: nowrap;
+}

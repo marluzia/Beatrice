@@ -31,7 +31,7 @@ export function Membros({ app }) {
         <h3>
           <Icone nome="mais" tamanho={22} espessura={2} /> Adicionar pessoa
         </h3>
-        <OpcoesDeAdicionar escuro aoConvidar={(nome) => acoes.adicionarPessoa(nome)} />
+        <OpcoesDeAdicionar aoConvidar={(nome) => acoes.adicionarPessoa(nome)} />
         <p className="ajuda-campo">Convidado entra na divisão sem precisar de conta no app.</p>
       </section>
 
@@ -40,13 +40,14 @@ export function Membros({ app }) {
       {estado.moradores.length === 0 ? (
         <p className="vazio-suave">Ninguém ainda. Adicione as pessoas que dividem {modo.palavras.oConjunto}.</p>
       ) : (
-        <div className="cartao-lista">
+        // A caixa dos membros deixa o menu dos três pontos sair dela, por cima.
+        <div className="cartao-lista cartao-lista--com-menu">
           {estado.moradores.map((m, i) => {
             const nome = nomeDe(estado, m.id);
             const entrou = entradaNoConjunto(estado, m.id);
             const linha = entrou ? `Membro desde ${dataCompleta(entrou)}` : "";
             return (
-              <div className="linha-membro" key={m.id}>
+              <div className={`linha-membro ${menu === m.id ? "linha-membro--com-menu" : ""}`} key={m.id}>
                 <Avatar nome={nome} indice={i} />
                 <div className="linha-membro__textos">
                   {editando === m.id ? (
@@ -264,7 +265,7 @@ function AvisoDeEncerrado({ app }) {
  */
 const TECLAS = [
   { chave: "lancar", nome: "Lançar", icone: "importar" },
-  { chave: "acertar", nome: "Acertar", icone: "trocar", direto: (app) => app.irParaSecao("analise", { acertar: true }) },
+  { chave: "acertar", nome: "Acertar", icone: "acertar", direto: (app) => app.irParaSecao("analise", { acertar: true }) },
   { chave: "exportar", nome: "Exportar", icone: "exportar" },
   { chave: "ver", nome: "Consultar", icone: "pasta", direto: (app) => app.ir("ver") },
 ];
@@ -299,7 +300,7 @@ function opcoesDaOperacao(operacao, modo) {
         {
           nome: "Relatórios",
           icone: "documento",
-          subtitulo: "o rateio, para imprimir ou salvar",
+          subtitulo: "o rateio, em PDF ou JPG",
           tela: "fechar",
           params: { passo: "rateio" },
         },

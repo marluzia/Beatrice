@@ -1,0 +1,295 @@
+/* O Início. */
+
+/* ------------------------------------------------------------ início --- */
+
+.cartao-saldo {
+  padding: 18px 18px 16px;
+  background: var(--cartao);
+  border: 1.5px solid var(--tinta);
+  border-radius: 22px;
+}
+
+.cartao-saldo__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cartao-saldo__topo h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cartao-saldo__anel {
+  display: grid;
+  place-items: center;
+  padding: 10px 0 14px;
+}
+
+.cartao-saldo__base {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.direita {
+  text-align: right;
+}
+
+.rotulo-ponto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.rotulo-ponto::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.rotulo-ponto--pagar::before {
+  background: var(--vermelho);
+}
+
+.rotulo-ponto--receber::before {
+  background: var(--verde);
+}
+
+.anel {
+  position: relative;
+  flex: none;
+}
+
+.anel svg {
+  display: block;
+}
+
+.anel__miolo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+/* O total desenhado com as pessoas: pizza, segmento ou polígono. */
+.figura-total {
+  position: relative;
+  flex: none;
+}
+
+.figura-total svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Os pontos (um por pessoa) ficam meio apagados: marcam as pessoas sem pesar mais que o contorno. */
+.figura-total__ponto {
+  fill: var(--tinta);
+  opacity: 0.1;
+}
+
+.figura-total__miolo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.figura-total__miolo .rotulo {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+}
+
+/* Duas pessoas: "Total" fica logo acima do segmento. */
+.figura-total--segmento .figura-total__miolo {
+  bottom: 50%;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+}
+
+/* Uma pessoa: "Total" dentro da pizza colorida. */
+.figura-total--pizza .figura-total__miolo .rotulo {
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.anel__miolo .rotulo {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+}
+
+.acoes-rapidas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Três teclas numa fileira, baixas: o nome um pouco menor. */
+.acoes-rapidas .acao-rapida {
+  aspect-ratio: auto;
+  min-height: 92px;
+}
+
+.acoes-rapidas .acao-rapida strong {
+  font-size: 12.5px;
+}
+
+/* Teclas de calculadora: quadradas, creme, com a sombra creme-escura logo embaixo. */
+.acao-rapida {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 10px 8px;
+  background: var(--areia);
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 5px 0 var(--creme-escuro);
+  color: var(--tinta);
+  text-align: center;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease;
+}
+
+.acao-rapida:active {
+  box-shadow: 0 0 0 var(--creme-escuro);
+  transform: translateY(5px);
+}
+
+.acao-rapida strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acao-rapida,
+  .criar-cartao {
+    transition: none;
+  }
+}
+
+.chips {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.cartao-evento {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.evento-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.evento-icone--ouro {
+  background: var(--ouro-claro);
+}
+
+.evento-icone--vermelho {
+  background: var(--vermelho-fundo);
+  color: var(--vermelho);
+}
+
+.evento-icone--verde {
+  background: var(--verde-fundo);
+  color: var(--verde);
+}
+
+.evento-icone--azul {
+  background: var(--azul-fundo);
+  color: var(--azul-escuro);
+}
+
+.evento-icone--cinza {
+  background: var(--cinza-azul);
+  color: #3d6670;
+}
+
+.cartao-evento__textos {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cartao-evento__textos strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cartao-evento__textos span {
+  white-space: nowrap;
+}
+
+.cartao-evento__textos span,
+.linha-conjunto__textos span,
+.linha-conjunto__valor span {
+  font-size: 13px;
+  color: var(--tinta-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cartao-evento__valor {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  color: var(--tinta);
+}
+
+.linha-conjunto__valor {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}

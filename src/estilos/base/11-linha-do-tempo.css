@@ -1,0 +1,115 @@
+/* A linha do tempo, os símbolos de ciclo e o seletor de pessoas. */
+
+/* -------------------------------------------------- linha do tempo --- */
+
+.linha-do-tempo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.linha-do-tempo__linha {
+  display: grid;
+  grid-template-columns: minmax(70px, 110px) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.linha-do-tempo__nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.linha-do-tempo__trilho {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--fundo-suave, rgba(0, 0, 0, 0.05));
+}
+
+.linha-do-tempo__barra {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 6px;
+  background: var(--tinta-fraca);
+}
+
+.linha-do-tempo__barra--agua { background: #4a90c2; }
+.linha-do-tempo__barra--luz { background: #d9a400; }
+.linha-do-tempo__barra--periodo { background: var(--tinta, #1d1f1c); }
+
+.linha-do-tempo__linha--periodo {
+  padding-top: 6px;
+  border-top: 1px dashed var(--regua);
+  font-weight: 600;
+}
+
+/* Largura fixa: cada linha é uma grade própria, e os trilhos só ficam na
+   mesma escala se a coluna das datas tiver a mesma largura em todas. */
+.linha-do-tempo__datas {
+  width: 13ch;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--tinta-fraca);
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* No celular a escala precisa de largura: o nome encolhe. */
+@media (max-width: 639px) {
+  .linha-do-tempo__linha {
+    grid-template-columns: 58px 1fr auto;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .linha-do-tempo__nome {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .linha-do-tempo__datas {
+    font-size: 10px;
+  }
+
+}
+
+/* --------------------------------------------------- símbolos de ciclo --- */
+
+.simbolo-ciclo { flex: none; }
+.simbolo-ciclo--agua { color: #4a90c2; }
+.simbolo-ciclo--luz { color: #d9a400; }
+.simbolo-ciclo--outro { color: var(--tinta-fraca); }
+
+/* Os símbolos no topo da célula do dia: quais ciclos cobrem aquele dia. */
+.calendario-ciclos {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  min-height: 9px;
+  line-height: 0;
+}
+
+/* ------------------------------------------------- seletor de pessoas --- */
+
+.seletor-de-pessoas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seletor-de-pessoas__rapidos {
+  display: flex;
+  gap: 6px;
+}
+
+.botao--pequeno {
+  padding: 4px 10px;
+  font-size: 12px;
+}

@@ -1,0 +1,178 @@
+/* O relatório impresso (só ao imprimir um relatório). */
+
+/* Relatório impresso */
+
+.impresso {
+  display: none;
+}
+
+/* Só ao imprimir um relatório (a classe no body) o resto da tela some: imprimir
+   ou salvar qualquer outra tela em PDF sai com a tela, e não em branco. */
+@media print {
+  body.imprimindo-relatorio * {
+    visibility: hidden;
+  }
+
+  body.imprimindo-relatorio .impresso,
+  body.imprimindo-relatorio .impresso * {
+    visibility: visible;
+  }
+
+  body.imprimindo-relatorio .impresso {
+    display: block;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    font-family: var(--sans);
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+
+  @page {
+    margin: 16mm 14mm;
+  }
+
+  .impresso-topo {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #000;
+  }
+
+  .impresso-topo h1 {
+    margin: 0;
+    font-size: 16pt;
+    letter-spacing: 0.16em;
+  }
+
+  .impresso-topo p {
+    margin: 2px 0 0;
+    font-size: 10pt;
+  }
+
+  /* Que tipo de conjunto gerou este relatório. */
+  .impresso-tipo {
+    font-size: 9pt;
+    color: #444;
+  }
+
+  .impresso-carimbo {
+    margin-left: auto;
+    text-align: right;
+    font-size: 8pt;
+    color: #444;
+  }
+
+  .impresso-bloco,
+  .impresso-pessoa {
+    margin-top: 14px;
+    break-inside: avoid;
+  }
+
+  .impresso-pessoa {
+    padding-top: 10px;
+    border-top: 1px solid #999;
+  }
+
+  .impresso h2 {
+    margin: 0 0 6px;
+    font-size: 12pt;
+  }
+
+  .impresso h3 {
+    margin: 10px 0 4px;
+    font-size: 10pt;
+  }
+
+  .impresso h3 span,
+  .impresso-resumo,
+  .impresso-presenca {
+    font-weight: 400;
+    font-size: 9pt;
+    color: #333;
+  }
+
+  .impresso-total {
+    float: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .impresso table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 4px;
+    font-size: 9pt;
+  }
+
+  .impresso th,
+  .impresso td {
+    padding: 3px 6px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .impresso th {
+    border-bottom: 1px solid #000;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .impresso .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .impresso tfoot td {
+    border-top: 1px solid #000;
+    border-bottom: none;
+    font-weight: 600;
+  }
+
+  .impresso-pendencia {
+    margin: 6px 0;
+    padding: 6px 8px;
+    border: 1.5px solid #000;
+    font-size: 9pt;
+  }
+
+  .impresso-pendencia ul,
+  .impresso-avisos {
+    margin: 4px 0 0;
+    padding-left: 16px;
+  }
+
+  .impresso-transferencias {
+    margin: 6px 0 0;
+    padding-left: 16px;
+  }
+
+  .impresso-diretas {
+    margin-top: 6px;
+    font-size: 9pt;
+    color: #444;
+  }
+
+  .impresso-centavo {
+    margin-top: 6px;
+    font-size: 9pt;
+    font-style: italic;
+  }
+}
+
+
+/* O relatório de um período já fechado sai do texto dele, como está. */
+@media print {
+  body.imprimindo-relatorio .impresso--texto pre {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 9pt;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+}

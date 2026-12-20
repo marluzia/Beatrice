@@ -99,13 +99,13 @@ function RodapeDeVoltarEContinuar({ aoVoltar, aoContinuar }) {
  * ao painel do conjunto.
  */
 export default function PrimeirosPassos({ app }) {
-  const { estado, modo, acoes, nomeDoConjunto, irAoPainel } = app;
+  const { estado, modo, acoes, nomeDoConjunto, irAoPainel, voltarParaACriacao } = app;
   // Os passos já vistos, para o Voltar: o último é o de agora.
   const [caminho, setCaminho] = useState(["despesa"]);
   const passo = caminho[caminho.length - 1];
   const setPasso = (proximo) => setCaminho((c) => [...c, proximo]);
-  // Voltar leva ao passo anterior; no primeiro, ao painel (como a seta do cabeçalho).
-  const voltar = () => (caminho.length > 1 ? setCaminho((c) => c.slice(0, -1)) : irAoPainel());
+  // Voltar (e a seta do cabeçalho) leva ao passo anterior; no primeiro, de volta à criação do conjunto.
+  const voltar = () => (caminho.length > 1 ? setCaminho((c) => c.slice(0, -1)) : voltarParaACriacao());
   const comItens = modo.faturas !== false;
   // A moradia (e a familiar, que nasce dela) define o período logo depois das despesas.
   const comPeriodo = modo.chave === "moradia" || modo.chave === "familia";
@@ -134,7 +134,7 @@ export default function PrimeirosPassos({ app }) {
     <div className="tela tela--com-rodape primeiros-passos">
       {/* O cabeçalho e o título do passo ficam presos no alto; os botões, presos embaixo. */}
       <div className="topo-fixo">
-        <CabecalhoDoConjunto nome={nomeDoConjunto} subtitulo={["Primeiros Passos", titulo]} aoVoltar={irAoPainel} />
+        <CabecalhoDoConjunto nome={nomeDoConjunto} subtitulo="Lançamentos iniciais" aoVoltar={voltar} />
         <h2 className="titulo-tela">{titulo}</h2>
       </div>
       <p className="texto-apoio">{texto}</p>

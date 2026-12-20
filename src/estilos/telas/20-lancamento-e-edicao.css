@@ -1,0 +1,317 @@
+/* Um lançamento sozinho, divisão, edição e Configurar → Itens. */
+
+/* Hoje, no Início: os cartões do dia dentro da pasta. */
+.pasta__conteudo > .pilha .cartao-evento {
+  background: var(--fundo);
+}
+
+/* Um lançamento sozinho: os selos, o valor e a ficha com quem lançou e quando. */
+.selos-do-lancamento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: -6px;
+}
+
+.valor-do-lancamento {
+  display: block;
+  font-family: var(--sans);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+
+.ficha {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 16px;
+}
+
+.ficha__linha {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.ficha__linha + .ficha__linha {
+  border-top: 1px solid var(--linha);
+}
+
+.ficha__rotulo {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+  padding-top: 2px;
+}
+
+.ficha__dado {
+  font-size: 15.5px;
+  color: var(--tinta);
+}
+
+.fichas-da-lista--soltas {
+  padding: 4px 0;
+}
+
+/* Ninguém pagou: o aviso de que as transferências dependem de quem assumir o total. */
+.aviso-da-despesa {
+  margin: 0;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--ouro) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ouro) 40%, transparent);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tinta);
+}
+
+/* Divisão e transferências: uma linha por pessoa (ou por transferência). */
+.lista-da-divisao {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 16px;
+}
+
+.lista-da-divisao__linha,
+.transferencia-da-despesa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.lista-da-divisao__linha + .lista-da-divisao__linha,
+.transferencia-da-despesa + .transferencia-da-despesa {
+  border-top: 1px solid var(--linha);
+}
+
+.lista-da-divisao__nome {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.lista-da-divisao__valor {
+  font-variant-numeric: tabular-nums;
+}
+
+.transferencia-da-despesa__icones {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--tinta-2);
+}
+
+.transferencia-da-despesa__legenda {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+
+.segmentado button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nota-papel--so-leitura {
+  margin: 0;
+  padding: 18px;
+  white-space: pre-wrap;
+}
+
+.tipo-despesa--nota {
+  background: rgba(201, 150, 42, 0.18);
+  color: #7a5a12 !important;
+}
+
+.caixa--area {
+  min-height: 110px;
+  padding: 12px 14px;
+  resize: vertical;
+  font-family: var(--sans);
+  line-height: 1.4;
+}
+
+/* A agenda do conjunto: cada lançamento do dia é uma linha que abre o lançamento. */
+.linha-do-dia {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  text-align: left;
+  color: var(--tinta);
+}
+
+.linha-do-dia {
+  margin-bottom: 4px;
+}
+
+.linha-do-dia + .linha-do-dia {
+  margin-top: 4px;
+}
+
+.linha-do-dia__textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.linha-do-dia__textos > span {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.linha-do-dia__valor {
+  font-family: var(--mono);
+  font-size: 13.5px;
+}
+
+/*
+ * O nome em negrito, invisível e sem altura: a aba já nasce na largura que
+ * terá quando for escolhida, e nada pula ao trocar.
+ */
+.pasta__aba[data-rotulo] {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.pasta__aba[data-rotulo]::after {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+  content: attr(data-rotulo);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Só enquanto o componente mede: cada aba em negrito, como fica a escolhida. */
+.pasta__abas--medindo .pasta__aba {
+  font-weight: 600;
+}
+
+.dica--na-lista {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+}
+
+.ponto-atividade--edicao {
+  background: var(--tinta-2);
+}
+
+/* Criar o conjunto, adicionar, entrar, sair: um anel, não um ponto cheio. */
+.ponto-atividade--conjunto {
+  background: transparent;
+  border: 2px solid var(--tinta);
+}
+
+.tipo-despesa--edicao {
+  background: rgba(27, 26, 23, 0.08);
+  color: var(--tinta-2) !important;
+}
+
+/* Uma edição: cada campo com o antes riscado e o depois. */
+.mudanca {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.mudanca:last-child {
+  border-bottom: none;
+}
+
+.mudanca__valores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.mudanca__antes {
+  color: var(--tinta-2);
+  text-decoration: line-through;
+}
+
+.mudanca__seta {
+  color: var(--tinta-2);
+}
+
+.mudanca__depois {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.edicoes-do-lancamento {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Apagar, no fim de uma tela de editar: discreto e vermelho. */
+.apagar-lancamento {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 8px 0;
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vermelho-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Configurar → Itens: um grupo por vez, a lista e os botões de adicionar. */
+.itens-do-conjunto {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.grupo-de-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* O tipo de item: campo que é lista e aceita texto, com Adicionar à direita. */
+.adicionar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adicionar-item__linha {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.adicionar-item__botao {
+  flex: none;
+  width: auto;
+  padding-inline: 18px;
+}
+
+.grupo-de-itens .rotulo-secao {
+  margin: 0;
+}

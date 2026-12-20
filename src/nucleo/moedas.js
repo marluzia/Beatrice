@@ -8,19 +8,20 @@
 // chamado pelo App ao abrir o conjunto). Fora dele (o Início, a busca), quem
 // escreve diz a moeda de cada valor.
 
+// A bandeira vem antes do nome em toda lista de moedas (o euro, a da União Europeia).
 export const MOEDAS = {
-  BRL: { codigo: "BRL", nome: "Real", simbolo: "R$" },
-  USD: { codigo: "USD", nome: "Dólar americano", simbolo: "US$" },
-  EUR: { codigo: "EUR", nome: "Euro", simbolo: "€" },
-  GBP: { codigo: "GBP", nome: "Libra esterlina", simbolo: "£" },
-  ARS: { codigo: "ARS", nome: "Peso argentino", simbolo: "AR$" },
-  UYU: { codigo: "UYU", nome: "Peso uruguaio", simbolo: "$U" },
-  MXN: { codigo: "MXN", nome: "Peso mexicano", simbolo: "MX$" },
-  COP: { codigo: "COP", nome: "Peso colombiano", simbolo: "COL$" },
-  PEN: { codigo: "PEN", nome: "Sol peruano", simbolo: "S/" },
-  CAD: { codigo: "CAD", nome: "Dólar canadense", simbolo: "CA$" },
-  AUD: { codigo: "AUD", nome: "Dólar australiano", simbolo: "AU$" },
-  CHF: { codigo: "CHF", nome: "Franco suíço", simbolo: "CHF" },
+  BRL: { codigo: "BRL", bandeira: "🇧🇷", nome: "Real", simbolo: "R$" },
+  USD: { codigo: "USD", bandeira: "🇺🇸", nome: "Dólar americano", simbolo: "US$" },
+  EUR: { codigo: "EUR", bandeira: "🇪🇺", nome: "Euro", simbolo: "€" },
+  GBP: { codigo: "GBP", bandeira: "🇬🇧", nome: "Libra esterlina", simbolo: "£" },
+  ARS: { codigo: "ARS", bandeira: "🇦🇷", nome: "Peso argentino", simbolo: "AR$" },
+  UYU: { codigo: "UYU", bandeira: "🇺🇾", nome: "Peso uruguaio", simbolo: "$U" },
+  MXN: { codigo: "MXN", bandeira: "🇲🇽", nome: "Peso mexicano", simbolo: "MX$" },
+  COP: { codigo: "COP", bandeira: "🇨🇴", nome: "Peso colombiano", simbolo: "COL$" },
+  PEN: { codigo: "PEN", bandeira: "🇵🇪", nome: "Sol peruano", simbolo: "S/" },
+  CAD: { codigo: "CAD", bandeira: "🇨🇦", nome: "Dólar canadense", simbolo: "CA$" },
+  AUD: { codigo: "AUD", bandeira: "🇦🇺", nome: "Dólar australiano", simbolo: "AU$" },
+  CHF: { codigo: "CHF", bandeira: "🇨🇭", nome: "Franco suíço", simbolo: "CHF" },
 };
 
 export const MOEDA_PADRAO = "BRL";
@@ -42,10 +43,10 @@ export function definirMoedaAtual(codigo) {
 /** "R$", "US$", "€"… */
 export const simboloDe = (codigo = atual) => MOEDAS[moedaValida(codigo)].simbolo;
 
-/** "Dólar americano (US$)" */
+/** "🇺🇸 Dólar americano (US$)": a bandeira do país (ou do bloco), o nome e o símbolo. */
 export const nomeDaMoeda = (codigo) => {
   const m = MOEDAS[moedaValida(codigo)];
-  return `${m.nome} (${m.simbolo})`;
+  return `${m.bandeira} ${m.nome} (${m.simbolo})`;
 };
 
 /**

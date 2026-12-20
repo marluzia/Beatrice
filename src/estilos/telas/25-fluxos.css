@@ -1,0 +1,116 @@
+/* Lançar em (+), Primeiros Passos e a apresentação das seções. */
+
+/* ------------------------------------------------------ Lançar em (+) --- */
+
+/* A lista dos conjuntos do "Lançar em": a busca no alto, Voltar e Confirmar no fim. */
+.lancar-em {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lancar-em__lista {
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+}
+
+.lancar-em__conjunto + .lancar-em__conjunto {
+  border-top: 1px solid var(--linha);
+}
+
+.lancar-em__conjunto[aria-checked="true"] {
+  background: var(--areia);
+}
+
+/* O conjunto que não recebe este lançamento: esmaecido, com o motivo embaixo do nome. */
+.lancar-em__conjunto--fora {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------- Primeiros Passos --- */
+
+.primeiros-passos .titulo-tela {
+  margin: 6px 0 0;
+}
+
+.primeiros-passos .texto-apoio {
+  margin-top: -4px;
+}
+
+/* -------------------------------------------------- a apresentação --- */
+
+/* A primeira visita a uma seção: a tela escurece e só a parte explicada fica acesa. */
+.apresentacao {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+
+.apresentacao__fundo {
+  position: absolute;
+  inset: 0;
+  background: rgb(20 18 14 / 0.62);
+}
+
+/* O recorte aceso: a sombra enorme escurece tudo em volta. */
+.apresentacao__foco {
+  position: fixed;
+  padding: 0;
+  background: transparent;
+  border: 2px solid var(--ouro);
+  border-radius: 18px;
+  box-shadow: 0 0 0 9999px rgb(20 18 14 / 0.62);
+  cursor: pointer;
+}
+
+.apresentacao__balao {
+  position: fixed;
+  left: 50%;
+  width: min(360px, calc(100vw - 32px));
+  margin-left: calc(min(360px, calc(100vw - 32px)) / -2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 16px 14px;
+  background: var(--cartao);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  color: var(--tinta);
+}
+
+.apresentacao__contagem {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.apresentacao__titulo {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.apresentacao__texto {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+
+/* Pular e Próximo: dentro do balão, logo abaixo da explicação. */
+.apresentacao__botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.apresentacao__botoes > :only-child {
+  grid-column: 1 / -1;
+}
+
+.apresentacao__botoes .botao {
+  min-height: 44px;
+}

@@ -1,0 +1,272 @@
+/* Os passos do Fechar contas: contas, moradores, itens, rateio e a barra final. */
+
+/* -------------------------------------------------------- passo contas --- */
+
+.tarifa {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--tinta-fraca);
+}
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 12px;
+  background: var(--branco);
+  border: 1px solid var(--regua);
+  border-radius: var(--canto-pequeno);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ok);
+}
+
+/* ----------------------------------------------------- passo moradores --- */
+
+.morador {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  align-items: center;
+  gap: 8px 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--regua);
+}
+
+@media (min-width: 640px) {
+
+  .morador {
+    grid-template-columns: 14px 1fr repeat(var(--colunas-de-dias, 2), 110px);
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .morador .rotulo-solto {
+    display: none;
+  }
+
+}
+
+/* -------------------------------------------------------- passo itens --- */
+
+.cartao-item {
+  background: var(--branco);
+  border: 1px solid var(--regua);
+  border-radius: var(--canto);
+}
+
+.item-topo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 10px;
+}
+
+.item-nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 2px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed transparent;
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .item-nome {
+    font-size: 16px;
+  }
+}
+
+.item-nome:focus {
+  border-bottom-color: var(--regua);
+  outline: none;
+}
+
+.item-valor {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.item-acao {
+  flex-shrink: 0;
+  min-width: 38px;
+  min-height: 38px;
+  background: transparent;
+  border: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--tinta-fraca);
+}
+
+.item-acao--remover {
+  font-size: 18px;
+  color: var(--alerta);
+}
+
+.item-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 12px 16px;
+  border-top: 1px solid var(--regua);
+}
+
+.dica {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--tinta-fraca);
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------- passo rateio --- */
+
+.pessoa {
+  border-top: 1px solid var(--regua);
+}
+
+.pessoa:first-child {
+  border-top: none;
+}
+
+.detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 0 14px 22px;
+}
+
+.detalhe-resumo {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--regua);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--tinta-fraca);
+}
+
+.regua {
+  padding: 12px 0;
+  border-top: 1px solid var(--regua);
+}
+
+.regua:first-child {
+  border-top: none;
+}
+
+.regua-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.regua-topo .valor {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.regua-marca {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--tinta-fraca);
+}
+
+.regua-barra {
+  display: flex;
+  height: 10px;
+  background: var(--papel-fundo);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.regua-fatia {
+  min-width: 0;
+  margin: 0px 1px 0px 1px;
+}
+
+.conferencia {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.conferencia-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--tinta-fraca);
+}
+
+.conferencia-linha span:last-child {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.conferencia-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--regua);
+  font-size: 14px;
+  color: var(--tinta);
+}
+
+.conferencia-total span:last-child {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.veredito {
+  margin: 6px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--ok);
+}
+
+.veredito--furado {
+  color: var(--alerta);
+}
+
+/* A conta fecha em números, mas não em centavos: é aviso, não erro. */
+.veredito--torto {
+  color: var(--aviso);
+}
+
+/* ---------------------------------------------------------- barra final --- */
+
+.rodape {
+  margin-top: 28px;
+  padding: 14px 0 28px;
+  border-top: 1px solid var(--regua);
+}
+
+.rodape p {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+  color: var(--tinta-fraca);
+}

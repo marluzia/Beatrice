@@ -1,0 +1,135 @@
+/* Lembretes e registros. */
+
+/* ------------------------------------------------------------ lembretes --- */
+
+.fichas-da-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ficha-da-lista {
+  min-height: 38px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1.5px solid var(--tinta);
+  border-radius: 999px;
+  font-size: 15px;
+  color: var(--tinta);
+}
+
+.ficha-da-lista--feita {
+  border-color: var(--linha);
+  color: var(--tinta-2);
+  text-decoration: line-through;
+}
+
+.convidar--lista {
+  align-items: center;
+}
+
+.nota-papel {
+  position: relative;
+  background: var(--ouro-fundo);
+  border-radius: 20px;
+  clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%);
+}
+
+.nota-papel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(225deg, transparent 50%, #dcc290 50%);
+  border-bottom-left-radius: 6px;
+}
+
+.nota-papel__texto {
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.vinculo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  font-size: 14.5px;
+}
+
+.vinculo .icone {
+  color: var(--verde);
+}
+
+.vinculo--pequeno {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------ registros --- */
+
+.linha-registro__botao {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  color: var(--tinta);
+  text-align: left;
+}
+
+.linha-registro__icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: var(--areia);
+  border-radius: 10px;
+}
+
+.linha-registro__textos {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.linha-registro__textos strong {
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.linha-registro__textos > span {
+  font-size: 14.5px;
+  color: var(--tinta-2);
+}
+
+.linha-registro__textos small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--tinta-2);
+}
+
+.linha-registro__valor {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.linha-registro__valor strong {
+  font-size: 15px;
+}

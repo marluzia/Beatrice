@@ -1,0 +1,121 @@
+/* As contas (faturas) e o fichário de contas. */
+
+/* ------------------------------------------------------- contas (faturas) --- */
+
+/* Um campo de consumo de aparelho com o x que tira a conta dele. */
+.campo-com-x {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* As bordas do período: tracejado preto, de cima a baixo das barras. Cada
+   trilho desenha o seu pedaço e passa um pouco do próprio topo e base, para
+   os pedaços se juntarem por cima do espaço entre as linhas. */
+.linha-do-tempo__borda {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 0;
+  border-left: 1.5px dashed #000;
+  transform: translateX(-0.75px);
+  pointer-events: none;
+}
+
+/* Duas bolinhas na própria barra do período: dois controles deslizantes
+   sobrepostos ao trilho, e só as bolinhas recebem o toque. O controle passa
+   meia bolinha de cada lado do trilho, para o centro da bolinha cair
+   exatamente no dia da escala (o navegador nunca deixa a bolinha sair do
+   controle). */
+.linha-do-tempo__trilho--periodo {
+  height: 14px;
+}
+
+.intervalo {
+  --bolinha: 20px;
+  position: absolute;
+  top: 50%;
+  left: calc(var(--bolinha) / -2);
+  right: calc(var(--bolinha) / -2);
+  height: 28px;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.intervalo input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: none;
+}
+
+.intervalo input[type="range"]:focus-visible {
+  outline: none;
+}
+
+.intervalo input[type="range"]::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.intervalo input[type="range"]::-webkit-slider-thumb {
+  pointer-events: auto;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: var(--bolinha);
+  height: var(--bolinha);
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--papel, #fff);
+  border: 4px solid var(--tinta, #1d1f1c);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: grab;
+}
+
+.intervalo input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--regua);
+}
+
+.intervalo input[type="range"]::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.intervalo input[type="range"]::-moz-range-thumb {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: var(--bolinha);
+  height: var(--bolinha);
+  border-radius: 50%;
+  background: var(--papel, #fff);
+  border: 4px solid var(--tinta, #1d1f1c);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: grab;
+}
+
+/* ----------------------------------------------------- fichário de contas --- */
+
+/* Linhas da fatura no celular: nome em cima, o resto quebra embaixo. */
+
+/* Cabeçalho do item no celular: o nome numa linha inteira em cima, e o valor
+   e os controles (ajustar, duplicar, remover) numa linha embaixo. */
+@media (max-width: 639px) {
+  .item-topo {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .item-topo .item-nome {
+    flex: 1 1 100%;
+  }
+  .item-topo .item-valor {
+    margin-right: auto;
+  }
+}

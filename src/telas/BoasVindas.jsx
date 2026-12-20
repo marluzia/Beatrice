@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { atalhoDaIAJaDecidido } from "../componentes/BotaoIA.jsx";
 import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import MarcaR from "../componentes/MarcaR.jsx";
+import TecladoDeDivisao, { ORDEM_DA_CALCULADORA, UNICO } from "../componentes/TecladoDeDivisao.jsx";
+import { EXPLICACOES_DOS_RATEIOS } from "../passos/CartaoItem.jsx";
 
 /** Guarda que a pessoa já passou pelas boas-vindas (neste navegador). */
 export const CHAVE_DAS_BOAS_VINDAS = "ceder:boasVindas";
@@ -25,33 +28,17 @@ export function marcarBoasVindasVistas() {
 
 /** Os tipos de conjunto, no passo que os apresenta. */
 const TIPOS = [
-  { tipo: "evento", nome: "Evento", exemplo: "um churrasco, um presente" },
-  { tipo: "temporada", nome: "Temporada", exemplo: "uma viagem, uma casa de praia" },
-  { tipo: "moradia", nome: "Moradia", exemplo: "a casa, uma república" },
-  { tipo: "multipro", nome: "Multi", exemplo: "um chalé de vários donos" },
+  { tipo: "evento", nome: "Evento", exemplo: "um restaurante, um churrasco…" },
+  { tipo: "temporada", nome: "Temporada", exemplo: "uma viagem, uma casa de praia…" },
+  { tipo: "moradia", nome: "Moradia", exemplo: "a casa, a república…" },
+  { tipo: "multipro", nome: "Multi", exemplo: "uma multipropriedade, uma locação de equipamentos…" },
 ];
 
-/**
- * As nove regras de dividir da calculadora, no passo do "justo", na ordem do
- * teclado (a de `ORDEM_DA_CALCULADORA`): primeiro as que se declaram, depois
- * as que se medem. O símbolo é o da tecla.
- */
-const JEITOS = [
-  { simbolo: "=", nome: "Igual", texto: "todos pagam o mesmo: a internet, o churrasco" },
-  { simbolo: "÷", nome: "Cotas", texto: "quem tem 2 cotas paga o dobro de quem tem 1" },
-  { simbolo: "%", nome: "Percentual", texto: "cada um com a sua porcentagem do total" },
-  { simbolo: "R$", nome: "Valor", texto: "cada um com um valor exato, que soma o total" },
-  { simbolo: "±", nome: "Ajuste", texto: "por igual, com um tanto a mais ou a menos para alguém" },
-  { simbolo: "÷d", nome: "Presença", texto: "o custo de cada dia só entre quem estava naquele dia" },
-  { simbolo: "×d", nome: "Dias", texto: "na proporção dos dias de cada um: quem viajou paga menos" },
-  { simbolo: "×h", nome: "Horas", texto: "pelas horas de uso: o ar-condicionado ligado" },
-  { simbolo: "×u", nome: "Uso", texto: "pelas vezes que cada um usou: a máquina de lavar" },
-];
 
 /** O que se faz com um conjunto, no passo do dia a dia. */
 const FAZERES = [
   { icone: "importar", nome: "Lançar", texto: "despesas, registros de uso e lembretes" },
-  { icone: "trocar", nome: "Acertar", texto: "quem paga quanto para quem, no fim do período" },
+  { icone: "acertar", nome: "Acertar", texto: "quem paga quanto para quem, no fim do período" },
   { icone: "exportar", nome: "Exportar", texto: "o relatório do rateio ou o conjunto, por link" },
 ];
 
@@ -74,23 +61,29 @@ function Lista({ linhas, figura }) {
 /**
  * As boas-vindas de quem abre a CEDER pela primeira vez: o que ela é, o que
  * é um conjunto, como ela divide, o que se faz no dia a dia e, por fim, o
- * nome da pessoa. O título fica preso no alto e os botões (Pular, Voltar e
- * Continuar ou Começar) no lugar da barra de baixo. Vista uma vez, não volta
- * (só depois de Perfil → Apagar tudo).
+ * nome da pessoa, obrigatório. O título fica preso no alto e os botões
+ * (Pular, Voltar e Continuar ou Começar) no lugar da barra de baixo. Vista uma
+ * vez, não volta (só depois de Perfil → Apagar tudo).
  */
 export default function BoasVindas({ app, aoTerminar }) {
   const { perfil, acoes } = app;
   const [indice, setIndice] = useState(0);
   const [nome, setNome] = useState(perfil?.nome ?? "");
+  const [regra, setRegra] = useState(null);
+  const temNome = nome.trim() !== "";
 
+  // O nome é obrigatório: sem ele não se chega ao Início.
   const terminar = () => {
     const limpo = nome.trim();
-    if (limpo && limpo !== perfil?.nome) acoes.definirNomeDoPerfil(limpo);
+    if (!limpo) return;
+    if (limpo !== perfil?.nome) acoes.definirNomeDoPerfil(limpo);
     aoTerminar();
   };
 
   const PASSOS = [
     {
+      // A abertura fica no meio da tela, centralizada.
+      classe: "boas-vindas__corpo--abertura",
       titulo: (
         <>
           Boas-vindas à <em>CEDER</em>
@@ -99,14 +92,18 @@ export default function BoasVindas({ app, aoTerminar }) {
       corpo: (
         <>
           <div className="boas-vindas__marca" aria-hidden="true">
-            <MarcaR tamanho={96} />
+            <MarcaR tamanho={72} />
+          </div>
+          <div className="boas-vindas__tipos" aria-hidden="true">
+            {TIPOS.map((t) => (
+              <IconeDoTipo key={t.tipo} tipo={t.tipo} tamanho={56} />
+            ))}
           </div>
           <p className="boas-vindas__texto">
-            A plataforma de finanças para quem vive coletivamente e divide experiências. Solucione divisões de despesas em
-            eventos, viagens, moradias e negócios com nossa calculadora CDR. Ela diz quanto cabe a cada um e como acertar as
-            contas.
+            A plataforma de finanças para quem vive coletivamente e divide experiências.
           </p>
-          <p className="texto-apoio">São quatro passos rápidos. Dá para pular.</p>
+          <p className="boas-vindas__texto">Planeje, organize e solucione despesas em grupos.</p>
+          <p className="boas-vindas__texto boas-vindas__texto--destaque">Juntos dividimos justo</p>
         </>
       ),
     },
@@ -119,10 +116,10 @@ export default function BoasVindas({ app, aoTerminar }) {
       corpo: (
         <>
           <p className="boas-vindas__texto">
-            Um conjunto é um grupo dividindo despesas. Cada um tem as próprias pessoas, contas e acertos, e você pode estar
-            em quantos quiser.
+            Um conjunto é um grupo de pessoas, despesas, consumo e acertos. Você pode fazer parte de quantos quiser.
           </p>
           <Lista linhas={TIPOS} figura={(l) => <IconeDoTipo tipo={l.tipo} tamanho={44} />} />
+          <p className="boas-vindas__texto">Cada conjunto é uma solução para seus problemas de divisão.</p>
         </>
       ),
     },
@@ -137,14 +134,11 @@ export default function BoasVindas({ app, aoTerminar }) {
           <p className="boas-vindas__texto">
             Nem tudo se divide por igual. Cada despesa escolhe uma das nove regras da calculadora:
           </p>
-          <Lista
-            linhas={JEITOS}
-            figura={(l) => (
-              <span className="boas-vindas__icone boas-vindas__icone--tecla" aria-hidden="true">
-                {l.simbolo}
-              </span>
-            )}
-          />
+          <TecladoDeDivisao opcoes={[...ORDEM_DA_CALCULADORA, UNICO]} valor={regra} aoMudar={setRegra} rotulo="As nove regras" />
+          <p className="ajuda-campo boas-vindas__explicacao" aria-live="polite">
+            {regra ? EXPLICACOES_DOS_RATEIOS[regra] : "Toque numa regra para ver como ela divide."}
+          </p>
+          <p className="boas-vindas__texto">Todo conjunto conta com a mesma calculadora em diferentes configurações.</p>
         </>
       ),
     },
@@ -166,7 +160,7 @@ export default function BoasVindas({ app, aoTerminar }) {
             )}
           />
           <p className="texto-apoio">
-            E a estrela <strong>.IA</strong>, no canto da tela, é o atalho para perguntar à IA.
+            E a nuvem <strong>.IA</strong>, no canto da tela, é o atalho para perguntar à IA.
           </p>
         </>
       ),
@@ -189,13 +183,22 @@ export default function BoasVindas({ app, aoTerminar }) {
               onKeyDown={(e) => e.key === "Enter" && terminar()}
               placeholder="Como o grupo te chama"
               aria-label="Seu nome"
+              required
+              aria-required="true"
             />
-            <span className="ajuda-campo">Pode mudar depois, no Perfil.</span>
+            <span className="ajuda-campo">Obrigatório. Pode mudar depois, no Perfil.</span>
           </label>
         </>
       ),
     },
   ];
+
+  // A primeira vez em "Lançou, dividiu, acertou", a .IA surge como uma nuvem explodindo.
+  const naIA = indice === 3;
+  const { ativarAtalhoDaIA } = app;
+  useEffect(() => {
+    if (naIA && !atalhoDaIAJaDecidido()) ativarAtalhoDaIA?.();
+  }, [naIA, ativarAtalhoDaIA]);
 
   const passo = PASSOS[indice];
   const primeiro = indice === 0;
@@ -212,19 +215,27 @@ export default function BoasVindas({ app, aoTerminar }) {
         <h1 className="titulo-tela">{passo.titulo}</h1>
       </div>
 
-      <div className="boas-vindas__corpo">{passo.corpo}</div>
+      <div className={`boas-vindas__corpo ${passo.classe ?? ""}`}>{passo.corpo}</div>
 
-      {/* No primeiro passo, Pular e Continuar; depois dele, Pular, Voltar e Continuar (Começar no fim). */}
-      <div className={`rodape-fixo ${primeiro ? "rodape-fixo--dois" : "rodape-fixo--tres-iguais"}`}>
-        <button type="button" className="botao botao--fantasma" onClick={terminar}>
-          Pular
-        </button>
+      {/* No primeiro passo, Pular e Continuar; depois, Pular, Voltar e Continuar. Pular leva ao nome, que é
+          obrigatório: no último passo ficam só Voltar e Começar, que só funciona com o nome. */}
+      <div className={`rodape-fixo ${primeiro || ultimo ? "rodape-fixo--dois" : "rodape-fixo--tres-iguais"}`}>
+        {!ultimo && (
+          <button type="button" className="botao botao--fantasma" onClick={() => setIndice(PASSOS.length - 1)}>
+            Pular
+          </button>
+        )}
         {!primeiro && (
           <button type="button" className="botao botao--fantasma" onClick={() => setIndice((i) => i - 1)}>
             Voltar
           </button>
         )}
-        <button type="button" className="botao" onClick={() => (ultimo ? terminar() : setIndice((i) => i + 1))}>
+        <button
+          type="button"
+          className="botao"
+          disabled={ultimo && !temNome}
+          onClick={() => (ultimo ? terminar() : setIndice((i) => i + 1))}
+        >
           {ultimo ? "Começar" : "Continuar"}
         </button>
       </div>
