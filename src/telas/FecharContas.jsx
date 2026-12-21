@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navegacao } from "../componentes/index.js";
+import { mesDoRelatorio } from "../nucleo/retrato.js";
 import { CabecalhoDaSecao, mesEAno } from "../componentes/CabecalhoDoConjunto.jsx";
 import { passosDe } from "../nucleo/modos.js";
 import { curta, periodoDe } from "../nucleo/resumo.js";
@@ -117,10 +118,10 @@ export default function FecharContas({ app, rota }) {
     if (!temPeriodo(modo)) return voltar();
     acoes.concluirFechamento();
     mostrarAviso(`Período fechado. O próximo começa em ${curta(proximoInicio(periodo.ate))}.`);
-    app.irParaSecao("analise");
+    app.irParaSecao("analise", { aba: "relatorios" });
   };
   // O cabeçalho: o nome do conjunto e "Acertar Novembro/2026"; embaixo, os passos.
-  const titulo = temPeriodo(modo) ? `Acertar ${mesEAno(estado.periodo)}` : "Acertar";
+  const titulo = temPeriodo(modo) ? `Acertar ${mesEAno(mesDoRelatorio(estado))}` : "Acertar";
 
   const comuns = {
     estado,

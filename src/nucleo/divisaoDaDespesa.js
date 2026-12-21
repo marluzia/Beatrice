@@ -10,6 +10,7 @@
 // antes dele), o dia agendado, e pagar ou receber no acerto.
 
 import { calcular } from "./adaptador.js";
+import { quemPagouAFatura } from "./ciclos.js";
 import { curta, diasAte, nomeDe, todasAsDespesas } from "./resumo.js";
 
 const CENTAVO = 0.004;
@@ -30,7 +31,7 @@ export function divisaoDaDespesa(estado, resultado, tipo, id) {
   } else if (tipo === "ciclica") {
     const ciclo = (estado.ciclos ?? []).find((c) => c.id === id);
     if (!ciclo) return null;
-    pagoPor = ciclo.pagoPor ?? null;
+    pagoPor = quemPagouAFatura(ciclo);
     partes = (resultado?.moradores ?? []).map((m) => ({ moradorId: m.moradorId, valor: m.porCiclo?.[id] ?? 0 }));
   } else return null;
 

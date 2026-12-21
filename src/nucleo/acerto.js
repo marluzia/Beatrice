@@ -35,7 +35,7 @@ import { simboloDe } from "./moedas.js";
 import { estadoDaConta } from "./naConta.js";
 import { nomeOu, num } from "./formato.js";
 import { totalDaFatura } from "./traducao/fatura.js";
-import { ciclosLigados, deConta } from "./ciclos.js";
+import { ciclosLigados, deConta, quemPagouAFatura } from "./ciclos.js";
 import { emCentavos, quemCedeDe } from "./cessao.js";
 import { dentroDaJanela, janelaDoFechamento } from "./calendario.js";
 import { temPrecos, valorDoRegistro } from "./precos.js";
@@ -66,7 +66,7 @@ export function despesasPagaveis(estado, resultado) {
       tipo: "fatura",
       nome: `Conta ${deConta(ciclo)}`,
       centavos,
-      pagoPor: ciclo.pagoPor ?? null,
+      pagoPor: quemPagouAFatura(ciclo),
       // quanto cada um deve desta fatura
       porPessoa: Object.fromEntries(
         resultado.moradores.map((m) => [m.moradorId, m.porCiclo?.[ciclo.id] ?? 0]),

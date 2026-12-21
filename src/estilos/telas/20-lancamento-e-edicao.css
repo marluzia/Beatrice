@@ -280,38 +280,3 @@
   text-underline-offset: 3px;
 }
 
-/* Configurar → Itens: um grupo por vez, a lista e os botões de adicionar. */
-.itens-do-conjunto {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.grupo-de-itens {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* O tipo de item: campo que é lista e aceita texto, com Adicionar à direita. */
-.adicionar-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.adicionar-item__linha {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.adicionar-item__botao {
-  flex: none;
-  width: auto;
-  padding-inline: 18px;
-}
-
-.grupo-de-itens .rotulo-secao {
-  margin: 0;
-}

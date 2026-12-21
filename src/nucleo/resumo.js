@@ -17,7 +17,7 @@ import { acertoDe } from "./acerto.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "./precos.js";
 import { calcular, datasMarcadas, janelaDaFatura, polaridadeDoConjunto } from "./adaptador.js";
 import { diasDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "./calendario.js";
-import { ciclosLigados, unidadeDoRecurso } from "./ciclos.js";
+import { ciclosLigados, quemPagouAFatura, unidadeDoRecurso } from "./ciclos.js";
 import { MESES, nomeOu, num } from "./formato.js";
 import { modoDoConjunto } from "./modos.js";
 import { totalDaFatura } from "./traducao/fatura.js";
@@ -271,7 +271,7 @@ export function despesasCiclicas(estado, resultado) {
       valor: totalDaFatura(c),
       consumo: { de: janela.de, ate: ultimoDiaDaJanela(janela) },
       vencimento: c.vencimento ?? null,
-      pagoPor: c.pagoPor ?? null,
+      pagoPor: quemPagouAFatura(c),
       pagoEm: c.pagoEm ?? null,
       quantidade,
       unidade: unidadeDoRecurso(c.recurso),
@@ -340,7 +340,7 @@ export function eventosDoDia(estado, dia) {
         ciclo: c.id,
         titulo: `${c.nome || "Conta"} vence`,
         valor: totalDaFatura(c),
-        pagoPor: c.pagoPor ?? null,
+        pagoPor: quemPagouAFatura(c),
         pagoEm: c.pagoEm ?? null,
       });
     }
@@ -385,7 +385,7 @@ export function eventosDoDia(estado, dia) {
 export function atrasosDe(estado, hoje = hojeISO()) {
   if (modoDoConjunto(estado).faturas === false) return [];
   return ciclosLigados(estado)
-    .filter((c) => c.vencimento && c.vencimento < hoje && !c.pagoPor)
+    .filter((c) => c.vencimento && c.vencimento < hoje && !quemPagouAFatura(c))
     .sort((a, b) => a.vencimento.localeCompare(b.vencimento))
     .map((c) => ({ ciclo: c, dias: diasAte(c.vencimento, hoje), valor: totalDaFatura(c) }));
 }
@@ -691,16 +691,16 @@ export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
 
 // ── o status de uma despesa ────────────────────────────────────────────────
 
-/** Os quatro status, na ordem em que pedem atenção. */
+/** Os quatro status, na ordem em que pedem atenção. A chave `aberta` se lê "pendente" na tela. */
 export const STATUS_DA_DESPESA = {
   atrasada: { rotulo: "atrasada", tom: "vermelho" },
   avencer: { rotulo: "a vencer", tom: "ouro" },
-  aberta: { rotulo: "aberta", tom: "neutro" },
+  aberta: { rotulo: "pendente", tom: "neutro" },
   paga: { rotulo: "paga", tom: "agua" },
 };
 
 /**
- * Paga, se alguém pagou. Sem pagamento: atrasada, se passou do vencimento;
+ * Paga, se alguém pagou (numa fatura, `pagoPor` vem de `quemPagouAFatura`). Sem pagamento: atrasada, se passou do vencimento;
  * a vencer, se faltam até 3 dias; aberta, no resto (e sempre, se não tem
  * vencimento).
  */

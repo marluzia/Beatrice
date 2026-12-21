@@ -7,19 +7,20 @@ import {
   novaPessoa,
   novaTarefa,
   novoLembrete,
-  proximoMes,
 } from "../nucleo/estadoInicial.js";
 import { atividadeDe, hojeISO, medeHoras, nomeDe, quemSouEu, resumoDoConjunto } from "../nucleo/resumo.js";
 import { comMovimento } from "../nucleo/movimentos.js";
-import { carimbo } from "../nucleo/autoria.js";
+import { adminsDe, carimbo, comAdmin } from "../nucleo/autoria.js";
 import { comMarcacao } from "../nucleo/marcacao.js";
-import { DIAS_DA_TEMPORADA, dentroDoAnoDaTemporada, fecharPeriodo, inicioTravado, noTamanhoDoPeriodo, rolarPeriodos } from "../nucleo/periodos.js";
+import { DIAS_DA_TEMPORADA, DIAS_MINIMOS_DA_TEMPORADA, fecharPeriodo, inicioTravado, noTamanhoDoPeriodo, rolarPeriodos } from "../nucleo/periodos.js";
 import { guardarPerfil, lerPerfil, perfilVazio } from "../nucleo/perfil.js";
 import {
   corteNosLimites,
   corteValido,
   janelaDoFechamento,
+  limitesDaTemporada,
   limitesDoCorte,
+  partesDoDia,
   mesDaMaiorParte,
   periodoDasFaturas,
   somarDias,
@@ -65,7 +66,7 @@ export function useCDR() {
   const autorDe = (e) => quemSouEu(e, perfilAgora.current);
   /** O conjunto recém-criado, com o "fulano criou o conjunto" e a hora. */
   const criado = (e) => {
-    const quem = autorDe(e) ?? e.admin ?? null;
+    const quem = autorDe(e) ?? adminsDe(e)[0] ?? null;
     return comMovimento(e, { tipo: "criou", quem, nomeDeQuem: quem ? nomeDe(e, quem) : perfilAgora.current?.nome?.trim() || "" });
   };
   const mudarPerfil = useCallback((mudar) => {
@@ -116,13 +117,13 @@ export function useCDR() {
 
   // Passou da data final, o período fecha sozinho e o próximo começa no fim
   // dele, com os mesmos dias. Confere uma vez, ao abrir o conjunto (mexer no
-  // período depois, para trás, não fecha nada sozinho).
+  // período depois, para trás, não fecha nada sozinho). Só nas casas: o evento
+  // não tem período, e a temporada tem um só, que espera acertar e encerrar.
   const conferido = useRef(null);
   useEffect(() => {
     if (!estado || !idDoConjunto || conferido.current === idDoConjunto) return;
     conferido.current = idDoConjunto;
-    const m = modoDoConjunto(estado);
-    if (m.faturas === false && m.chave !== "temporada") return;
+    if (modoDoConjunto(estado).faturas === false) return;
     const rolado = rolarPeriodos(estado, calcular, hojeISO());
     if (rolado !== estado) definir(rolado);
   }, [estado, idDoConjunto]);
@@ -233,20 +234,6 @@ export function useCDR() {
     revisar((n) => n + 1);
   }, []);
 
-  /** Uma cópia deste conjunto já virada para o mês seguinte, pronta para preencher. */
-  const duplicarParaOProximoMes = useCallback((id, nome) => {
-    const base = carregarConjunto(id);
-    if (!base) return null;
-
-    const novo = proximoMes(base);
-    const criado = criarConjunto(nome, novo);
-
-    setIdDoConjunto(criado);
-    definir(novo);
-    revisar((n) => n + 1);
-    return criado;
-  }, []);
-
   const exportar = useCallback(
     (id) => {
       // Garante que o que está na tela já foi para o depósito antes de exportar.
@@ -314,7 +301,10 @@ export function useCDR() {
           ? dados.pagoEm.length > 10
             ? dados.pagoEm
             : `${dados.pagoEm}T12:00:00.000Z`
-          : new Date().toISOString()
+          : // Data deixada em branco fica em branco; só vale agora se ninguém a informou.
+            dados.pagoEm === null
+            ? null
+            : new Date().toISOString()
         : null,
       // Ou cada linha pelo id, ou um total só na primeira (a conta acabou de nascer).
       linhas: (c.linhas ?? []).map((l, i) =>
@@ -475,7 +465,9 @@ export function useCDR() {
    * da barra do período, que mandam a janela pronta.
    *
    * `minimo` (logo depois de criar) solta o limite de baixo: o início pode ir
-   * até esse dia, mesmo antes dos 40 dias e da folga dos ciclos.
+   * até esse dia, mesmo antes dos 40 dias e da folga dos ciclos. A folga então
+   * conta do mês de hoje, não do período escolhido: escolher o mês passado não
+   * impede de voltar ao atual.
    */
   const definirJanelaDeCorte = useCallback((pedida, { minimo = null } = {}) => {
     let janela = pedida;
@@ -487,7 +479,7 @@ export function useCDR() {
       // Depois de um fechamento, o início é o fim do período anterior: só o fim muda.
       const travado = inicioTravado(e);
       if (travado) janela = { de: travado, ate: janela.ate > travado ? janela.ate : somarDias(travado, 1) };
-      const dosCiclos = corteNosLimites(janela, limitesDoCorte(e.ciclos, e.periodo));
+      const dosCiclos = corteNosLimites(janela, limitesDoCorte(e.ciclos, minimo ? partesDoDia(hojeISO()) : e.periodo));
       let nosLimites = dosCiclos && janelaNosLimitesDeHoje(dosCiclos, hojeISO());
       if (minimo && nosLimites && !travado && janela.de >= minimo && janela.de < nosLimites.de) nosLimites = { ...nosLimites, de: janela.de };
       // O início travado não se move nem pelos limites.
@@ -512,21 +504,25 @@ export function useCDR() {
    */
   const definirPeriodoDaTemporada = useCallback((inicio, fim) => {
     if (!inicio || !fim || fim < inicio) return;
+    // Do dia 1 do mês passado até um ano depois de hoje.
+    const limites = limitesDaTemporada(hojeISO());
     definir((e) => {
       // Depois de um fechamento, o início fica travado no fim do anterior.
       const travado = inicioTravado(e);
       if (travado) {
-        const ate = somarDias(fim, 1) > travado ? somarDias(fim, 1) : somarDias(travado, 1);
-        const corte = dentroDoAnoDaTemporada(noTamanhoDoPeriodo({ de: travado, ate }, null, DIAS_DA_TEMPORADA), e);
+        const pedido = [somarDias(fim, 1), somarDias(limites.max, 1)].sort()[0];
+        const ate = pedido > travado ? pedido : somarDias(travado, 1);
+        const corte = noTamanhoDoPeriodo({ de: travado, ate }, null, DIAS_DA_TEMPORADA, DIAS_MINIMOS_DA_TEMPORADA);
         if (!corte || corte.de >= corte.ate) return e;
         return { ...e, corte, periodo: { ...e.periodo, ...(mesDaMaiorParte(corte) ?? {}) } };
       }
-      // Início até 40 dias antes de hoje; fim até 2 anos depois; de 25 a 40 dias.
       const atual = janelaDoFechamento(e.ciclos, e.periodo, e.corte);
-      const pedido = janelaNosLimitesDeHoje({ de: inicio, ate: somarDias(fim, 1) }, hojeISO());
-      // A temporada vai até 90 dias.
-      // E não passa do ano da temporada (um ano desde a criação).
-      const corte = pedido && dentroDoAnoDaTemporada(noTamanhoDoPeriodo(pedido, atual, DIAS_DA_TEMPORADA), e);
+      const pedido = corteNosLimites({ de: inicio, ate: somarDias(fim, 1) }, { de: limites.min, ate: somarDias(limites.max, 1) });
+      // A temporada vai de 2 a 90 dias.
+      let corte = pedido && noTamanhoDoPeriodo(pedido, atual, DIAS_DA_TEMPORADA, DIAS_MINIMOS_DA_TEMPORADA);
+      // Esticado até o mínimo, o fim não passa do último dia permitido: quem recua é o início.
+      const teto = somarDias(limites.max, 1);
+      if (corte && corte.ate > teto) corte = { de: somarDias(teto, -DIAS_MINIMOS_DA_TEMPORADA), ate: teto };
       if (!corte || !corteValido(corte)) return e;
       return { ...e, corte, periodo: { ...e.periodo, ...(mesDaMaiorParte(corte) ?? {}) } };
     });
@@ -1000,7 +996,7 @@ export function useCDR() {
         moradores: e.moradores.filter((m) => m.id !== id),
         quemCede: fica(e.quemCede),
         voce: fica(e.voce),
-        admin: fica(e.admin),
+        admins: adminsDe(e).filter((a) => a !== id),
         ciclos: (e.ciclos ?? []).map((c) => ({ ...c, pagoPor: fica(c.pagoPor), pagoEm: c.pagoPor === id ? null : c.pagoEm })),
         itens: e.itens.map((i) => ({
           ...i,
@@ -1036,8 +1032,13 @@ export function useCDR() {
 
   /** Campos do conjunto que o cálculo não lê: descrição, desde quando. */
   const definirCampoDoConjunto = useCallback((campo, valor) => {
-    if (!["descricao", "desde", "admin"].includes(campo)) return;
+    if (!["descricao", "desde"].includes(campo)) return;
     definir((e) => ({ ...e, [campo]: valor }));
+  }, []);
+
+  /** Torna alguém admin do conjunto, ou deixa de ser. Pode haver mais de um. */
+  const definirAdmin = useCallback((id, sim) => {
+    definir((e) => comAdmin(e, id, sim));
   }, []);
 
   // ── lembretes ────────────────────────────────────────────────────────────
@@ -1176,7 +1177,7 @@ export function useCDR() {
         moradores,
         itens: novo.itens.map((i) => ({ ...i, participantes: ids })),
         voce: e?.voce ?? null,
-        admin: e?.admin ?? null,
+        admins: adminsDe(e),
         descricao: e?.descricao ?? "",
         desde: e?.desde ?? null,
         lembretes: e?.lembretes ?? [],
@@ -1203,7 +1204,6 @@ export function useCDR() {
       apagarConjunto,
       apagarTudo,
       renomear,
-      duplicarParaOProximoMes,
       exportar,
       importar,
       // dentro de um conjunto
@@ -1263,6 +1263,7 @@ export function useCDR() {
       definirVoce,
       definirMarcacao,
       definirCampoDoConjunto,
+      definirAdmin,
       adicionarLembrete,
       editarLembrete,
       removerLembrete,

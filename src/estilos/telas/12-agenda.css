@@ -35,27 +35,15 @@
   gap: 10px 14px;
 }
 
-.embutido--agenda .titulo-do-dia {
-  margin: 0;
-}
-
 .embutido--agenda .linha-acoes {
   margin: 0;
   gap: 8px;
 }
 
-.embutido--agenda .linha-do-dia,
-.embutido--agenda .linha-do-dia + .linha-do-dia {
+.lancados-no-dia .linha-do-dia,
+.lancados-no-dia .linha-do-dia + .linha-do-dia {
   margin: 0;
   padding: 14px 16px;
-}
-
-.titulo-do-dia {
-  margin: 0 0 4px;
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: 22px;
-  letter-spacing: -0.02em;
 }
 
 .marca--losango {
@@ -119,37 +107,6 @@
 
 .calendario-topo .calendario-titulo em {
   font-style: normal;
-}
-
-.vencimento-do-dia {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--linha);
-}
-
-.vencimento-do-dia > span {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.vencimento-do-dia strong {
-  font-size: 16px;
-}
-
-.vencimento-do-dia span span {
-  font-size: 13.5px;
-  color: var(--tinta-2);
-}
-
-.vencimento-do-dia .marca--losango {
-  flex: none;
-  width: 12px !important;
-  height: 12px !important;
-  margin: 0 4px;
 }
 
 .calendario-grade--agenda .calendario-cabeca {
@@ -310,4 +267,45 @@
 
 .pastilhas .pastilha .ponto {
   border-radius: 50%;
+}
+
+/* O modal de um dia: os botões de lançar, com o símbolo colorido em cima do nome. */
+.lancar-no-dia {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.lancar-no-dia__botao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px 12px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--creme-escuro);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lancar-no-dia__botao:active {
+  box-shadow: none;
+  transform: translateY(4px);
+}
+
+.lancados-no-dia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* O dia da semana e a data cabem numa linha ("Segunda, 21 de dezembro"). */
+.folha--dia .titulo-tela {
+  font-size: 23px;
 }

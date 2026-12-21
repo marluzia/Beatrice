@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Icone from "../componentes/Icone.jsx";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import { CaixaRiscada, MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
-import { Avatar, dinheiro, mostrarAviso, TituloDeSecao } from "../componentes/Interface.jsx";
+import { Avatar, dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
 import { curta, listaEmFrase, nomeDe, STATUS_DA_DESPESA } from "../nucleo/resumo.js";
 import { despesasEmAberto } from "../nucleo/acertoRapido.js";
 import { encerra } from "./FecharContas.jsx";
@@ -102,7 +102,7 @@ export function AcertarDespesas({ app, aoFechar }) {
   return (
     <div className="acertar-modal">
       {abertas.length === 0 ? (
-        <p className="vazio-suave">Nenhuma despesa em aberto.</p>
+        <p className="vazio-suave">Nenhuma despesa pendente.</p>
       ) : (
         <>
           <MarcaComLapis marcada={selecao.todas} aoMudar={selecao.marcarTodas}>
@@ -248,10 +248,6 @@ export default function SecaoAcertar({ app, rota }) {
   const { ir, esconderBarra } = app;
   const pedido = rota?.acertar === "pagar" || rota?.acertar === "receber" ? rota.acertar : null;
   const [aberto, setAberto] = useState(pedido ? "transferencias" : null);
-  const caixa = useRef(null);
-  useEffect(() => {
-    if (rota?.acertar) caixa.current?.scrollIntoView?.({ block: "start" });
-  }, [rota?.acertar]);
   const fechar = useCallback(() => setAberto(null), []);
   // Com um modal aberto, a barra de baixo some.
   useEffect(() => {
@@ -260,7 +256,7 @@ export default function SecaoAcertar({ app, rota }) {
   useEffect(() => () => esconderBarra?.(false), [esconderBarra]);
 
   const opcoes = [
-    { chave: "despesas", nome: "Despesas", icone: "despesa", subtitulo: "marcar as em aberto como pagas" },
+    { chave: "despesas", nome: "Despesas", icone: "despesa", subtitulo: "marcar as pendentes como pagas" },
     { chave: "transferencias", nome: "Transferências", icone: "trocar", subtitulo: "o que você paga ou recebe" },
     // Encerrado, o conjunto não fecha de novo (só se vê o que ficou).
     ...(app.estado.encerrado
@@ -277,8 +273,7 @@ export default function SecaoAcertar({ app, rota }) {
   const titulo = { despesas: "Despesas", transferencias: "Transferências" }[aberto];
 
   return (
-    <section className="secao-acertar" aria-label="Acertar" ref={caixa}>
-      <TituloDeSecao>Acertar</TituloDeSecao>
+    <section className="secao-acertar" aria-label="Acertar">
       <div className="cartao-lista secao-acertar__opcoes">
         {opcoes.map((o) => (
           <button

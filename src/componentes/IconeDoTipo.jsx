@@ -59,7 +59,7 @@ const FIGURAS = {
     ),
   },
   novoConjunto: {
-    fundo: "#2c2a26",
+    fundo: "#e6dcc6",
     desenho: (
       <>
         <circle cx="17" cy="20" r="9" fill={AZUL} />

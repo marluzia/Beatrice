@@ -6,8 +6,8 @@ import { NaFolha } from "./CabecalhoDoConjunto.jsx";
  * falta algo obrigatório (tocar nele assim diz o que falta). No modal de um
  * lançamento, à esquerda dele vem Cancelar, que fecha o modal.
  *
- * Quem abre o formulário pode trocar o nome da esquerda: nos Primeiros
- * Passos de um conjunto, ele é Continuar. Lá também há Voltar (`aoVoltar`):
+ * Quem abre o formulário pode trocar o nome da esquerda: na etapa
+ * Despesas de criar um conjunto, ele é Continuar ou Concluir. Lá também há Voltar (`aoVoltar`):
  * os três ficam lado a lado, Voltar, Lançar e Continuar.
  */
 export default function RodapeDeLancar({ rotulo, aoLancar, pronto = true }) {

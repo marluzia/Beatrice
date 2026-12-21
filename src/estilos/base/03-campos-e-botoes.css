@@ -49,6 +49,15 @@
   color: var(--tinta-fraca);
 }
 
+/* Nos formulários, o nome do campo é maior e mais suave: sem caixa-alta nem
+   letra de máquina. Nos painéis e nas legendas, o rótulo continua o de cima. */
+:is(.formulario, .campo-novo, .campo, .campo-data, .grupo) .rotulo {
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .campo {
   display: flex;
   flex-direction: column;

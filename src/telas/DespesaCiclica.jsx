@@ -5,7 +5,7 @@ import { dinheiro, SeloPilula } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { janelaDaFatura, linhasPorComportamento } from "../nucleo/adaptador.js";
 import { janelaDoFechamento, ultimoDiaDaJanela } from "../nucleo/calendario.js";
-import { cicloPorId, ciclosLigados, unidadeDoRecurso } from "../nucleo/ciclos.js";
+import { cicloPorId, ciclosLigados, quemPagouAFatura, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { MESES, num, reais } from "../nucleo/formato.js";
 import { presetDe } from "../nucleo/modos.js";
 import { composicaoDoCiclo, curta, diasAte, hojeISO, listaEmFrase, nomeDaRegra, nomeDe, periodoDe } from "../nucleo/resumo.js";
@@ -139,7 +139,7 @@ export default function DespesaCiclica({ app, rota }) {
       <CabecalhoDaSecao app={app} secao="Despesa cíclica" subsecao={ciclo.nome} />
       <p className="valor-gigante">{dinheiro(valor)}</p>
       <div className="pilulas">
-        {ciclo.pagoPor ? (
+        {quemPagouAFatura(ciclo) ? (
           <SeloPilula tom="verde">
             Paga por {nomeDe(estado, ciclo.pagoPor)}
             {ciclo.pagoEm ? ` em ${curta(iso(ciclo.pagoEm))}` : ""}
@@ -176,7 +176,7 @@ export default function DespesaCiclica({ app, rota }) {
           <div>
             <dt>Pagamento</dt>
             <dd>
-              {ciclo.pagoPor ? `${ciclo.pagoEm ? `${curta(iso(ciclo.pagoEm))} · ` : ""}${nomeDe(estado, ciclo.pagoPor)}` : "—"}
+              {quemPagouAFatura(ciclo) ? `${ciclo.pagoEm ? `${curta(iso(ciclo.pagoEm))} · ` : ""}${nomeDe(estado, ciclo.pagoPor)}` : "—"}
             </dd>
           </div>
           <div>

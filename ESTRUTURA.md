@@ -49,6 +49,7 @@ Funções puras, sem React. O motor de divisão é TypeScript.
 | `acerto.js`, `acertoRapido.js` | quem transfere para quem; o acerto rápido do Início |
 | `periodos.js`, `retrato.js` | fechar um período e o retrato guardado dele |
 | `relatorio.js` | o relatório em texto (base do PDF de período e do JPG) |
+| `recibo.js` | o recibo em texto: o que se exporta de uma despesa |
 | `resumo.js` | números e listas para as telas (saldos, nomes, datas) |
 | `agenda.js`, `calendario.js`, `meses.js`, `quandoFoi.js` | datas, agenda e calendário |
 | `lembretes.js`, `marcacao.js`, `movimentos.js`, `autoria.js` | lembretes, marcações, histórico e quem lançou |
@@ -70,19 +71,20 @@ Funções puras, sem React. O motor de divisão é TypeScript.
 | Moldura | `BarraInferior.jsx`, `CabecalhoDoConjunto.jsx`, `Navegacao.jsx`, `FolhaDeLancamento.jsx` (o modal que sobe), `Apresentacao.jsx`, `BarreiraDeErro.jsx` |
 | Escolhas | `TecladoDeDivisao.jsx` (as regras e a tecla "único"), `ListaDePessoas.jsx`, `SeletorDePessoas.jsx`, `SeletorDeDia.jsx`, `CaixaComLista.jsx`, `EscolhaComLapis.jsx`, `Calendario.jsx` |
 | Lançar | `CalculadoraDoValor.jsx`, `RodapeDeLancar.jsx`, `AvisoDeSucesso.jsx`, `ModalQuemCede.jsx`, `FiguraDoTotal.jsx` |
-| Exportar | `ExportarRelatorio.jsx` (PDF, JPG e Compartilhar de todo relatório) |
+| Exportar | `ExportarRelatorio.jsx` (PDF, JPG e Compartilhar do relatório de um conjunto e do recibo de uma despesa) |
 | Atalho | `BotaoIA.jsx` (a .IA: surgir, arrastar, lixeira; guarda se está ligada) |
 
 ## `src/telas/`: as telas
 
 | Área | Arquivos |
 | --- | --- |
-| Primeira visita | `BoasVindas.jsx` (onboarding), `PrimeirosPassos.jsx` (logo depois de criar) |
+| Primeira visita | `BoasVindas.jsx` (onboarding), `NovoConjunto.jsx` (criar: Conjunto e Pessoas), `PrimeirosPassos.jsx` (criar: Itens, em `EscolherItens.jsx`, Despesas e Período) |
 | Abas de baixo | `Inicio.jsx`, `ListaDeConjuntos.jsx`, `Atividade.jsx`, `Perfil.jsx`, `Busca.jsx`, `Notificacoes.jsx`, `AcertoRapido.jsx` |
 | Criar e entrar | `FolhaDeCriar.jsx` ("O que vamos criar?"), `NovoConjunto.jsx` (tipo, campos, tubo das pessoas), `FolhaDeEntrar.jsx`, `LancarEm.jsx` (escolher o conjunto do "+") |
-| Painel do conjunto | `Hub.jsx` (painel e as teclas Lançar/Acertar/Exportar/Consultar), `Pessoas.jsx`, `Configurar.jsx` (com `CategoriasDoConjunto.jsx`), `FolhaDeCompartilhar.jsx`, `Historico.jsx`, `AgendaDoConjunto.jsx` |
+| Painel do conjunto | `Hub.jsx` (painel e as teclas Lançar/Acertar/Catalogar/Consultar), `Pessoas.jsx`, `Configurar.jsx`, `CategoriasDoConjunto.jsx` (Gerenciar categorias), `FolhaDeCompartilhar.jsx`, `Historico.jsx`, `AgendaDoConjunto.jsx` |
 | Lançar | `FolhasDeLancar.jsx` (o que cada modal mostra), `Despesas.jsx`, `LancarDespesa.jsx` (avulsa e cíclica), `LancarLembrete.jsx`, `LancarRegistro.jsx`, `EditarLancamento.jsx`, `EditarItem.jsx` |
-| Consultar | `Ver.jsx`, `VerDespesas.jsx`, `VerLembretes.jsx`, `VerRegistros.jsx`, `Lancamento.jsx` (um lançamento sozinho), `DespesaCiclica.jsx`, `Itens.jsx` |
+| Consultar | `Ver.jsx`, `VerDespesas.jsx`, `VerLembretes.jsx`, `VerRegistros.jsx`, `Lancamento.jsx` (um lançamento sozinho), `DespesaCiclica.jsx`, `Relatorios.jsx` |
+| Catalogar | `Itens.jsx`, `EditarItem.jsx`, `CategoriasDoConjunto.jsx` |
 | Financeiro | `Analise.jsx`, `Saldos.jsx`, `AcertarNoFinanceiro.jsx`, `Periodo.jsx`, `DetalheDoPeriodo.jsx`, `FecharContas.jsx` |
 | Apoio das telas | `comum.js`, `graficos.jsx`, `linhasDeDespesa.jsx` |
 
@@ -90,7 +92,7 @@ Funções puras, sem React. O motor de divisão é TypeScript.
 
 `FecharContas.jsx` (em telas) conduz os passos; aqui ficam eles e suas peças:
 `Revisao.jsx`, `PassoAgenda.jsx`, `PassoRateio.jsx` (rateio, quem cede,
-exportar), `Acerto.jsx`, `QuemCede.jsx`, `QuemPagou.jsx`, `Regua.jsx`,
+exportar), `DiaDaAgenda.jsx` (o modal do dia), `Acerto.jsx`, `QuemCede.jsx`, `QuemPagou.jsx`, `Regua.jsx`,
 `EscolhaDePreset.jsx`, `CartaoItem.jsx` (um item e as explicações das regras),
 `LinhaDoTempo.jsx`, `RelatorioImpresso.jsx` (o PDF), `Apoio.jsx`, `ajudas.jsx`
 e `secoes.js` (a ordem das seções).
@@ -127,7 +129,7 @@ sobrepor um de cima, então não troque a ordem sem conferir.
 | `21-campos-de-escolha.css` | caixa que é lista, teclado de divisão, quem pagou/divide |
 | `23-modal-de-lancamento.css`, `24-financeiro.css`, `25-fluxos.css` | o modal de lançar, o Financeiro, Lançar em, Primeiros Passos e apresentações |
 | `26-atalho-ia.css`, `27-boas-vindas.css` | a .IA e as boas-vindas |
-| `28-categorias.css` | as categorias do conjunto, em Configurar |
+| `28-categorias.css` | a tela Gerenciar categorias |
 
 Estilo novo: ponha no módulo da tela; para uma área nova, crie
 `telas/NN-nome.css` e importe-o em `index.css` no lugar certo da ordem.

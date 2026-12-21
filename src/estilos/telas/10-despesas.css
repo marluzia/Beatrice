@@ -77,6 +77,12 @@
   color: var(--tinta-2);
 }
 
+/* O emoji do item, no rol de Catalogar › Itens. */
+.linha-despesa .linha-despesa__emoji {
+  margin-right: 8px;
+  font-size: 17px;
+}
+
 .linha-despesa__valor {
   flex: none;
   font-size: 17px !important;

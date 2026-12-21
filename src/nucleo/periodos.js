@@ -17,7 +17,7 @@
 import { acertoDe } from "./acerto.js";
 import { retratoSeguro } from "./retrato.js";
 import { cessaoDe } from "./cessao.js";
-import { janelaDoFechamento, mesDaMaiorParte, somarAnos, somarDias } from "./calendario.js";
+import { janelaDoFechamento, mesDaMaiorParte, somarDias } from "./calendario.js";
 import { chaveDaTransferencia, diasAte } from "./resumo.js";
 
 /** Quantos dias vão de um dia ao outro (o fim não conta), pelo menos um. */
@@ -29,7 +29,8 @@ import { MESES } from "./formato.js";
 /** Um período tem no mínimo 25 e no máximo 40 dias. */
 export const DIAS_MINIMOS = 25;
 export const DIAS_MAXIMOS = 40;
-/** A temporada vai até 90 dias. */
+/** A temporada tem de 2 a 90 dias. */
+export const DIAS_MINIMOS_DA_TEMPORADA = 2;
 export const DIAS_DA_TEMPORADA = 90;
 
 /**
@@ -37,32 +38,13 @@ export const DIAS_DA_TEMPORADA = 90;
  * mudado: se só o início mudou (em relação a `anterior`), acerta o início;
  * senão, o fim.
  */
-export function noTamanhoDoPeriodo(janela, anterior = null, maximo = DIAS_MAXIMOS) {
+export function noTamanhoDoPeriodo(janela, anterior = null, maximo = DIAS_MAXIMOS, minimo = DIAS_MINIMOS) {
   if (!janela?.de || !janela?.ate) return janela;
   const dias = diasEntre(janela.de, janela.ate);
-  if (dias >= DIAS_MINIMOS && dias <= maximo) return janela;
-  const alvo = Math.min(maximo, Math.max(DIAS_MINIMOS, dias));
+  if (dias >= minimo && dias <= maximo) return janela;
+  const alvo = Math.min(maximo, Math.max(minimo, dias));
   const mexeuNoInicio = anterior && anterior.de !== janela.de && anterior.ate === janela.ate;
   return mexeuNoInicio ? { de: somarDias(janela.ate, -alvo), ate: janela.ate } : { de: janela.de, ate: somarDias(janela.de, alvo) };
-}
-
-/**
- * A temporada vale por um ano desde que o conjunto foi criado: o período (de
- * até 90 dias) não passa do último dia desse ano. Criada em 15/11/2026, o fim
- * vai no máximo até 14/11/2027. Sem data de criação, sem limite.
- */
-export function ultimoDiaDaTemporada(estado) {
-  const criou = (Array.isArray(estado?.movimentos) ? estado.movimentos : []).find((m) => m.tipo === "criou")?.quando;
-  const criado = criou || (typeof estado?.desde === "string" && estado.desde) || null;
-  return criado ? somarDias(somarAnos(criado.slice(0, 10), 1), -1) : null;
-}
-
-/** A janela da temporada dentro do ano dela: o fim não passa do último dia. */
-export function dentroDoAnoDaTemporada(janela, estado) {
-  const ultimo = ultimoDiaDaTemporada(estado);
-  if (!janela || !ultimo) return janela;
-  const teto = somarDias(ultimo, 1);
-  return janela.ate > teto ? { ...janela, ate: teto } : janela;
 }
 
 /** Os períodos fechados, do mais antigo ao mais novo. */

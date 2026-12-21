@@ -1,6 +1,8 @@
 import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { mostrarAviso } from "../componentes/Interface.jsx";
+import { normal } from "../nucleo/meses.js";
 import { categoriaPeloNome, categoriasDoConjunto, despesasNaCategoria, OUTRAS } from "../nucleo/categorias.js";
 
 const despesas = (n) => (n === 1 ? "1 despesa" : `${n} despesas`);
@@ -57,21 +59,25 @@ function LinhaDaCategoria({ categoria, quantas, aoRenomear, aoApagar }) {
 }
 
 /**
- * As categorias do conjunto, em Configurar: em ordem alfabética, cada uma com
- * renomear e apagar, e o campo de criar uma nova. Outras fica por último e
+ * A tela Gerenciar categorias, aberta em Configurar › Ações e em Catalogar: em ordem alfabética, cada uma com
+ * renomear e apagar. Em cima, a busca, que filtra a lista e também cria. Outras fica por último e
  * não se mexe: é onde cai a despesa sem categoria ou com uma que foi apagada.
  */
 export default function CategoriasDoConjunto({ app }) {
   const { estado, acoes } = app;
-  const [nova, setNova] = useState("");
-  const categorias = categoriasDoConjunto(estado);
+  const [termo, setTermo] = useState("");
+  const nova = termo.trim();
+  const busca = normal(nova);
+  const todas = [...categoriasDoConjunto(estado), OUTRAS];
+  const visiveis = todas.filter((c) => normal(c.nome).includes(busca));
+  const podeCriar = nova !== "" && !todas.some((c) => normal(c.nome) === busca);
 
+  // Criada, a busca esvazia e a lista volta inteira, com ela no lugar.
   const criar = () => {
-    const nome = nova.trim();
-    if (!nome) return;
-    if (categoriaPeloNome(estado, nome) || nome.toLowerCase() === OUTRAS.nome.toLowerCase()) return mostrarAviso(`Já existe a categoria ${nome}.`);
-    acoes.adicionarCategoria(nome);
-    setNova("");
+    if (!podeCriar) return;
+    acoes.adicionarCategoria(nova);
+    setTermo("");
+    mostrarAviso(`Categoria ${nova} criada.`);
   };
 
   const renomear = (c, nome) => {
@@ -91,35 +97,45 @@ export default function CategoriasDoConjunto({ app }) {
   };
 
   return (
-    <>
-      <h2 className="titulo-secao__texto titulo-secao__texto--solto">Categorias</h2>
+    <div className="tela">
+      <CabecalhoDaSecao app={app} secao="Gerenciar categorias" />
       <p className="texto-apoio">
         As categorias das despesas deste conjunto. A despesa sem categoria, ou com uma que foi apagada, fica em Outras.
       </p>
-      <ul className="cartao-lista lista-de-categorias" aria-label="Categorias do conjunto">
-        {[...categorias, OUTRAS].map((c) => (
-          <LinhaDaCategoria
-            key={`${c.chave ?? "outras"}-${c.nome}`}
-            categoria={c}
-            quantas={despesasNaCategoria(estado, c.chave)}
-            aoRenomear={(nome) => renomear(c, nome)}
-            aoApagar={() => apagar(c)}
+      <div className="formulario">
+        <label className="busca">
+          <Icone nome="busca" tamanho={22} />
+          <input
+            type="search"
+            value={termo}
+            onChange={(e) => setTermo(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && criar()}
+            placeholder="Busque ou crie uma nova"
+            aria-label="Buscar categoria"
           />
-        ))}
-      </ul>
-      <div className="linha-nova-categoria">
-        <input
-          className="caixa caixa--texto"
-          placeholder="Nova categoria"
-          aria-label="Nova categoria"
-          value={nova}
-          onChange={(e) => setNova(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && criar()}
-        />
-        <button type="button" className="botao" onClick={criar} disabled={!nova.trim()}>
-          Criar
-        </button>
+        </label>
+        {podeCriar && (
+          <div className="categorias">
+            <button type="button" className="botao--catalogo botao--item botao--item-novo" onClick={criar}>
+              <Icone nome="mais" tamanho={16} espessura={2.2} />
+              Criar “{nova}”
+            </button>
+          </div>
+        )}
+        {visiveis.length > 0 && (
+          <ul className="cartao-lista lista-de-categorias" aria-label="Categorias do conjunto">
+            {visiveis.map((c) => (
+              <LinhaDaCategoria
+                key={`${c.chave ?? "outras"}-${c.nome}`}
+                categoria={c}
+                quantas={despesasNaCategoria(estado, c.chave)}
+                aoRenomear={(nome) => renomear(c, nome)}
+                aoApagar={() => apagar(c)}
+              />
+            ))}
+          </ul>
+        )}
       </div>
-    </>
+    </div>
   );
 }

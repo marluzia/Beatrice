@@ -1,13 +1,13 @@
-import { createPortal } from "react-dom";
 import { useCallback, useState } from "react";
-import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
-import OpcoesDeExportar, { compartilharTexto, imprimirRelatorio, relatorioEmJPG } from "../componentes/ExportarRelatorio.jsx";
+import { FolhaDeExportar } from "../componentes/ExportarRelatorio.jsx";
+import Segmentado from "../componentes/Segmentado.jsx";
 import Icone from "../componentes/Icone.jsx";
-import { Avatar, centavosEmDinheiro, dinheiro, TituloDeSecao, tomDoSaldo } from "../componentes/Interface.jsx";
+import { Avatar, centavosEmDinheiro, dinheiro, tomDoSaldo } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
+import { temPeriodo } from "../nucleo/modos.js";
+import { tituloDoRelatorio } from "../nucleo/relatorio.js";
 import { periodoDetalhado } from "../nucleo/retrato.js";
 import { curta, hojeISO } from "../nucleo/resumo.js";
-
 
 /** O relatório de uma pessoa: de onde veio o valor, a participação em cada item e os dias contados. */
 function RelatorioIndividual({ pessoa }) {
@@ -85,76 +85,74 @@ function RelatorioIndividual({ pessoa }) {
   );
 }
 
+const VISTAS = [
+  { valor: "dados", texto: "Dados" },
+  { valor: "divisao", texto: "Divisão" },
+  { valor: "transferencias", texto: "Transferências" },
+];
+
 /**
- * Um período, aberto pela lista de Períodos do Financeiro: Dados (intervalo e
- * pessoas), Divisão (tocar no nome abre o relatório individual) e
- * Transferências. No canto de cima, exportar o relatório do período.
+ * O relatório de um conjunto num período: a consolidação dele. O título é o
+ * Mês/Ano e o nome do conjunto, com o exportar ao lado; embaixo, o toggle
+ * Dados (intervalo, total e pessoas) | Divisão (tocar no nome abre o relatório
+ * individual) | Transferências.
  */
-export default function DetalheDoPeriodo({ app, rota }) {
-  const { estado, resultado, nomeDoConjunto, eu } = app;
+function Relatorio({ app, periodo = "aberto" }) {
+  const { estado, resultado, nomeDoConjunto, eu, modo } = app;
+  const [vista, setVista] = useState("dados");
   const [aberta, setAberta] = useState(null);
   const [exportando, setExportando] = useState(false);
   const fecharExportar = useCallback(() => setExportando(false), []);
-  const d = periodoDetalhado(estado, resultado, rota?.periodo ?? "aberto", { hoje: hojeISO(), nomeDoConjunto });
+  const d = periodoDetalhado(estado, resultado, periodo, { hoje: hojeISO(), nomeDoConjunto });
 
-  if (!d) {
-    return (
-      <div className="tela">
-        <CabecalhoDaSecao app={app} secao="Financeiro" subsecao="Período" />
-        <p className="vazio-suave">Este período não existe mais.</p>
-      </div>
-    );
-  }
+  if (!d) return <p className="vazio-suave">Este relatório não existe mais.</p>;
 
-  // Exportar: as três opções de sempre (PDF, JPG e Compartilhar), num modal.
-  const exportar = () => setExportando(true);
-  const titulo = nomeDoConjunto ? `${nomeDoConjunto} · ${d.titulo}` : d.titulo;
+  const titulo = tituloDoRelatorio(d.titulo, nomeDoConjunto);
+  const status = <span className={`status-despesa status-despesa--${d.fechado ? "agua" : "ouro"}`}>{d.fechado ? "fechado" : "vigente"}</span>;
 
   return (
-    <div className="tela detalhe-do-periodo">
-      <CabecalhoDaSecao
-        app={app}
-        secao="Financeiro"
-        subsecao={d.titulo}
-        acoes={[{ icone: "exportar", rotulo: "Exportar relatório do período", aoClicar: exportar }]}
-      />
+    <div className="detalhe-do-periodo">
+      <div className="detalhe-do-periodo__topo">
+        <h2 className="titulo-secao__texto">{titulo}</h2>
+        <button type="button" className="icone-botao" onClick={() => setExportando(true)} aria-label="Exportar relatório">
+          <Icone nome="exportar" tamanho={24} />
+        </button>
+      </div>
 
-      {exportando &&
-        createPortal(
-          <FolhaDeLancamento titulo="Exportar relatório" aoFechar={fecharExportar} classe="folha--operacoes">
-            <OpcoesDeExportar
-              aoPDF={() => {
-                fecharExportar();
-                imprimirRelatorio(d.texto());
-              }}
-              aoJPG={() => {
-                fecharExportar();
-                relatorioEmJPG(d.texto(), { titulo, arquivo: d.arquivo });
-              }}
-              aoCompartilhar={() => {
-                fecharExportar();
-                compartilharTexto(titulo, d.texto(), "Relatório do período copiado.");
-              }}
-              sobreCompartilhar="o relatório do período, para o grupo"
-            />
-          </FolhaDeLancamento>,
-          document.body,
-        )}
+      {exportando && <FolhaDeExportar oque="relatório" titulo={titulo} texto={d.texto} arquivo={d.arquivo} aoFechar={fecharExportar} />}
 
+      <Segmentado rotuloDoGrupo="O que ver do relatório" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
+
+      {vista === "dados" && (
       <section className="detalhe-do-periodo__secao" aria-label="Dados">
-        <TituloDeSecao>Dados</TituloDeSecao>
         <div className="cartao-lista">
+          {/* O evento não tem período: só a situação dele. */}
           <div className="linha-despesa linha-despesa--estatica">
             <span>
-              <strong>Intervalo</strong>
-              <span>
-                de {curta(d.de)} a {curta(d.ultimoDia)} · {d.dias} {d.dias === 1 ? "dia" : "dias"}
-              </span>
+              <strong>{temPeriodo(modo) ? "Intervalo" : "Situação"}</strong>
+              {temPeriodo(modo) && (
+                <span>
+                  de {curta(d.de)} a {curta(d.ultimoDia)} · {d.dias} {d.dias === 1 ? "dia" : "dias"}
+                </span>
+              )}
             </span>
-            <span className="linha-despesa__fim">
-              <span className={`status-despesa status-despesa--${d.fechado ? "agua" : "ouro"}`}>{d.fechado ? "fechado" : "vigente"}</span>
-            </span>
+            <span className="linha-despesa__fim">{status}</span>
           </div>
+          {d.total != null && (
+            <div className="linha-despesa linha-despesa--estatica">
+              <span>
+                <strong>Total</strong>
+                {d.pago != null && (
+                  <span>
+                    {centavosEmDinheiro(d.pago)} pago · {centavosEmDinheiro(d.pendente)} pendente
+                  </span>
+                )}
+              </span>
+              <span className="linha-despesa__fim">
+                <strong>{centavosEmDinheiro(d.total)}</strong>
+              </span>
+            </div>
+          )}
           <div className="linha-despesa linha-despesa--estatica">
             <span>
               <strong>Pessoas</strong>
@@ -163,9 +161,10 @@ export default function DetalheDoPeriodo({ app, rota }) {
           </div>
         </div>
       </section>
+      )}
 
+      {vista === "divisao" && (
       <section className="detalhe-do-periodo__secao" aria-label="Divisão">
-        <TituloDeSecao>Divisão</TituloDeSecao>
         {d.emAberto && <p className="ajuda-campo">Falta escolher quem cede o centavo que não fecha: a divisão ainda está em aberto.</p>}
         {d.pessoas.length === 0 ? (
           <p className="vazio-suave">Sem pessoas neste período.</p>
@@ -201,9 +200,10 @@ export default function DetalheDoPeriodo({ app, rota }) {
           </div>
         )}
       </section>
+      )}
 
+      {vista === "transferencias" && (
       <section className="detalhe-do-periodo__secao" aria-label="Transferências">
-        <TituloDeSecao>Transferências</TituloDeSecao>
         {d.transferencias.length === 0 ? (
           <p className="vazio-suave">{d.emAberto ? "As transferências saem quando a divisão fechar." : "Nenhuma transferência neste período."}</p>
         ) : (
@@ -224,6 +224,17 @@ export default function DetalheDoPeriodo({ app, rota }) {
           </div>
         )}
       </section>
+      )}
+    </div>
+  );
+}
+
+/** A tela de um relatório, aberta pela lista de Relatórios do Financeiro ou de Consultar. */
+export default function DetalheDoPeriodo({ app, rota }) {
+  return (
+    <div className="tela">
+      <CabecalhoDaSecao app={app} secao={rota?.secao ?? "Financeiro"} subsecao="Relatório" />
+      <Relatorio app={app} periodo={rota?.periodo ?? "aberto"} />
     </div>
   );
 }

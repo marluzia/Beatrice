@@ -72,7 +72,6 @@
 /* Sem serifa, o fim dos títulos não tem mais itálico: é o mesmo texto. */
 .titulo-tela em,
 .titulo-secao__texto em,
-.titulo-do-dia em,
 .calendario-titulo em {
   font-style: normal;
 }

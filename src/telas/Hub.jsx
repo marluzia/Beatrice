@@ -1,3 +1,6 @@
+import { mesDoRelatorio } from "../nucleo/retrato.js";
+import { temVariosRelatorios } from "./Relatorios.jsx";
+import { administra, adminsDe } from "../nucleo/autoria.js";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Icone from "../componentes/Icone.jsx";
@@ -69,7 +72,7 @@ export function Membros({ app }) {
                     <strong>
                       {nome}
                       {m.id === eu && <span className="voce"> (você)</span>}
-                      {m.id === estado.admin && <span className="selo-admin">admin</span>}
+                      {adminsDe(estado).includes(m.id) && <span className="selo-admin">admin</span>}
                     </strong>
                   )}
                   {linha && <span>{linha}</span>}
@@ -108,16 +111,17 @@ export function Membros({ app }) {
                         Sou eu
                       </button>
                     )}
-                    {m.id !== estado.admin && (
+                    {/* Pode haver mais de um admin; o único que resta não deixa de ser. */}
+                    {(!adminsDe(estado).includes(m.id) || adminsDe(estado).length > 1) && (
                       <button
                         type="button"
                         role="menuitem"
                         onClick={() => {
-                          acoes.definirCampoDoConjunto("admin", m.id);
+                          acoes.definirAdmin(m.id, !adminsDe(estado).includes(m.id));
                           setMenu(null);
                         }}
                       >
-                        Tornar admin
+                        {adminsDe(estado).includes(m.id) ? "Remover admin" : "Tornar admin"}
                       </button>
                     )}
                     <button
@@ -248,7 +252,7 @@ function AvisoDeEncerrado({ app }) {
         {nome} em {quando.slice(8, 10)}/{quando.slice(5, 7)}
       </strong>
       <span>Dá para ver o histórico, os arquivos, as transferências e as despesas pendentes. Só o administrador reativa.</span>
-      {eu && (!estado.admin || eu === estado.admin) && (
+      {administra(estado, eu) && (
         <button type="button" className="botao botao--fantasma botao--pequeno" onClick={() => acoes.reativarConjunto()}>
           Reativar
         </button>
@@ -259,24 +263,23 @@ function AvisoDeEncerrado({ app }) {
 
 /**
  * As quatro teclas do painel, numa fileira: o símbolo e o nome embaixo.
- * Lançar e Exportar abrem um modal (o nome é o título dele); as outras vão
- * direto: Acertar à seção Acertar do Financeiro, Consultar à tela Ver (os
- * arquivos do conjunto). O histórico fica nos três pontos do topo.
+ * Lançar, Catalogar e Consultar abrem um modal (o nome é o título dele);
+ * Acertar vai direto à seção Acertar do Financeiro.
  */
 const TECLAS = [
   { chave: "lancar", nome: "Lançar", icone: "importar" },
   { chave: "acertar", nome: "Acertar", icone: "acertar", direto: (app) => app.irParaSecao("analise", { acertar: true }) },
-  { chave: "exportar", nome: "Exportar", icone: "exportar" },
-  { chave: "ver", nome: "Consultar", icone: "pasta", direto: (app) => app.ir("ver") },
+  { chave: "catalogar", nome: "Catalogar", icone: "rotulo" },
+  { chave: "ver", nome: "Consultar", icone: "pasta" },
 ];
 
 /**
  * O que cada operação oferece no modal, neste conjunto: cada opção com o
  * ícone, o nome e uma linha que diz o que há nela.
  */
-function opcoesDaOperacao(operacao, modo) {
+function opcoesDaOperacao(operacao, modo, estado) {
   const comRegistros = modo.faturas !== false || Boolean(modo.equipamentos);
-  // Despesas, lembretes, itens e registros têm o mesmo subtítulo em Lançar e em Ver.
+  // Despesas, lembretes, itens e registros têm o mesmo subtítulo em Lançar, Catalogar e Consultar.
   const SUBTITULO = {
     despesas: modo.faturas === false ? "avulsas, por categoria" : "avulsas e cíclicas",
     lembretes: "listas e notas",
@@ -288,23 +291,29 @@ function opcoesDaOperacao(operacao, modo) {
       return [
         { nome: "Despesa", icone: "despesa", subtitulo: SUBTITULO.despesas, folha: "despesa" },
         { nome: "Lembrete", icone: "nota", subtitulo: SUBTITULO.lembretes, folha: "lembrete" },
-        ...(comRegistros
-          ? [
-              { nome: "Item", icone: "itens", subtitulo: SUBTITULO.itens, folha: "item" },
-              { nome: "Registro", icone: "registro", subtitulo: SUBTITULO.registros, folha: "registro" },
-            ]
-          : []),
+        ...(comRegistros ? [{ nome: "Registro", icone: "registro", subtitulo: SUBTITULO.registros, folha: "registro" }] : []),
       ];
-    case "exportar":
+    // Catalogar: o que o conjunto tem para usar nos lançamentos. Itens, só onde há registros de uso.
+    case "catalogar":
       return [
+        ...(comRegistros ? [{ nome: "Itens", icone: "itens", subtitulo: SUBTITULO.itens, tela: "itens" }] : []),
+        { nome: "Categorias", icone: "rotulo", subtitulo: "as das despesas do conjunto", tela: "categorias" },
+      ];
+    // Consultar: o que foi lançado, os relatórios e o histórico.
+    case "ver":
+      return [
+        { nome: "Despesas", icone: "despesa", subtitulo: SUBTITULO.despesas, tela: "ver", params: { simbolo: "despesas" } },
+        { nome: "Lembretes", icone: "nota", subtitulo: SUBTITULO.lembretes, tela: "ver", params: { simbolo: "lembretes" } },
+        ...(comRegistros
+          ? [{ nome: "Registros", icone: "registro", subtitulo: SUBTITULO.registros, tela: "ver", params: { simbolo: "registros" } }]
+          : []),
         {
-          nome: "Relatórios",
+          nome: temVariosRelatorios(estado, modo) ? "Relatórios" : "Relatório",
           icone: "documento",
-          subtitulo: "o rateio, em PDF ou JPG",
-          tela: "fechar",
-          params: { passo: "rateio" },
+          subtitulo: "a consolidação do conjunto",
+          tela: "relatorios",
         },
-        { nome: "Conjunto", icone: "link", subtitulo: "link ou QR Code para outra pessoa", compartilhar: true },
+        { nome: "Histórico", icone: "relogio", subtitulo: "tudo o que aconteceu no conjunto", tela: "historico" },
       ];
     default:
       return [];
@@ -312,19 +321,24 @@ function opcoesDaOperacao(operacao, modo) {
 }
 
 /**
- * A calculadora do painel: as quatro teclas, só com o símbolo (lançar, ver,
- * acertar e exportar). Tocar numa abre um modal com o nome da operação e as
- * opções dela, uma por linha, de altura fixa.
+ * A calculadora do painel: as quatro teclas, só com o símbolo (lançar,
+ * acertar, catalogar e consultar). Tocar numa abre um modal com o nome da operação e as
+ * opções dela, uma por linha, de altura fixa. `operacaoInicial` abre o painel
+ * já com um modal: é assim que o voltar de uma tela de Consultar ou Catalogar cai de novo no modal.
  */
-function CalculadoraDoConjunto({ app, aoCompartilhar }) {
-  const { modo, ir } = app;
+function CalculadoraDoConjunto({ app, operacaoInicial = null }) {
+  const { modo, estado, ir, trocar } = app;
   // Tocar numa tecla abre o modal com as opções dela; fechar o modal solta a tecla.
-  const [operacao, setOperacao] = useState(null);
+  const [operacao, setOperacao] = useState(operacaoInicial);
   const tecla = TECLAS.find((t) => t.chave === operacao) ?? null;
-  const opcoes = operacao ? opcoesDaOperacao(operacao, modo) : [];
+  const opcoes = operacao ? opcoesDaOperacao(operacao, modo, estado) : [];
   // O modal tem altura fixa: a da operação com mais opções neste conjunto.
-  const linhas = Math.max(...TECLAS.filter((t) => !t.direto).map((t) => opcoesDaOperacao(t.chave, modo).length));
-  const fechar = useCallback(() => setOperacao(null), []);
+  const linhas = Math.max(...TECLAS.filter((t) => !t.direto).map((t) => opcoesDaOperacao(t.chave, modo, estado).length));
+  const fechar = useCallback(() => {
+    setOperacao(null);
+    // Fechado, o modal de uma consulta não reabre quando se voltar ao painel.
+    if (operacaoInicial) trocar("hub");
+  }, [operacaoInicial, trocar]);
   // Com o modal aberto, a barra de baixo some (como nos modais de lançar).
   const { esconderBarra } = app;
   useEffect(() => {
@@ -332,10 +346,13 @@ function CalculadoraDoConjunto({ app, aoCompartilhar }) {
   }, [operacao, esconderBarra]);
   useEffect(() => () => esconderBarra?.(false), [esconderBarra]);
   const escolher = (o) => {
-    setOperacao(null);
-    if (o.compartilhar) aoCompartilhar();
-    else if (o.folha) app.lancarNaFolha(o.folha);
-    else ir(o.tela, o.params ?? {});
+    fechar();
+    if (o.folha) app.lancarNaFolha(o.folha);
+    else {
+      // O voltar da tela cai no painel com o mesmo modal aberto.
+      trocar("hub", { operacao });
+      ir(o.tela, o.params ?? {});
+    }
   };
   return (
     <section className="calculadora-do-conjunto" aria-label="Operações do conjunto">
@@ -395,7 +412,7 @@ function CalculadoraDoConjunto({ app, aoCompartilhar }) {
  * Pessoas), o mês do período, os dois saldos, as seis teclas das operações
  * e os Lembretes, no quadro de madeira.
  */
-export default function Hub({ app }) {
+export default function Hub({ app, rota }) {
   const { estado, resultado, resumo, eu, ir } = app;
   const [compartilhando, setCompartilhando] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -408,7 +425,7 @@ export default function Hub({ app }) {
     return () => esconderBarra?.(false);
   }, [configurandoPeriodo, esconderBarra]);
   const hoje = hojeISO();
-  const abrirSaldos = () => app.irParaSecao("analise", { saldos: true });
+  const abrirSaldos = () => app.irParaSecao("analise");
 
   const aberto = (resumo?.aberto ?? 0) / 100;
   const tom = eu ? tomDoSaldo(aberto) : "zero";
@@ -436,7 +453,7 @@ export default function Hub({ app }) {
 
       {temPeriodo(app.modo) && (
         <TituloDoPeriodo
-          periodo={estado.periodo}
+          periodo={mesDoRelatorio(estado)}
           aoConfigurar={() => setConfigurandoPeriodo(true)}
           rotuloDoBotao="Configurar período"
           podeEditar={souAdmin(app)}
@@ -492,7 +509,7 @@ export default function Hub({ app }) {
           <Legenda
             itens={[
               { cor: "agua", rotulo: "pago", valor: balanco.pago },
-              { cor: "ouro", rotulo: "aberto", valor: balanco.aberto },
+              { cor: "ouro", rotulo: "pendente", valor: balanco.aberto },
             ]}
           />
         </PainelDeSaldo>
@@ -541,7 +558,7 @@ export default function Hub({ app }) {
         </PainelDeSaldo>
       </div>
 
-      <CalculadoraDoConjunto app={app} aoCompartilhar={() => setCompartilhando(true)} />
+      <CalculadoraDoConjunto app={app} operacaoInicial={rota?.operacao ?? null} />
 
       <TituloDeSecao>Lembretes</TituloDeSecao>
       <QuadroDoDia app={app} />
@@ -552,7 +569,7 @@ export default function Hub({ app }) {
 
       {compartilhando && <FolhaDeCompartilhar app={app} aoFechar={() => setCompartilhando(false)} />}
 
-      <ApresentacaoDa secao="hub" />
+      <ApresentacaoDa secao="hub" surgirIA={app.surgirIA} />
     </div>
   );
 }

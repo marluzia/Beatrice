@@ -1,5 +1,4 @@
 import Icone from "./Icone.jsx";
-import MarcaR from "./MarcaR.jsx";
 
 const ABAS = [
   { chave: "inicio", nome: "Início", icone: "casa" },
@@ -42,11 +41,7 @@ export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = fals
             aria-current={aba === a.chave ? "page" : undefined}
             onClick={() => aoEscolher(a.chave)}
           >
-            {a.icone === "perfil" ? (
-              <MarcaR tamanho={30} titulo="" className="barra-inferior__marca" />
-            ) : (
-              <Icone nome={a.icone} tamanho={26} espessura={1.7} />
-            )}
+            <Icone nome={a.icone} tamanho={26} espessura={1.7} />
             <span>{a.nome}</span>
           </button>
         ),

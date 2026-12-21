@@ -32,3 +32,6 @@ export const PALETA = [
 export const corDe = (indice) => PALETA[(indice ?? 0) % PALETA.length];
 
 export const nomeOu = (nome, indice) => nome?.trim() || `Pessoa ${(indice ?? 0) + 1}`;
+
+/** Para `sort`: em ordem alfabética pelo nome, sem contar acento nem maiúscula. */
+export const porNome = (a, b) => String(a?.nome ?? "").localeCompare(String(b?.nome ?? ""), "pt", { sensitivity: "base" });

@@ -1,15 +1,64 @@
-import { CampoData, Segmentado } from "../componentes/index.js";
+import { CampoPeriodo, Segmentado } from "../componentes/index.js";
 import { dinheiro } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import LinhaDoTempo from "../passos/LinhaDoTempo.jsx";
-import { corteValido, janelaDoFechamento, limitesDeHoje, somarDias, ultimoDiaDaJanela } from "../nucleo/calendario.js";
+import {
+  corteValido,
+  diaISO,
+  janelaDoFechamento,
+  limitesDaTemporada,
+  limitesDeHoje,
+  limitesDoCorte,
+  mesAnterior,
+  partesDoDia,
+  somarDias,
+  ultimoDiaDaJanela,
+} from "../nucleo/calendario.js";
+import { quemPagouAFatura } from "../nucleo/ciclos.js";
+import { temPeriodo } from "../nucleo/modos.js";
 import { totalDaFatura } from "../nucleo/traducao/fatura.js";
 import { antesDoPeriodo } from "../nucleo/naConta.js";
 import { curta, hojeISO, nomeDe, periodoDe, STATUS_DA_DESPESA, statusDaDespesa, valorDeclarado } from "../nucleo/resumo.js";
-import { DIAS_DA_TEMPORADA, DIAS_MAXIMOS, DIAS_MINIMOS, inicioTravado, ultimoDiaDaTemporada } from "../nucleo/periodos.js";
+import { DIAS_DA_TEMPORADA, DIAS_MAXIMOS, DIAS_MINIMOS, DIAS_MINIMOS_DA_TEMPORADA, inicioTravado } from "../nucleo/periodos.js";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
+
+/**
+ * O período de agora e o que se pode escolher nele, pronto para o calendário:
+ * de 25 a 40 dias, perto das contas e de hoje. A temporada tem de 2 a 90, do
+ * dia 1 do mês passado até um ano depois de hoje. Ao criar o conjunto (`criando`), o início vai até o dia 1 do mês
+ * anterior.
+ */
+export function escolhaDoPeriodo({ estado, modo, acoes }, { criando = false } = {}) {
+  const hoje = hojeISO();
+  const temporada = modo.chave === "temporada";
+  const janela = janelaDoFechamento(estado.ciclos, estado.periodo, estado.corte);
+  const deHoje = limitesDeHoje(hoje);
+  const travado = inicioTravado(estado);
+  const datas = { de: janela.de, ate: ultimoDiaDaJanela(janela), travado: Boolean(travado) };
+  if (temporada) {
+    return {
+      ...datas,
+      ...limitesDaTemporada(hoje),
+      minimoDeDias: DIAS_MINIMOS_DA_TEMPORADA,
+      maximoDeDias: DIAS_DA_TEMPORADA,
+      aoMudar: acoes.definirPeriodoDaTemporada,
+    };
+  }
+  const mesDeHoje = partesDoDia(hoje);
+  const corte = limitesDoCorte(estado.ciclos, criando ? mesDeHoje : estado.periodo);
+  const { mes, ano } = mesAnterior(mesDeHoje);
+  const minimo = criando ? diaISO(ano, mes, 1) : null;
+  return {
+    ...datas,
+    min: minimo ?? [deHoje.min, corte.de].sort()[1],
+    max: [deHoje.max, somarDias(corte.ate, -1)].sort()[0],
+    minimoDeDias: DIAS_MINIMOS,
+    maximoDeDias: DIAS_MAXIMOS,
+    aoMudar: (de, ate) => acoes.definirJanelaDeCorte({ de, ate: somarDias(ate, 1) }, { minimo }),
+  };
+}
 
 /** O resumo "25/09 a 24/10 · 30 dias", no alto da aba. */
 function Cabecalho({ estado, titulo }) {
@@ -22,10 +71,8 @@ function Cabecalho({ estado, titulo }) {
 }
 
 /** O período das casas: com ou sem corte, a barra de arrastar e as duas datas. */
-function PeriodoDasFaturas({ estado, acoes, limites }) {
+function PeriodoDasFaturas({ estado, acoes, limites, escolha }) {
   const comCorte = corteValido(estado.corte);
-  const janela = janelaDoFechamento(estado.ciclos, estado.periodo, estado.corte);
-  const fim = ultimoDiaDaJanela(janela);
   // Depois de um fechamento, o período começa no fim do anterior: só o fim se escolhe.
   const travado = inicioTravado(estado);
 
@@ -44,23 +91,7 @@ function PeriodoDasFaturas({ estado, acoes, limites }) {
       />}
       <LinhaDoTempo estado={estado} comCorte={comCorte} aoMudarCorte={acoes.definirJanelaDeCorte} />
       <div className="linha-campos linha-campos--duas">
-        <CampoData
-          rotulo="Início"
-          valor={janela.de}
-          min={limites.min}
-          max={fim}
-          desabilitado={Boolean(travado)}
-          aoMudar={(v) => v && v <= fim && acoes.definirJanelaDeCorte({ de: v, ate: janela.ate })}
-          etiqueta="Primeiro dia do período"
-        />
-        <CampoData
-          rotulo="Fim"
-          valor={fim}
-          min={janela.de}
-          max={limites.max}
-          aoMudar={(v) => v && v >= janela.de && acoes.definirJanelaDeCorte({ de: janela.de, ate: somarDias(v, 1) })}
-          etiqueta="Último dia do período"
-        />
+        <CampoPeriodo {...escolha} etiquetas={["Primeiro dia do período", "Último dia do período"]} />
       </div>
       <p className="ajuda-campo">
         {comCorte
@@ -73,32 +104,14 @@ function PeriodoDasFaturas({ estado, acoes, limites }) {
 }
 
 /** O período da temporada: início e fim, sem barra de ciclos. */
-function PeriodoDaTemporada({ estado, acoes, limites }) {
-  const janela = janelaDoFechamento(estado.ciclos, estado.periodo, estado.corte);
-  const fim = ultimoDiaDaJanela(janela);
+function PeriodoDaTemporada({ estado, escolha }) {
   const travado = inicioTravado(estado);
   return (
     <section className="cartao cartao--periodo">
       <Cabecalho estado={estado} titulo="Período da temporada" />
       {travado && <p className="ajuda-campo">O período começa onde o anterior terminou ({curta(travado)}): só o fim se escolhe.</p>}
       <div className="linha-campos linha-campos--duas">
-        <CampoData
-          rotulo="Início"
-          valor={janela.de}
-          min={limites.min}
-          max={limites.max}
-          desabilitado={Boolean(travado)}
-          aoMudar={(v) => v && acoes.definirPeriodoDaTemporada(v, v > fim ? v : fim)}
-          etiqueta="Início da temporada"
-        />
-        <CampoData
-          rotulo="Fim"
-          valor={fim}
-          min={janela.de}
-          max={limites.max}
-          aoMudar={(v) => v && v >= janela.de && acoes.definirPeriodoDaTemporada(janela.de, v)}
-          etiqueta="Fim da temporada"
-        />
+        <CampoPeriodo {...escolha} etiquetas={["Início da temporada", "Fim da temporada"]} />
       </div>
       <p className="ajuda-campo">
         As estadias marcadas na agenda dentro deste período dão o peso de cada um nas divisões por dias e por
@@ -131,9 +144,9 @@ export function AntesDoPeriodo({ estado, acoes, hoje }) {
       nome: c.nome || "Conta",
       quando: `termina ${curta(ultimoDiaDaJanela(c.janela))}`,
       valor: totalDaFatura(c),
-      status: statusDaDespesa(c, hoje),
+      status: statusDaDespesa({ ...c, pagoPor: quemPagouAFatura(c) }, hoje),
       naConta: c.naConta !== false,
-      pagoPor: c.pagoPor,
+      pagoPor: quemPagouAFatura(c),
     })),
   ].filter((d) => d.status !== "paga" || !d.naConta);
 
@@ -145,7 +158,7 @@ export function AntesDoPeriodo({ estado, acoes, hoje }) {
         Antes do <em>período</em>
       </h3>
       <p className="ajuda-campo">
-        Estas despesas são de antes de {curta(janela.de)} e estão em aberto. Escolham se entram na conta deste
+        Estas despesas são de antes de {curta(janela.de)} e estão pendentes. Escolham se entram na conta deste
         fechamento.
       </p>
       <div className="cartao-lista">
@@ -186,17 +199,16 @@ export default function PainelDoPeriodo({ app }) {
   return (
     <div className="painel-do-periodo">
       {modo.chave === "temporada" ? (
-        <PeriodoDaTemporada estado={estado} acoes={acoes} limites={limites} />
+        <PeriodoDaTemporada estado={estado} escolha={escolhaDoPeriodo(app)} />
       ) : (
-        <PeriodoDasFaturas estado={estado} acoes={acoes} limites={limites} />
+        <PeriodoDasFaturas estado={estado} acoes={acoes} limites={limites} escolha={escolhaDoPeriodo(app)} />
       )}
       <AntesDoPeriodo estado={estado} acoes={acoes} hoje={hoje} />
     </div>
   );
 }
 
-/** Este conjunto tem período? (As casas e a temporada; o evento não.) */
-export const temPeriodo = (modo) => modo.faturas !== false || modo.chave === "temporada";
+export { temPeriodo };
 
 /** O período como tela própria: Acertar › Período, na calculadora do painel. */
 export function TelaDoPeriodo({ app }) {
@@ -212,50 +224,25 @@ export function TelaDoPeriodo({ app }) {
  * Configurar período, no modal: "01/11 a 30/11 · 30 dias", Início e Fim, os
  * intervalos (os ciclos e o período), o corte e Cancelar | Confirmar. Mudar
  * já mostra o resultado; Cancelar (ou fechar) volta como estava.
- * O período tem de 25 a 40 dias (a temporada, até 90).
+ * O período tem de 25 a 40 dias (a temporada, de 2 a 90).
  */
 export function ModalDoPeriodo({ app, aoFechar }) {
   const { estado, acoes, modo } = app;
   const [antes] = useState(() => ({ corte: estado.corte, periodo: estado.periodo, ciclos: estado.ciclos }));
-  const limites = limitesDeHoje(hojeISO());
   const temporada = modo.chave === "temporada";
   const comCorte = corteValido(estado.corte);
-  const janela = janelaDoFechamento(estado.ciclos, estado.periodo, estado.corte);
-  const fim = ultimoDiaDaJanela(janela);
   const travado = inicioTravado(estado);
   const cancelar = () => {
     acoes.restaurarPeriodo(antes);
     aoFechar();
   };
-  const mudar = (de, ultimo) =>
-    temporada ? acoes.definirPeriodoDaTemporada(de, ultimo) : acoes.definirJanelaDeCorte({ de, ate: somarDias(ultimo, 1) });
-  // O fim fica entre 25 e 40 dias depois do início.
-  const fimMinimo = somarDias(janela.de, DIAS_MINIMOS - 1);
-  // Na temporada, também não passa do ano dela (um ano desde a criação).
-  const fimMaximo = [somarDias(janela.de, (temporada ? DIAS_DA_TEMPORADA : DIAS_MAXIMOS) - 1), limites.max, ...(temporada ? [ultimoDiaDaTemporada(estado)].filter(Boolean) : [])].sort()[0];
 
   return createPortal(
     <FolhaDeLancamento titulo="Configurar período" aoFechar={cancelar}>
       <div className="modal-do-periodo">
         <strong className="modal-do-periodo__resumo">{periodoDe(estado).texto}</strong>
         <div className="linha-campos linha-campos--duas">
-          <CampoData
-            rotulo="Início"
-            valor={janela.de}
-            min={limites.min}
-            max={fim}
-            desabilitado={Boolean(travado)}
-            aoMudar={(v) => v && v <= fim && mudar(v, fim)}
-            etiqueta="Primeiro dia do período"
-          />
-          <CampoData
-            rotulo="Fim"
-            valor={fim}
-            min={fimMinimo}
-            max={fimMaximo}
-            aoMudar={(v) => v && v >= janela.de && mudar(janela.de, v)}
-            etiqueta="Último dia do período"
-          />
+          <CampoPeriodo {...escolhaDoPeriodo(app)} etiquetas={["Primeiro dia do período", "Último dia do período"]} />
         </div>
         {!temporada && <LinhaDoTempo estado={estado} comCorte={comCorte} aoMudarCorte={acoes.definirJanelaDeCorte} semDica />}
         {!temporada && !travado && (

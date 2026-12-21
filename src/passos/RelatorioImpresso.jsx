@@ -13,7 +13,7 @@ const diaCurto = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : " ")
 const diaLongo = (iso) =>
   iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : " ";
 
-export default function RelatorioImpresso({ estado, resultado }) {
+export default function RelatorioImpresso({ estado, resultado, titulo = null }) {
   const d = dadosDoRelatorio(estado, resultado);
 
   return (
@@ -23,7 +23,7 @@ export default function RelatorioImpresso({ estado, resultado }) {
         <MarcaR tamanho={38} cor="#000000" titulo="CEDER" />
         <div>
           <h1>CEDER</h1>
-          <p>{d.titulo}</p>
+          <p>{titulo ?? d.titulo}</p>
           {/* Qual conjunto é este: o mesmo relatório serve a uma república e a
               uma multipropriedade, e elas leem os números de jeitos diferentes. */}
           <p className="impresso-tipo">

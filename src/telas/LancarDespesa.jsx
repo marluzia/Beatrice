@@ -1,7 +1,7 @@
 import TecladoDeDivisao, { naOrdemDaCalculadora, regraDaDespesa, UNICO } from "../componentes/TecladoDeDivisao.jsx";
 import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
-import { Campo, CampoData, Rotulo } from "../componentes/index.js";
+import { Campo, CampoData, CampoPeriodo, Rotulo } from "../componentes/index.js";
 import ListaDePessoas, { ListaDeUma } from "../componentes/ListaDePessoas.jsx";
 import CalculadoraDoValor from "../componentes/CalculadoraDoValor.jsx";
 import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
@@ -352,12 +352,14 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
           valor={r.data}
           aoMudar={(v) => mudar("data", v || null)}
           etiqueta="Data agendada"
+          podeLimpar
         />
         <CampoData
           rotulo="Vencimento (opcional)"
           valor={r.vencimento}
           aoMudar={(v) => mudar("vencimento", v || null)}
           etiqueta="Vencimento"
+          podeLimpar
         />
       </div>
 
@@ -387,6 +389,10 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
 
 const OUTRA = "__outra";
 
+/**
+ * O rascunho de uma fatura nova. As datas começam em branco (dd/mm/aaaa): quem
+ * lança as preenche, sem palpite nosso.
+ */
 function rascunhoDaCiclica(ciclo, eu) {
   return {
     linhas: {},
@@ -394,7 +400,7 @@ function rascunhoDaCiclica(ciclo, eu) {
     ate: null,
     vencimento: null,
     pagoPor: eu ?? null,
-    pagoEm: hojeISO(),
+    pagoEm: null,
     ...comoDivide(ciclo),
     // Só para uma conta nova.
     nome: "",
@@ -414,7 +420,7 @@ export function rascunhoDaFatura(ciclo) {
     ate: ciclo.janela ? ultimoDiaDaJanela(ciclo.janela) : null,
     vencimento: ciclo.vencimento ?? null,
     pagoPor: ciclo.pagoPor ?? null,
-    pagoEm: ciclo.pagoEm ? ciclo.pagoEm.slice(0, 10) : hojeISO(),
+    pagoEm: ciclo.pagoEm ? ciclo.pagoEm.slice(0, 10) : null,
     ...comoDivide(ciclo),
     nome: "",
     recurso: "",
@@ -468,12 +474,15 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
   const lancar = () => {
     if (nova && !r.nome.trim()) return mostrarAviso("Dê um nome à conta (gás, aluguel, condomínio).");
     if (!(total > 0)) return mostrarAviso("Escreva o valor da fatura.");
+    if (!r.de || !r.ate) return mostrarAviso("Preencha o começo e o fim da leitura do ciclo.");
+    if (r.ate < r.de) return mostrarAviso("O fim da leitura vem depois do começo.");
+    if (!r.vencimento) return mostrarAviso("Preencha o vencimento.");
+    if (r.pagoEm && !r.pagoPor) return mostrarAviso("Escolha quem pagou, ou apague a data em Pago.");
     if (quemDivide.length === 0) return mostrarAviso("Marque quem divide a conta.");
-    if (r.de && r.ate && r.ate < r.de) return mostrarAviso("O fim do consumo vem depois do começo.");
     const dados = {
       ...(nova ? { total: r.total, quantidade: r.quantidade } : { linhas: r.linhas }),
-      janela: r.de && r.ate ? { de: r.de, ate: somarDias(r.ate, 1) } : undefined,
-      vencimento: r.vencimento ?? undefined,
+      janela: { de: r.de, ate: somarDias(r.ate, 1) },
+      vencimento: r.vencimento,
       pagoPor: r.pagoPor,
       pagoEm: r.pagoPor ? r.pagoEm : null,
       divisao: r.divisao,
@@ -521,6 +530,27 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
           </>
         )}
 
+        {/* De, até e vencimento são obrigatórios. Pago em branco é despesa pendente. */}
+        <div className="grupo">
+          <Rotulo>Leitura do ciclo</Rotulo>
+          <div className="linha-campos linha-campos--duas">
+            <CampoPeriodo
+              titulo="Leitura do ciclo"
+              rotulos={["De", "Até"]}
+              etiquetas={["Começo da leitura", "Fim da leitura"]}
+              de={r.de}
+              ate={r.ate}
+              aoMudar={(de, ate) => setR((x) => ({ ...x, de, ate }))}
+              opcional
+            />
+          </div>
+          <div className="linha-campos linha-campos--duas">
+            <CampoData rotulo="Vencimento" valor={r.vencimento} aoMudar={(v) => mudar("vencimento", v)} etiqueta="Vencimento" />
+            <CampoData rotulo="Pago (opcional)" valor={r.pagoEm} aoMudar={(v) => mudar("pagoEm", v)} etiqueta="Pago" podeLimpar />
+          </div>
+          {!r.pagoEm && <p className="dica">Com Pago em branco, a despesa fica pendente.</p>}
+        </div>
+
         {nova ? (
           <div className="linha-campos linha-campos--duas">
             <CampoDeValor rotulo="Valor da fatura" valor={r.total} aoMudar={(v) => mudar("total", v)} />
@@ -558,7 +588,8 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
           pessoas={estado.moradores}
           indicePorId={indicePorId}
           valor={r.pagoPor}
-          aoMudar={(id) => mudar("pagoPor", id)}
+          // Sem ninguém, a fatura não está paga: a data de pagamento sai junto.
+          aoMudar={(id) => setR((x) => ({ ...x, pagoPor: id, pagoEm: id ? x.pagoEm : null }))}
         />
 
         <div className="grupo">
@@ -628,20 +659,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
             </>
           )}
         </div>
-
-        <div className="grupo">
-          <Rotulo>Quando foi</Rotulo>
-          <div className="linha-campos linha-campos--duas">
-            <CampoData rotulo="Consumo de" valor={r.de} aoMudar={(v) => mudar("de", v)} etiqueta="Começo do consumo" />
-            <CampoData rotulo="até" valor={r.ate} aoMudar={(v) => mudar("ate", v)} etiqueta="Fim do consumo" />
-          </div>
-          <div className="linha-campos linha-campos--duas">
-            <CampoData rotulo="Vencimento" valor={r.vencimento} aoMudar={(v) => mudar("vencimento", v)} etiqueta="Vencimento" />
-            {r.pagoPor && (
-              <CampoData rotulo="Pago em" valor={r.pagoEm} aoMudar={(v) => v && mudar("pagoEm", v)} etiqueta="Pago em" />
-            )}
-          </div>
-        </div>
       </div>
 
       {edicao?.rodape}
@@ -649,7 +666,13 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
       <RodapeDeLancar
         rotulo={edicao ? "Salvar edição" : `Lançar ${total > 0 ? dinheiro(total) : "fatura"}`}
         aoLancar={lancar}
-        pronto={(!nova || Boolean(r.nome.trim())) && total > 0 && quemDivide.length > 0}
+        pronto={
+          (!nova || Boolean(r.nome.trim())) &&
+          total > 0 &&
+          quemDivide.length > 0 &&
+          Boolean(r.de && r.ate && r.ate >= r.de && r.vencimento) &&
+          !(r.pagoEm && !r.pagoPor)
+        }
       />
     </>
   );

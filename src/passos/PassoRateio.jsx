@@ -1,12 +1,14 @@
+import { mesDoRelatorio } from "../nucleo/retrato.js";
+import { mesEAno } from "../componentes/CabecalhoDoConjunto.jsx";
 import { simboloDe } from "../nucleo/moedas.js";
 import { useState } from "react";
 import { Alerta, Ficha, Titulo } from "../componentes/index.js";
 import { Avatar } from "../componentes/Interface.jsx";
 import EscolhaDePreset from "./EscolhaDePreset.jsx";
 import { acertoDe, mensagemDoAcerto } from "../nucleo/acerto.js";
-import { nomeOu, reais } from "../nucleo/formato.js";
+import { nomeOu, reais, porNome } from "../nucleo/formato.js";
 import { lavagensForaDoCiclo, totalDaFatura } from "../nucleo/adaptador.js";
-import { montarRelatorio, nomeDoArquivo } from "../nucleo/relatorio.js";
+import { montarRelatorio, tituloDoRelatorio, nomeDoArquivo } from "../nucleo/relatorio.js";
 import { cessaoDe } from "../nucleo/cessao.js";
 import { presetDe, reguaVisivel } from "../nucleo/modos.js";
 import { ciclosLigados, deConta } from "../nucleo/ciclos.js";
@@ -58,12 +60,14 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
   const orfasDe = (id) =>
     orfas.filter((o) => (o.participantes ?? [o.moradorId]).includes(id));
 
+  const mes = mesDoRelatorio(estado);
+  const titulo = tituloDoRelatorio(mesEAno(mes), nomeDoConjunto);
   const imprimir = () => imprimirRelatorio();
   const emJPG = () =>
-    relatorioEmJPG(montarRelatorio(estado, resultado), { titulo: nomeDoConjunto || "Relatório", arquivo: nomeDoArquivo(estado) });
+    relatorioEmJPG(montarRelatorio(estado, resultado, titulo), { titulo, arquivo: nomeDoArquivo({ periodo: mes }) });
   // Compartilhar: o resumo do acerto pelo compartilhar do aparelho; sem ele, copiado.
   const compartilhar = () =>
-    compartilharTexto(nomeDoConjunto, mensagemDoAcerto(acertoDe(estado, resultado), estado.periodo, nomeDoConjunto), "Resumo do acerto copiado.");
+    compartilharTexto(nomeDoConjunto, mensagemDoAcerto(acertoDe(estado, resultado), mes, nomeDoConjunto), "Resumo do acerto copiado.");
 
   const calibragem = Number(estado.calibragem) || 0;
   const emIgual = Math.round(calibragem * 100);
@@ -197,7 +201,8 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
             <summary>Conferência</summary>
             <Ficha>
               <Titulo nota="Cada barra é um item inteiro. A largura de cada cor é a fatia daquela pessoa.">Como cada item foi dividido</Titulo>
-              {resultado.itens.map((i) => (
+              {/* Os itens em ordem alfabética; o que o app calcula (uso comum, taxas), no fim. */}
+              {[...resultado.itens].sort((a, b) => Number(Boolean(a.automatico)) - Number(Boolean(b.automatico)) || porNome(a, b)).map((i) => (
                 <Regua key={i.id} item={i} moradores={estado.moradores} indicePorId={indicePorId} />
               ))}
             </Ficha>
@@ -251,7 +256,7 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
         </section>
       )}
 
-      <RelatorioImpresso estado={estado} resultado={resultado} />
+      <RelatorioImpresso estado={estado} resultado={resultado} titulo={titulo} />
     </div>
   );
 }

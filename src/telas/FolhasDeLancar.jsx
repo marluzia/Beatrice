@@ -5,13 +5,11 @@ import EscolhaComLapis from "../componentes/EscolhaComLapis.jsx";
 import LancarDespesa from "./LancarDespesa.jsx";
 import LancarLembrete from "./LancarLembrete.jsx";
 import LancarRegistro from "./LancarRegistro.jsx";
-import { ItensDoConjunto } from "./Configurar.jsx";
 
 /** O título de cada modal de lançamento. */
 export const TITULO_DA_FOLHA = {
   despesa: "Lançar despesa",
   lembrete: "Lançar lembrete",
-  item: "Lançar item",
   registro: "Lançar registro",
 };
 
@@ -68,6 +66,5 @@ export default function ConteudoDaFolha({ app, oque, params = {} }) {
   if (oque === "despesa") return <DespesaNaFolha app={app} params={params} />;
   if (oque === "lembrete") return <LancarLembrete app={app} rota={params} />;
   if (oque === "registro") return <LancarRegistro app={app} rota={params} />;
-  if (oque === "item") return <ItensDoConjunto app={app} soAdicionar />;
   return null;
 }

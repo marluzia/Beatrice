@@ -5,9 +5,9 @@ import { emBreve } from "./Interface.jsx";
 export const CHAVE_DA_POSICAO_DA_IA = "ceder:posicaoDaIA";
 
 /**
- * O atalho da .IA está na tela? "1" sim, "0" não (foi para a lixeira, ou as
- * boas-vindas terminaram sem passar por "Lançou, dividiu, acertou"). Sem nada
- * guardado, o atalho ainda não surgiu: só quem já conhecia a CEDER antes do
+ * O atalho da .IA está na tela? "1" sim, "0" não (foi para a lixeira ou
+ * desligado no Perfil). Sem nada guardado, o atalho ainda não surgiu (surge na
+ * apresentação do Painel): só quem já conhecia a CEDER antes do
  * atalho existir (boas-vindas vistas) o tem desde já.
  */
 export const CHAVE_DO_ATALHO_DA_IA = "ceder:atalhoIA";
@@ -154,11 +154,12 @@ function guardarPosicao(p) {
  * Onde acaba a parte livre da tela: o topo do menu de baixo, que é a barra
  * de abas ou, nas telas de ação, o rodapé com os botões (Voltar, Continuar,
  * Criar…). Os rodapés de dentro dos modais não contam: o modal cobre o botão.
+ * O da apresentação conta: ela mostra a nuvem.
  */
 function limiteDeBaixo() {
   let limite = window.innerHeight;
   for (const el of document.querySelectorAll(".barra-inferior, .rodape-fixo")) {
-    if (el.closest(".folha, .apresentacao")) continue;
+    if (el.closest(".folha")) continue;
     const r = el.getBoundingClientRect();
     if (r.height > 0 && r.top < limite) limite = r.top;
   }

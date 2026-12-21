@@ -62,7 +62,7 @@ describe("a lista de ciclos", () => {
   it("a tela mostra Água, Luz e depois os ciclos do grupo", () => {
     const e = estadoInicial("moradia");
     e.ciclos.push(novoCiclo("Gás", "m3"));
-    expect(naOrdemDaTela(e.ciclos).map((c) => c.nome)).toEqual(["Água", "Luz", "Gás"]);
+    expect(naOrdemDaTela(e.ciclos).map((c) => c.nome)).toEqual(["Água", "Gás", "Luz"]);
   });
 
   it("conta só de valor nasce dividindo por igual", () => {

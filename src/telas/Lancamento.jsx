@@ -1,16 +1,18 @@
+import { ouOsAdmins } from "./comum.js";
 import { NOME_DA_REGRA_DO_CICLO } from "./LancarDespesa.jsx";
 import { dataAgendada, notaDoRegistro, registrosDaNota, tituloDoLembrete } from "../nucleo/lembretes.js";
 import { useEffect, useState } from "react";
+import { FolhaDeExportar } from "../componentes/ExportarRelatorio.jsx";
 import Icone from "../componentes/Icone.jsx";
 import Segmentado from "../componentes/Segmentado.jsx";
 import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
 import { Avatar, dinheiro, LinhaDeMenu, mostrarAviso, SetaComBarra } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
-import { autoriaDe, podeEditar } from "../nucleo/autoria.js";
+import { adminsDe, autoriaDe, podeEditar } from "../nucleo/autoria.js";
 import { registrosDe } from "../nucleo/adaptador.js";
 import { ultimoDiaDaJanela } from "../nucleo/calendario.js";
 import { categoriaDoItem, rotuloDaCategoria } from "../nucleo/categorias.js";
-import { divisaoDoCiclo, RECURSOS, unidadeDoRecurso } from "../nucleo/ciclos.js";
+import { divisaoDoCiclo, quemPagouAFatura, RECURSOS, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { num, reais } from "../nucleo/formato.js";
 import { foraDaConta } from "../nucleo/naConta.js";
 import {
@@ -26,6 +28,7 @@ import {
   todasAsDespesas,
   valorDeclarado,
 } from "../nucleo/resumo.js";
+import { arquivoDoRecibo, montarRecibo } from "../nucleo/recibo.js";
 import { totalDaFatura } from "../nucleo/traducao/fatura.js";
 import { pagaSozinho } from "../componentes/TecladoDeDivisao.jsx";
 import { centavosQueSobram, divisaoDaDespesa, quemNotificar } from "../nucleo/divisaoDaDespesa.js";
@@ -122,11 +125,11 @@ export function acharLancamento(app, rota) {
       original: c,
       nome: c.nome || "Conta",
       valor: totalDaFatura(c),
-      status: statusDaDespesa(c, hoje),
+      status: statusDaDespesa({ ...c, pagoPor: quemPagouAFatura(c) }, hoje),
       fora: foraDaConta(estado).ciclos.has(c.id),
       duplicavel: false,
       dados: [
-        ["Quem paga", c.pagoPor ? `${pessoa(c.pagoPor)}${c.pagoEm ? `, em ${momento(c.pagoEm.slice(0, 10))}` : ""}` : "ninguém ainda"],
+        ["Quem paga", c.pagoPor ? `${pessoa(c.pagoPor)}${c.pagoEm ? `, em ${momento(c.pagoEm.slice(0, 10))}` : quemPagouAFatura(c) ? "" : ", ainda não pagou"}` : "ninguém ainda"],
         ["Consumo", medido && consumo > 0 ? `${reais(consumo).replace(",00", "")} ${unidadeDoRecurso(c.recurso)}` : null],
         [
           "Como divide",
@@ -136,7 +139,7 @@ export function acharLancamento(app, rota) {
               : "registros + régua: pela régua do uso comum"
             : `calculadora: ${NOME_DA_REGRA_DO_CICLO[c.rateio] ?? "igual"}`,
         ],
-        ["Quando foi", c.janela ? `consumo de ${curta(c.janela.de)} a ${curta(ultimoDiaDaJanela(c.janela))}` : null],
+        ["Leitura do ciclo", c.janela ? `${curta(c.janela.de)} a ${curta(ultimoDiaDaJanela(c.janela))}` : null],
         ["Vencimento", c.vencimento ? momento(c.vencimento) : null],
       ],
     };
@@ -253,7 +256,7 @@ function TransferenciasDaDespesa({ estado, divisao, eu, indicePorId }) {
   );
 }
 
-/** O menu dos três pontos da despesa: Notificar, Editar e Duplicar. */
+/** O menu dos três pontos da despesa: Notificar, Exportar recibo, Editar e Duplicar. */
 function MenuDaDespesa({ opcoes, aoFechar }) {
   return (
     <div className="menu-pontos__fundo" onClick={aoFechar}>
@@ -309,6 +312,7 @@ export default function Lancamento({ app, rota }) {
   const lancamento = acharLancamento(app, rota ?? {});
   const [menu, setMenu] = useState(false);
   const [vista, setVista] = useState("divisao");
+  const [exportando, setExportando] = useState(false);
   // Marcada como paga aqui, a caixa fica 5 segundos para desfazer; depois some (mudar é pelo Editar).
   const [desfazendo, setDesfazendo] = useState(false);
   useEffect(() => {
@@ -355,9 +359,11 @@ export default function Lancamento({ app, rota }) {
     mostrarAviso(`Notificação enviada para ${listaEmFrase(ids.map((id) => nomeDe(estado, id)))}.`);
   };
 
-  // Na despesa, editar e duplicar moram no menu dos três pontos (com Notificar).
+  // Na despesa, editar e duplicar moram no menu dos três pontos (com Notificar e Exportar recibo).
   const opcoesDoMenu = [
     { icone: "sino", rotulo: "Notificar", aoClicar: notificar },
+    // O que se exporta de uma despesa é o recibo; de um conjunto, o relatório.
+    { icone: "exportar", rotulo: "Exportar recibo", aoClicar: () => setExportando(true) },
     ...(pode ? [{ icone: "editar", rotulo: "Editar", aoClicar: editar }] : []),
     ...(lancamento.duplicavel ? [{ icone: "copiar", rotulo: "Duplicar", aoClicar: duplicar }] : []),
   ];
@@ -376,6 +382,18 @@ export default function Lancamento({ app, rota }) {
   };
   const paga = Boolean(divisao?.pagoPor);
   const vistaAtual = vista === "transferencias" && !paga ? "dados" : vista;
+
+  const recibo = () =>
+    montarRecibo({
+      nome: lancamento.nome,
+      nomeDoConjunto,
+      valor: lancamento.valor,
+      situacao: status?.rotulo,
+      dados: [...lancamento.dados, ["Lançado por", por ? nomeDe(estado, por) : null], ["Lançado em", momento(em)]],
+      partes: (divisao?.partes ?? []).map((p) => ({ nome: nomeDe(estado, p.moradorId), valor: p.valor })),
+      transferencias: (divisao?.transferencias ?? []).map((t) => ({ de: nomeDe(estado, t.de), para: nomeDe(estado, t.para), valor: t.valor })),
+      paga,
+    });
 
   const ficha = (
     <section className="cartao ficha">
@@ -403,6 +421,16 @@ export default function Lancamento({ app, rota }) {
       )}
 
       {menu && <MenuDaDespesa opcoes={opcoesDoMenu} aoFechar={() => setMenu(false)} />}
+
+      {exportando && (
+        <FolhaDeExportar
+          oque="recibo"
+          titulo={`Recibo · ${lancamento.nome}`}
+          texto={recibo}
+          arquivo={arquivoDoRecibo(lancamento.nome)}
+          aoFechar={() => setExportando(false)}
+        />
+      )}
 
       {lancamento.valor > 0 && <strong className="valor-do-lancamento">{dinheiro(lancamento.valor)}</strong>}
 
@@ -506,8 +534,8 @@ export default function Lancamento({ app, rota }) {
       {editavel && !pode && (
         <p className="nota-tipo">
           Só {nomeDe(estado, por)} (quem lançou
-          {estado.admin === por ? " e administra o conjunto" : ""})
-          {estado.admin && estado.admin !== por ? ` ou ${nomeDe(estado, estado.admin)} (admin)` : ""} pode editar este
+          {adminsDe(estado).includes(por) ? " e administra o conjunto" : ""})
+          {ouOsAdmins(estado, por)} pode editar este
           lançamento.{lancamento.duplicavel ? " Duplicar faz uma cópia sua." : ""}
         </p>
       )}

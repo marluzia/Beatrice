@@ -120,7 +120,7 @@ export function estadoInicial(chaveDoModo = PADRAO, quantasPessoas, chaveDoPrese
     // administra, a descrição, desde quando ele existe, os lembretes, os Pix
     // do acerto já confirmados e o que cada ciclo custou nos meses passados.
     voce: null,
-    admin: null,
+    admins: [],
     descricao: "",
     desde: null,
     // A moeda do conjunto: escolhida ao criar e fixa depois.
@@ -169,7 +169,7 @@ export function estadoDeCriacao({
     corte,
     moradores,
     voce: eu,
-    admin: eu,
+    admins: eu ? [eu] : [],
     descricao: String(descricao ?? "").trim(),
     desde: data,
     moeda: moedaValida(moeda),

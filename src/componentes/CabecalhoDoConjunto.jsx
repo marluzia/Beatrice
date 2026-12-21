@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import Icone from "./Icone.jsx";
 import { BotaoSino, NomeComItalico } from "./Interface.jsx";
+import { administra } from "../nucleo/autoria.js";
 import { MESES } from "../nucleo/formato.js";
 
 /** "Novembro/2026": o mês e o ano do período vigente. */
@@ -11,10 +12,10 @@ export const mesEAno = (periodo) => {
 };
 
 /**
- * Quem pode mudar os períodos de fechamento: o administrador do conjunto (ou
+ * Quem pode mudar os períodos de fechamento: quem administra o conjunto (ou
  * qualquer um que já disse quem é, num conjunto que ainda não tem admin).
  */
-export const souAdmin = (app) => Boolean(app?.eu) && (!app.estado?.admin || app.eu === app.estado.admin);
+export const souAdmin = (app) => administra(app?.estado, app?.eu);
 
 /**
  * O título do período, logo abaixo do menu de cima (no painel e no
@@ -177,7 +178,8 @@ export function MenuDoConjunto({ app, atual }) {
 
 /**
  * O topo do painel e das seções: o cabeçalho (o nome; tocar abre Configurar
- * conjunto) e o menu de cima. Os dois ficam presos no alto ao rolar a tela.
+ * conjunto) e o menu de cima. Os dois ficam presos no alto ao rolar a tela. A
+ * seta sai do conjunto e leva à lista de Conjuntos, de qualquer das seções.
  */
 export function TopoDoConjunto({ app, atual, aoAbrirMenu = null, menuAberto = false, acoes = [] }) {
   return (
@@ -185,7 +187,7 @@ export function TopoDoConjunto({ app, atual, aoAbrirMenu = null, menuAberto = fa
       <CabecalhoDoConjunto
         estado={app.estado}
         nome={app.nomeDoConjunto}
-        aoVoltar={app.voltar}
+        aoVoltar={app.irAosConjuntos}
         aoAbrir={() => app.ir("configurar")}
         aoAbrirMenu={aoAbrirMenu}
         menuAberto={menuAberto}

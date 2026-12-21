@@ -124,7 +124,7 @@
   position: absolute;
   left: -50%;
   right: 50%;
-  bottom: 23px;
+  bottom: 14px;
   height: 2px;
   background: var(--linha);
 }
@@ -169,19 +169,19 @@
 .etapa__no {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 30px;
+  height: 30px;
   border: 2px solid var(--linha);
   border-radius: 50%;
   background: var(--cartao);
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .etapa__no svg {
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
 }
 
 .etapa--feita .etapa__no {

@@ -9,8 +9,9 @@ import Inicio from "./telas/Inicio.jsx";
 import ListaDeConjuntos from "./telas/ListaDeConjuntos.jsx";
 import FolhaDeCriar from "./telas/FolhaDeCriar.jsx";
 import FolhaDeLancamento from "./componentes/FolhaDeLancamento.jsx";
-import BotaoIA, { guardarAtalhoDaIA, lerAtalhoDaIA } from "./componentes/BotaoIA.jsx";
+import BotaoIA, { atalhoDaIAJaDecidido, guardarAtalhoDaIA, lerAtalhoDaIA } from "./componentes/BotaoIA.jsx";
 import Icone from "./componentes/Icone.jsx";
+import { jaViu } from "./componentes/Apresentacao.jsx";
 import BoasVindas, { jaViuAsBoasVindas, marcarBoasVindasVistas } from "./telas/BoasVindas.jsx";
 import ConteudoDaFolha, { TITULO_DA_FOLHA } from "./telas/FolhasDeLancar.jsx";
 import NovoConjunto from "./telas/NovoConjunto.jsx";
@@ -38,11 +39,13 @@ import Notificacoes from "./telas/Notificacoes.jsx";
 import Atividade from "./telas/Atividade.jsx";
 import Perfil from "./telas/Perfil.jsx";
 import Configurar from "./telas/Configurar.jsx";
+import CategoriasDoConjunto from "./telas/CategoriasDoConjunto.jsx";
 import { TelaDoPeriodo } from "./telas/Periodo.jsx";
 import Ver, { SIMBOLO_DA_TELA } from "./telas/Ver.jsx";
 import AcertoRapido from "./telas/AcertoRapido.jsx";
 import LancarEm from "./telas/LancarEm.jsx";
 import PrimeirosPassos from "./telas/PrimeirosPassos.jsx";
+import TelaDosRelatorios from "./telas/Relatorios.jsx";
 import DetalheDoPeriodo from "./telas/DetalheDoPeriodo.jsx";
 
 function aoTopo() {
@@ -77,11 +80,13 @@ const TELAS_DO_CONJUNTO = {
   verRegistros: VerRegistros,
   ciclo: DespesaCiclica,
   configurar: Configurar,
+  categorias: CategoriasDoConjunto,
   notificacoes: Notificacoes,
   periodo: TelaDoPeriodo,
   ver: Ver,
   primeiros: PrimeirosPassos,
   periodoDoConjunto: DetalheDoPeriodo,
+  relatorios: TelaDosRelatorios,
 };
 
 /**
@@ -91,7 +96,7 @@ const TELAS_DO_CONJUNTO = {
 /** As telas que mexem no conjunto: num conjunto encerrado, não abrem. */
 const SO_ATIVO = new Set(["lancar", "lancarLembrete", "lancarRegistro", "despesas", "fechar", "editarLancamento", "editarItem", "ciclo"]);
 
-/** Ver despesas, lembretes e registros viraram uma tela só: Arquivos, no símbolo de cada um. */
+/** Ver despesas, lembretes e registros viraram uma tela só: Consultar, cada um com a sua busca. */
 const VIROU_VER = new Set(["verDespesas", "verLembretes", "verRegistros"]);
 const naAba = (destino) => {
   if (!destino) return destino;
@@ -110,14 +115,16 @@ export default function App() {
   const [boasVindasVistas, setBoasVindasVistas] = useState(jaViuAsBoasVindas);
   // Rever as boas-vindas pelo Perfil, sem apagar nada (nem precisar de aba anônima).
   const [revendoBoasVindas, setRevendoBoasVindas] = useState(false);
+  // O tipo confirmado nas boas-vindas, para o Voltar da criação reabri-las nele.
+  const [tipoDasBoasVindas, setTipoDasBoasVindas] = useState(null);
   // As telas abertas dentro do conjunto, a última por cima.
   const [pilha, setPilha] = useState([{ tela: "hub" }]);
   // Telas que não são de conjunto nenhum: criar, notificações.
   const [fora, setFora] = useState(null);
-  // O conjunto que acabou de ser criado e o rascunho da criação, para o Voltar dos Lançamentos iniciais.
+  // O conjunto que acabou de ser criado e o rascunho da criação, para o Voltar de Itens e Despesas.
   const [criacao, setCriacao] = useState(null);
   const [folha, setFolha] = useState(false);
-  // O modal de um lançamento aberto por cima do conjunto: { oque: "despesa" | "lembrete" | "item" | "registro", ...params }.
+  // O modal de um lançamento aberto por cima do conjunto: { oque: "despesa" | "lembrete" | "registro", ...params }.
   const [lancando, setLancando] = useState(null);
   const fecharLancamento = useCallback(() => setLancando(null), []);
   // O lançamento pelo "+" (despesa, registro ou lembrete): primeiro se escolhe o conjunto.
@@ -141,6 +148,16 @@ export default function App() {
     setAtalhoDaIA(false);
     setArrastandoIA(null);
   }, []);
+
+  // A .IA surge (uma nuvem explodindo) uma vez só: na apresentação do Painel ou,
+  // para quem já a viu, na primeira ida ao painel de um conjunto.
+  const surgirIA = useCallback(() => {
+    if (!atalhoDaIAJaDecidido()) ativarAtalhoDaIA();
+  }, [ativarAtalhoDaIA]);
+  const noPainel = Boolean(estado) && !fora && pilha[pilha.length - 1]?.tela === "hub";
+  useEffect(() => {
+    if (boasVindasVistas && noPainel && !atalhoDaIA && jaViu("hub")) surgirIA();
+  }, [boasVindasVistas, noPainel, atalhoDaIA, surgirIA]);
 
   // Encerrado (evento ou temporada que fechou as contas), o conjunto só se vê.
   const encerrado = Boolean(estado?.encerrado);
@@ -170,11 +187,11 @@ export default function App() {
   }, []);
 
   /**
-   * O Voltar do primeiro passo dos Lançamentos iniciais: o conjunto recém-criado
-   * é desfeito e a criação reabre na segunda tela, com tudo como estava. Se algo
+   * Voltar de Itens ou Despesas às primeiras etapas da criação: o conjunto recém-criado
+   * é desfeito e a criação reabre na etapa pedida, com tudo como estava. Se algo
    * já foi lançado, pergunta antes. Sem criação guardada (o app recarregou), vai ao painel.
    */
-  const voltarParaACriacao = () => {
+  const voltarParaACriacao = (etapa) => {
     if (!criacao || criacao.id !== idDoConjunto) return irAoPainel();
     const lancado =
       (estado?.itens ?? []).length > 0 ||
@@ -183,7 +200,7 @@ export default function App() {
     if (lancado && !window.confirm("Voltar à criação desfaz este conjunto, com o que já foi lançado nele. Continuar?")) return;
     acoes.apagarConjunto(criacao.id);
     setPilha([]);
-    setFora({ tela: "criar", rascunho: criacao.rascunho });
+    setFora({ tela: "criar", rascunho: criacao.rascunho, etapa });
     setCriacao(null);
     aoTopo();
   };
@@ -256,6 +273,9 @@ export default function App() {
     [acoes, estado],
   );
 
+  /** A seta do cabeçalho do conjunto: sai dele e vai à seção Conjuntos. */
+  const irAosConjuntos = useCallback(() => escolherAba("conjuntos"), [escolherAba]);
+
   const comecarACriar = useCallback(() => {
     setFolha(false);
     if (estado) acoes.fecharConjunto();
@@ -327,14 +347,19 @@ export default function App() {
     abrir,
     sairDoConjunto,
     escolherAba,
+    irAosConjuntos,
     comecarACriar,
     esconderBarra,
     atalhoDaIA,
     ativarAtalhoDaIA,
     desativarAtalhoDaIA,
+    surgirIA,
+    aoTopo,
     irParaSecao,
     irAoPainel,
     voltarParaACriacao,
+    /** Há um modal de lançar aberto por cima da tela. */
+    lancando: Boolean(lancando),
     /** Abre o modal de um lançamento (despesa, lembrete, item, registro) por cima da tela. */
     lancarNaFolha: (oque, params = {}) => {
       if (encerrado) return mostrarAviso("Este conjunto está encerrado: só o administrador reativa.");
@@ -353,12 +378,14 @@ export default function App() {
     apagarTudo: () => {
       acoes.apagarTudo();
       setBoasVindasVistas(false);
-      // O atalho da .IA volta a surgir nas boas-vindas.
+      setTipoDasBoasVindas(null);
+      // O atalho da .IA volta a surgir no primeiro painel.
       setAtalhoDaIA(false);
       escolherAba("inicio");
     },
     /** Rever as boas-vindas, pelo Perfil: os dados ficam como estão. */
     reverBoasVindas: () => {
+      setTipoDasBoasVindas(null);
       setRevendoBoasVindas(true);
       aoTopo();
     },
@@ -396,11 +423,12 @@ export default function App() {
     corpo = (
       <BoasVindas
         app={app}
-        aoTerminar={() => {
-          // Quem não passou por "Lançou, dividiu, acertou" fica sem o atalho (o Perfil o ativa).
-          if (!atalhoDaIA) guardarAtalhoDaIA(false);
-          marcarBoasVindasVistas();
-          setBoasVindasVistas(true);
+        tipoInicial={tipoDasBoasVindas}
+        aoConfirmar={(tipo) => {
+          // Na primeira visita, elas só contam como vistas com o conjunto criado:
+          // o Voltar da criação traz de volta para cá. Revendo, a criação é a de sempre.
+          setTipoDasBoasVindas(tipo);
+          setFora({ tela: "criar", tipo, dasBoasVindas: !revendoBoasVindas });
           setRevendoBoasVindas(false);
           aoTopo();
         }}
@@ -412,11 +440,23 @@ export default function App() {
       <NovoConjunto
         app={app}
         rascunho={fora.rascunho ?? null}
+        etapaInicial={fora.etapa}
+        tipoInicial={fora.tipo ?? null}
+        aoVoltarAoTipo={
+          fora.dasBoasVindas
+            ? () => {
+                setFora(null);
+                aoTopo();
+              }
+            : null
+        }
         aoCancelar={() => setFora(null)}
         aoCriar={(pedido, rascunho) => {
-          // Guardado para o Voltar dos Lançamentos iniciais reabrir a criação como estava.
+          marcarBoasVindasVistas();
+          setBoasVindasVistas(true);
+          // Guardado para o Voltar de Itens e Despesas reabrir a criação como estava.
           setCriacao({ id: acoes.criarConjuntoNovo(pedido), rascunho });
-          // Logo depois de criar, os Primeiros Passos; o painel vem no fim deles.
+          // Logo depois de criar, as etapas Itens e Despesas; o painel vem no fim deles.
           setPilha([{ tela: "hub" }, { tela: "primeiros" }]);
           setFora(null);
           setAba("conjuntos");

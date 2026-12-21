@@ -28,11 +28,7 @@
   cursor: not-allowed;
 }
 
-/* ------------------------------------------- Primeiros Passos --- */
-
-.primeiros-passos .titulo-tela {
-  margin: 6px 0 0;
-}
+/* ------------------------------------------- as etapas Itens e Despesas da criação --- */
 
 .primeiros-passos .texto-apoio {
   margin-top: -4px;
@@ -73,7 +69,8 @@
   flex-direction: column;
   gap: 6px;
   padding: 16px 16px 14px;
-  background: var(--cartao);
+  background: var(--ouro-fundo);
+  border: 1px solid var(--ouro);
   border-radius: 18px;
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
   color: var(--tinta);
@@ -99,7 +96,6 @@
   color: var(--tinta-2);
 }
 
-/* Pular e Próximo: dentro do balão, logo abaixo da explicação. */
 .apresentacao__botoes {
   display: grid;
   grid-template-columns: 1fr 1fr;

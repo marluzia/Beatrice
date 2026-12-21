@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoriaDe, carimbo, podeEditar } from "./autoria.js";
+import { administra, adminsDe, autoriaDe, carimbo, comAdmin, podeEditar } from "./autoria.js";
 import { destinoDoEvento } from "../telas/comum.js";
 
 describe("quem lançou e quando", () => {
@@ -75,5 +75,25 @@ describe("a edição entra na atividade", () => {
     const atividade = atividadeDe(estado);
     expect(atividade[0]).toMatchObject({ tipo: "edicao", texto: "Ana editou a despesa Gás", ref: { tipo: "edicao", id: "ed1" } });
     expect(ultimoLancamento({ atividade }).tipo).toBe("despesa");
+  });
+});
+
+describe("um ou mais admins", () => {
+  it("o conjunto de antes, com um só, continua com ele", () => {
+    expect(adminsDe({ admin: "ana" })).toEqual(["ana"]);
+    expect(adminsDe({ admin: null })).toEqual([]);
+  });
+
+  it("põe e tira, sem deixar o conjunto sem nenhum", () => {
+    const dois = comAdmin({ admin: "ana" }, "bia", true);
+    expect(dois).toEqual({ admins: ["ana", "bia"] });
+    for (const eu of ["ana", "bia"]) {
+      expect(administra(dois, eu)).toBe(true);
+      expect(podeEditar(dois, { lancadoPor: "caio" }, eu)).toBe(true);
+    }
+    expect(administra(dois, "caio")).toBe(false);
+    const so = comAdmin(dois, "ana", false);
+    expect(so.admins).toEqual(["bia"]);
+    expect(comAdmin(so, "bia", false)).toBe(so);
   });
 });

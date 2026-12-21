@@ -272,32 +272,7 @@
   color: var(--cartao);
 }
 
-/* Ver: os símbolos (Despesas, Lembretes, Itens, Registros, Histórico), num toggle. */
-.simbolos-de-ver {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 16px;
-  background: var(--areia);
-}
-
-.simbolos-de-ver__simbolo {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  border: none;
-  border-radius: 12px;
-  background: none;
-  color: var(--tinta-2);
-}
-
-.simbolos-de-ver__simbolo[aria-pressed="true"] {
-  background: var(--cartao);
-  color: var(--tinta);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-}
-
+/* Consultar: a pastinha do que se escolheu no modal. */
 .ver__pasta {
   display: flex;
   flex-direction: column;
@@ -331,7 +306,7 @@
   overflow: hidden;
 }
 
-/* Períodos, no Financeiro: o título longe da lista na mesma medida de Acertar. */
+/* Relatórios, no Financeiro: um por período. */
 .periodos-do-conjunto {
   display: flex;
   flex-direction: column;
@@ -348,6 +323,25 @@
 }
 
 /* ------------------------------------------- um período (Financeiro) --- */
+
+.detalhe-do-periodo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* O título do relatório (Mês/Ano · conjunto) e, ao lado, o exportar. */
+.detalhe-do-periodo__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detalhe-do-periodo__topo h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
 .detalhe-do-periodo__secao {
   display: flex;
@@ -655,11 +649,7 @@
   gap: 12px;
 }
 
-/* Acertar conjunto: sem a linha preta entre os passos e a seção; mais respiro entre o cabeçalho e os passos. */
-.assistente-topo {
-  border-bottom: none;
-}
-
+/* Acertar conjunto: mais respiro entre o cabeçalho e os passos. */
 .assistente-topo > .cabecalho-conjunto {
   margin-bottom: 14px;
 }
@@ -748,7 +738,7 @@
 /*
  * Nos modais de lançar, os botões ficam sempre na base: os blocos que levam
  * até o rodapé esticam até o fim do modal, e o rodapé vai para o fim deles
- * (mesmo com pouco conteúdo, como no Lançar item).
+ * (mesmo com pouco conteúdo).
  */
 .folha--lancamento :is(div, section, form):has(.rodape-fixo) {
   display: flex;

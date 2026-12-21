@@ -320,6 +320,9 @@ export function reguaVisivel(estado) {
   return calibragemFixa(estado) === null;
 }
 
+/** Este conjunto tem período? (As casas e a temporada; o evento não.) */
+export const temPeriodo = (modo) => modo.faturas !== false || modo.chave === "temporada";
+
 /** Os títulos dos passos deste modo, na ordem em que a navegação os mostra. */
 export function passosDe(modoOuChave) {
   const modo = typeof modoOuChave === "string" ? modoDe(modoOuChave) : modoOuChave ?? modoDe(PADRAO);

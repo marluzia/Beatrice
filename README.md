@@ -93,7 +93,8 @@ As pessoas ficam num tubo branco com o rosto de cada uma e o "+" redondo, que
 abre as teclas Link, QR code, Contato (pelo @) e Convidado; a seta do tubo abre
 a lista, com o x de tirar.
 
-**Exportar** um relatório tem sempre as mesmas três opções
+**Relatório** é o que se exporta de um conjunto; **recibo** (`nucleo/recibo.js`),
+o que se exporta de uma despesa. Exportar tem sempre as mesmas três opções
 (`componentes/ExportarRelatorio.jsx`): PDF (a impressão do navegador, só com o
 relatório: a classe `imprimindo-relatorio` no body esconde o resto), JPG (o
 relatório em texto desenhado numa imagem) e Compartilhar.
@@ -220,13 +221,16 @@ antes do motor e do acerto; a escolha só vale enquanto a despesa continua antes
 do período. Sem escolha, tudo entra, como sempre.
 
 **Dentro de um conjunto não há barra de baixo**: o painel tem as próprias
-teclas (Lançar, Acertar, Exportar, Arquivos, Histórico), o menu de cima leva
-às seções (Agenda, Pessoas, Análise) e a seta do topo sai do conjunto. No
+teclas (Lançar, Acertar, Catalogar, Consultar), o menu de cima leva
+às seções (Financeiro, Agenda, Pessoas) e a seta do topo sai do conjunto. No
 evento, a Agenda avisa que evento não conta dias. Lembretes e registros se
-veem em **Arquivos** (`telas/Ver.jsx`). **Pessoas**
+veem em **Consultar**: o modal escolhe Despesas, Lembretes, Registros
+(`telas/Ver.jsx`), Relatórios ou Histórico, e o voltar cai de novo no modal.
+**Catalogar** tem Itens (`telas/Itens.jsx`) e Categorias. **Pessoas**
 (`telas/Pessoas.jsx`) tem os membros, adicionar convidado, "Sou eu" e admin.
-**Análise** (`telas/Analise.jsx`) mostra o em aberto e o pago, a parte de cada
-um, os ciclos e para onde foi.
+**Financeiro** (`telas/Analise.jsx`) tem o toggle Saldos | Acertar | Relatório
+(Relatórios, onde há um por período). O relatório (`telas/DetalheDoPeriodo.jsx`)
+é a consolidação do conjunto: Dados | Divisão | Transferências.
 
 **Abas de pasta responsivas**: nenhuma aba se espreme nem rola. As que não
 cabem descem para a linha de baixo. O Hoje do
@@ -282,7 +286,7 @@ Nenhum entra no cálculo:
 | --- | --- |
 | `voce` | o id da pessoa que é você neste conjunto (sem ele, vale o nome do Perfil) |
 | `marcacao` | só na Multi: `"presenca"` (estadia) ou `"ausencia"` (dias fora) |
-| `admin` | quem organiza |
+| `admins` | quem administra (uma ou mais pessoas) |
 | `descricao` | escrita em Configurar |
 | `desde` | o dia em que o conjunto foi criado (não se edita) |
 | `moeda` | o código da moeda (`BRL`, `USD`, `EUR`…), escolhido ao criar e fixo |

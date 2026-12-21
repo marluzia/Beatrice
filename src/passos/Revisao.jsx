@@ -47,18 +47,18 @@ export function RevisaoPessoas({ estado, resultado, modo, indicePorId = {}, eu =
 
 const COMO_MEDE = { porUso: "por uso", porHora: "por hora", consumo: "consumo no mês", reais: "em dinheiro" };
 
-/** Itens: o que está cadastrado, na pasta Cíclicos | Avulsos. */
+/** Itens: o que está cadastrado, na pasta Avulsos | Cíclicos. Abre em Avulsos se houver algum. */
 export function RevisaoItens({ estado, modo, ir }) {
-  const [aba, setAba] = useState("ciclicos");
   const grupos = itensPorGrupo(estado.itens, modo, true);
   const doGrupo = (g) => grupos.find((x) => x.grupo === g)?.itens ?? [];
+  const [aba, setAba] = useState(() => (doGrupo(GRUPO_DOS_EQUIPAMENTOS).length > 0 ? "avulsos" : "ciclicos"));
   const lista = aba === "ciclicos" ? doGrupo(GRUPO_DA_FATURA) : doGrupo(GRUPO_DOS_EQUIPAMENTOS);
   return (
     <section className="revisao" aria-label="Itens">
       <AbasDePasta
         opcoes={[
-          { valor: "ciclicos", rotulo: "Cíclicos" },
           { valor: "avulsos", rotulo: "Avulsos" },
+          { valor: "ciclicos", rotulo: "Cíclicos" },
         ]}
         valor={aba}
         aoMudar={setAba}
@@ -136,8 +136,8 @@ export function RevisaoDespesas({ estado, resultado, modo, acoes }) {
 }
 
 /**
- * Agenda: a do conjunto, com o mês e o dia tocado. É a chance de lançar o que
- * falta: lançar no dia abre o modal de lançar, sem sair do acerto.
+ * Agenda: a do conjunto, com o mês e o dia tocado, num modal. É a chance de lançar
+ * o que falta: os botões do dia abrem o modal de lançar, sem sair do acerto.
  */
 export function RevisaoAgenda({ app }) {
   const { estado, acoes, modo } = app;
@@ -154,9 +154,8 @@ export function RevisaoAgenda({ app }) {
         aoAbrirDia={setDia}
         solto
         aoAbrirLancamento={(ref) => app.ir("lancamento", ref)}
-        aoLancarNoDia={(tipo, data) =>
-          tipo === "lembrete" ? app.lancarNaFolha("lembrete", { tipo: "nota", data }) : app.lancarNaFolha("despesa", { tipo: "avulsa", data })
-        }
+        aoLancarNoDia={(oque, data) => app.lancarNaFolha(oque, { data, ...(oque === "despesa" ? { tipo: "avulsa" } : oque === "lembrete" ? { tipo: "nota" } : {}) })}
+        lancando={app.lancando}
       />
     </section>
   );

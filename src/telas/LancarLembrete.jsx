@@ -36,6 +36,7 @@ export function CamposDoLembrete({ rascunho, setRascunho, estado, indicePorId })
         valor={rascunho.data ?? null}
         aoMudar={(v) => setRascunho((r) => ({ ...r, data: v }))}
         etiqueta="Data agendada do lembrete"
+        podeLimpar
       />
       {estado.moradores.length > 0 && (
         <div className="grupo">

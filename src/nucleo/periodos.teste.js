@@ -5,7 +5,7 @@ import { acertoDe } from "./acerto.js";
 const chaveDe = (e, r) => chaveDaTransferencia(acertoDe(e, r).transferencias[0]);
 import { calcular } from "./adaptador.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
-import { dentroDoAnoDaTemporada, fecharPeriodo, rolarPeriodos, inicioTravado, ultimoDiaDaTemporada } from "./periodos.js";
+import { fecharPeriodo, rolarPeriodos, inicioTravado } from "./periodos.js";
 import { foraDaConta } from "./naConta.js";
 
 describe("o período de um conjunto novo", () => {
@@ -97,14 +97,5 @@ describe("o período que vence", () => {
     expect(depois.corte).toEqual({ de: "2026-10-31", ate: "2026-11-30" });
     // Antes de vencer, nada muda.
     expect(rolarPeriodos(depois, calcular, "2026-11-20")).toBe(depois);
-  });
-});
-
-describe("o ano da temporada", () => {
-  it("criada em 15/11/2026, o período vai no máximo até 14/11/2027", () => {
-    const e = { movimentos: [{ tipo: "criou", quando: "2026-11-15T10:00:00.000Z" }] };
-    expect(ultimoDiaDaTemporada(e)).toBe("2027-11-14");
-    expect(dentroDoAnoDaTemporada({ de: "2027-10-01", ate: "2027-12-30" }, e)).toEqual({ de: "2027-10-01", ate: "2027-11-15" });
-    expect(dentroDoAnoDaTemporada({ de: "2027-01-01", ate: "2027-03-01" }, e)).toEqual({ de: "2027-01-01", ate: "2027-03-01" });
   });
 });

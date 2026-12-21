@@ -19,7 +19,7 @@
 // eles nenhum poder especial no cálculo: serve para conjuntos antigos e
 // arquivos exportados continuarem apontando para o ciclo certo.
 
-import { novoId } from "./formato.js";
+import { novoId, porNome } from "./formato.js";
 
 export const MAXIMO_DE_CICLOS = 8;
 
@@ -110,14 +110,18 @@ export function cicloDeFabrica(id, ativa = true) {
 export const ciclosDeFabrica = (ativa = true) => [cicloDeFabrica("luz", ativa), cicloDeFabrica("agua", ativa)];
 
 /**
- * A ordem em que a tela mostra os ciclos: Água, Luz, depois os criados pelo
- * grupo. A lista guardada continua luz e água, porque sem corte o período
- * segue o primeiro ciclo ligado, e essa regra não deve mudar com a tela.
+ * Quem já pagou a fatura, ou null se ela está pendente. "Quem paga" diz só
+ * quem vai pagar: a fatura está paga quando tem também a data em Pago. Uma
+ * fatura de antes dessa regra, sem o campo `pagoEm`, continua paga.
  */
-export const naOrdemDaTela = (ciclos) => {
-  const peso = (c) => (c.id === "agua" ? 0 : c.id === "luz" ? 1 : 2);
-  return [...(ciclos ?? [])].sort((a, b) => peso(a) - peso(b));
-};
+export const quemPagouAFatura = (ciclo) => (ciclo?.pagoEm === null || ciclo?.pagoEm === "" ? null : ciclo?.pagoPor ?? null);
+
+/**
+ * A ordem em que a tela mostra os ciclos: alfabética. A lista guardada continua
+ * luz e água, porque sem corte o período segue o primeiro ciclo ligado, e essa
+ * regra não deve mudar com a tela.
+ */
+export const naOrdemDaTela = (ciclos) => [...(ciclos ?? [])].sort(porNome);
 
 /**
  * Um ciclo criado pela casa. Medido, ele abre com uma linha de consumo; só

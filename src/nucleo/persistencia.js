@@ -26,6 +26,7 @@ import { calibragemFixa, CHAVES_ANTIGAS, PADRAO, presetValido } from "./modos.js
 import { DIVISOES_DO_CICLO, divisaoDoCiclo, RECURSOS, REGRAS_DO_CICLO } from "./ciclos.js";
 import { corteValido, janelaTotal, somarDias } from "./calendario.js";
 import { especiesDe } from "./catalogo.js";
+import { adminsDe } from "./autoria.js";
 import { categoriasGuardadas } from "./categorias.js";
 import { movimentosLimpos } from "./movimentos.js";
 import { vinculosNosRegistros } from "./lembretes.js";
@@ -42,7 +43,7 @@ const PREFIXO_CDR = "cdr:casa:";
 /** A chave única de antes da v5, quando só existia uma casa. */
 const CHAVE_ANTIGA = "cdr:casa";
 
-const VERSAO = 14;
+const VERSAO = 15;
 
 function deposito() {
   try {
@@ -712,6 +713,22 @@ function migrar(estado, versao) {
     );
   }
 
+  // v14 → v15: a fatura só está paga com a data em Pago. Antes bastava dizer
+  // quem pagou: as que só têm isso perdem o campo vazio e continuam pagas.
+  if (versao === 14) {
+    return migrar(
+      {
+        ...estado,
+        ciclos: (estado.ciclos ?? []).map((c) => {
+          if (!c?.pagoPor || c.pagoEm) return c;
+          const { pagoEm: _vazio, ...paga } = c;
+          return paga;
+        }),
+      },
+      15,
+    );
+  }
+
   return null;
 }
 
@@ -778,7 +795,9 @@ function sanearCampos(estado) {
     // Campos da v12 que o motor não lê: quem é você, a descrição, desde
     // quando o conjunto existe, os lembretes e os Pix já confirmados.
     voce: moradorVivo(estado, estado.voce),
-    admin: moradorVivo(estado, estado.admin),
+    // Um ou mais admins; antes era um só, em `admin`.
+    admin: undefined,
+    admins: [...new Set(adminsDe(estado))].filter((id) => moradorVivo(estado, id)),
     descricao: typeof estado.descricao === "string" ? estado.descricao : "",
     desde: typeof estado.desde === "string" ? estado.desde : null,
     // v13: a moeda do conjunto. Quem veio antes dela era em real.
@@ -801,7 +820,9 @@ function sanearCampos(estado) {
       janela: c.janela && typeof c.janela === "object" ? c.janela : null,
       vencimento: typeof c.vencimento === "string" ? c.vencimento : null,
       pagoPor: typeof c.pagoPor === "string" ? c.pagoPor : null,
-      pagoEm: typeof c.pagoPor === "string" && typeof c.pagoEm === "string" ? c.pagoEm : null,
+      // Em branco (null) é pendente; sem o campo, é uma paga de antes da v15, que não guardou a data.
+      pagoEm:
+        typeof c.pagoPor === "string" && (typeof c.pagoEm === "string" || c.pagoEm === undefined) ? c.pagoEm : null,
       linhas: Array.isArray(c.linhas) ? c.linhas.filter(Boolean) : [],
       // Como a cíclica se divide e quem divide (sem lista, todo o conjunto).
       divisao: DIVISOES_DO_CICLO.includes(c.divisao) ? c.divisao : divisaoDoCiclo(c),

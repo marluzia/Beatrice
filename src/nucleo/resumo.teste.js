@@ -59,7 +59,7 @@ describe("criar um conjunto com nomes", () => {
     const e = estadoDeCriacao({ modo: "evento", voce: "Duda", convidados: ["Bia", " ", "Caio"] });
     expect(e.moradores.map((m) => m.nome)).toEqual(["Duda", "Bia", "Caio"]);
     expect(e.voce).toBe(e.moradores[0].id);
-    expect(e.admin).toBe(e.moradores[0].id);
+    expect(e.admins).toEqual([e.moradores[0].id]);
     expect(e.moradores.map((m) => m.convidado)).toEqual([false, true, true]);
     // Todo mundo entra nas despesas que o modo traz.
     for (const i of e.itens) expect(i.participantes).toHaveLength(3);

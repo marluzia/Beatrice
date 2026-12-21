@@ -6,6 +6,7 @@ import {
   Botao,
   Campo,
   CampoData,
+  CampoPeriodo,
   Rotulo,
   Segmentado,
   SeletorDeDia,
@@ -234,7 +235,7 @@ export default function CartaoItem({
       indicePorId={indicePorId}
       valor={item.pagoPor ?? null}
       aoMudar={(id) => acoes.definirPagador("item", item.id, id)}
-      semNinguem="Ninguém marcado: a despesa fica em aberto. Se cada um pagou a própria parte direto, não gera dívida entre vocês."
+      semNinguem="Ninguém marcado: a despesa fica pendente. Se cada um pagou a própria parte direto, não gera dívida entre vocês."
       comAlguem="Essa pessoa adiantou pelo grupo: os outros devem a ela no acerto."
     />
   ) : (
@@ -794,19 +795,26 @@ function QuandoFoi({ item, set }) {
 
       {mostraInicio && (
         <div className="linha-campos">
-          <CampoData
-            rotulo={mostraFim ? "Início" : "Dia"}
-            valor={item.data ?? null}
-            aoMudar={(v) => aplicar(aoMudarInicio(item, v))}
-            etiqueta={`Data de ${item.nome || "este item"}`}
-          />
-
-          {mostraFim && (
+          {mostraFim ? (
+            <CampoPeriodo
+              titulo={`Período de ${item.nome || "este item"}`}
+              etiquetas={[`Data de ${item.nome || "este item"}`, `Fim do período de ${item.nome || "este item"}`]}
+              de={item.data ?? null}
+              ate={item.ate ?? null}
+              aoMudar={(de, ate) => {
+                // Mudou só o início: o fim acompanha; senão, valem os dois.
+                const inicio = aoMudarInicio(item, de);
+                aplicar(ate === (item.ate ?? null) ? inicio : { ...inicio, ...aoMudarFim({ ...item, ...inicio }, ate) });
+              }}
+              opcional
+            />
+          ) : (
             <CampoData
-              rotulo="Fim"
-              valor={item.ate ?? null}
-              aoMudar={(v) => aplicar(aoMudarFim(item, v))}
-              etiqueta={`Fim do período de ${item.nome || "este item"}`}
+              rotulo="Dia"
+              valor={item.data ?? null}
+              aoMudar={(v) => aplicar(aoMudarInicio(item, v))}
+              etiqueta={`Data de ${item.nome || "este item"}`}
+              podeLimpar
             />
           )}
         </div>

@@ -29,7 +29,7 @@ export default function VerDespesas({ app, rota, embutida = null }) {
       { valor: "ciclica", rotulo: "Cíclicas" },
       { valor: "registrada", rotulo: "Registradas" },
     ].filter((f) => !semFaturas || f.valor === "avulsa"),
-    { valor: "aberta", rotulo: "Abertas" },
+    { valor: "aberta", rotulo: "Pendentes" },
     { valor: "paga", rotulo: "Pagas" },
     ...(semFaturas ? [] : [{ valor: "atrasada", rotulo: "Atrasadas" }]),
   ];
@@ -61,7 +61,7 @@ export default function VerDespesas({ app, rota, embutida = null }) {
                 : "Nada lançado ainda."
               : termo
                 ? "Nenhuma despesa com essa busca."
-                : { aberta: "Nenhuma despesa em aberto.", paga: "Nenhuma despesa paga ainda.", atrasada: "Nenhuma despesa atrasada." }[tipo] ??
+                : { aberta: "Nenhuma despesa pendente.", paga: "Nenhuma despesa paga ainda.", atrasada: "Nenhuma despesa atrasada." }[tipo] ??
                   "Nenhuma despesa aqui."}
           </p>
         ) : (

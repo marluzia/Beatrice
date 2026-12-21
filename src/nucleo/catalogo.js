@@ -1,4 +1,4 @@
-import { novoId } from "./formato.js";
+import { novoId, porNome } from "./formato.js";
 
 // Os aparelhos dizem de quais ciclos tiram consumo:
 //
@@ -7,54 +7,55 @@ import { novoId } from "./formato.js";
 //                aparelho puxa; false = fixo, sem escolha (a geladeira é luz)
 //   especies     como o consumo pode ser declarado: total do mês, por hora,
 //                por uso. O cartão oferece a troca só entre estas.
+//   emoji        o do botão, ao escolher os itens na criação do conjunto
 
 export const CATALOGO = [
   {
     grupo: "Sai do ciclo de faturas",
     itens: [
       {
-        chave: "geladeira", nome: "Geladeira", especie: "consumo",
+        chave: "geladeira", emoji: "🧊", nome: "Geladeira", especie: "consumo",
         ciclos: ["luz"], livres: false, especies: ["consumo", "porHora"],
         rateio: "igual", rateios: ["igual", "dias"],
         dica: "Fica ligada o mês inteiro, esteja alguém em casa ou não. Divide igual, ou por dias se o grupo preferir aliviar quem viaja.",
       },
       {
-        chave: "maquina", nome: "Máquina de lavar", especie: "porUso", origemUso: "fatura",
+        chave: "maquina", emoji: "🧺", nome: "Máquina de lavar", especie: "porUso", origemUso: "fatura",
         ciclos: ["luz", "agua"], livres: true, especies: ["porUso"],
         rateio: "uso", rateios: ["igual", "uso"],
         dica: "Cada ciclo da máquina puxa da fatura. Insira o gasto de cada conta por ciclo da máquina; se não quiser contar uma delas, tire com o x. Cada um paga pelas lavagens que fez. Uma lavagem entre duas pessoas conta 0,5 para cada.",
       },
       {
-        chave: "ar", nome: "Ar-condicionado", especie: "porHora",
+        chave: "ar", emoji: "❄️", nome: "Ar-condicionado", especie: "porHora",
         ciclos: ["luz"], livres: false, especies: ["consumo", "porHora"],
         rateio: "presenca", rateios: ["igual", "dias", "presenca"],
         dica: "O consumo por hora está na etiqueta do aparelho ou no manual, em kWh/h. Multiplicado pelas horas ligadas no mês, dá o total. Marque só quem usa o cômodo. Por presença é o mais preciso aqui: o ar gasta o mesmo com uma ou com duas pessoas no quarto, então quem ficou sozinha num dia pagou aquele dia inteiro.",
       },
       {
-        chave: "chuveiro", nome: "Chuveiro elétrico", especie: "porHora",
+        chave: "chuveiro", emoji: "🚿", nome: "Chuveiro elétrico", especie: "porHora",
         ciclos: ["luz", "agua"], livres: true, especies: ["consumo", "porHora"],
         rateio: "dias", rateios: ["igual", "dias", "presenca", "uso"],
         dica: "Puxa luz e água: por hora, a potência (kWh/h) e a vazão (m³/h) vezes as horas de banho no mês. Por dias, para quem usa aquele banheiro. Se o grupo contar banhos, dá para dividir por uso.",
       },
       {
-        chave: "ventilador", nome: "Ventilador", especie: "porHora",
+        chave: "ventilador", emoji: "🌀", nome: "Ventilador", especie: "porHora",
         ciclos: ["luz"], livres: false, especies: ["consumo", "porHora"],
         rateio: "presenca", rateios: ["igual", "dias", "presenca"],
         dica: "Como o ar-condicionado: o consumo por hora vem da etiqueta, em kWh/h, e multiplica pelas horas ligadas no mês. Um ventilador de teto fica perto de 0,12 kWh/h.",
       },
       {
-        chave: "freezer", nome: "Freezer", especie: "consumo",
+        chave: "freezer", emoji: "🥶", nome: "Freezer", especie: "consumo",
         ciclos: ["luz"], livres: false, especies: ["consumo", "porHora"],
         rateio: "igual", rateios: ["igual", "dias"],
       },
       {
-        chave: "agua_extra", nome: "Consumo de água à parte", especie: "consumo",
+        chave: "agua_extra", emoji: "💧", nome: "Consumo de água à parte", especie: "consumo",
         ciclos: ["agua"], livres: false, especies: ["consumo"],
         rateio: "dias", rateios: ["igual", "dias", "uso"],
         dica: "Mangueira, piscina, aquário, o que puxa água fora do uso comum.",
       },
       {
-        chave: "livre", nome: "Outro aparelho", especie: "consumo", origemUso: "fatura",
+        chave: "livre", emoji: "🔌", nome: "Outro aparelho", especie: "consumo", origemUso: "fatura",
         ciclos: ["luz"], livres: true, especies: ["consumo", "porHora", "porUso"],
         rateio: "dias", rateios: ["igual", "dias", "presenca", "uso"],
         dica: "Renomeie e escolha de quais contas ele puxa   luz, água, gás ou outra medida. Dá para declarar o total do mês, o consumo por hora ou cada uso com data.",
@@ -111,13 +112,13 @@ export const CATALOGO_DOS_EQUIPAMENTOS = {
   grupo: "Equipamentos fora das faturas",
   itens: [
     {
-      chave: "embarcacao", nome: "Embarcação", especie: "porUso", equipamento: true, medida: "hora",
+      chave: "embarcacao", emoji: "🚤", nome: "Embarcação", especie: "porUso", equipamento: true, medida: "hora",
       origemUso: "reais", valorPorUso: "", usos: "",
       rateio: "horas", rateios: ["horas", "igual", "porcentagem", "uso"],
       dica: "Combustível, motor, manutenção por tempo de uso. Escreva quanto custa a hora e registre quem navegou e por quantas horas. Quem usou pouco não paga pela temporada inteira de quem usou muito.",
     },
     {
-      chave: "equipamento", nome: "Equipamento", especie: "porUso", equipamento: true, medida: "uso",
+      chave: "equipamento", emoji: "🛠️", nome: "Equipamento", especie: "porUso", equipamento: true, medida: "uso",
       origemUso: "reais", valorPorUso: "", usos: "",
       rateio: "uso", rateios: ["uso", "horas", "igual", "porcentagem"],
       dica: "Jet ski, gerador, quadriciclo, caiaque: o que tem custo por uso (ou por hora, se dividir por horas). Escreva quanto custa cada uso e registre quem usou.",
@@ -180,6 +181,12 @@ export const ehEquipamento = (item) => Boolean(item?.equipamento) && ehEmReais(i
 export const grupoDoItem = (item) =>
   ehEquipamento(item) ? GRUPO_DOS_EQUIPAMENTOS : ehEmReais(item) ? GRUPO_INDEPENDENTE : GRUPO_DA_FATURA;
 
+/** Os modelos em ordem alfabética; os genéricos ("Outro aparelho", "Outra despesa") por último. */
+const emOrdem = (modelos) => {
+  const generico = (m) => Number(m.chave === "livre" || m.chave === "outra");
+  return [...modelos].sort((a, b) => generico(a) - generico(b) || porNome(a, b));
+};
+
 /**
  * Os itens do conjunto, agrupados pelas mesmas categorias do catálogo, cada
  * grupo com os modelos que dá para adicionar nele. Num evento é um grupo só:
@@ -191,15 +198,15 @@ export function itensPorGrupo(itens, modo, comVazios = false) {
 
   if (catalogo === CATALOGO_DO_EVENTO) {
     const [unico] = catalogo;
-    const lista = [{ grupo: unico.grupo, modelos: unico.itens, itens: [...(itens ?? [])] }];
+    const lista = [{ grupo: unico.grupo, modelos: emOrdem(unico.itens), itens: [...(itens ?? [])].sort(porNome) }];
     return comVazios ? lista : lista.filter((g) => g.itens.length > 0);
   }
 
   return catalogo
     .map((g) => ({
       grupo: g.grupo,
-      modelos: g.itens,
-      itens: (itens ?? []).filter((i) => grupoDoItem(i) === g.grupo),
+      modelos: emOrdem(g.itens),
+      itens: (itens ?? []).filter((i) => grupoDoItem(i) === g.grupo).sort(porNome),
     }))
     .filter((g) => comVazios || g.itens.length > 0);
 }

@@ -11,7 +11,7 @@ import { deConta } from "../nucleo/ciclos.js";
 import TecladoDeDivisao from "../componentes/TecladoDeDivisao.jsx";
 import QuemPagou from "../passos/QuemPagou.jsx";
 import { ehEquipamento } from "../nucleo/catalogo.js";
-import { num } from "../nucleo/formato.js";
+import { num, porNome } from "../nucleo/formato.js";
 import { hojeISO, nomeDe } from "../nucleo/resumo.js";
 import { porHora } from "./VerRegistros.jsx";
 import { temPrecos, unidadeDePreco, unidadesDe } from "../nucleo/precos.js";
@@ -29,20 +29,20 @@ const EXPLICACOES = {
 
 export default function LancarRegistro({ app, rota }) {
   const { estado, modo, acoes, ir, voltar, indicePorId } = app;
-  const registraveis = estado.itens.filter((i) => registravel(i, estado));
+  const registraveis = estado.itens.filter((i) => registravel(i, estado)).sort(porNome);
   const doTipo = (t) => registraveis.filter((i) => (t === "avulsos" ? ehEquipamento(i) : !ehEquipamento(i)));
   const tipos = [
-    { valor: "ciclicos", rotulo: "Cíclicos" },
     ...(modo.equipamentos ? [{ valor: "avulsos", rotulo: "Avulsos" }] : []),
+    { valor: "ciclicos", rotulo: "Cíclicos" },
   ];
   const [tipo, setTipoCru] = useState(() =>
-    rota?.tipo === "avulsos" || (modo.equipamentos && doTipo("ciclicos").length === 0 && doTipo("avulsos").length > 0)
+    rota?.tipo === "avulsos" || (rota?.tipo !== "ciclicos" && modo.equipamentos && doTipo("avulsos").length > 0)
       ? "avulsos"
       : "ciclicos",
   );
   const itens = doTipo(tipo);
   const [item, setItem] = useState(itens[0]?.id ?? "");
-  const [data, setData] = useState(hojeISO());
+  const [data, setData] = useState(rota?.data ?? hojeISO());
   const [quantidade, setQuantidade] = useState("1");
   const escolhido = itens.find((i) => i.id === item);
   const [quem, setQuem] = useState(() => (escolhido ? [...escolhido.participantes] : []));
@@ -119,10 +119,10 @@ export default function LancarRegistro({ app, rota }) {
           <>
             <p className="vazio-suave">
               {tipo === "avulsos"
-                ? "Nenhum equipamento cadastrado. Cadastre uma embarcação ou um equipamento em Itens, com o preço da hora ou do uso."
-                : "Registros são de itens e aparelhos que consomem kWh ou m³, medidos por uso (máquina de lavar) ou por hora (ar-condicionado, chuveiro). Cadastre um em Itens (aba Registros do painel), com o gasto de cada uso ou hora."}
+                ? "Nenhum equipamento cadastrado. Cadastre uma embarcação ou um equipamento em Catalogar › Itens, com o preço da hora ou do uso."
+                : "Registros são de itens e aparelhos que consomem kWh ou m³, medidos por uso (máquina de lavar) ou por hora (ar-condicionado, chuveiro). Cadastre um em Catalogar › Itens, com o gasto de cada uso ou hora."}
             </p>
-            <button type="button" className="botao botao--fantasma botao--largo" onClick={() => ir("itens")}>
+            <button type="button" className="botao botao--fantasma botao--largo" onClick={() => ir("itens", { aba: "adicionar" })}>
               Cadastrar itens
             </button>
           </>

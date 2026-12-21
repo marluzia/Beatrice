@@ -15,7 +15,7 @@
 
 /* --------------------------------------------- as boas-vindas (1ª visita) --- */
 
-/* O título e o progresso ficam presos no alto; Pular/Voltar e Continuar/Começar, embaixo. */
+/* O título e o progresso ficam presos no alto; os botões, embaixo. */
 .boas-vindas__topo {
   padding-top: calc(env(safe-area-inset-top) + 18px);
 }
@@ -66,7 +66,7 @@
   color: var(--tinta);
 }
 
-/* Os símbolos dos quatro conjuntos, numa fileira, no meio do texto do primeiro passo. */
+/* Os símbolos dos quatro conjuntos, numa fileira, no meio da abertura. */
 .boas-vindas__tipos {
   display: flex;
   justify-content: center;
@@ -84,7 +84,7 @@
   box-sizing: border-box;
 }
 
-/* A abertura (1º passo): tudo no meio da tela, centralizado, com mais ar entre
+/* A abertura (2º passo): tudo no meio da tela, centralizado, com mais ar entre
    os ícones e o texto, e antes do "Juntos dividimos justo". */
 .boas-vindas__corpo--abertura {
   flex: 1;
@@ -105,56 +105,12 @@
   margin-top: 18px;
 }
 
-.boas-vindas__explicacao {
-  min-height: 3em;
-  margin: 0;
-}
-
-.boas-vindas__lista {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.boas-vindas__linha {
-  display: flex;
+/* Os cartões dos tipos: baixos, para os quatro caberem na tela. */
+.boas-vindas__cartao {
   align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  background: var(--cartao);
-  border: 1px solid var(--linha);
-  border-radius: 18px;
 }
 
-.boas-vindas__linha > span:last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  font-size: 14px;
-  color: var(--tinta-2);
-}
-
-.boas-vindas__linha strong {
-  font-size: 16px;
-  color: var(--tinta);
-}
-
-.boas-vindas__icone {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  background: var(--areia);
-  border-radius: 14px;
-  color: var(--tinta);
-}
-
-/* No onboarding: Pular e Voltar em branco; Continuar e Começar em preto. */
+/* No onboarding: Voltar em branco; Começar, Continuar e Confirmar em preto. */
 .boas-vindas .rodape-fixo .botao--fantasma {
   background: #ffffff;
   color: var(--tinta);
@@ -165,16 +121,4 @@
   background: var(--tinta);
   color: #ffffff;
   border-color: var(--tinta);
-}
-
-/* Três botões do mesmo tamanho, lado a lado (o onboarding, depois do primeiro passo). */
-.rodape-fixo--tres-iguais {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.rodape-fixo--tres-iguais .botao {
-  padding: 0 8px;
-  white-space: nowrap;
 }

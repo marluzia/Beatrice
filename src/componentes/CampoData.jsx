@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { diaISO, partesDoDia } from "../nucleo/calendario.js";
+import { FolhaDeUmDia } from "./EscolhaDeDatas.jsx";
+import Icone from "./Icone.jsx";
 
 const soDigitos = (texto) => texto.replace(/\D/g, "");
 
@@ -92,11 +94,35 @@ export function paraISO(texto) {
 const paraBR = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 
 /**
- * Um campo de data dd/mm/aaaa. `min` e `max` (ISO, incluídos) recusam o que
- * cair fora: o campo fica vermelho, diz o limite e não manda a data adiante.
+ * Um campo de data dd/mm/aaaa: tocar abre o calendário (o teclado do celular
+ * não sobe), e quem está num teclado de verdade também pode digitar; Enter ou
+ * seta para baixo abrem o calendário. `podeLimpar` deixa ficar sem data.
+ * `aoAbrir` troca o calendário de um dia por outro (o do CampoPeriodo).
+ *
+ * `min` e `max` (ISO, incluídos) recusam o que cair fora: o campo fica vermelho, diz o limite e não manda a data adiante.
  */
-export default function CampoData({ valor, aoMudar, aoInvalidar, rotulo, etiqueta, min, max, desabilitado = false }) {
+export default function CampoData({
+  valor,
+  aoMudar,
+  aoInvalidar,
+  rotulo,
+  etiqueta,
+  min,
+  max,
+  desabilitado = false,
+  podeLimpar = false,
+  aoAbrir = null,
+}) {
   const [texto, setTexto] = useState(() => paraBR(valor));
+  // null fechado; senão, se o calendário recebe o foco (aberto pelo teclado).
+  const [aberto, setAberto] = useState(null);
+  const abrir = (comFoco) => (aoAbrir ? aoAbrir(comFoco) : setAberto({ comFoco }));
+  const escolher = (dia) => {
+    setTexto(paraBR(dia));
+    aoMudar(dia);
+    aoInvalidar?.(false);
+    setAberto(null);
+  };
 
   useEffect(() => {
     const atual = paraISO(texto);
@@ -123,22 +149,46 @@ export default function CampoData({ valor, aoMudar, aoInvalidar, rotulo, etiquet
   };
 
   return (
-    <label className="campo-data">
-      {rotulo && <span className="rotulo rotulo-solto">{rotulo}</span>}
-      <input
-        type="text"
-        className={`caixa caixa--data ${invalido ? "caixa--erro" : ""}`}
-        value={texto}
-        onChange={(e) => digitar(e.target.value)}
-        placeholder="dd/mm/aaaa"
-        inputMode="numeric"
-        autoComplete="off"
-        aria-label={etiqueta}
-        aria-invalid={invalido || undefined}
-        disabled={desabilitado}
-      />
-      {antes && <span className="campo-data__limite">A partir de {paraBR(min)}</span>}
-      {depois && <span className="campo-data__limite">Até {paraBR(max)}</span>}
-    </label>
+    <>
+      <label className="campo-data">
+        {rotulo && <span className="rotulo rotulo-solto">{rotulo}</span>}
+        <span className="campo-data__caixa">
+          <input
+            type="text"
+            className={`caixa caixa--data ${invalido ? "caixa--erro" : ""}`}
+            value={texto}
+            onChange={(e) => digitar(e.target.value)}
+            placeholder="dd/mm/aaaa"
+            inputMode="none"
+            aria-haspopup="dialog"
+            onClick={() => abrir(false)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.key !== "ArrowDown") return;
+              e.preventDefault();
+              abrir(true);
+            }}
+            autoComplete="off"
+            aria-label={etiqueta}
+            aria-invalid={invalido || undefined}
+            disabled={desabilitado}
+          />
+          <Icone nome="agenda" tamanho={18} />
+        </span>
+        {antes && <span className="campo-data__limite">A partir de {paraBR(min)}</span>}
+        {depois && <span className="campo-data__limite">Até {paraBR(max)}</span>}
+      </label>
+      {aberto && (
+        <FolhaDeUmDia
+          titulo={etiqueta ?? rotulo ?? "Escolher data"}
+          valor={valor}
+          min={min}
+          max={max}
+          comFoco={aberto.comFoco}
+          aoEscolher={escolher}
+          aoLimpar={podeLimpar && valor ? () => escolher(null) : null}
+          aoFechar={() => setAberto(null)}
+        />
+      )}
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { atalhoDaIAJaDecidido } from "./BotaoIA.jsx";
 
 /** Onde fica guardado quais seções a pessoa já conheceu (neste navegador). */
 export const CHAVE_DAS_APRESENTACOES = "ceder:apresentacoes";
@@ -21,8 +22,8 @@ function marcarVista(secao) {
   }
 }
 
-/** A altura que o balão pode ter (texto, Pular e Próximo), para não sair da tela. */
-const ALTURA_DO_BALAO = 230;
+/** A altura que o balão pode ter, com os botões, para não sair da tela. */
+const ALTURA_DO_BALAO = 240;
 
 /** O retângulo do alvo na tela, com uma folga em volta. */
 function medir(seletor) {
@@ -37,14 +38,16 @@ function medir(seletor) {
 /**
  * A apresentação de uma seção (Painel, Financeiro, Agenda, Pessoas), na
  * primeira vez que a pessoa entra nela: a tela escurece, cada parte da seção
- * se acende por vez e um balão explica para que ela serve. No próprio balão,
- * Próximo avança e Pular encerra; tocar na parte acesa também avança. Vista
- * uma vez, não volta.
+ * se acende por vez e um balão amarelo explica para que ela serve, com Pular e
+ * Próximo dentro dele; tocar na parte acesa também avança. Vista uma vez, não
+ * volta.
  *
  * `passos`: [{ alvo: ".seletor", titulo, texto }]. Um passo cujo alvo não está
- * na tela (a seção não tem aquela parte neste conjunto) é pulado.
+ * na tela (a seção não tem aquela parte neste conjunto) é pulado. O passo `ia`
+ * é o da nuvem .IA, que surge ao chegar nele (`surgirIA`); quem pula antes
+ * também a recebe, no fim. Se a pessoa já a tirou da tela, o passo não vem.
  */
-export default function Apresentacao({ secao, nome, passos }) {
+export default function Apresentacao({ secao, nome, passos, surgirIA = null }) {
   const [ativa, setAtiva] = useState(() => !jaViu(secao));
   const [lista, setLista] = useState([]);
   const [indice, setIndice] = useState(0);
@@ -54,7 +57,9 @@ export default function Apresentacao({ secao, nome, passos }) {
   useEffect(() => {
     if (!ativa) return undefined;
     const quadro = requestAnimationFrame(() => {
-      const presentes = passos.filter((p) => !p.alvo || document.querySelector(p.alvo));
+      const presentes = passos.filter(
+        (p) => !p.alvo || document.querySelector(p.alvo) || (p.ia && surgirIA && !atalhoDaIAJaDecidido()),
+      );
       if (presentes.length === 0) {
         marcarVista(secao);
         setAtiva(false);
@@ -70,23 +75,28 @@ export default function Apresentacao({ secao, nome, passos }) {
   // Leva o alvo para o meio da tela e acompanha rolagem e giro.
   useLayoutEffect(() => {
     if (!passo) return undefined;
-    document.querySelector(passo.alvo)?.scrollIntoView?.({ block: "center", behavior: "auto" });
+    // A nuvem flutua (não rola com a tela): surge, e o quadro seguinte já a encontra.
+    if (passo.ia) surgirIA?.();
+    else document.querySelector(passo.alvo)?.scrollIntoView?.({ block: "center", behavior: "auto" });
     const atualizar = () => setCaixa(medir(passo.alvo));
     atualizar();
+    const quadro = requestAnimationFrame(atualizar);
     const tempo = setTimeout(atualizar, 350);
     window.addEventListener("resize", atualizar);
     window.addEventListener("scroll", atualizar, true);
     return () => {
       clearTimeout(tempo);
+      cancelAnimationFrame(quadro);
       window.removeEventListener("resize", atualizar);
       window.removeEventListener("scroll", atualizar, true);
     };
-  }, [passo]);
+  }, [passo, surgirIA]);
 
   const encerrar = useCallback(() => {
     marcarVista(secao);
     setAtiva(false);
-  }, [secao]);
+    surgirIA?.();
+  }, [secao, surgirIA]);
   const avancar = useCallback(() => {
     if (indice + 1 >= lista.length) encerrar();
     else setIndice((i) => i + 1);
@@ -96,7 +106,8 @@ export default function Apresentacao({ secao, nome, passos }) {
     if (!passo) return undefined;
     const tecla = (e) => {
       if (e.key === "Escape") encerrar();
-      if (e.key === "ArrowRight" || e.key === "Enter") avancar();
+      // Com o foco num botão, o Enter já é o clique dele.
+      if (e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest?.("button"))) avancar();
     };
     document.addEventListener("keydown", tecla);
     return () => document.removeEventListener("keydown", tecla);
@@ -105,15 +116,15 @@ export default function Apresentacao({ secao, nome, passos }) {
   if (!ativa || !passo) return null;
 
   const ultimo = indice + 1 >= lista.length;
-  // O balão (com Pular e Próximo dentro) vai embaixo do alvo quando ele está na
+  // O balão vai embaixo do alvo quando ele está na
   // metade de cima da tela; senão, em cima.
   const altura = typeof window !== "undefined" ? window.innerHeight : 800;
   const emCima = caixa ? caixa.top + caixa.height / 2 > altura / 2 : false;
   const lugarDoBalao = !caixa
     ? { top: "50%", transform: "translateY(-50%)" }
     : emCima
-      ? { bottom: Math.max(12, altura - caixa.top + 12) }
-      : { top: Math.max(12, Math.min(altura - ALTURA_DO_BALAO, caixa.top + caixa.height + 12)) };
+      ? { bottom: Math.max(12, Math.min(altura - ALTURA_DO_BALAO - 12, altura - caixa.top + 12)) }
+      : { top: Math.max(12, Math.min(altura - ALTURA_DO_BALAO - 12, caixa.top + caixa.height + 12)) };
 
   return (
     <div className="apresentacao" role="dialog" aria-modal="true" aria-label={`Conheça a seção ${nome}`}>
@@ -158,7 +169,7 @@ export const APRESENTACOES = {
       {
         alvo: ".menu-do-conjunto",
         titulo: "Seções",
-        texto: "Painel, Financeiro, Agenda e Pessoas. Toque para trocar de seção; a seta do topo volta ao painel e, dele, sai do conjunto.",
+        texto: "Painel, Financeiro, Agenda e Pessoas. Toque para trocar de seção; a seta do topo sai do conjunto e volta a Conjuntos.",
       },
       {
         alvo: ".titulo-do-periodo",
@@ -168,17 +179,23 @@ export const APRESENTACOES = {
       {
         alvo: ".aneis",
         titulo: "Total e meu saldo",
-        texto: "Quanto o conjunto já gastou (pago e em aberto) e quanto você tem a pagar ou a receber. Toque para ver os saldos no Financeiro.",
+        texto: "Quanto o conjunto já gastou (pago e pendente) e quanto você tem a pagar ou a receber. Toque para ver os saldos no Financeiro.",
       },
       {
         alvo: ".calculadora-do-conjunto",
         titulo: "Operações",
-        texto: "Lançar despesas, lembretes, itens e registros; acertar as contas; exportar o relatório; ver os arquivos e o histórico.",
+        texto: "Lançar despesas, lembretes e registros; acertar as contas; catalogar os itens e as categorias; consultar o que foi lançado, os relatórios e o histórico.",
       },
       {
         alvo: ".quadro-do-dia",
         titulo: "Lembretes",
         texto: "O quadro dos lembretes fixados para o grupo. O alfinete fixa um novo.",
+      },
+      {
+        ia: true,
+        alvo: ".botao-ia",
+        titulo: "AssessorIA",
+        texto: "Esta é a AssessorIA, o recurso de inteligência artificial para otimizar as operações no conjunto via chat ou comando de voz.",
       },
     ],
   },
@@ -186,19 +203,14 @@ export const APRESENTACOES = {
     nome: "Financeiro",
     passos: [
       {
+        alvo: ".toggle-do-financeiro",
+        titulo: "Saldos, Acertar e Relatório",
+        texto: "Em Acertar, quem paga quem para zerar as contas, e é dali que se fecha o conjunto. No relatório, a consolidação: dados, divisão e transferências.",
+      },
+      {
         alvo: ".saldos-do-financeiro",
         titulo: "Saldos",
         texto: "Quanto cada pessoa pagou, quanto deve e quanto tem a receber neste período.",
-      },
-      {
-        alvo: ".secao-acertar",
-        titulo: "Acertar",
-        texto: "Quem paga quem para zerar as contas. É também daqui que se fecha o período.",
-      },
-      {
-        alvo: ".periodos-do-conjunto",
-        titulo: "Períodos",
-        texto: "Os fechamentos do conjunto, do atual aos anteriores.",
       },
     ],
   },
@@ -245,7 +257,7 @@ export const APRESENTACOES = {
 };
 
 /** A apresentação de uma seção pelo nome da tela: `<ApresentacaoDa secao="hub" />`. */
-export function ApresentacaoDa({ secao }) {
+export function ApresentacaoDa({ secao, surgirIA = null }) {
   const a = APRESENTACOES[secao];
-  return a ? <Apresentacao secao={secao} nome={a.nome} passos={a.passos} /> : null;
+  return a ? <Apresentacao secao={secao} nome={a.nome} passos={a.passos} surgirIA={surgirIA} /> : null;
 }

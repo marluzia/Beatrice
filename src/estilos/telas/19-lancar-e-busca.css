@@ -54,6 +54,15 @@
   color: var(--cartao);
 }
 
+/* Os itens, na criação do conjunto: o emoji antes do nome; o de criar, tracejado. */
+.botao--item {
+  gap: 8px;
+}
+
+.botao--item-novo {
+  border: 1px dashed var(--tinta);
+}
+
 .formulario--classico {
   margin-top: 6px;
 }

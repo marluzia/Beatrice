@@ -1,6 +1,7 @@
 // O que mais de uma tela nova precisa saber sobre os conjuntos salvos.
 
-import { atrasosDe, curta, diasAte, eventosDoDia, hojeISO, nomeDe, quandoNaLista } from "../nucleo/resumo.js";
+import { atrasosDe, curta, diasAte, eventosDoDia, hojeISO, listaEmFrase, nomeDe, quandoNaLista } from "../nucleo/resumo.js";
+import { adminsDe } from "../nucleo/autoria.js";
 import { num } from "../nucleo/formato.js";
 import { lembreteParaMim } from "../nucleo/lembretes.js";
 
@@ -17,7 +18,7 @@ export function ultimaAtividade(p) {
   const a = (p.atividade ?? [])[0];
   if (a) return a;
   if (!p.ficha?.criadaEm) return null;
-  const admin = p.estado?.admin ? nomeDe(p.estado, p.estado.admin) : "";
+  const admin = adminsDe(p.estado)[0] ? nomeDe(p.estado, adminsDe(p.estado)[0]) : "";
   return { tipo: "conjunto", movimento: "criou", quando: p.ficha.criadaEm, autor: admin || "Alguém" };
 }
 
@@ -169,4 +170,10 @@ export function destinoDoEvento(ev) {
   if (ev.tipo === "transferencia") return { tela: "analise", acertar: ev.recebe ? "receber" : "pagar" };
   if (ev.item) return { tela: "lancamento", tipo: "avulsa", id: ev.item };
   return { tela: "despesas" };
+}
+
+/** " ou Bia (admin)", " ou Bia e Caio (admins)": quem mais pode editar, além de quem lançou. */
+export function ouOsAdmins(estado, por) {
+  const nomes = adminsDe(estado).filter((a) => a !== por).map((a) => nomeDe(estado, a));
+  return nomes.length ? ` ou ${listaEmFrase(nomes)} (${nomes.length === 1 ? "admin" : "admins"})` : "";
 }

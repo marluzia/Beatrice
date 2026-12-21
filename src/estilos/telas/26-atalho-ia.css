@@ -1,11 +1,5 @@
 /* O atalho .IA e a lixeira dele. */
 
-/* ------------------------------------------------ o atalho .IA (chat com IA) --- */
-
-/*
- * Uma nuvem lilás de 8 ondas, gordinha e de bordas suaves, flutuando
- * acima do menu de baixo. Fica por baixo dos modais (o fundo deles a cobre).
- */
 :root {
   --lilas-ia: #c9b3ec;
   --lilas-ia-sombra: #9b7fcf;
@@ -53,8 +47,7 @@
   pointer-events: none;
 }
 
-/* -- a .IA surgindo: o corpo (a nuvem e o ".IA") cresce quicando, animado no JS;
-   a base dele fica no chão, para o quique e o amasso partirem de baixo -- */
+/* --animacao*/
 
 .botao-ia__corpo {
   position: absolute;
@@ -74,7 +67,7 @@
   opacity: 0.85;
 }
 
-/* -- a lixeira da .IA: o "+" da barra vira ela; sem a barra, ela surge sozinha no lugar dele -- */
+/* -- o "+" do menu vira lixeira. sem menu, ela surge sozinha no lugar dele -- */
 
 .botao-criar--lixeira .botao-criar__face {
   background: var(--cartao);

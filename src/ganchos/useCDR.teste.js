@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cicloPorId } from "../nucleo/ciclos.js";
-import { somarDias } from "../nucleo/calendario.js";
+import { limitesDaTemporada, somarDias } from "../nucleo/calendario.js";
 import { hojeISO } from "../nucleo/resumo.js";
 import { useCDR } from "./useCDR.js";
 import { modeloPorChave } from "../nucleo/catalogo.js";
@@ -388,12 +388,34 @@ describe("pessoas pelo nome, lembretes e acerto", () => {
     expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -10), ate: somarDias(hoje, 80) });
     expect(result.current.estado.itens).toHaveLength(0);
 
-    // Início no máximo 40 dias antes de hoje; e o período, no máximo 90 dias.
+    // Início no máximo no dia 1 do mês passado; e o período, no máximo 90 dias.
+    const { min, max } = limitesDaTemporada(hoje);
     act(() => result.current.acoes.definirPeriodoDaTemporada(somarDias(hoje, -100), somarDias(hoje, 3000)));
-    expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -40), ate: somarDias(hoje, 50) });
-    // E no mínimo 25: um fim cedo demais vai para 25 dias depois do início.
-    act(() => result.current.acoes.definirPeriodoDaTemporada(somarDias(hoje, -40), somarDias(hoje, -35)));
-    expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -40), ate: somarDias(hoje, -15) });
+    expect(result.current.estado.corte).toEqual({ de: min, ate: somarDias(min, 90) });
+    // São pelo menos dois dias; e o fim vai até um ano depois de hoje.
+    act(() => result.current.acoes.definirPeriodoDaTemporada(hoje, hoje));
+    expect(result.current.estado.corte).toEqual({ de: hoje, ate: somarDias(hoje, 2) });
+    act(() => result.current.acoes.definirPeriodoDaTemporada(max, max));
+    expect(result.current.estado.corte).toEqual({ de: somarDias(max, -1), ate: somarDias(max, 1) });
+    act(() => result.current.acoes.definirPeriodoDaTemporada(somarDias(max, -5), somarDias(max, 20)));
+    expect(result.current.estado.corte).toEqual({ de: somarDias(max, -5), ate: somarDias(max, 1) });
+  });
+
+  it("passada a data final, a temporada não abre outro período", () => {
+    const hoje = hojeISO();
+    const { result, unmount } = abrirPainel();
+    let id;
+    act(() => {
+      id = result.current.acoes.criarConjuntoNovo({ nome: "Feriado", modo: "temporada", voce: "Ana", desde: somarDias(hoje, -9), ate: somarDias(hoje, -7) });
+    });
+    const corte = result.current.estado.corte;
+    expect(corte).toEqual({ de: somarDias(hoje, -9), ate: somarDias(hoje, -6) });
+    act(() => result.current.acoes.fecharConjunto());
+    unmount();
+    const outra = renderHook(() => useCDR());
+    act(() => outra.result.current.acoes.abrirConjunto(id ?? outra.result.current.conjuntos[0].id));
+    expect(outra.result.current.estado.corte).toEqual(corte);
+    expect(outra.result.current.estado.periodosFechados ?? []).toEqual([]);
   });
 
   it("uma despesa de antes do período pode ficar fora da conta", () => {

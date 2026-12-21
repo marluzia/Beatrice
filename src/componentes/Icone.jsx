@@ -172,6 +172,13 @@ const DESENHOS = {
       <path d="M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" />
     </>
   ),
+  // Catalogar: o rótulo (a etiqueta com o furo).
+  rotulo: (
+    <>
+      <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h6.2a2 2 0 0 1 1.4.6l6.8 6.8a2 2 0 0 1 0 2.8l-5.7 5.7a2 2 0 0 1-2.8 0L4.6 13.1a2 2 0 0 1-.6-1.4Z" />
+      <circle cx="8.3" cy="8.3" r="1.3" />
+    </>
+  ),
   // Exportar: a seta sai da caixa, para cima.
   exportar: (
     <>
@@ -239,6 +246,14 @@ const DESENHOS = {
     <>
       <circle cx="12" cy="8.5" r="3.8" />
       <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+    </>
+  ),
+  // O boneco no lugar do monograma, com o ponto da marca ao lado.
+  perfil: (
+    <>
+      <circle cx="10" cy="8.3" r="3.8" />
+      <path d="M3 20a7 7 0 0 1 14 0" />
+      <circle cx="20.6" cy="19" r="1.7" fill="currentColor" stroke="none" />
     </>
   ),
   ciclo: (

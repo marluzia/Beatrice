@@ -10,9 +10,10 @@
 
 import { acertoDe } from "./acerto.js";
 import { cessaoDe } from "./cessao.js";
-import { janelaDoFechamento, somarDias } from "./calendario.js";
-import { dadosDoRelatorio, montarRelatorio } from "./relatorio.js";
-import { chaveDaTransferencia, curta, diasAte } from "./resumo.js";
+import { janelaDoFechamento, partesDoDia, somarDias } from "./calendario.js";
+import { modoDoConjunto } from "./modos.js";
+import { dadosDoRelatorio, montarRelatorio, tituloDoRelatorio } from "./relatorio.js";
+import { balancoDasDespesas, chaveDaTransferencia, curta, diasAte, hojeISO } from "./resumo.js";
 import { simboloDe } from "./moedas.js";
 import { MESES, nomeOu, reais } from "./formato.js";
 
@@ -64,7 +65,37 @@ const nomeDaPessoa = (estado, id) => {
 };
 
 /**
- * Um período da lista de Períodos, pronto para a tela: `chave` é "aberto" (o
+ * O mês e o ano que dão nome ao período de agora (e ao relatório dele). Nas
+ * casas, o do período. Na temporada, o do primeiro dia dela, mesmo que a maior
+ * parte caia no mês seguinte. No evento, o de quando se acertou o conjunto;
+ * enquanto ninguém acertou, o de hoje, que é quando se acertaria.
+ */
+export function mesDoRelatorio(estado, hoje = hojeISO()) {
+  const { chave } = modoDoConjunto(estado);
+  if (chave === "temporada") {
+    const { mes, ano } = partesDoDia(janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte).de);
+    return { mes, ano };
+  }
+  if (chave === "evento") {
+    const quando = estado.encerrado?.em ? new Date(estado.encerrado.em) : null;
+    if (quando && !Number.isNaN(quando.getTime())) return { mes: quando.getMonth() + 1, ano: quando.getFullYear() };
+    const { mes, ano } = partesDoDia(hoje);
+    return { mes, ano };
+  }
+  return estado.periodo ?? {};
+}
+
+/**
+ * O período de agora já fechou? Nas casas, quando passa da data final. O evento
+ * e a temporada têm um só, que fica vigente até alguém acertar e encerrar.
+ */
+export function vigenteJaFechou(estado, ultimoDia, hoje) {
+  if (modoDoConjunto(estado).faturas === false) return Boolean(estado.encerrado);
+  return hoje ? ultimoDia < hoje : false;
+}
+
+/**
+ * Um período da lista de Relatórios, pronto para a tela: `chave` é "aberto" (o
  * vigente) ou o id de um fechado. Devolve null se o período não existe.
  */
 export function periodoDetalhado(estado, resultado, chave, { hoje, nomeDoConjunto = "" } = {}) {
@@ -74,21 +105,27 @@ export function periodoDetalhado(estado, resultado, chave, { hoje, nomeDoConjunt
     const retrato = retratoSeguro(estado, resultado);
     const acerto = acertoDe(estado, resultado);
     const pagamentos = estado.pagamentos ?? {};
-    const titulo = mesEAnoDe(estado.periodo) || "Período";
+    const titulo = mesEAnoDe(mesDoRelatorio(estado, hoje)) || "Período";
+    const balanco = balancoDasDespesas(estado, resultado, hoje);
+    const pago = Math.round(balanco.pago * 100);
+    const pendente = Math.round(balanco.aberto * 100);
     return {
       chave,
       titulo,
       de,
       ultimoDia,
       dias: diasAte(de, ate),
-      fechado: hoje ? ultimoDia < hoje : false,
+      fechado: vigenteJaFechou(estado, ultimoDia, hoje),
+      total: pago + pendente,
+      pago,
+      pendente,
       pessoas: retrato?.pessoas ?? [],
       emAberto: retrato?.emAberto ?? false,
       transferencias: acerto.precisaCeder
         ? []
         : acerto.transferencias.map((t) => ({ deNome: t.deNome, paraNome: t.paraNome, centavos: t.centavos, confirmada: Boolean(pagamentos[chaveDaTransferencia(t)]) })),
       arquivo: arquivoDoPeriodo(titulo, de),
-      texto: () => montarRelatorio(estado, resultado),
+      texto: () => montarRelatorio(estado, resultado, tituloDoRelatorio(titulo, nomeDoConjunto)),
     };
   }
 
@@ -129,7 +166,7 @@ const dinheiroTxt = (centavos) => `${simboloDe()} ${reais((centavos ?? 0) / 100)
 /** O relatório de um período fechado, a partir do que ficou guardado nele. */
 export function textoDoPeriodo(d, nomeDoConjunto = "") {
   const linhas = [
-    regua(`CEDER   ${nomeDoConjunto ? `${nomeDoConjunto} · ` : ""}${d.titulo}`),
+    regua(`CEDER   ${tituloDoRelatorio(d.titulo, nomeDoConjunto)}`),
     "",
     `Período: ${curta(d.de)} a ${curta(d.ultimoDia)} · ${d.dias} ${d.dias === 1 ? "dia" : "dias"} · fechado`,
     `Pessoas: ${d.pessoas.map((p) => p.nome).join(", ") || " "}`,

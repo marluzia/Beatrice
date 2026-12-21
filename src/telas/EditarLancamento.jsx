@@ -1,3 +1,4 @@
+import { ouOsAdmins } from "./comum.js";
 import { useState } from "react";
 import { Campo, CampoData, Rotulo } from "../componentes/index.js";
 import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
@@ -203,7 +204,7 @@ export default function EditarLancamento({ app, rota }) {
       <div className="tela">
         {topo}
         <p className="nota-tipo">
-          Só {nomeDe(estado, por)} (quem lançou){estado.admin && estado.admin !== por ? ` ou ${nomeDe(estado, estado.admin)} (admin)` : ""}{" "}
+          Só {nomeDe(estado, por)} (quem lançou){ouOsAdmins(estado, por)}{" "}
           pode editar este lançamento.
         </p>
       </div>
@@ -315,11 +316,11 @@ export default function EditarLancamento({ app, rota }) {
       return [
         ...porLinha,
         ["Quem paga", pagador(r.pagoPor)],
-        ["Pago em", r.pagoPor ? momento(r.pagoEm) : ""],
+        ["Pago", r.pagoPor && r.pagoEm ? momento(r.pagoEm) : ""],
         ["Quem divide", r.participantes ? nomes(r.participantes) : "todas as pessoas"],
         ["Como divide", r.divisao === "registros" ? "registros + régua" : `calculadora · ${NOME_DA_REGRA_DO_CICLO[r.rateio] ?? r.rateio}`],
         ["Partes de cada um", r.divisao === "calculadora" && r.rateio === "porcentagem" ? partes({ rateio: "porcentagem", porcentagens: r.porcentagens }) : ""],
-        ["Consumo de", r.de && r.ate ? `${momento(r.de)} a ${momento(r.ate)}` : ""],
+        ["Leitura do ciclo", r.de && r.ate ? `${momento(r.de)} a ${momento(r.ate)}` : ""],
         ["Vencimento", momento(r.vencimento) ?? ""],
       ];
     };

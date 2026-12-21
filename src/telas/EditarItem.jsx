@@ -14,7 +14,7 @@ export default function EditarItem({ app, rota }) {
 
   return (
     <div className="tela tela--com-rodape">
-      <CabecalhoDaSecao app={app} secao="Itens" subsecao={rota?.novo ? "Novo item" : "Editar item"} />
+      <CabecalhoDaSecao app={app} secao="Itens" subsecao="Editar item" />
 
       {!item ? (
         <p className="vazio-suave">Este item não existe mais.</p>

@@ -72,13 +72,6 @@
   font-weight: 700;
 }
 
-.barra-inferior__marca {
-  display: block;
-  height: 24px;
-  width: auto;
-  color: currentColor;
-}
-
 .barra-inferior__meio {
   position: relative;
   height: 100%;

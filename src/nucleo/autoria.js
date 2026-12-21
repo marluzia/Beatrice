@@ -15,14 +15,32 @@ export function autoriaDe(lancamento) {
 /** O carimbo de um lançamento novo: quem é você neste conjunto, e agora. */
 export const carimbo = (eu) => ({ lancadoPor: eu ?? null, lancadoEm: new Date().toISOString() });
 
+/** Quem administra o conjunto: uma ou mais pessoas (antes era uma só, em `admin`). */
+export const adminsDe = (estado) =>
+  Array.isArray(estado?.admins) ? estado.admins : estado?.admin ? [estado.admin] : [];
+
+/** Esta pessoa administra o conjunto? Sem nenhum admin, qualquer um que disse quem é. */
+export function administra(estado, eu) {
+  const admins = adminsDe(estado);
+  return Boolean(eu) && (admins.length === 0 || admins.includes(eu));
+}
+
+/** Põe ou tira alguém dos admins. O último não sai: o conjunto não fica sem ninguém. */
+export function comAdmin(estado, id, sim) {
+  const outros = adminsDe(estado).filter((a) => a !== id);
+  if (!sim && outros.length === 0) return estado;
+  const { admin: _antigo, ...resto } = estado;
+  return { ...resto, admins: sim ? [...outros, id] : outros };
+}
+
 /**
- * Quem pode editar um lançamento: quem lançou e o admin do conjunto. O que
+ * Quem pode editar um lançamento: quem lançou e os admins do conjunto. O que
  * não tem autor (veio de antes) qualquer um edita; e, enquanto ninguém disse
  * quem é e o conjunto não tem admin, não há de quem proteger.
  */
 export function podeEditar(estado, lancamento, eu) {
   const { por } = autoriaDe(lancamento);
   if (!por) return true;
-  if (eu) return eu === por || eu === estado?.admin;
-  return !estado?.admin;
+  if (eu) return eu === por || adminsDe(estado).includes(eu);
+  return adminsDe(estado).length === 0;
 }

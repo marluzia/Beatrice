@@ -3,7 +3,7 @@ import { estadoDeCriacao } from "./estadoInicial.js";
 import { calcular } from "./adaptador.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
 import { fecharPeriodo } from "./periodos.js";
-import { periodoDetalhado } from "./retrato.js";
+import { mesDoRelatorio, periodoDetalhado } from "./retrato.js";
 
 const casa = () => {
   const e = estadoDeCriacao({ modo: "moradia", voce: "Ana", convidados: ["Bia"] });
@@ -14,6 +14,33 @@ const casa = () => {
 };
 
 describe("o período detalhado", () => {
+  it("o vigente traz o total do conjunto, pago e pendente, e o título com o mês/ano e o conjunto", () => {
+    const e = casa();
+    const d = periodoDetalhado(e, calcular(e), "aberto", { hoje: "2026-11-15", nomeDoConjunto: "Casa" });
+    expect([d.total, d.pago, d.pendente]).toEqual([6000, 6000, 0]);
+    expect(d.texto()).toContain("Novembro/2026 · Casa");
+  });
+
+  it("o mês do relatório: o da casa é o do período; o da temporada, o do início; o do evento, o de quando se acertou", () => {
+    const e = casa();
+    expect(mesDoRelatorio(e, "2027-02-01")).toMatchObject({ mes: 11, ano: 2026 });
+    // De 30/12 a 08/01: a maior parte é em janeiro, mas o nome é o do início.
+    const temporada = { ...e, modo: "temporada", corte: { de: "2026-12-30", ate: "2027-01-09" }, periodo: { mes: 1, ano: 2027 } };
+    expect(mesDoRelatorio(temporada, "2027-02-01")).toEqual({ mes: 12, ano: 2026 });
+    expect(periodoDetalhado(temporada, calcular(temporada), "aberto", { hoje: "2027-02-01" }).titulo).toBe("Dezembro/2026");
+    const evento = { ...e, modo: "evento" };
+    expect(mesDoRelatorio(evento, "2027-02-01")).toEqual({ mes: 2, ano: 2027 });
+    expect(mesDoRelatorio({ ...evento, encerrado: { em: "2027-01-15T12:00:00.000Z" } }, "2027-02-01")).toEqual({ mes: 1, ano: 2027 });
+  });
+
+  it("a casa fecha ao passar da data; a temporada só quando encerra", () => {
+    const e = casa();
+    const fechado = (estado) => periodoDetalhado(estado, calcular(estado), "aberto", { hoje: "2027-02-01" }).fechado;
+    expect(fechado(e)).toBe(true);
+    expect(fechado({ ...e, modo: "temporada" })).toBe(false);
+    expect(fechado({ ...e, modo: "temporada", encerrado: { em: "2027-01-01" } })).toBe(true);
+  });
+
   it("o vigente sai ao vivo: intervalo, a parte de cada um com o relatório individual e as transferências", () => {
     const e = casa();
     const d = periodoDetalhado(e, calcular(e), "aberto", { hoje: "2026-11-15" });
@@ -35,7 +62,7 @@ describe("o período detalhado", () => {
     expect(d.pessoas[1].individual.participacoes[0].item).toBe("Pizza");
     expect(d.transferencias).toEqual([{ deNome: "Bia", paraNome: "Ana", centavos: 3000, confirmada: false }]);
     const texto = d.texto();
-    expect(texto).toContain("Casa · Novembro/2026");
+    expect(texto).toContain("Novembro/2026 · Casa");
     expect(texto).toContain("Bia → Ana");
     expect(texto).toContain("participação em cada item");
   });

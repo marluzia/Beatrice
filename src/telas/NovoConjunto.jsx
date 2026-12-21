@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import { Avatar, emBreve } from "../componentes/Interface.jsx";
+import TopoDaCriacao from "../componentes/TopoDaCriacao.jsx";
 import { CabecalhoDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { MODOS, modoDe, presetValido } from "../nucleo/modos.js";
 import { hojeISO } from "../nucleo/resumo.js";
@@ -25,8 +26,8 @@ const TIPOS_NA_CRIACAO = ["evento", "temporada", "moradia", "multipro"].map((cha
 
 /** As categorias da moradia: cada uma cria o conjunto do tipo dela. */
 const CATEGORIAS_DA_MORADIA = [
-  { chave: "familiar", nome: "Familiar", exemplos: "amig@s, casal, família", modo: "familia" },
   { chave: "compartilhada", nome: "Compartilhada", exemplos: "república, coliving, flat dividido", modo: "moradia" },
+  { chave: "familiar", nome: "Familiar", exemplos: "amig@s, casal, família", modo: "familia" },
 ];
 
 /**
@@ -175,15 +176,31 @@ function TuboDePessoas({ eu, pessoas, aoAdicionar, aoTirar, cheio }) {
 }
 
 /**
- * Criar um conjunto, em duas telas: que tipo (o evento vem marcado), e depois
- * nome, moeda e pessoas   e, na moradia, a categoria: familiar ou compartilhada.
- * Com `rascunho` (quem voltou dos Lançamentos iniciais), abre na segunda tela
- * com tudo como estava; `aoCriar` recebe o pedido e o rascunho.
+ * Criar um conjunto: que tipo (o evento vem marcado) e, depois, as etapas da
+ * linha de bolinhas. Aqui ficam as duas primeiras: Conjunto (na moradia, a
+ * categoria; o nome, obrigatório; a moeda) e Pessoas. O Continuar de Pessoas
+ * cria o conjunto (`aoCriar` recebe o pedido e o rascunho), e Itens, Despesas e
+ * Período seguem em PrimeirosPassos.
+ * Com `rascunho` (quem voltou de lá), abre na `etapaInicial` com tudo como
+ * estava. Com `tipoInicial` (escolhido nas boas-vindas), abre em Conjunto; e,
+ * com `aoVoltarAoTipo`, é lá que o tipo se troca, não na primeira tela daqui.
  */
-export default function NovoConjunto({ app, aoCancelar, aoCriar, rascunho = null }) {
+export default function NovoConjunto({
+  app,
+  aoCancelar,
+  aoCriar,
+  rascunho = null,
+  etapaInicial = "Pessoas",
+  tipoInicial = null,
+  aoVoltarAoTipo = null,
+}) {
   const { perfil, acoes } = app;
-  const [passo, setPasso] = useState(rascunho ? "dados" : "tipo");
-  const [tipo, setTipo] = useState(rascunho?.tipo ?? "evento");
+  const [passo, setPasso] = useState(rascunho ? etapaInicial : tipoInicial ? "Conjunto" : "tipo");
+  const irPara = (proximo) => {
+    setPasso(proximo);
+    app.aoTopo();
+  };
+  const [tipo, setTipo] = useState(rascunho?.tipo ?? tipoInicial ?? "evento");
   const [categoria, setCategoria] = useState(rascunho?.categoria ?? "familiar");
 
   const [nome, setNome] = useState(rascunho?.nome ?? "");
@@ -243,7 +260,7 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar, rascunho = null
           <button type="button" className="botao botao--fantasma" onClick={aoCancelar}>
             Voltar
           </button>
-          <button type="button" className="botao" onClick={() => setPasso("dados")}>
+          <button type="button" className="botao" onClick={() => irPara("Conjunto")}>
             Continuar
           </button>
         </div>
@@ -251,14 +268,17 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar, rascunho = null
     );
   }
 
+  // O nome é obrigatório: sem ele não se passa de Conjunto.
+  const temNome = nome.trim() !== "";
   const criar = () => {
+    if (!temNome) return;
     const eu = meuNome.trim();
     if (eu && eu !== perfil?.nome) acoes.definirNomeDoPerfil(eu);
     // A data do conjunto é a de hoje: ele nasce agora, e isso não se edita.
     // A temporada começa hoje com uma semana; o período se ajusta na aba Período.
     const hoje = hojeISO();
     aoCriar({
-      nome: nome.trim() || EXEMPLO_DE_NOME[tipoFinal] || modo.nome,
+      nome: nome.trim(),
       modo: tipoFinal,
       preset: presetAtual ?? undefined,
       voce: eu || "Você",
@@ -269,13 +289,96 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar, rascunho = null
     }, { tipo, categoria, nome, moeda, meuNome, convidados });
   };
 
-  const nomeDoTipo = modoDe(tipo).nome.toLowerCase();
+  const voltarAoTipo = aoVoltarAoTipo ?? (() => irPara("tipo"));
+
+  if (passo === "Pessoas") {
+    return (
+      <div className="tela tela--com-rodape">
+        <TopoDaCriacao modo={modo} etapa={passo} aoVoltar={() => irPara("Conjunto")} aoEscolher={irPara} />
+
+        <div className="formulario">
+          {!perfil?.nome && (
+            <label className="campo-novo">
+              <span className="rotulo">Seu nome</span>
+              <input
+                className="caixa caixa--texto"
+                value={meuNome}
+                onChange={(e) => setMeuNome(e.target.value)}
+                placeholder="Como o grupo te chama"
+              />
+            </label>
+          )}
+
+          <div className="campo-novo">
+            <span className="rotulo">Pessoas · pode adicionar depois</span>
+            <TuboDePessoas
+              eu={meuNome.trim() || "Você"}
+              pessoas={convidados}
+              cheio={convidados.length + 1 >= modo.maximoDeMoradores}
+              aoAdicionar={(n, forma) => {
+                if (convidados.length + 1 >= modo.maximoDeMoradores) return;
+                // A foto vem do perfil no app de quem entra como contato (quando houver contas).
+                setConvidados((l) => [...l, { id: `p${Date.now()}-${l.length}`, nome: n, forma, foto: null }]);
+              }}
+              aoTirar={(i) => setConvidados((l) => l.filter((_, j) => j !== i))}
+            />
+            {convidados.length + 1 >= modo.maximoDeMoradores && (
+              <span className="ajuda-campo">Este tipo vai até {modo.maximoDeMoradores} pessoas.</span>
+            )}
+          </div>
+        </div>
+
+        <div className="rodape-fixo rodape-fixo--dois">
+          <button type="button" className="botao botao--fantasma" onClick={() => irPara("Conjunto")}>
+            Voltar
+          </button>
+          <button type="button" className="botao" onClick={criar}>
+            Continuar
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="tela tela--com-rodape">
-      <CabecalhoDaAba titulo={`Criar ${nomeDoTipo}`} aoVoltar={() => setPasso("tipo")} />
+      <TopoDaCriacao modo={modo} etapa={passo} aoVoltar={voltarAoTipo} aoEscolher={irPara} />
 
       <div className="formulario">
+        {/* Na moradia, a categoria decide o tipo do conjunto: familiar ou compartilhada. */}
+        {tipo === "moradia" && (
+          <div className="campo-novo">
+            <span className="rotulo">Categoria da moradia</span>
+            <div className="cartao-lista" role="radiogroup" aria-label="Categoria da moradia">
+              {CATEGORIAS_DA_MORADIA.map((c) => {
+                const ativo = c.chave === categoria;
+                const maximo = modoDe(c.modo).maximoDeMoradores;
+                const naoCabe = convidados.length + 1 > maximo;
+                return (
+                  <button
+                    key={c.chave}
+                    type="button"
+                    role="radio"
+                    aria-checked={ativo}
+                    className="opcao-radio"
+                    disabled={naoCabe}
+                    onClick={() => setCategoria(c.chave)}
+                  >
+                    <span className={`radio ${ativo ? "radio--ativo" : ""}`} aria-hidden="true" />
+                    <span className="opcao-radio__textos">
+                      <span className="opcao-radio__nome">
+                        {c.nome}
+                        {!modoDe(c.modo).pago && <span className="selo-gratis">grátis</span>}
+                      </span>
+                      <span>{naoCabe ? `Até ${maximo} pessoas.` : c.exemplos}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <label className="campo-novo">
           <span className="rotulo">Nome</span>
           <input
@@ -283,7 +386,11 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar, rascunho = null
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             placeholder={EXEMPLO_DE_NOME[tipoFinal]}
+            aria-label="Nome do conjunto"
+            required
+            aria-required="true"
           />
+          <span className="ajuda-campo">Obrigatório.</span>
         </label>
 
         <label className="campo-novo">
@@ -302,81 +409,16 @@ export default function NovoConjunto({ app, aoCancelar, aoCriar, rascunho = null
           </select>
           <span className="ajuda-campo">
             Todos os valores do conjunto ficam nesta moeda. Ela não muda depois de criar.
-            {tipo === "temporada" ? " O período da temporada se escolhe depois, na aba Período." : ""}
           </span>
         </label>
-
-        {!perfil?.nome && (
-          <label className="campo-novo">
-            <span className="rotulo">Seu nome</span>
-            <input
-              className="caixa caixa--texto"
-              value={meuNome}
-              onChange={(e) => setMeuNome(e.target.value)}
-              placeholder="Como o grupo te chama"
-            />
-          </label>
-        )}
-
-        <div className="campo-novo">
-          <span className="rotulo">Pessoas · pode adicionar depois</span>
-          <TuboDePessoas
-            eu={meuNome.trim() || "Você"}
-            pessoas={convidados}
-            cheio={convidados.length + 1 >= modo.maximoDeMoradores}
-            aoAdicionar={(n, forma) => {
-              if (convidados.length + 1 >= modo.maximoDeMoradores) return;
-              // A foto vem do perfil no app de quem entra como contato (quando houver contas).
-              setConvidados((l) => [...l, { id: `p${Date.now()}-${l.length}`, nome: n, forma, foto: null }]);
-            }}
-            aoTirar={(i) => setConvidados((l) => l.filter((_, j) => j !== i))}
-          />
-          {convidados.length + 1 >= modo.maximoDeMoradores && (
-            <span className="ajuda-campo">Este tipo vai até {modo.maximoDeMoradores} pessoas.</span>
-          )}
-        </div>
       </div>
 
-      {/* Na moradia, a categoria decide o tipo do conjunto: familiar ou compartilhada. */}
-      {tipo === "moradia" && (
-        <>
-          <h2 className="titulo-secao__texto titulo-secao__texto--solto">Selecione a melhor categoria desta moradia</h2>
-          <div className="cartao-lista" role="radiogroup" aria-label="Categoria da moradia">
-            {CATEGORIAS_DA_MORADIA.map((c) => {
-              const ativo = c.chave === categoria;
-              const maximo = modoDe(c.modo).maximoDeMoradores;
-              const naoCabe = convidados.length + 1 > maximo;
-              return (
-                <button
-                  key={c.chave}
-                  type="button"
-                  role="radio"
-                  aria-checked={ativo}
-                  className="opcao-radio"
-                  disabled={naoCabe}
-                  onClick={() => setCategoria(c.chave)}
-                >
-                  <span className={`radio ${ativo ? "radio--ativo" : ""}`} aria-hidden="true" />
-                  <span className="opcao-radio__textos">
-                    <span className="opcao-radio__nome">
-                      {c.nome}
-                      {!modoDe(c.modo).pago && <span className="selo-gratis">grátis</span>}
-                    </span>
-                    <span>{naoCabe ? `Até ${maximo} pessoas.` : c.exemplos}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </>
-      )}
-
       <div className="rodape-fixo rodape-fixo--dois">
-        <button type="button" className="botao botao--fantasma" onClick={() => setPasso("tipo")}>
+        <button type="button" className="botao botao--fantasma" onClick={voltarAoTipo}>
           Voltar
         </button>
-        <button type="button" className="botao" onClick={criar}>
-          Criar
+        <button type="button" className="botao" disabled={!temNome} onClick={() => irPara("Pessoas")}>
+          Continuar
         </button>
       </div>
     </div>

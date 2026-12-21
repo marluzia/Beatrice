@@ -6,7 +6,7 @@ import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunt
 import { ciclosDoRegistro, janelaDaFatura, registravel, registrosDe } from "../nucleo/adaptador.js";
 import { dentroDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "../nucleo/calendario.js";
 import { unidadeDoRecurso } from "../nucleo/ciclos.js";
-import { num, reais } from "../nucleo/formato.js";
+import { num, reais, porNome } from "../nucleo/formato.js";
 import { simboloDe } from "../nucleo/moedas.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "../nucleo/precos.js";
 import { curta, diasAte, hojeISO, listaEmFrase, medeHoras, nomeDe } from "../nucleo/resumo.js";
@@ -128,7 +128,7 @@ export default function VerRegistros({ app, embutida = null }) {
   const hoje = hojeISO();
   const ANTES_VISIVEIS = 6;
 
-  const comUso = estado.itens.filter((i) => registravel(i, estado));
+  const comUso = estado.itens.filter((i) => registravel(i, estado)).sort(porNome);
   const filtros = [{ valor: "todos", rotulo: "Todos" }, ...comUso.map((i) => ({ valor: i.id, rotulo: i.nome }))];
   const filtroValido = filtros.some((f) => f.valor === filtro) ? filtro : "todos";
 

@@ -6,29 +6,23 @@ import { dataAgendada } from "../nucleo/lembretes.js";
 import { mesesParaVer } from "../nucleo/meses.js";
 import { hojeISO, todasAsDespesas } from "../nucleo/resumo.js";
 import { janelaDoFechamento, somarDias } from "../nucleo/calendario.js";
-import { DIAS_DA_TEMPORADA, ultimoDiaDaTemporada } from "../nucleo/periodos.js";
+import { DIAS_DA_TEMPORADA } from "../nucleo/periodos.js";
 import VerDespesas from "./VerDespesas.jsx";
 import VerLembretes from "./VerLembretes.jsx";
 import VerRegistros, { todosOsRegistros } from "./VerRegistros.jsx";
-import { ItensDoConjunto } from "./Configurar.jsx";
 
-/** Os símbolos da barra de cima: o que se vê. Itens e Registros só onde há registros de uso. */
+/** O que se consulta neste conjunto. Registros só onde há registros de uso. */
 function simbolosDe(modo) {
   const comRegistros = modo.faturas !== false || Boolean(modo.equipamentos);
   return [
-    { valor: "despesas", rotulo: "Despesas", icone: "despesa" },
-    { valor: "lembretes", rotulo: "Lembretes", icone: "nota" },
-    ...(comRegistros
-      ? [
-          { valor: "itens", rotulo: "Itens", icone: "itens" },
-          { valor: "registros", rotulo: "Registros", icone: "registro" },
-        ]
-      : []),
+    { valor: "despesas", rotulo: "Despesas" },
+    { valor: "lembretes", rotulo: "Lembretes" },
+    ...(comRegistros ? [{ valor: "registros", rotulo: "Registros" }] : []),
   ];
 }
 
 /** As telas antigas de ver, para quem chega por elas: a tela Ver no símbolo certo. */
-export const SIMBOLO_DA_TELA = { verDespesas: "despesas", verLembretes: "lembretes", verRegistros: "registros", itens: "itens" };
+export const SIMBOLO_DA_TELA = { verDespesas: "despesas", verLembretes: "lembretes", verRegistros: "registros" };
 
 /**
  * A barra de meses: Mês/Ano numa fileira que se arrasta de lado. O mês que
@@ -150,8 +144,8 @@ export function useMesesDoConjunto(app) {
 
   const meses = useMemo(() => {
     if (temporada) {
-      // Até 90 dias depois do início, sem passar do ano da temporada.
-      const fim = [somarDias(inicio, DIAS_DA_TEMPORADA), ...[ultimoDiaDaTemporada(estado)].filter(Boolean)].sort()[0];
+      // Até 90 dias depois do início.
+      const fim = somarDias(inicio, DIAS_DA_TEMPORADA);
       const ultimo = { mes: Number(fim.slice(5, 7)), ano: Number(fim.slice(0, 4)) };
       const lista = mesesParaVer([], atual, 0).slice(0, 1);
       for (let m = atual; ; ) {
@@ -177,59 +171,33 @@ export function useMesesDoConjunto(app) {
 }
 
 /**
- * Arquivos: uma tela só para tudo o que foi lançado. No alto, a busca;
- * embaixo, a barra de meses; depois, os símbolos (Despesas, Lembretes, Itens,
- * Registros) e, por fim, a pasta com as categorias do símbolo escolhido. O
- * Histórico é uma tela à parte (o relógio, no cabeçalho).
+ * Consultar: a tela do que se escolheu no modal Consultar (Despesas,
+ * Lembretes ou Registros). A busca é só daquilo; os filtros são o período (a
+ * barra de meses) e as abas da pastinha. A seta do cabeçalho volta ao modal.
  */
 export default function Ver({ app, rota }) {
-  const { modo, ir } = app;
-  const simbolos = simbolosDe(modo);
-  const pedido = rota?.simbolo ?? SIMBOLO_DA_TELA[rota?.de] ?? "despesas";
-  const [simbolo, setSimbolo] = useState(simbolos.some((s) => s.valor === pedido) ? pedido : "despesas");
+  const simbolos = simbolosDe(app.modo);
+  const pedido = rota?.simbolo ?? SIMBOLO_DA_TELA[rota?.de];
+  const { valor: simbolo, rotulo } = simbolos.find((s) => s.valor === pedido) ?? simbolos[0];
   const [busca, setBusca] = useState("");
   const { meses, escolhido, janela, setMes } = useMesesDoConjunto(app);
   const embutida = { busca, janela };
-
-  const nomeDoSimbolo = simbolos.find((s) => s.valor === simbolo)?.rotulo;
+  const oQueBuscar = `Buscar ${rotulo.toLowerCase()}`;
 
   return (
     <div className="tela tela--ver">
-      <CabecalhoDaSecao
-        app={app}
-        secao="Arquivos"
-        subsecao={nomeDoSimbolo}
-        acoes={[{ icone: "relogio", rotulo: "Histórico", aoClicar: () => ir("historico") }]}
-      />
+      <CabecalhoDaSecao app={app} secao="Consultar" subsecao={rotulo} />
 
       <label className="busca">
         <Icone nome="busca" tamanho={22} />
-        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar" aria-label="Buscar" />
+        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={oQueBuscar} aria-label={oQueBuscar} />
       </label>
 
       <BarraDeMeses meses={meses} valor={escolhido?.chave} aoMudar={setMes} />
 
-      <div className="simbolos-de-ver" role="group" aria-label="O que ver">
-        {simbolos.map((s) => (
-          <button
-            key={s.valor}
-            type="button"
-            className="simbolos-de-ver__simbolo"
-            aria-pressed={simbolo === s.valor}
-            aria-label={s.rotulo}
-            title={s.rotulo}
-            onClick={() => setSimbolo(s.valor)}
-          >
-            <Icone nome={s.icone} tamanho={22} />
-          </button>
-        ))}
-      </div>
-
-      {/* A chave recomeça a pasta quando o símbolo muda: cada um tem as suas categorias. */}
-      <div className="ver__pasta" key={simbolo}>
+      <div className="ver__pasta">
         {simbolo === "despesas" && <VerDespesas app={app} rota={rota} embutida={embutida} />}
         {simbolo === "lembretes" && <VerLembretes app={app} embutida={embutida} />}
-        {simbolo === "itens" && <ItensDoConjunto app={app} />}
         {simbolo === "registros" && <VerRegistros app={app} embutida={embutida} />}
       </div>
     </div>

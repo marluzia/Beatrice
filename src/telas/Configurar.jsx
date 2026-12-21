@@ -1,175 +1,15 @@
 import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
-import { useId, useState } from "react";
-import { AbasDePasta, LinhaDeMenu, mostrarAviso, SetaComBarra } from "../componentes/Interface.jsx";
+import { SetaComBarra } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { nomeDeArquivo } from "../nucleo/arquivo.js";
 import EscolhaDePreset from "../passos/EscolhaDePreset.jsx";
-import CategoriasDoConjunto from "./CategoriasDoConjunto.jsx";
-import CaixaComLista from "../componentes/CaixaComLista.jsx";
-import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
-import EscolhaComLapis from "../componentes/EscolhaComLapis.jsx";
-import { GRUPO_DA_FATURA, GRUPO_DOS_EQUIPAMENTOS, itensPorGrupo } from "../nucleo/catalogo.js";
-import { registrosDe } from "../nucleo/adaptador.js";
-import { GRUPOS_DA_SECAO } from "../passos/secoes.js";
 import { presetDe, presetsDe } from "../nucleo/modos.js";
 import { nomeDaMoeda } from "../nucleo/moedas.js";
 import { nomeDe } from "../nucleo/resumo.js";
 
 /** "01/08/2026" */
 const diaPorExtensoCurto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-
-const COMO_MEDE = {
-  porUso: "por uso",
-  porHora: "por hora",
-  consumo: "consumo no mês",
-  reais: "em dinheiro",
-};
-
-/** As duas fichas da seção Itens: o que sai das faturas e o que corre por fora delas. */
-const FICHAS_DOS_ITENS = [
-  {
-    valor: "ciclicos",
-    rotulo: "Cíclicos",
-    grupo: GRUPO_DA_FATURA,
-    sobre: "Saem das faturas de luz e água. Escolha o tipo e diga quanto ele gasta por hora, por uso ou no mês.",
-    generico: "livre",
-  },
-  {
-    valor: "avulsos",
-    rotulo: "Avulsos",
-    grupo: GRUPO_DOS_EQUIPAMENTOS,
-    sobre: "Fora das faturas: quanto custa a hora ou cada uso, em dinheiro.",
-    generico: "equipamento",
-  },
-];
-
-const normal = (t) =>
-  String(t ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toLowerCase();
-
-/**
- * O tipo de item, num campo que é lista e também aceita texto, com Adicionar
- * ao lado. Um nome da lista adiciona aquele tipo; um nome novo vira um item
- * do tipo genérico da ficha (Outro aparelho, Equipamento) com esse nome.
- */
-function AdicionarItem({ modelos, generico, grupo, aoAdicionar, comRodape = false }) {
-  const [texto, setTexto] = useState("");
-  const lista = useId();
-  const limpo = texto.trim();
-  const adicionar = () => {
-    if (!limpo) return;
-    const igual = modelos.find((m) => normal(m.nome) === normal(limpo));
-    if (igual) aoAdicionar(igual, null);
-    else {
-      const base = modelos.find((m) => m.chave === generico) ?? modelos[modelos.length - 1];
-      aoAdicionar(base, limpo);
-    }
-    setTexto("");
-  };
-  return (
-    <div className="adicionar-item">
-      <label className="rotulo" htmlFor={`${lista}-campo`}>
-        Tipo de item
-      </label>
-      <div className="adicionar-item__linha">
-        <CaixaComLista
-          id={`${lista}-campo`}
-          opcoes={modelos.map((m) => m.nome)}
-          valor={texto}
-          aoMudar={setTexto}
-          aoConfirmar={adicionar}
-          placeholder="Escolha ou escreva"
-          rotulo={`Tipo de item em ${grupo}`}
-        />
-        {!comRodape && (
-          <button type="button" className="botao adicionar-item__botao" onClick={adicionar} disabled={!limpo}>
-            Adicionar
-          </button>
-        )}
-      </div>
-      {/* No modal de Lançar item, o botão vai para o rodapé, ao lado de Cancelar. */}
-      {comRodape && <RodapeDeLancar rotulo="Lançar item" aoLancar={adicionar} pronto={Boolean(limpo)} />}
-    </div>
-  );
-}
-
-/**
- * Os itens do conjunto, numa pasta Cíclicos | Avulsos. No topo de cada ficha,
- * os tipos de item para adicionar (geladeira, máquina, embarcação…); embaixo,
- * os que já existem, cada um abrindo a tela dele (Editar item). As horas e os
- * usos não se escrevem aqui: vêm dos registros.
- */
-export function ItensDoConjunto({ app, soAdicionar = false }) {
-  const { estado, modo, acoes, ir } = app;
-  const abrirItem = (id, novo = false) => ir("editarItem", { id, ...(novo ? { novo: true } : {}) });
-  const grupos = itensPorGrupo(estado.itens, modo, true).filter((g) => GRUPOS_DA_SECAO.aparelhos.includes(g.grupo));
-  const fichas = FICHAS_DOS_ITENS.filter((f) => grupos.some((g) => g.grupo === f.grupo));
-  const [aba, setAba] = useState(fichas[0]?.valor ?? "ciclicos");
-  const ficha = fichas.find((f) => f.valor === aba) ?? fichas[0];
-  const g = grupos.find((x) => x.grupo === ficha?.grupo);
-  if (!g) return null;
-  const aoAdicionar = (modelo, nome) => {
-    acoes.adicionarItem(modelo, nome ? { nome } : {});
-    mostrarAviso(`${nome || modelo.nome} adicionado em ${ficha.rotulo}. Toque nele para configurar.`);
-  };
-
-  // No modal de Lançar item: como em despesas e lembretes, a escolha riscada
-  // pelo lápis (Cíclicos | Avulsos) e o campo logo embaixo.
-  if (soAdicionar)
-    return (
-      <div className="itens-do-conjunto">
-        {fichas.length > 1 && <EscolhaComLapis opcoes={fichas} valor={ficha.valor} aoMudar={setAba} rotulo="Tipo de item" />}
-        <div className="formulario formulario--classico">
-          <AdicionarItem key={ficha.valor} modelos={g.modelos} generico={ficha.generico} grupo={g.grupo} comRodape aoAdicionar={aoAdicionar} />
-        </div>
-      </div>
-    );
-
-  return (
-    <div className="itens-do-conjunto">
-      <AbasDePasta opcoes={fichas} valor={ficha.valor} aoMudar={setAba} rotulo="Tipo de item">
-        <section className="grupo-de-itens" aria-label={g.grupo}>
-          <p className="texto-apoio texto-apoio--colado">{ficha.sobre}</p>
-          <AdicionarItem
-            key={ficha.valor}
-            modelos={g.modelos}
-            generico={ficha.generico}
-            grupo={g.grupo}
-            aoAdicionar={aoAdicionar}
-          />
-          <h2 className="rotulo-secao rotulo-secao--na-pasta">{g.grupo}</h2>
-          {g.itens.length > 0 ? (
-            <div className="cartao-lista">
-              {g.itens.map((i) => {
-                const registros = registrosDe(i).length;
-                return (
-                  <LinhaDeMenu
-                    key={i.id}
-                    icone="registro"
-                    titulo={i.nome?.trim() || "Item"}
-                    subtitulo={[
-                      COMO_MEDE[i.especie] ?? i.especie,
-                      registros ? `${registros} ${registros === 1 ? "registro" : "registros"}` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    aoClicar={() => abrirItem(i.id)}
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <p className="vazio-suave vazio-suave--na-pasta">Nenhum ainda. Escolha um tipo acima.</p>
-          )}
-        </section>
-      </AbasDePasta>
-    </div>
-  );
-}
 
 function baixar(nome, texto) {
   try {
@@ -186,9 +26,9 @@ function baixar(nome, texto) {
   }
 }
 
-/** Configurar conjunto: nome, descrição, data, tipo, uso comum, você, as categorias e as ações do conjunto. */
+/** Configurar conjunto: nome, descrição, data, tipo, uso comum, você e as ações do conjunto (entre elas, Gerenciar categorias). */
 export default function Configurar({ app }) {
-  const { estado, modo, acoes, idDoConjunto, nomeDoConjunto, eu, voltar, abrir } = app;
+  const { estado, modo, acoes, idDoConjunto, nomeDoConjunto, eu, ir } = app;
   const preset = presetDe(estado);
   const presets = presetsDe(estado.modo);
   const temporada = modo.chave === "temporada";
@@ -300,33 +140,15 @@ export default function Configurar({ app }) {
         <p className="nota-tipo">A régua do uso comum (por igual ↔ por dias) fica no rateio, em Fechar contas.</p>
       )}
 
-      <CategoriasDoConjunto app={app} />
-
       <h2 className="titulo-secao__texto titulo-secao__texto--solto">Ações</h2>
       <div className="cartao-lista">
-        {modo.faturas !== false && (
-        <button
-          type="button"
-          className="linha-solta"
-          onClick={() => {
-            const sugestao = `${nomeDoConjunto}   mês seguinte`;
-            const nome = window.prompt(
-              "Uma cópia com as mesmas pessoas e os mesmos itens, já no mês seguinte e com os valores em branco. Nome:",
-              sugestao,
-            );
-            if (nome !== null) {
-              const novo = acoes.duplicarParaOProximoMes(idDoConjunto, nome.trim() || sugestao);
-              if (novo) abrir(novo);
-            }
-          }}
-        >
+        <button type="button" className="linha-solta" onClick={() => ir("categorias")}>
           <span>
-            <strong>Próximo mês</strong>
-            <span>Abre o fechamento seguinte com as mesmas pessoas e itens</span>
+            <strong>Gerenciar categorias</strong>
+            <span>Criar, renomear ou apagar as categorias das despesas</span>
           </span>
           <SetaComBarra />
         </button>
-        )}
         <button
           type="button"
           className="linha-solta"

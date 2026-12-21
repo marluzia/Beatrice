@@ -122,7 +122,7 @@ function Despesas({ app, lista, eus, aoFechar }) {
     selecao.limpar();
   };
 
-  if (lista.length === 0) return <p className="vazio-suave">Nenhuma despesa em aberto.</p>;
+  if (lista.length === 0) return <p className="vazio-suave">Nenhuma despesa pendente.</p>;
   return (
     <>
       <MarcaComLapis marcada={selecao.todas} aoMudar={selecao.marcarTodas}>

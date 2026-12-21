@@ -1,4 +1,4 @@
-/* As categorias do conjunto, em Configurar: emoji, nome, renomear e apagar. */
+/* As categorias do conjunto, em Gerenciar categorias: emoji, nome, renomear e apagar. */
 
 .lista-de-categorias {
   margin: 0;
@@ -59,15 +59,4 @@
   border: none;
   border-radius: 50%;
   color: var(--tinta-2);
-}
-
-.linha-nova-categoria {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.linha-nova-categoria .caixa {
-  flex: 1;
-  min-width: 0;
 }

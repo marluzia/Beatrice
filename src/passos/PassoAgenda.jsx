@@ -1,9 +1,7 @@
-import ListaDePessoas, { porDiferenca } from "../componentes/ListaDePessoas.jsx";
+import DiaDaAgenda from "./DiaDaAgenda.jsx";
 import { dataAgendada } from "../nucleo/lembretes.js";
-import { SetaComBarra } from "../componentes/Interface.jsx";
-import { simboloDe } from "../nucleo/moedas.js";
 import { useState } from "react";
-import { Botao, Campo, Ficha, Segmentado, SimboloDoCiclo, Titulo } from "../componentes/index.js";
+import { Ficha, Segmentado, SimboloDoCiclo, Titulo } from "../componentes/index.js";
 import { ciclosLigados, naOrdemDaTela } from "../nucleo/ciclos.js";
 import {
   cicloValido,
@@ -19,16 +17,10 @@ import {
   semanasDoMes,
   ultimoDiaDaJanela,
 } from "../nucleo/calendario.js";
-import { MESES, nomeOu, reais } from "../nucleo/formato.js";
+import { MESES } from "../nucleo/formato.js";
 import { agendaPorDia, ROTULO_DA_NATUREZA } from "../nucleo/agenda.js";
-import { registravel } from "../nucleo/adaptador.js";
-import { diaPorExtenso, hojeISO } from "../nucleo/resumo.js";
-import { totalDaFatura } from "../nucleo/traducao/fatura.js";
-
-const reaisDaConta = (c) => reais(totalDaFatura(c));
+import { hojeISO } from "../nucleo/resumo.js";
 import { mostra } from "./secoes.js";
-
-const diaCurto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 const diaLongo = (iso) => {
   const p = partesDoDia(iso);
@@ -55,31 +47,10 @@ const semTarefa = (lista) => lista.filter((e) => e.natureza !== "tarefa");
  * agenda escreve são os mesmos campos que o motor já lia antes; ela é uma
  * porta de entrada, não um cálculo novo.
  *
- * A lista embaixo é o histórico: o mês em ordem, para a casa conferir o que
- * foi lançado e enxergar o que ficou sem marcação.
+ * Tocar num dia abre o modal dele (DiaDaAgenda). A lista embaixo é o
+ * histórico: o mês em ordem, para a casa conferir o que foi lançado e enxergar
+ * o que ficou sem marcação.
  */
-/**
- * Um lançamento do dia como linha só de ver: tocar abre o lançamento sozinho.
- * É o que a agenda do conjunto usa; dentro de Fechar contas, os
- * lançamentos do dia continuam editáveis ali mesmo.
- */
-function LinhaDoDia({ selo, titulo, detalhe, valor, cor, aoAbrir, postIt = false }) {
-  return (
-    <button type="button" className={`linha-do-dia ${postIt ? "post-it post-it--na-linha" : ""}`} onClick={aoAbrir}>
-      <i className="marca marca--losango" style={{ background: cor }} aria-hidden="true" />
-      <span className="linha-do-dia__textos">
-        <strong>{titulo}</strong>
-        <span>
-          {selo}
-          {detalhe ? ` · ${detalhe}` : ""}
-        </span>
-      </span>
-      {valor && <strong className="linha-do-dia__valor">{valor}</strong>}
-      <SetaComBarra />
-    </button>
-  );
-}
-
 export default function PassoAgenda({
   estado,
   acoes,
@@ -92,6 +63,7 @@ export default function PassoAgenda({
   solto = false,
   aoAbrirLancamento = null,
   aoLancarNoDia = null,
+  lancando = false,
 }) {
   // Com faturas, a agenda vai dos ciclos; na temporada, do período dela
   // (as estadias fora dele não contam); no evento, não há limite.
@@ -109,8 +81,8 @@ export default function PassoAgenda({
   const [visivel, setVisivel] = useState(
     inicio ? { mes: inicio.mes, ano: inicio.ano } : { mes: estado.periodo.mes, ano: estado.periodo.ano },
   );
-  // O dia aberto pode vir de fora (a tela Agenda controla e põe o botão
-  // "+ Lançar no dia" embaixo); sem isso, fica aqui dentro.
+  // O dia aberto pode vir de fora; sem isso, fica aqui dentro. Ele abre num
+  // modal, que dá lugar ao de lançar (`lancando`) e volta quando este fecha.
   const [abertoAqui, setAbertoAqui] = useState(null);
   const aberto = aoAbrirDia ? diaAberto ?? null : abertoAqui;
   const setAberto = aoAbrirDia ?? setAbertoAqui;
@@ -118,10 +90,6 @@ export default function PassoAgenda({
   const lembretesDoDia = (dia) => (estado.lembretes ?? []).filter((l) => dataAgendada(l) === dia);
   // As contas que vencem no dia: entram como despesa na marquinha e na lista do dia.
   const vencimentosDoDia = (dia) => ciclosLigados(estado).filter((c) => c.vencimento === dia);
-  const nomeDaPessoa = (id) => {
-    const i = estado.moradores.findIndex((m) => m.id === id);
-    return i < 0 ? "" : nomeOu(estado.moradores[i].nome, i);
-  };
 
   const porDia = agendaPorDia(estado);
   const semanas = semanasDoMes(visivel.mes, visivel.ano);
@@ -133,12 +101,6 @@ export default function PassoAgenda({
   const polaridade = modo.presenca;
   const ligados = naOrdemDaTela(ciclosLigados(estado)).filter((c) => cicloValido(c.janela));
   const rotuloPresenca = ROTULO_DA_NATUREZA.presenca[polaridade];
-  const campo = polaridade === "presenca" ? "presencas" : "ausencias";
-
-  // Só aparelhos que consomem kWh ou m³ e se medem por uso ou por hora.
-  const itensComUso = estado.itens.filter((i) => registravel(i, estado) && i.participantes.length > 0);
-
-  const tarefaPorId = (id) => (estado.tarefas ?? []).find((t) => t.id === id);
 
   // Um dia tocado no histórico abre na agenda, no mês dele.
   const abrirDoHistorico = (dia) => {
@@ -316,173 +278,21 @@ export default function PassoAgenda({
         )}
       </Ficha>
 
-      {aberto && (
-        <Ficha className="dia-aberto" key={aberto}>
-          <h3 className="titulo-do-dia">
-            {diaPorExtenso(aberto).semana}, <em>{diaPorExtenso(aberto).resto}</em>
-          </h3>
-
-          {aoAbrirLancamento &&
-            vencimentosDoDia(aberto).map((c) => (
-              <LinhaDoDia
-                key={c.id}
-                selo="despesa cíclica"
-                titulo={`${c.nome || "Conta"} de ${MESES[estado.periodo.mes - 1]} vence`}
-                detalhe={c.pagoPor ? `paga por ${nomeDaPessoa(c.pagoPor)}` : "ninguém pagou ainda"}
-                valor={reaisDaConta(c)}
-                cor={CORES.despesa}
-                aoAbrir={() => aoAbrirLancamento({ tipo: "ciclica", id: c.id })}
-              />
-            ))}
-
-          {!aoAbrirLancamento && vencimentosDoDia(aberto).map((c) => (
-            <div className="vencimento-do-dia" key={c.id}>
-              <i className="marca marca--losango" style={{ background: CORES.despesa }} aria-hidden="true" />
-              <span>
-                <strong>
-                  {c.nome || "Conta"} de {MESES[estado.periodo.mes - 1]} vence
-                </strong>
-                <span>
-                  despesa cíclica ·{" "}
-                  {c.pagoPor
-                    ? `paga por ${nomeDaPessoa(c.pagoPor)}${c.pagoEm ? ` em ${diaCurto(c.pagoEm.slice(0, 10))}` : ""}`
-                    : "ninguém pagou ainda"}
-                </span>
-              </span>
-              <strong>{reaisDaConta(c)}</strong>
-            </div>
-          ))}
-
-          {temporada && limite && !dentroDaJanela(aberto, limite) && (
-            <p className="dica">Fora do período da temporada: estadias marcadas aqui não contam.</p>
-          )}
-
-          {polaridade !== "nenhuma" && estado.moradores.length > 0 && (!temporada || !limite || dentroDaJanela(aberto, limite)) && (
-            <>
-              <div className="grupo">
-                <span className="rotulo">
-                  {polaridade === "presenca"
-                    ? `Quem esteve ${modo.palavras.noLugar ?? "no espaço"} neste dia`
-                    : (modo.palavras.noLugar ?? "em casa") === "em casa"
-                      ? "Quem não dormiu em casa nesta noite"
-                      : `Quem faltou ${modo.palavras.noLugar} neste dia`}
-                </span>
-                <ListaDePessoas
-                  rotulo={polaridade === "presenca" ? "Estadia no dia" : "Falta no dia"}
-                  pessoas={estado.moradores}
-                  selecionados={estado.moradores.filter((m) => (m[campo] ?? []).includes(aberto)).map((m) => m.id)}
-                  aoMudar={(depois) =>
-                    porDiferenca(
-                      estado.moradores.filter((m) => (m[campo] ?? []).includes(aberto)).map((m) => m.id),
-                      depois,
-                      (id) => acoes.alternarDiaDaPessoa(id, aberto),
-                    )
-                  }
-                />
-              </div>
-            </>
-          )}
-
-          <div className="linha-acoes" id="acoes-do-dia">
-            <Botao
-              tipo="fantasma"
-              aoClicar={() => (aoLancarNoDia ? aoLancarNoDia("despesa", aberto) : acoes.lancarDespesaNoDia(aberto))}
-            >
-              + Despesa
-            </Botao>
-            {acoes.adicionarLembrete && (
-              <Botao
-                tipo="fantasma"
-                aoClicar={() =>
-                  aoLancarNoDia ? aoLancarNoDia("lembrete", aberto) : acoes.adicionarLembrete("nota", { data: aberto })
-                }
-              >
-                + Lembrete
-              </Botao>
-            )}
-          </div>
-
-          {aoAbrirLancamento &&
-            lembretesDoDia(aberto).map((l) => (
-              <LinhaDoDia
-                key={l.id}
-                selo={l.tipo === "lista" ? "lista" : "nota"}
-                titulo={(l.tipo === "lista" ? l.titulo : l.texto) || "Lembrete"}
-                cor={CORES.lembrete ?? "var(--azul)"}
-                postIt
-                aoAbrir={() => aoAbrirLancamento({ tipo: "lembrete", id: l.id })}
-              />
-            ))}
-
-          {!aoAbrirLancamento && lembretesDoDia(aberto).map((l) => (
-            <div className="lancamento lancamento--lembrete post-it post-it--na-linha" key={l.id}>
-              <div className="lancamento__topo">
-                <span className="selo selo--modo">Lembrete</span>
-                <button
-                  type="button"
-                  className="linha-fatura__remover"
-                  aria-label="Apagar lembrete"
-                  onClick={() => acoes.removerLembrete(l.id)}
-                >
-                  ×
-                </button>
-              </div>
-              <Campo
-                valor={l.tipo === "lista" ? l.titulo : l.texto}
-                aoMudar={(v) => acoes.editarLembrete(l.id, l.tipo === "lista" ? { titulo: v } : { texto: v })}
-                placeholder="Lavar as toalhas, levar o lixo…"
-                maxLength={50}
-                texto
-              />
-            </div>
-          ))}
-
-          {itensComUso.length > 0 && (
-            <>
-              <p className="dica">Registrar um uso neste dia:</p>
-              <div className="linha-acoes">
-                {itensComUso.map((i) => (
-                  <Botao
-                    key={i.id}
-                    tipo="fantasma"
-                    aoClicar={() => acoes.lancarUsoNoDia(i.id, aberto)}
-                  >
-                    + {i.nome}
-                  </Botao>
-                ))}
-              </div>
-            </>
-          )}
-
-          {aoAbrirLancamento ? (
-            semTarefa(porDia[aberto] ?? [])
-              .filter((e) => e.natureza === "despesa" || e.natureza === "uso")
-              .map((e) => (
-                <LinhaDoDia
-                  key={e.id}
-                  selo={e.natureza === "uso" ? "registro" : "despesa avulsa"}
-                  titulo={e.titulo || (e.natureza === "uso" ? "Uso" : "Despesa")}
-                  detalhe={e.detalhe}
-                  cor={e.natureza === "uso" ? CORES.uso : CORES.despesa}
-                  aoAbrir={() =>
-                    aoAbrirLancamento(
-                      e.natureza === "uso"
-                        ? { tipo: "registro", item: e.itemId, id: e.usoId }
-                        : { tipo: "avulsa", id: e.itemId },
-                    )
-                  }
-                />
-              ))
-          ) : (
-            <LancamentosDoDia
-              marcacoes={semTarefa(porDia[aberto] ?? [])}
-              estado={estado}
-              acoes={acoes}
-              polaridade={polaridade}
-              tarefaPorId={tarefaPorId}
-            />
-          )}
-        </Ficha>
+      {aberto && !lancando && (
+        <DiaDaAgenda
+          key={aberto}
+          dia={aberto}
+          estado={estado}
+          acoes={acoes}
+          modo={modo}
+          marcacoes={(porDia[aberto] ?? []).filter((e) => e.natureza === "despesa" || e.natureza === "uso")}
+          vencimentos={vencimentosDoDia(aberto)}
+          limite={temporada ? limite : null}
+          cores={CORES}
+          aoLancar={aoLancarNoDia}
+          aoAbrirLancamento={aoAbrirLancamento}
+          aoFechar={() => setAberto(null)}
+        />
       )}
       </>
       )}
@@ -494,147 +304,6 @@ export default function PassoAgenda({
           aoAbrir={abrirDoHistorico}
         />
       )}
-    </div>
-  );
-}
-
-/** Os lançamentos do dia aberto, cada um com o que dá para editar nele. */
-function LancamentosDoDia({ marcacoes, estado, acoes, polaridade, tarefaPorId }) {
-  if (marcacoes.length === 0) {
-    return <p className="vazio">Nada lançado neste dia ainda.</p>;
-  }
-
-  return (
-    <div className="lancamentos">
-      {marcacoes.map((e) => {
-        if (e.natureza === "tarefa") {
-          const tarefa = tarefaPorId(e.tarefaId);
-          if (!tarefa) return null;
-
-          return (
-            <div className="lancamento" key={e.id}>
-              <div className="lancamento__topo">
-                <span className="selo selo--modo">Tarefa</span>
-                <button
-                  type="button"
-                  className="linha-fatura__remover"
-                  aria-label={`Apagar ${e.titulo}`}
-                  onClick={() => acoes.removerTarefa(tarefa.id)}
-                >
-                  ×
-                </button>
-              </div>
-
-              <Campo
-                valor={tarefa.nome}
-                aoMudar={(v) => acoes.editarTarefa(tarefa.id, "nome", v)}
-                placeholder="Lavar louça, passar pano, tirar o lixo…"
-                texto
-              />
-
-              <ListaDePessoas
-                rotulo="Quem fez"
-                pessoas={estado.moradores}
-                selecionados={tarefa.responsaveis}
-                aoMudar={(depois) => porDiferenca(tarefa.responsaveis, depois, (id) => acoes.alternarResponsavel(tarefa.id, id))}
-              />
-
-              <p className="nota">
-                Tarefa fica registrada e não muda valor nenhum. Faxineira paga é
-                despesa, não tarefa.
-              </p>
-            </div>
-          );
-        }
-
-        if (e.natureza === "despesa") {
-          const item = estado.itens.find((i) => i.id === e.itemId);
-          if (!item) return null;
-
-          return (
-            <div className="lancamento" key={e.id}>
-              <div className="lancamento__topo">
-                <span className="selo selo--modo">Despesa</span>
-                <button
-                  type="button"
-                  className="linha-fatura__remover"
-                  aria-label={`Apagar ${e.titulo}`}
-                  onClick={() => acoes.removerItem(item.id)}
-                >
-                  ×
-                </button>
-              </div>
-
-              <div className="linha-campos">
-                <Campo
-                  valor={item.nome}
-                  aoMudar={(v) => acoes.editarItem(item.id, "nome", v)}
-                  placeholder="Galão, gás, mercado…"
-                  texto
-                />
-                <Campo
-                  rotulo={simboloDe()}
-                  valor={item.valor}
-                  aoMudar={(v) => acoes.editarItem(item.id, "valor", v)}
-                  largura="campo--curto"
-                  placeholder="0,00"
-                  rotuloSolto
-                />
-              </div>
-
-              <ListaDePessoas
-                rotulo="Quem divide"
-                pessoas={estado.moradores}
-                selecionados={item.participantes}
-                aoMudar={(depois) => porDiferenca(item.participantes, depois, (id) => acoes.alternarParticipante(item.id, id))}
-              />
-
-              <p className="nota">
-                A divisão desta despesa (igual, %, valor, cotas, ajuste, dias…)
-                se escolhe no cartão dela, em Despesas.
-              </p>
-            </div>
-          );
-        }
-
-        if (e.natureza === "uso") {
-          return (
-            <div className="lancamento" key={e.id}>
-              <div className="lancamento__topo">
-                <span className="selo selo--modo">Registro</span>
-                <button
-                  type="button"
-                  className="linha-fatura__remover"
-                  aria-label={`Apagar uso de ${e.titulo}`}
-                  onClick={() => acoes.removerUso(e.itemId, e.usoId)}
-                >
-                  ×
-                </button>
-              </div>
-              <p className="lancamento__texto">
-                <strong>{e.titulo}</strong>   {e.detalhe}
-              </p>
-              <p className="nota">
-                Quem participou e quantas vezes se ajusta em Registros.
-              </p>
-            </div>
-          );
-        }
-
-        // presença
-        return (
-          <div className="lancamento" key={e.id}>
-            <div className="lancamento__topo">
-              <span className="selo selo--modo">
-                {ROTULO_DA_NATUREZA.presenca[polaridade]}
-              </span>
-            </div>
-            <p className="lancamento__texto">
-              <strong>{e.titulo}</strong> {e.detalhe}
-            </p>
-          </div>
-        );
-      })}
     </div>
   );
 }

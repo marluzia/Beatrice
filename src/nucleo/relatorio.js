@@ -261,10 +261,13 @@ export function dadosDoRelatorio(estado, resultado) {
   };
 }
 
-export function montarRelatorio(estado, resultado) {
+/** O título de todo relatório: "Dezembro/2026 · Casa". */
+export const tituloDoRelatorio = (mesEAno, nomeDoConjunto = "") => [mesEAno, nomeDoConjunto].filter(Boolean).join(" · ");
+
+export function montarRelatorio(estado, resultado, titulo = null) {
   const d = dadosDoRelatorio(estado, resultado);
   const linhas = [
-    regua(`CEDER   ${d.titulo}`),
+    regua(`CEDER   ${titulo ?? d.titulo}`),
     "",
     `Conjunto: ${d.tipo.nome}${d.tipo.exemplo ? ` (${d.tipo.exemplo})` : ""}`,
     `Presença marcada por ${d.tipo.presenca}`,

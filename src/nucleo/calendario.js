@@ -261,10 +261,17 @@ export function somarAnos(iso, anos) {
 /**
  * Os dias que um período pode usar, contados de hoje: `min` é o primeiro dia
  * permitido para o início e `max` o último dia permitido para o fim (os dois
- * incluídos). Vale para o período de corte das casas e para o da temporada.
+ * incluídos). Vale para o período de corte das casas; a temporada
+ * tem os seus (`limitesDaTemporada`).
  */
 export function limitesDeHoje(hoje) {
   return { min: somarDias(hoje, -DIAS_ANTES_DE_HOJE), max: somarAnos(hoje, ANOS_DEPOIS_DE_HOJE) };
+}
+
+/** Os da temporada: do dia 1 do mês passado até um ano depois de hoje (os dois incluídos). */
+export function limitesDaTemporada(hoje) {
+  const { mes, ano } = mesAnterior(partesDoDia(hoje));
+  return { min: diaISO(ano, mes, 1), max: somarAnos(hoje, 1) };
 }
 
 /** Uma janela (ate exclusivo) trazida para dentro dos limites de hoje, ou null. */

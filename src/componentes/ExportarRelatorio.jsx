@@ -1,8 +1,11 @@
+import { createPortal } from "react-dom";
+import FolhaDeLancamento from "./FolhaDeLancamento.jsx";
 import Icone from "./Icone.jsx";
 import { mostrarAviso } from "./Interface.jsx";
 
 /**
- * Exportar um relatório: sempre as mesmas três opções, em PDF, em JPG e
+ * Exportar um relatório (de um conjunto) ou um recibo (de uma despesa): sempre
+ * as mesmas três opções, em PDF, em JPG e
  * Compartilhar. O PDF sai pela impressão do navegador ("Salvar como PDF");
  * o JPG é o relatório em texto desenhado numa imagem, baixada na hora.
  */
@@ -70,7 +73,7 @@ function baixarBlob(blob, nome) {
 }
 
 /** O relatório em JPG: o título no alto e o texto em fonte mono, em fundo claro. */
-export function relatorioEmJPG(texto, { titulo, arquivo }) {
+export function relatorioEmJPG(texto, { titulo, arquivo, oque = "relatório" }) {
   const LARGURA = 1240;
   const MARGEM = 72;
   const FONTE = 24;
@@ -111,7 +114,8 @@ export function relatorioEmJPG(texto, { titulo, arquivo }) {
     const nome = partes.length > 1 ? `${base}-${i + 1}.jpg` : `${base}.jpg`;
     canvas.toBlob((blob) => blob && baixarBlob(blob, nome), "image/jpeg", 0.92);
   });
-  mostrarAviso(partes.length > 1 ? `Relatório baixado em ${partes.length} imagens JPG.` : "Relatório baixado em JPG.");
+  const nomeDoQue = `${oque[0].toUpperCase()}${oque.slice(1)}`;
+  mostrarAviso(partes.length > 1 ? `${nomeDoQue} baixado em ${partes.length} imagens JPG.` : `${nomeDoQue} baixado em JPG.`);
 }
 
 /** Compartilhar um texto pelo compartilhar do aparelho; sem ele, copiado. */
@@ -143,13 +147,36 @@ function Opcao({ rotulo, icone, subtitulo, aoClicar }) {
   );
 }
 
-/** As três opções de exportar um relatório: PDF, JPG e Compartilhar. */
-export default function OpcoesDeExportar({ aoPDF, aoJPG, aoCompartilhar, sobreCompartilhar = "o resumo, para o grupo" }) {
+/** As três opções de exportar um relatório ou um recibo (`oque`): PDF, JPG e Compartilhar. */
+export default function OpcoesDeExportar({ aoPDF, aoJPG, aoCompartilhar, sobreCompartilhar = "o resumo, para o grupo", oque = "relatório" }) {
   return (
     <div className="cartao-lista">
-      <Opcao rotulo="Emitir em PDF" icone="documento" subtitulo="imprimir ou salvar o relatório" aoClicar={aoPDF} />
-      <Opcao rotulo="Baixar em JPG" icone="camera" subtitulo="o relatório numa imagem" aoClicar={aoJPG} />
+      <Opcao rotulo="Emitir em PDF" icone="documento" subtitulo={`imprimir ou salvar o ${oque}`} aoClicar={aoPDF} />
+      <Opcao rotulo="Baixar em JPG" icone="camera" subtitulo={`o ${oque} numa imagem`} aoClicar={aoJPG} />
       <Opcao rotulo="Compartilhar" icone="enviar" subtitulo={sobreCompartilhar} aoClicar={aoCompartilhar} />
     </div>
+  );
+}
+
+/**
+ * O modal de exportar: "Exportar relatório" (o de um conjunto) ou "Exportar
+ * recibo" (o de uma despesa). `texto` é uma função: só se monta ao escolher.
+ */
+export function FolhaDeExportar({ oque, titulo, texto, arquivo, aoFechar }) {
+  const depois = (fazer) => () => {
+    aoFechar();
+    fazer();
+  };
+  return createPortal(
+    <FolhaDeLancamento titulo={`Exportar ${oque}`} aoFechar={aoFechar} classe="folha--operacoes">
+      <OpcoesDeExportar
+        oque={oque}
+        aoPDF={depois(() => imprimirRelatorio(texto()))}
+        aoJPG={depois(() => relatorioEmJPG(texto(), { titulo, arquivo, oque }))}
+        aoCompartilhar={depois(() => compartilharTexto(titulo, texto(), `${oque[0].toUpperCase()}${oque.slice(1)} copiado.`))}
+        sobreCompartilhar={`o ${oque}, para o grupo`}
+      />
+    </FolhaDeLancamento>,
+    document.body,
   );
 }
