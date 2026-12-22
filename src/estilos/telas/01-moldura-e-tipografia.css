@@ -72,7 +72,7 @@
 /* Sem serifa, o fim dos títulos não tem mais itálico: é o mesmo texto. */
 .titulo-tela em,
 .titulo-secao__texto em,
-.calendario-titulo em {
+.agenda-titulo em {
   font-style: normal;
 }
 
@@ -211,21 +211,6 @@
   border-bottom-color: var(--tinta);
   font-weight: 600;
   color: var(--tinta);
-}
-
-.sobrescrito {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  line-height: 1.5;
-  text-transform: uppercase;
-  color: var(--tinta-2);
-}
-
-.sobrescrito + .titulo-tela {
-  margin-top: -10px;
 }
 
 .texto-apoio {

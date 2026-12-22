@@ -5,10 +5,6 @@ import { adminsDe } from "../nucleo/autoria.js";
 import { num } from "../nucleo/formato.js";
 import { lembreteParaMim } from "../nucleo/lembretes.js";
 
-/** O último lançamento de dinheiro: despesa, conta paga, Pix. Lembrete, edição e o que mexe nas pessoas não contam. */
-export const ultimoLancamento = (p) =>
-  (p.atividade ?? []).find((a) => a.tipo !== "lembrete" && a.tipo !== "edicao" && a.tipo !== "conjunto") ?? null;
-
 /**
  * A última coisa que alguém fez no conjunto: lançar, editar, lembrar, criar,
  * adicionar, entrar, sair. Conjunto sem nada guardado (de antes dos
@@ -169,7 +165,7 @@ export function destinoDoEvento(ev) {
   // Pagar ou receber: no Financeiro, no toggle Pagar | Receber.
   if (ev.tipo === "transferencia") return { tela: "analise", acertar: ev.recebe ? "receber" : "pagar" };
   if (ev.item) return { tela: "lancamento", tipo: "avulsa", id: ev.item };
-  return { tela: "despesas" };
+  return { tela: "ver", simbolo: "despesas" };
 }
 
 /** " ou Bia (admin)", " ou Bia e Caio (admins)": quem mais pode editar, além de quem lançou. */

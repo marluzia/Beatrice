@@ -4,14 +4,15 @@ import { mostrarAviso } from "../componentes/Interface.jsx";
 import EscolhaComLapis, { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
 import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
 import AvisoDeSucesso from "../componentes/AvisoDeSucesso.jsx";
-import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
+import ListaDePessoas, { ListaDeUma } from "../componentes/ListaDePessoas.jsx";
 import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
-import { ciclosDoRegistro, registravel } from "../nucleo/adaptador.js";
+import { ciclosDoRegistro } from "../nucleo/adaptador.js";
 import { deConta } from "../nucleo/ciclos.js";
 import TecladoDeDivisao from "../componentes/TecladoDeDivisao.jsx";
 import QuemPagou from "../passos/QuemPagou.jsx";
 import { ehEquipamento } from "../nucleo/catalogo.js";
 import { num, porNome } from "../nucleo/formato.js";
+import { faltaParaRegistrar, registraveisDe } from "../nucleo/lancarEm.js";
 import { hojeISO, nomeDe } from "../nucleo/resumo.js";
 import { porHora } from "./VerRegistros.jsx";
 import { temPrecos, unidadeDePreco, unidadesDe } from "../nucleo/precos.js";
@@ -20,6 +21,8 @@ import { temPrecos, unidadeDePreco, unidadesDe } from "../nucleo/precos.js";
  * Lançar registros: o uso de um item ou aparelho (qual, que dia, quantas
  * vezes ou horas, quem usou). Como em Lançar lembretes, depois de lançar só
  * aparece o aviso de sucesso; o que foi lançado se confere em Ver registros.
+ * O item incompleto aparece na lista, mas não se escolhe. Sem nenhum item
+ * completo, no lugar do formulário vem o que fazer, e o botão de baixo leva a Itens.
  */
 const EXPLICACOES = {
   igual: "Quem paga divide este uso em partes iguais.",
@@ -28,20 +31,23 @@ const EXPLICACOES = {
 };
 
 export default function LancarRegistro({ app, rota }) {
-  const { estado, modo, acoes, ir, voltar, indicePorId } = app;
-  const registraveis = estado.itens.filter((i) => registravel(i, estado)).sort(porNome);
+  const { estado, modo, acoes, ir, indicePorId } = app;
+  const registraveis = registraveisDe(estado).sort(porNome);
   const doTipo = (t) => registraveis.filter((i) => (t === "avulsos" ? ehEquipamento(i) : !ehEquipamento(i)));
+  const falta = (i) => faltaParaRegistrar(i, estado);
+  const completos = (t) => doTipo(t).filter((i) => !falta(i));
   const tipos = [
     ...(modo.equipamentos ? [{ valor: "avulsos", rotulo: "Avulsos" }] : []),
     { valor: "ciclicos", rotulo: "Cíclicos" },
   ];
-  const [tipo, setTipoCru] = useState(() =>
-    rota?.tipo === "avulsos" || (rota?.tipo !== "ciclicos" && modo.equipamentos && doTipo("avulsos").length > 0)
-      ? "avulsos"
-      : "ciclicos",
-  );
+  // Abre onde há item completo; empatado, nos avulsos, se houver algum.
+  const [tipo, setTipoCru] = useState(() => {
+    if (rota?.tipo === "avulsos" || rota?.tipo === "ciclicos") return rota.tipo;
+    if (!modo.equipamentos || doTipo("avulsos").length === 0) return "ciclicos";
+    return completos("avulsos").length === 0 && completos("ciclicos").length > 0 ? "ciclicos" : "avulsos";
+  });
   const itens = doTipo(tipo);
-  const [item, setItem] = useState(itens[0]?.id ?? "");
+  const [item, setItem] = useState(completos(tipo)[0]?.id ?? "");
   const [data, setData] = useState(rota?.data ?? hojeISO());
   const [quantidade, setQuantidade] = useState("1");
   const escolhido = itens.find((i) => i.id === item);
@@ -71,11 +77,19 @@ export default function LancarRegistro({ app, rota }) {
     setQuem([...(registraveis.find((i) => i.id === id)?.participantes ?? [])]);
   };
 
-  // Trocar de aba escolhe o primeiro item dela.
+  // Trocar de aba escolhe o primeiro item completo dela.
   const setTipo = (t) => {
     setTipoCru(t);
-    trocarItem(doTipo(t)[0]?.id ?? "");
+    trocarItem(completos(t)[0]?.id ?? "");
   };
+
+  const avisarQueFalta = (id) => {
+    const i = itens.find((x) => x.id === id);
+    if (i) mostrarAviso(`${i.nome} está incompleto: falta ${falta(i)}. Complete em Catalogar › Itens.`);
+  };
+
+  // Itens abre na mesma aba daqui; sem avulsos, em Todos.
+  const naAba = tipos.length > 1 ? tipo : "todos";
 
   const lancar = () => {
     if (!item) return mostrarAviso("Escolha o item ou aparelho.");
@@ -106,7 +120,7 @@ export default function LancarRegistro({ app, rota }) {
       {lancados > 0 && (
         <AvisoDeSucesso key={lancados}>
           Sucesso. Confira em{" "}
-          <button type="button" className="link-sublinhado" onClick={() => ir("verRegistros")}>
+          <button type="button" className="link-sublinhado" onClick={() => ir("ver", { simbolo: "registros" })}>
             Ver registros
           </button>
           .
@@ -116,28 +130,29 @@ export default function LancarRegistro({ app, rota }) {
       {/* Como em despesas e lembretes: a escolha riscada pelo lápis e o formulário logo embaixo. */}
       {tipos.length > 1 && <EscolhaComLapis opcoes={tipos} valor={tipo} aoMudar={setTipo} rotulo="Tipo de registro" />}
         {itens.length === 0 ? (
-          <>
-            <p className="vazio-suave">
-              {tipo === "avulsos"
-                ? "Nenhum equipamento cadastrado. Cadastre uma embarcação ou um equipamento em Catalogar › Itens, com o preço da hora ou do uso."
-                : "Registros são de itens e aparelhos que consomem kWh ou m³, medidos por uso (máquina de lavar) ou por hora (ar-condicionado, chuveiro). Cadastre um em Catalogar › Itens, com o gasto de cada uso ou hora."}
-            </p>
-            <button type="button" className="botao botao--fantasma botao--largo" onClick={() => ir("itens", { aba: "adicionar" })}>
-              Cadastrar itens
-            </button>
-          </>
+          <p className="vazio-suave">
+            {tipo === "avulsos"
+              ? "Para lançar um registro, adicione primeiro um item avulso, como uma embarcação, com o preço dele."
+              : "Para lançar um registro, adicione primeiro um item medido por uso (máquina de lavar) ou por hora (ar-condicionado)."}
+          </p>
+        ) : !escolhido ? (
+          <p className="vazio-suave">
+            {itens.length === 1
+              ? `Falta completar as informações de ${itens[0].nome}: ${falta(itens[0])}.`
+              : "Faltam informações em todos os itens. Complete pelo menos um para lançar um registro."}
+          </p>
         ) : (
           <div className="formulario formulario--classico">
-            <label className="campo-novo">
+            <div className="grupo">
               <span className="rotulo">Item ou aparelho</span>
-              <select className="caixa caixa--texto" value={item} onChange={(e) => trocarItem(e.target.value)}>
-                {itens.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.nome}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <ListaDeUma
+                rotulo="Item ou aparelho"
+                opcoes={itens.map((i) => ({ valor: i.id, rotulo: i.nome, impedida: falta(i) ? "incompleto" : null }))}
+                valor={item}
+                aoMudar={trocarItem}
+                aoImpedir={avisarQueFalta}
+              />
+            </div>
             {unidades.length > 1 && (
               <div className="grupo">
                 <span className="rotulo">Cobrado</span>
@@ -222,7 +237,11 @@ export default function LancarRegistro({ app, rota }) {
           </div>
         )}
 
-      {itens.length > 0 && (
+      {itens.length === 0 ? (
+        <RodapeDeLancar rotulo="Adicionar item" aoLancar={() => ir("itens", { adicionar: true, aba: naAba })} />
+      ) : !escolhido ? (
+        <RodapeDeLancar rotulo="Completar informações" aoLancar={() => ir("itens", { aba: naAba })} />
+      ) : (
         <RodapeDeLancar rotulo="Lançar registro" aoLancar={lancar} pronto={Boolean(escolhido) && Boolean(data) && num(quantidade) > 0 && quem.length > 0} />
       )}
     </div>

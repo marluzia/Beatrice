@@ -14,7 +14,7 @@ const TEXTOS = {
 };
 
 /**
- * A etapa Período: o calendário já aberto, com o período de agora marcado (o
+ * A etapa Período: a agenda já aberta, com o período de agora marcado (o
  * mês de hoje; na temporada, uma semana). Escolhido só o início, Concluir
  * espera o fim. O texto de cima diz o que falta escolher.
  */

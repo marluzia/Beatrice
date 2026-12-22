@@ -13,7 +13,7 @@
   gap: 14px;
 }
 
-.embutido--agenda .calendario-topo {
+.embutido--agenda .agenda-topo {
   padding: 0 2px;
 }
 
@@ -73,11 +73,11 @@
   border-bottom: 1px solid var(--linha);
 }
 
-.calendario-topo {
+.agenda-topo {
   margin-bottom: 14px;
 }
 
-.calendario-topo .calendario-titulo {
+.agenda-topo .agenda-titulo {
   font-family: var(--sans);
   font-size: 22px;
   font-weight: 600;
@@ -86,11 +86,11 @@
   color: var(--tinta);
 }
 
-.calendario-topo .calendario-titulo::first-letter {
+.agenda-topo .agenda-titulo::first-letter {
   text-transform: uppercase;
 }
 
-.calendario-topo .calendario-seta {
+.agenda-topo .agenda-seta {
   min-width: 40px;
   min-height: 40px;
   background: none;
@@ -100,22 +100,22 @@
   font-weight: 300;
 }
 
-.calendario-grade--agenda {
+.agenda-grade--agenda {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px 4px;
 }
 
-.calendario-topo .calendario-titulo em {
+.agenda-topo .agenda-titulo em {
   font-style: normal;
 }
 
-.calendario-grade--agenda .calendario-cabeca {
+.agenda-grade--agenda .agenda-cabeca {
   padding-bottom: 8px;
   font-size: 11px;
   letter-spacing: 0.1em;
 }
 
-.calendario-grade--agenda .calendario-dia {
+.agenda-grade--agenda .agenda-dia {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -133,19 +133,19 @@
   color: var(--tinta);
 }
 
-.calendario-grade--agenda .calendario-dia--fora {
+.agenda-grade--agenda .agenda-dia--fora {
   color: var(--tinta-3);
 }
 
-.calendario-grade--agenda .calendario-dia--hoje {
+.agenda-grade--agenda .agenda-dia--hoje {
   box-shadow: inset 0 0 0 1.5px var(--tinta);
 }
 
-.calendario-grade--agenda .calendario-dia--lembrete {
+.agenda-grade--agenda .agenda-dia--lembrete {
   background: var(--areia);
 }
 
-.calendario-grade--agenda .calendario-dia--lembrete::after {
+.agenda-grade--agenda .agenda-dia--lembrete::after {
   content: "";
   position: absolute;
   top: 0;
@@ -156,25 +156,25 @@
   background: linear-gradient(225deg, var(--ouro) 50%, transparent 50%);
 }
 
-.calendario-grade--agenda .calendario-dia--aberto {
+.agenda-grade--agenda .agenda-dia--aberto {
   background: var(--tinta);
   color: var(--cartao);
   box-shadow: none;
 }
 
-.calendario-grade--agenda .marcas {
+.agenda-grade--agenda .marcas {
   bottom: 9px;
   gap: 4px;
 }
 
-.calendario-grade--agenda .calendario-ciclos {
+.agenda-grade--agenda .agenda-ciclos {
   position: absolute;
   top: 3px;
   left: 0;
   right: 0;
 }
 
-.agenda-solta .calendario-ciclos {
+.agenda-solta .agenda-ciclos {
   display: none;
 }
 

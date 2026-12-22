@@ -105,7 +105,7 @@ export const CATALOGO = [
  * Os equipamentos da Multi: coisas que não saem de fatura nenhuma, mas que
  * têm uso registrado   a lancha, o jet ski, o gerador. O custo é em reais,
  * por hora ou por uso (combustível, motor, manutenção), e cada registro diz
- * quem usou e quanto. Ficam em Configurar conjunto → Itens, junto dos
+ * quem usou e quanto. Ficam em Catalogar → Itens, junto dos
  * aparelhos das faturas.
  */
 export const CATALOGO_DOS_EQUIPAMENTOS = {
@@ -288,10 +288,10 @@ export const ciclosDoItem = (item) => {
   return campo ? Object.keys(item?.[campo] ?? {}) : [];
 };
 
-/** Uma cópia do item, com id novo e "(cópia)" no nome. */
-export const duplicarItem = (item) => ({
+/** Uma cópia do item, com id novo e "(cópia)" no nome. A de um item já acertado volta a valer. */
+export const duplicarItem = ({ fechadoEm: _fechado, transportada: _levada, adiada: _adiada, ...item }) => ({
   ...structuredClone(item),
   id: novoId("i"),
   nome: `${item.nome || "Item"} (cópia)`,
-  registrosDeUso: (item.registrosDeUso ?? []).map((r) => ({ ...r, id: novoId("ev") })),
+  registrosDeUso: (item.registrosDeUso ?? []).map(({ fechadoEm: _f, valorFechado: _v, ...r }) => ({ ...r, id: novoId("ev") })),
 });

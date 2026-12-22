@@ -192,19 +192,6 @@
   }
 }
 
-.chips {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  margin: 0 -16px;
-  padding: 0 16px 2px;
-  scrollbar-width: none;
-}
-
-.chips::-webkit-scrollbar {
-  display: none;
-}
-
 .cartao-evento {
   display: flex;
   align-items: center;

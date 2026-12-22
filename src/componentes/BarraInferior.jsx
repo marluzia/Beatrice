@@ -16,7 +16,7 @@ const ABAS = [
 export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = false, lixeira = null }) {
   return (
     <nav className="barra-inferior" aria-label="Seções do app">
-      {ABAS.map((a, i) =>
+      {ABAS.map((a) =>
         a === null ? (
           <div className="barra-inferior__meio" key="meio">
             <button

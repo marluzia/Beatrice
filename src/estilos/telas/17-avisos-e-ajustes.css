@@ -51,10 +51,6 @@
   color: #2f6b47 !important;
 }
 
-.tela .busca + .chips {
-  margin-top: 12px;
-}
-
 /* Configurar: Dados gerais | Itens, com a ilustração em cima do nome. */
 .alternador-ilustrado {
   display: grid;
@@ -200,28 +196,6 @@
 .status-despesa--agua {
   background: var(--agua-fundo);
   color: var(--agua-texto) !important;
-}
-
-/* A aba Período do painel. */
-.painel-do-periodo {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.periodo-cabecalho {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 10px;
-}
-
-.periodo-cabecalho strong {
-  font-family: var(--sans);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--tinta);
 }
 
 .antes-do-periodo {

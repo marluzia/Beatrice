@@ -8,7 +8,9 @@
 //
 // O app nunca tira dinheiro da conta por conta própria: sem escolha, tudo entra.
 
-import { ciclosForaDoCorte, janelaDoFechamento } from "./calendario.js";
+import { ciclosForaDoCorte, corteValido, janelaDoFechamento } from "./agenda/datas.js";
+import { quemPagouAFatura } from "./ciclos.js";
+import { temPrecos } from "./precos.js";
 
 /** Sai do bolso (não de dentro de uma fatura)? O mesmo critério do acerto. */
 const avulsa = (item) => item.especie === "reais" || (item.especie === "porUso" && item.origemUso === "reais");
@@ -50,5 +52,30 @@ export function estadoDaConta(estado) {
     ...estado,
     itens: estado.itens.filter((i) => !fora.itens.has(i.id)),
     ciclos: estado.ciclos.map((c) => (fora.ciclos.has(c.id) ? { ...c, ativa: false } : c)),
+  };
+}
+
+/**
+ * O conjunto como entra no acerto: tudo o que alguém pagou. As despesas
+ * pendentes (sem ninguém que pagou, e por isso sem transferência) ficam de
+ * fora: a avulsa sai, a fatura se desliga e, no equipamento em que cada
+ * registro diz quem pagou, saem os registros sem pagador.
+ */
+export function semPendentes(estado) {
+  const itens = (estado.itens ?? []).flatMap((i) => {
+    if (!avulsa(i)) return [i];
+    const registros = i.registrosDeUso ?? [];
+    if (temPrecos(i) && registros.some((r) => "pagoPor" in r)) {
+      const pagos = registros.filter((r) => r.pagoPor ?? i.pagoPor);
+      return pagos.length > 0 ? [{ ...i, registrosDeUso: pagos }] : [];
+    }
+    return i.pagoPor ? [i] : [];
+  });
+  return {
+    ...estado,
+    // Sem corte, o período sai das faturas ligadas: ele não muda por uma estar pendente.
+    corte: corteValido(estado.corte) ? estado.corte : janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte),
+    itens,
+    ciclos: (estado.ciclos ?? []).map((c) => (c.ativa !== false && !quemPagouAFatura(c) ? { ...c, ativa: false } : c)),
   };
 }

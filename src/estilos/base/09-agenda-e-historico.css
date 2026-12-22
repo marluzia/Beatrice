@@ -1,34 +1,18 @@
 /* Escolha de modo, agenda do mês, lançamentos do dia e histórico. */
 
-/* escolha de modo ---------------------------------------------------- */
-
-.selo--modo {
-  min-height: 0;
-  padding: 2px 8px;
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  text-transform: lowercase;
-  white-space: nowrap;
-}
-
-.selo--modo {
-  color: var(--tinta-fraca);
-  background: transparent;
-}
-
 /* ------------------------------------------------- agenda do mês --- */
 
-.calendario-grade--agenda .calendario-dia {
+.agenda-grade--agenda .agenda-dia {
   position: relative;
   min-height: 42px;
   padding-bottom: 10px;
 }
 
-.calendario-dia--agenda {
+.agenda-dia--agenda {
   align-items: flex-start;
 }
 
-.calendario-dia--aberto {
+.agenda-dia--aberto {
   border-color: var(--tinta);
   box-shadow: inset 0 0 0 1px var(--tinta);
 }
@@ -66,32 +50,11 @@
   gap: 5px;
 }
 
-/* lançamentos do dia ------------------------------------------------- */
-
-.lancamentos {
-  display: grid;
-  gap: 10px;
-  margin-top: 12px;
-}
-
 .lancamento {
   padding: 12px;
   background: var(--branco);
   border: 1px solid var(--regua);
   border-radius: var(--canto);
-}
-
-.lancamento__topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.lancamento__texto {
-  margin: 0;
-  font-size: 14px;
 }
 
 .lancamento .nota {

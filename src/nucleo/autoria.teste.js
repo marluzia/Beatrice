@@ -51,9 +51,8 @@ describe("tocar num evento do dia abre o lançamento sozinho", () => {
 });
 
 describe("a edição entra na atividade", () => {
-  it("diz quem editou o quê, e o último lançamento de dinheiro não é ela", async () => {
+  it("diz quem editou o quê", async () => {
     const { atividadeDe } = await import("./resumo.js");
-    const { ultimoLancamento } = await import("../telas/comum.js");
     const estado = {
       moradores: [{ id: "a", nome: "Ana" }],
       voce: "a",
@@ -74,7 +73,6 @@ describe("a edição entra na atividade", () => {
     };
     const atividade = atividadeDe(estado);
     expect(atividade[0]).toMatchObject({ tipo: "edicao", texto: "Ana editou a despesa Gás", ref: { tipo: "edicao", id: "ed1" } });
-    expect(ultimoLancamento({ atividade }).tipo).toBe("despesa");
   });
 });
 

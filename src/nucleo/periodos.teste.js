@@ -5,8 +5,11 @@ import { acertoDe } from "./acerto.js";
 const chaveDe = (e, r) => chaveDaTransferencia(acertoDe(e, r).transferencias[0]);
 import { calcular } from "./adaptador.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
-import { fecharPeriodo, rolarPeriodos, inicioTravado } from "./periodos.js";
+import { acertaDesde, acertarHoje, fecharPeriodo, rolarPeriodos, inicioTravado } from "./periodos.js";
 import { foraDaConta } from "./naConta.js";
+import { podeEditar, temRegistroFechado } from "./autoria.js";
+import { sanear } from "./persistencia.js";
+import { todasAsDespesas } from "./resumo.js";
 
 describe("o período de um conjunto novo", () => {
   it("vai do dia 1 do mês vigente ao dia 1 do mês seguinte", () => {
@@ -83,6 +86,86 @@ describe("as transferências pendentes ao fechar", () => {
   });
 });
 
+describe("o que fica de fora do fechamento", () => {
+  const conjunto = (modo = "moradia") => {
+    const e = estadoDeCriacao({ modo, voce: "Ana", convidados: ["Bia"] });
+    e.periodo = { mes: 11, ano: 2026 };
+    e.corte = { de: "2026-11-01", ate: "2026-12-01" };
+    const ids = e.moradores.map((m) => m.id);
+    const avulsa = (id, valor, pagoPor, data = "2026-11-10") => ({ ...criarItem(modeloPorChave("outra"), ids), id, nome: id, especie: "reais", valor, rateio: "igual", pagoPor, data });
+    return { e, ids, avulsa };
+  };
+  const fechar = (e, opcoes) => fecharPeriodo(e, calcular(e), "2026-12-01T10:00:00.000Z", opcoes);
+
+  it("a avulsa pendente não entra no total e continua pendente no período seguinte", () => {
+    const { e, ids, avulsa } = conjunto();
+    e.itens = [avulsa("pizza", "60", ids[0]), avulsa("gas", "100", null)];
+    const depois = fechar(e);
+    expect(depois.periodosFechados[0].total).toBe(6000);
+    expect(Object.values(depois.periodosFechados[0].porPessoa)).toEqual([3000, 3000]);
+    const gas = depois.itens.find((i) => i.id === "gas");
+    expect(gas.fechadoEm).toBeUndefined();
+    expect(todasAsDespesas(depois, calcular(depois)).find((d) => d.id === "gas")).toMatchObject({ naConta: true, valor: 100, pagoPor: null });
+  });
+
+  it("a fatura que ninguém pagou não some: segue como despesa pendente, com a parte de cada um", () => {
+    const { e, ids } = conjunto();
+    e.itens = [];
+    e.ciclos = e.ciclos.map((c) =>
+      c.id === "luz" ? { ...c, ativa: true, vencimento: "2026-12-10", pagoPor: null, linhas: [{ id: "l", nome: "Consumo", comportamento: "consumo", quantidade: "100", valor: "100,01" }] } : { ...c, ativa: false },
+    );
+    const antes = calcular(e);
+    const depois = fechar(e);
+    expect(depois.periodosFechados[0].total).toBe(0);
+    const luz = depois.itens.find((i) => i.adiada);
+    expect(luz).toMatchObject({ valor: "100,01", pagoPor: null, vencimento: "2026-12-10", rateio: "valor" });
+    expect(luz.nome).toMatch(/luz de novembro\/2026/);
+    const r = calcular(depois);
+    expect(r.somaDevida).toBeCloseTo(100.01);
+    for (const id of ids) {
+      const de = (x) => x.moradores.find((m) => m.moradorId === id).total;
+      expect(Math.abs(de(r) - de(antes))).toBeLessThan(0.011);
+    }
+    expect(r.residuoDeCentavos).toBe(0);
+  });
+
+  it("no equipamento, o registro pago fecha e o pendente segue como despesa pendente", () => {
+    const { e, ids } = conjunto("multipro");
+    e.ciclos = e.ciclos.map((c) => ({ ...c, ativa: false }));
+    const uso = (id, pagoPor) => ({ id, data: "2026-11-12", quantidade: "1", unidade: "hora", participantes: ids, pagoPor });
+    e.itens = [{ ...criarItem(modeloPorChave("embarcacao"), ids), id: "lancha", nome: "Lancha", rateio: "horas", precos: { hora: "180" }, registrosDeUso: [uso("a", ids[0]), uso("b", null)] }];
+    const depois = fechar(e);
+    expect(depois.periodosFechados[0].total).toBe(18000);
+    const lancha = depois.itens.find((i) => i.id === "lancha");
+    expect(lancha.fechadoEm).toBeUndefined();
+    expect(temRegistroFechado(lancha)).toBe(true);
+    expect(depois.itens.filter((i) => i.adiada).map((i) => [i.valor, i.pagoPor])).toEqual([["180,00", null]]);
+    // O valor do registro fica como estava, mesmo se o preço mudar.
+    lancha.precos = { hora: "500" };
+    expect(todasAsDespesas(depois, calcular(depois)).filter((d) => d.tipo === "registrada").map((d) => d.valor)).toEqual([180, 180]);
+  });
+
+  it("despesas pagas, registros e lembretes do período não se alteram mais; os de depois, sim", () => {
+    const { e, ids, avulsa } = conjunto();
+    e.itens = [avulsa("pizza", "60", ids[0]), { ...criarItem(modeloPorChave("maquina"), ids), id: "maquina", registrosDeUso: [{ id: "u1", data: "2026-11-05", participantes: ids }, { id: "u2", data: "2026-12-05", participantes: ids }] }];
+    const nota = (id, campos) => ({ id, tipo: "nota", texto: id, itens: [], lancadoEm: "2026-11-03T12:00:00.000Z", ...campos });
+    e.lembretes = [nota("velho", {}), nota("agendado", { data: "2026-12-20" }), nota("fixo", { fixado: true })];
+    const depois = sanear(fechar(e));
+    const pode = (x) => podeEditar(depois, x, ids[0]);
+    expect(pode(depois.itens.find((i) => i.id === "pizza"))).toBe(false);
+    expect(depois.itens.find((i) => i.id === "maquina").registrosDeUso.map(pode)).toEqual([false, true]);
+    expect(depois.lembretes.map((l) => [l.id, pode(l)])).toEqual([["velho", false], ["agendado", true], ["fixo", true]]);
+  });
+
+  it("fechando sozinho depois do fim, a despesa paga do período seguinte espera por ele", () => {
+    const { e, ids, avulsa } = conjunto();
+    e.itens = [avulsa("pizza", "60", ids[0]), avulsa("feira", "40", ids[0], "2026-12-05")];
+    const depois = fechar(e, { automatico: true });
+    expect(depois.periodosFechados[0].total).toBe(6000);
+    expect(depois.itens.find((i) => i.id === "feira").fechadoEm).toBeUndefined();
+  });
+});
+
 describe("o período que vence", () => {
   it("passou da data final, fecha sozinho e o próximo começa no fim dele, com os mesmos dias", () => {
     const e = estadoDeCriacao({ modo: "moradia", voce: "Ana", convidados: ["Bia"] });
@@ -97,5 +180,32 @@ describe("o período que vence", () => {
     expect(depois.corte).toEqual({ de: "2026-10-31", ate: "2026-11-30" });
     // Antes de vencer, nada muda.
     expect(rolarPeriodos(depois, calcular, "2026-11-20")).toBe(depois);
+  });
+});
+
+describe("acertar antes da data", () => {
+  const casa = () => {
+    const e = estadoDeCriacao({ modo: "moradia", voce: "Ana", convidados: ["Bia"] });
+    e.periodo = { mes: 12, ano: 2026 };
+    e.corte = { de: "2026-12-01", ate: "2027-01-01" };
+    e.itens = [];
+    return e;
+  };
+
+  it("só com 25 dias de período; ele termina hoje, e o próximo começa amanhã com a duração de antes", () => {
+    const e = casa();
+    expect(acertaDesde(e, "2026-12-24")).toBe("2026-12-25");
+    expect(acertarHoje(e, "2026-12-24")).toBe(e);
+    expect(acertaDesde(e, "2026-12-25")).toBeNull();
+    const depois = acertarHoje(e, "2026-12-25");
+    expect(depois.periodosFechados[0]).toMatchObject({ de: "2026-12-01", ate: "2026-12-26", mes: 12 });
+    expect(depois.corte).toEqual({ de: "2026-12-26", ate: "2027-01-26" });
+    // De novo, só 25 dias depois do último fechamento.
+    expect(acertaDesde(depois, "2026-12-26")).toBe("2027-01-19");
+    expect(acertarHoje(depois, "2027-01-18")).toBe(depois);
+  });
+
+  it("no último dia, fecha na data marcada", () => {
+    expect(acertarHoje(casa(), "2026-12-31").periodosFechados[0].ate).toBe("2027-01-01");
   });
 });

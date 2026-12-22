@@ -2,7 +2,8 @@
 //
 // O cálculo não muda com a moeda   o motor trabalha em centavos de qualquer
 // coisa. Muda o símbolo que as telas, o relatório e as mensagens escrevem.
-// A lista fica nas moedas de duas casas decimais, que é o que o motor arredonda.
+// O motor arredonda em duas casas decimais em todas, também no iene, que no dia a
+// dia não tem centavos.
 //
 // Dentro de um conjunto, a tela escreve na moeda dele (`definirMoedaAtual`,
 // chamado pelo App ao abrir o conjunto). Fora dele (o Início, a busca), quem
@@ -22,6 +23,10 @@ export const MOEDAS = {
   CAD: { codigo: "CAD", bandeira: "🇨🇦", nome: "Dólar canadense", simbolo: "CA$" },
   AUD: { codigo: "AUD", bandeira: "🇦🇺", nome: "Dólar australiano", simbolo: "AU$" },
   CHF: { codigo: "CHF", bandeira: "🇨🇭", nome: "Franco suíço", simbolo: "CHF" },
+  // O iene e o yuan usam o mesmo ¥: as letras do país dizem qual é.
+  JPY: { codigo: "JPY", bandeira: "🇯🇵", nome: "Iene japonês", simbolo: "JP¥" },
+  CNY: { codigo: "CNY", bandeira: "🇨🇳", nome: "Yuan chinês", simbolo: "CN¥" },
+  INR: { codigo: "INR", bandeira: "🇮🇳", nome: "Rupia indiana", simbolo: "₹" },
 };
 
 export const MOEDA_PADRAO = "BRL";
@@ -32,9 +37,6 @@ export const LISTA_DE_MOEDAS = Object.values(MOEDAS);
 export const moedaValida = (codigo) => (MOEDAS[codigo] ? codigo : MOEDA_PADRAO);
 
 let atual = MOEDA_PADRAO;
-
-/** A moeda em que a tela está escrevendo agora (a do conjunto aberto). */
-export const moedaAtual = () => atual;
 
 export function definirMoedaAtual(codigo) {
   atual = moedaValida(codigo);

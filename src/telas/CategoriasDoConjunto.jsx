@@ -59,7 +59,7 @@ function LinhaDaCategoria({ categoria, quantas, aoRenomear, aoApagar }) {
 }
 
 /**
- * A tela Gerenciar categorias, aberta em Configurar › Ações e em Catalogar: em ordem alfabética, cada uma com
+ * A tela Categorias, aberta em Configurar › Ações e em Catalogar: em ordem alfabética, cada uma com
  * renomear e apagar. Em cima, a busca, que filtra a lista e também cria. Outras fica por último e
  * não se mexe: é onde cai a despesa sem categoria ou com uma que foi apagada.
  */
@@ -98,10 +98,7 @@ export default function CategoriasDoConjunto({ app }) {
 
   return (
     <div className="tela">
-      <CabecalhoDaSecao app={app} secao="Gerenciar categorias" />
-      <p className="texto-apoio">
-        As categorias das despesas deste conjunto. A despesa sem categoria, ou com uma que foi apagada, fica em Outras.
-      </p>
+      <CabecalhoDaSecao app={app} secao="Categorias" />
       <div className="formulario">
         <label className="busca">
           <Icone nome="busca" tamanho={22} />

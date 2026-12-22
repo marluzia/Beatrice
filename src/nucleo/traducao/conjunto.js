@@ -14,7 +14,7 @@ import {
   diasDaJanela,
   janelaDoFechamento,
   ultimoDiaDaJanela,
-} from "../calendario.js";
+} from "../agenda/datas.js";
 import { aceitaItens, ciclosLigados, doCiclo } from "../ciclos.js";
 import { faturaParaMotor, janelaDaFatura } from "./fatura.js";
 import { diasForaNaJanela, polaridadeDoConjunto, presentesPorDia } from "./morador.js";

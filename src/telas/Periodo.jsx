@@ -1,6 +1,5 @@
 import { CampoPeriodo, Segmentado } from "../componentes/index.js";
 import { dinheiro } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import LinhaDoTempo from "../passos/LinhaDoTempo.jsx";
 import {
   corteValido,
@@ -13,9 +12,8 @@ import {
   partesDoDia,
   somarDias,
   ultimoDiaDaJanela,
-} from "../nucleo/calendario.js";
+} from "../nucleo/agenda/datas.js";
 import { quemPagouAFatura } from "../nucleo/ciclos.js";
-import { temPeriodo } from "../nucleo/modos.js";
 import { totalDaFatura } from "../nucleo/traducao/fatura.js";
 import { antesDoPeriodo } from "../nucleo/naConta.js";
 import { curta, hojeISO, nomeDe, periodoDe, STATUS_DA_DESPESA, statusDaDespesa, valorDeclarado } from "../nucleo/resumo.js";
@@ -25,7 +23,7 @@ import { createPortal } from "react-dom";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 
 /**
- * O período de agora e o que se pode escolher nele, pronto para o calendário:
+ * O período de agora e o que se pode escolher nele, pronto para a agenda:
  * de 25 a 40 dias, perto das contas e de hoje. A temporada tem de 2 a 90, do
  * dia 1 do mês passado até um ano depois de hoje. Ao criar o conjunto (`criando`), o início vai até o dia 1 do mês
  * anterior.
@@ -58,67 +56,6 @@ export function escolhaDoPeriodo({ estado, modo, acoes }, { criando = false } = 
     maximoDeDias: DIAS_MAXIMOS,
     aoMudar: (de, ate) => acoes.definirJanelaDeCorte({ de, ate: somarDias(ate, 1) }, { minimo }),
   };
-}
-
-/** O resumo "25/09 a 24/10 · 30 dias", no alto da aba. */
-function Cabecalho({ estado, titulo }) {
-  return (
-    <div className="periodo-cabecalho">
-      <span className="rotulo">{titulo}</span>
-      <strong>{periodoDe(estado).texto}</strong>
-    </div>
-  );
-}
-
-/** O período das casas: com ou sem corte, a barra de arrastar e as duas datas. */
-function PeriodoDasFaturas({ estado, acoes, limites, escolha }) {
-  const comCorte = corteValido(estado.corte);
-  // Depois de um fechamento, o período começa no fim do anterior: só o fim se escolhe.
-  const travado = inicioTravado(estado);
-
-  return (
-    <section className="cartao cartao--periodo">
-      <Cabecalho estado={estado} titulo="Período do fechamento" />
-      {travado && <p className="ajuda-campo">O período começa onde o anterior terminou ({curta(travado)}): só o fim se escolhe.</p>}
-      {!travado && <Segmentado
-        rotuloDoGrupo="Usar período de corte"
-        opcoes={[
-          { valor: "nao", texto: "Sem corte" },
-          { valor: "sim", texto: "Com período de corte" },
-        ]}
-        valor={comCorte ? "sim" : "nao"}
-        aoMudar={(v) => acoes.alternarCorte(v === "sim")}
-      />}
-      <LinhaDoTempo estado={estado} comCorte={comCorte} aoMudarCorte={acoes.definirJanelaDeCorte} />
-      <div className="linha-campos linha-campos--duas">
-        <CampoPeriodo {...escolha} etiquetas={["Primeiro dia do período", "Último dia do período"]} />
-      </div>
-      <p className="ajuda-campo">
-        {comCorte
-          ? "Com corte, o período é o trecho que vocês escolheram (até 30 dias antes e depois dos ciclos). Cada conta entra no período em que cai a sua leitura final."
-          : "Sem corte, o período vai do começo do ciclo que começa primeiro ao fim do que termina por último. Arrastar as bolinhas liga o período de corte (até 30 dias antes e depois dos ciclos)."}{" "}
-        O início não vai antes de {curta(limites.min)} (40 dias atrás).
-      </p>
-    </section>
-  );
-}
-
-/** O período da temporada: início e fim, sem barra de ciclos. */
-function PeriodoDaTemporada({ estado, escolha }) {
-  const travado = inicioTravado(estado);
-  return (
-    <section className="cartao cartao--periodo">
-      <Cabecalho estado={estado} titulo="Período da temporada" />
-      {travado && <p className="ajuda-campo">O período começa onde o anterior terminou ({curta(travado)}): só o fim se escolhe.</p>}
-      <div className="linha-campos linha-campos--duas">
-        <CampoPeriodo {...escolha} etiquetas={["Início da temporada", "Fim da temporada"]} />
-      </div>
-      <p className="ajuda-campo">
-        As estadias marcadas na agenda dentro deste período dão o peso de cada um nas divisões por dias e por
-        presença. O início vai até 40 dias para trás; o fim, até 2 anos para a frente.
-      </p>
-    </section>
-  );
 }
 
 /**
@@ -188,35 +125,6 @@ export function AntesDoPeriodo({ estado, acoes, hoje }) {
         })}
       </div>
     </section>
-  );
-}
-
-/** A aba Período do painel. */
-export default function PainelDoPeriodo({ app }) {
-  const { estado, modo, acoes } = app;
-  const hoje = hojeISO();
-  const limites = limitesDeHoje(hoje);
-  return (
-    <div className="painel-do-periodo">
-      {modo.chave === "temporada" ? (
-        <PeriodoDaTemporada estado={estado} escolha={escolhaDoPeriodo(app)} />
-      ) : (
-        <PeriodoDasFaturas estado={estado} acoes={acoes} limites={limites} escolha={escolhaDoPeriodo(app)} />
-      )}
-      <AntesDoPeriodo estado={estado} acoes={acoes} hoje={hoje} />
-    </div>
-  );
-}
-
-export { temPeriodo };
-
-/** O período como tela própria: Acertar › Período, na calculadora do painel. */
-export function TelaDoPeriodo({ app }) {
-  return (
-    <div className="tela">
-      <CabecalhoDaSecao app={app} secao="Acertar" subsecao="Período" />
-      <PainelDoPeriodo app={app} />
-    </div>
   );
 }
 

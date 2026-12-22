@@ -4,9 +4,11 @@ import Icone from "../componentes/Icone.jsx";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import { CaixaRiscada, MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
 import { Avatar, dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
-import { curta, listaEmFrase, nomeDe, STATUS_DA_DESPESA } from "../nucleo/resumo.js";
+import { curta, hojeISO, listaEmFrase, nomeDe, STATUS_DA_DESPESA } from "../nucleo/resumo.js";
 import { despesasEmAberto } from "../nucleo/acertoRapido.js";
-import { encerra } from "./FecharContas.jsx";
+import { encerra } from "../nucleo/modos.js";
+import { acertaDesde } from "../nucleo/periodos.js";
+import AvisoDeAcertar from "./AvisoDeAcertar.jsx";
 
 const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "cíclica" };
 
@@ -172,7 +174,12 @@ export function AcertarTransferencias({ app, inicial = "pagar" }) {
 
   if (!eu) return <p className="vazio-suave">Para ver o que você paga ou recebe, diga quem é você: em Pessoas, “Sou eu”.</p>;
   if (resumo?.acerto?.precisaCeder) {
-    return <p className="vazio-suave">Falta decidir quem cede o centavo que não fecha: em Acertar › Período, na seção Quem cede.</p>;
+    const desde = encerra(app.modo) ? null : acertaDesde(estado, hojeISO());
+    return (
+      <p className="vazio-suave">
+        Falta decidir quem cede o centavo que não fecha: em Acertar › Conjunto, na seção Quem cede{desde ? `, a partir de ${curta(desde)}` : ""}.
+      </p>
+    );
   }
 
   return (
@@ -242,7 +249,7 @@ export function AcertarTransferencias({ app, inicial = "pagar" }) {
 
 /**
  * Acertar, no Financeiro: três caminhos, um por linha. Despesas e
- * Transferências abrem um modal; Período leva ao fechamento.
+ * Transferências abrem um modal; Conjunto avisa o que muda e leva ao fechamento.
  */
 export default function SecaoAcertar({ app, rota }) {
   const { ir, esconderBarra } = app;
@@ -281,7 +288,7 @@ export default function SecaoAcertar({ app, rota }) {
             type="button"
             className="calculadora-do-conjunto__opcao"
             aria-label={o.nome}
-            onClick={() => (o.chave === "periodo" ? ir("fechar") : setAberto(o.chave))}
+            onClick={() => setAberto(o.chave)}
           >
             <span className="calculadora-do-conjunto__icone" aria-hidden="true">
               <Icone nome={o.icone} tamanho={20} />
@@ -294,6 +301,7 @@ export default function SecaoAcertar({ app, rota }) {
           </button>
         ))}
       </div>
+      {aberto === "periodo" && <AvisoDeAcertar estado={app.estado} modo={app.modo} aoContinuar={() => ir("fechar")} aoFechar={fechar} />}
       {titulo &&
         createPortal(
           <FolhaDeLancamento titulo={titulo} aoFechar={fechar} classe="folha--lancamento folha--acertar">

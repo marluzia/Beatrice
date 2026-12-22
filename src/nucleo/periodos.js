@@ -11,17 +11,23 @@
 // O `retrato` (nucleo/retrato.js) guarda cada pessoa com a parte, o saldo e o
 // relatório individual: depois de fechado, o período não tem mais como refazer a conta.
 //
-// As despesas avulsas do período fechado ficam no conjunto (são história), mas
-// saem da conta (`fechadoEm`): nenhuma é cobrada duas vezes.
+// Só fica de fora do fechamento a despesa pendente (que ninguém pagou): ela
+// continua pendente no período seguinte. As pagas ficam no conjunto (são
+// história), mas saem da conta (`fechadoEm`): nenhuma é cobrada duas vezes. Os
+// registros e os lembretes do período ganham a mesma marca, e nada marcado se
+// altera mais (`podeEditar`).
 
+import { calcular } from "./adaptador.js";
 import { acertoDe } from "./acerto.js";
+import { dataAgendada } from "./lembretes.js";
+import { semPendentes } from "./naConta.js";
 import { retratoSeguro } from "./retrato.js";
 import { cessaoDe } from "./cessao.js";
-import { janelaDoFechamento, mesDaMaiorParte, somarDias } from "./calendario.js";
-import { chaveDaTransferencia, diasAte } from "./resumo.js";
+import { janelaDoFechamento, mesDaMaiorParte, somarDias } from "./agenda/datas.js";
+import { chaveDaTransferencia, diasAte, todasAsDespesas } from "./resumo.js";
 
 /** Quantos dias vão de um dia ao outro (o fim não conta), pelo menos um. */
-const diasEntre = (de, ate) => Math.max(1, diasAte(de, ate));
+const duracaoEmDias = (de, ate) => Math.max(1, diasAte(de, ate));
 import { totalDaFatura } from "./traducao/fatura.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
 import { MESES } from "./formato.js";
@@ -40,7 +46,7 @@ export const DIAS_DA_TEMPORADA = 90;
  */
 export function noTamanhoDoPeriodo(janela, anterior = null, maximo = DIAS_MAXIMOS, minimo = DIAS_MINIMOS) {
   if (!janela?.de || !janela?.ate) return janela;
-  const dias = diasEntre(janela.de, janela.ate);
+  const dias = duracaoEmDias(janela.de, janela.ate);
   if (dias >= minimo && dias <= maximo) return janela;
   const alvo = Math.min(maximo, Math.max(minimo, dias));
   const mexeuNoInicio = anterior && anterior.de !== janela.de && anterior.ate === janela.ate;
@@ -56,12 +62,60 @@ export function inicioTravado(estado) {
   return fechados.length > 0 ? fechados[fechados.length - 1].ate : null;
 }
 
-/** Fecha o período aberto e abre o próximo, que começa no fim dele. */
-export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(), { automatico = false } = {}) {
+/**
+ * As partes de cada um em centavos que somam o total: o que o arredondamento
+ * deixa vai para quem cede ou, sem ninguém escolhido, para a maior parte.
+ */
+function emPartes(porPessoa, total, quemCede) {
+  const partes = Object.entries(porPessoa)
+    .map(([id, v]) => [id, Math.round((v ?? 0) * 100)])
+    .filter(([, c]) => c !== 0);
+  const dono = partes.find(([id]) => id === quemCede) ?? [...partes].sort((a, b) => b[1] - a[1])[0];
+  if (dono) dono[1] += total - partes.reduce((s, [, c]) => s + c, 0);
+  return partes;
+}
+
+/** O mês do período, para o nome do que passa dele para o seguinte. */
+const mesDoPeriodo = (p) => (p.mes ? `${MESES[p.mes - 1]}${p.ano ? `/${p.ano}` : ""}` : "período anterior");
+
+/** As transferências não confirmadas de um período fechado, como despesas do período aberto. */
+export const transportar = (transferencias, fechado, data, agora) =>
+  transferencias.map((t) => ({
+    ...criarItem(modeloPorChave("outra"), [t.de]),
+    nome: `Pendente de ${mesDoPeriodo(fechado)}: ${t.deNome ?? "alguém"} → ${t.paraNome ?? "alguém"}`,
+    especie: "reais",
+    valor: emTexto(t.centavos),
+    rateio: "igual",
+    participantes: [t.de],
+    pagoPor: t.para,
+    data,
+    transportada: fechado.id,
+    criadoEm: agora,
+  }));
+
+const emTexto = (centavos) => (centavos / 100).toFixed(2).replace(".", ",");
+
+/**
+ * Fecha o período aberto e abre o próximo, que começa no fim dele. Entra no
+ * fechamento tudo o que alguém pagou. Fechando sozinho (`automatico`), depois
+ * do fim, o que já é do período seguinte espera por ele. `dias` é quanto dura
+ * o próximo (sem ele, o mesmo que este).
+ *
+ * Se falta alguém ceder, o período fecha assim mesmo e a pergunta vai para
+ * todos (`cessao`, em nucleo/votacao.js); as transferências esperam a resposta.
+ */
+export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(), { automatico = false, dias = null } = {}) {
   const janela = janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte);
-  const acerto = acertoDe(estado, resultado);
-  const cessao = cessaoDe(estado, resultado);
+  const ehAvulsa = (i) => i.especie === "reais" || (i.especie === "porUso" && i.origemUso === "reais");
+  const doSeguinte = (i) => automatico && ehAvulsa(i) && typeof i.data === "string" && i.data >= janela.ate;
+
+  const noAcerto = semPendentes({ ...estado, itens: (estado.itens ?? []).filter((i) => !doSeguinte(i)) });
+  const doAcerto = calcular(noAcerto);
+  const acerto = acertoDe(noAcerto, doAcerto);
+  const cessao = cessaoDe(noAcerto, doAcerto);
   const pagamentos = estado.pagamentos ?? {};
+  const semDono = cessao.precisaEscolher || acerto.precisaCeder;
+  const transferencias = semDono ? [] : acerto.transferencias;
 
   const fechado = {
     id: `p-${janela.de}`,
@@ -69,18 +123,28 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
     ate: janela.ate,
     mes: estado.periodo?.mes ?? null,
     ano: estado.periodo?.ano ?? null,
-    total: Math.round((resultado?.somaDevida ?? 0) * 100),
+    total: Math.round((doAcerto?.somaDevida ?? 0) * 100),
     porPessoa: cessao.porMorador,
-    transferencias: acerto.precisaCeder
-      ? []
-      : acerto.transferencias.map((t) => ({ de: t.de, para: t.para, deNome: t.deNome, paraNome: t.paraNome, centavos: t.centavos, confirmada: Boolean(pagamentos[chaveDaTransferencia(t)]) })),
-    retrato: retratoSeguro(estado, resultado),
+    transferencias: transferencias.map((t) => ({ de: t.de, para: t.para, deNome: t.deNome, paraNome: t.paraNome, centavos: t.centavos, confirmada: Boolean(pagamentos[chaveDaTransferencia(t)]) })),
+    retrato: retratoSeguro(noAcerto, doAcerto),
     fechadoEm: agora,
+    ...(semDono
+      ? {
+          cessao: {
+            residuo: cessao.residuo || acerto.residuo,
+            residuoDoAcerto: acerto.residuo,
+            saldos: acerto.saldos.map((s) => ({ moradorId: s.moradorId, nome: s.nome, saldo: s.saldo })),
+            pagamentos,
+            respostas: {},
+            quem: null,
+          },
+        }
+      : {}),
     ...(automatico ? { automatico: true } : {}),
   };
 
   // O próximo período: começa no fim deste e dura os mesmos dias.
-  const corte = noTamanhoDoPeriodo({ de: janela.ate, ate: somarDias(janela.ate, diasEntre(janela.de, janela.ate)) });
+  const corte = noTamanhoDoPeriodo({ de: janela.ate, ate: somarDias(janela.ate, dias ?? duracaoEmDias(janela.de, janela.ate)) });
 
   // O que cada ciclo ligado custou fica para o gráfico "Os ciclos".
   const historico = {
@@ -89,26 +153,55 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
     valores: Object.fromEntries((estado.ciclos ?? []).filter((c) => c.ativa !== false).map((c) => [c.id, totalDaFatura(c)])),
   };
 
-  const ehAvulsa = (i) => i.especie === "reais" || (i.especie === "porUso" && i.origemUso === "reais");
-  const doPeriodo = (i) => typeof i.data === "string" && i.data < janela.ate;
-
   // As transferências que ficaram pendentes não somem: entram no período
   // seguinte como despesa (quem devia "deve" a quem ia receber) e são
   // recalculadas junto com as outras despesas.
-  const mesDoFechado = fechado.mes ? `${MESES[fechado.mes - 1]}${fechado.ano ? `/${fechado.ano}` : ""}` : "período anterior";
-  const pendentes = acerto.precisaCeder ? [] : acerto.transferencias.filter((t) => !pagamentos[chaveDaTransferencia(t)]);
-  const transportadas = pendentes.map((t) => ({
-    ...criarItem(modeloPorChave("outra"), [t.de]),
-    nome: `Pendente de ${mesDoFechado}: ${t.deNome ?? "alguém"} → ${t.paraNome ?? "alguém"}`,
-    especie: "reais",
-    valor: (t.centavos / 100).toFixed(2).replace(".", ","),
-    rateio: "igual",
-    participantes: [t.de],
-    pagoPor: t.para,
-    data: janela.ate,
-    transportada: fechado.id,
-    criadoEm: agora,
-  }));
+  const mesDoFechado = mesDoPeriodo(fechado);
+  const pendentes = transferencias.filter((t) => !pagamentos[chaveDaTransferencia(t)]);
+  const transportadas = transportar(pendentes, fechado, janela.ate, agora);
+
+  // A avulsa pendente fica onde está. A fatura recomeça e o registro de uso é
+  // do período que fechou: o que ninguém pagou deles segue como uma despesa
+  // pendente, com a parte de cada um como estava.
+  const itemDe = (id) => (estado.itens ?? []).find((i) => i.id === id.split(":")[0]);
+  const deRegistro = (i) => (i?.registrosDeUso ?? []).length > 0;
+  const adiadas = acertoDe(estado, resultado)
+    .diretas.filter((d) => d.tipo === "fatura" || deRegistro(itemDe(d.id)))
+    .map((d) => {
+      const partes = emPartes(d.porPessoa, d.centavos, estado.quemCede);
+      const ciclo = d.tipo === "fatura" ? (estado.ciclos ?? []).find((c) => `fatura-${c.id}` === d.id) : null;
+      return {
+        ...criarItem(modeloPorChave("outra"), partes.map(([id]) => id)),
+        nome: ciclo ? `${d.nome} de ${mesDoFechado}` : d.nome,
+        especie: "reais",
+        valor: emTexto(d.centavos),
+        rateio: "valor",
+        valores: Object.fromEntries(partes.map(([id, c]) => [id, emTexto(c)])),
+        pagoPor: null,
+        data: janela.ate,
+        vencimento: ciclo?.vencimento ?? null,
+        adiada: fechado.id,
+        criadoEm: agora,
+      };
+    });
+
+  // O valor de cada registro, que depende da tarifa da fatura, fica como estava.
+  const valorDoUso = Object.fromEntries(
+    todasAsDespesas(estado, resultado)
+      .filter((d) => d.tipo === "registrada")
+      .map((d) => [d.id, d.valor]),
+  );
+  const fecharRegistros = (i) =>
+    deRegistro(i)
+      ? {
+          ...i,
+          registrosDeUso: i.registrosDeUso.map((r) =>
+            r.fechadoEm || !r.data || r.data >= janela.ate ? r : { ...r, fechadoEm: fechado.id, valorFechado: valorDoUso[`${i.id}:${r.id}`] ?? 0 },
+          ),
+        }
+      : i;
+  // O lembrete é do período pelo dia em que aparece na agenda. O fixado sem data continua no quadro.
+  const lembreteDoPeriodo = (l) => (l.data || !l.fixado) && (dataAgendada(l) ?? janela.ate) < janela.ate;
 
   return {
     ...estado,
@@ -128,12 +221,50 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
       pagoEm: null,
       linhas: (c.linhas ?? []).map((l) => ({ ...l, quantidade: "", valor: "" })),
     })),
-    // As avulsas do período ficam como história, fora da conta.
+    // As avulsas pagas ficam como história, fora da conta.
     itens: [
-      ...(estado.itens ?? []).map((i) => (ehAvulsa(i) && doPeriodo(i) && !i.fechadoEm ? { ...i, fechadoEm: fechado.id } : i)),
+      ...(estado.itens ?? [])
+        .map((i) => (ehAvulsa(i) && !i.equipamento && i.pagoPor && !doSeguinte(i) && !i.fechadoEm ? { ...i, fechadoEm: fechado.id } : i))
+        .map(fecharRegistros),
       ...transportadas,
+      ...adiadas,
     ],
+    lembretes: (estado.lembretes ?? []).map((l) => (l.fechadoEm || !lembreteDoPeriodo(l) ? l : { ...l, fechadoEm: fechado.id })),
   };
+}
+
+/** O período aberto como [de, ate). */
+const janelaAberta = (estado) => janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte);
+
+/**
+ * Desde quando dá para acertar: o dia em que o período completa 25 dias. Como
+ * ele começa onde o último fechou, é também o mínimo entre dois acertos.
+ * Devolve null se já dá.
+ */
+export function acertaDesde(estado, hoje) {
+  const dia = somarDias(janelaAberta(estado).de, DIAS_MINIMOS - 1);
+  return hoje >= dia ? null : dia;
+}
+
+/** A janela que se acerta hoje: antes da data final, o período termina hoje. */
+export function janelaDoAcerto(estado, hoje) {
+  const janela = janelaAberta(estado);
+  const amanha = somarDias(hoje, 1);
+  return acertaDesde(estado, hoje) || janela.ate <= amanha ? janela : { de: janela.de, ate: amanha };
+}
+
+/** O conjunto com o período até hoje, como o acerto o vê. */
+export function ateHoje(estado, hoje) {
+  const janela = janelaDoAcerto(estado, hoje);
+  return janela.ate === janelaAberta(estado).ate ? estado : { ...estado, corte: janela };
+}
+
+/** Acerta o conjunto hoje: fecha o período e o próximo começa amanhã, com a duração que este teria. */
+export function acertarHoje(estado, hoje, agora) {
+  if (acertaDesde(estado, hoje)) return estado;
+  const { de, ate } = janelaAberta(estado);
+  const cortado = ateHoje(estado, hoje);
+  return fecharPeriodo(cortado, calcular(cortado), agora, { dias: duracaoEmDias(de, ate) });
 }
 
 /**

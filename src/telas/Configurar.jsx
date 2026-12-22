@@ -3,8 +3,7 @@ import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import { SetaComBarra } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { nomeDeArquivo } from "../nucleo/arquivo.js";
-import EscolhaDePreset from "../passos/EscolhaDePreset.jsx";
-import { presetDe, presetsDe } from "../nucleo/modos.js";
+import UsoComum, { temUsoComum } from "../passos/UsoComum.jsx";
 import { nomeDaMoeda } from "../nucleo/moedas.js";
 import { nomeDe } from "../nucleo/resumo.js";
 
@@ -29,8 +28,6 @@ function baixar(nome, texto) {
 /** Configurar conjunto: nome, descrição, data, tipo, uso comum, você e as ações do conjunto (entre elas, Gerenciar categorias). */
 export default function Configurar({ app }) {
   const { estado, modo, acoes, idDoConjunto, nomeDoConjunto, eu, ir } = app;
-  const preset = presetDe(estado);
-  const presets = presetsDe(estado.modo);
   const temporada = modo.chave === "temporada";
 
   return (
@@ -73,7 +70,7 @@ export default function Configurar({ app }) {
         </div>
         <span className="ajuda-campo ajuda-campo--colada">
           A moeda e a data de criação vêm de quando o conjunto foi criado e não mudam.
-          {temporada ? " O período da temporada fica no painel, na aba Período." : ""}
+          {temporada ? " O período da temporada se ajusta em Financeiro, no lápis ao lado do mês." : ""}
         </span>
         <label className="campo-novo">
           <span className="rotulo">Quem é você aqui</span>
@@ -96,12 +93,11 @@ export default function Configurar({ app }) {
           <span>{modo.descricao}</span>
         </span>
       </section>
-      <p className="nota-tipo">O tipo fica como foi criado.{presets.length > 0 ? " Aqui só muda o jeito de dividir o uso comum." : ""}</p>
-      {presets.length > 0 && (
+      <p className="nota-tipo">O tipo fica como foi criado.</p>
+      {temUsoComum(estado) && (
         <>
-          <h2 className="titulo-secao__texto titulo-secao__texto--solto">Como dividir o uso comum</h2>
-          <p className="texto-apoio">Vale para todos os fechamentos. Trocar pode desfazer a escolha de quem cede.</p>
-          <EscolhaDePreset modo={estado.modo} valor={preset?.chave} aoMudar={acoes.definirPreset} />
+          <h2 className="titulo-secao__texto titulo-secao__texto--solto">Régua do uso comum</h2>
+          <UsoComum estado={estado} acoes={acoes} />
         </>
       )}
       {modo.marcacaoEscolhida && (
@@ -136,10 +132,6 @@ export default function Configurar({ app }) {
           </div>
         </>
       )}
-      {(estado.modo === "familia" || estado.modo === "multipro" || preset?.chave === "livre") && (
-        <p className="nota-tipo">A régua do uso comum (por igual ↔ por dias) fica no rateio, em Fechar contas.</p>
-      )}
-
       <h2 className="titulo-secao__texto titulo-secao__texto--solto">Ações</h2>
       <div className="cartao-lista">
         <button type="button" className="linha-solta" onClick={() => ir("categorias")}>

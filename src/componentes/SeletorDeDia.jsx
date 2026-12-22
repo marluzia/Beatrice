@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Botao from "./Botao.jsx";
-import Calendario from "./Calendario.jsx";
+import MesDaAgenda from "./MesDaAgenda.jsx";
 
 const diaCurto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
@@ -16,13 +16,13 @@ export default function SeletorDeDia({ valor, aoMudar, periodo, limite, etiqueta
     <div className="dia-do-uso">
       <div className="dia-do-uso__topo">
         <Botao tipo="fantasma" aoClicar={() => setAberto(!aberto)} aria-expanded={aberto}>
-          {aberto ? "Ocultar calendário" : valor ? "Trocar dia" : "Marcar dia"}
+          {aberto ? "Ocultar agenda" : valor ? "Trocar dia" : "Marcar dia"}
         </Botao>
         {valor && <span className="dia-do-uso__marca">{diaCurto(valor)}</span>}
       </div>
 
       {aberto && (
-        <Calendario
+        <MesDaAgenda
           periodo={periodo}
           limite={limite}
           dias={valor ? [valor] : []}

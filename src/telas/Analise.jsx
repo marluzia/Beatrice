@@ -5,7 +5,8 @@ import { souAdmin, TituloDoPeriodo, TopoDoConjunto } from "../componentes/Cabeca
 import Segmentado from "../componentes/Segmentado.jsx";
 import { Relatorios, temVariosRelatorios } from "./Relatorios.jsx";
 import SecaoAcertar from "./AcertarNoFinanceiro.jsx";
-import { ModalDoPeriodo, temPeriodo } from "./Periodo.jsx";
+import { temPeriodo } from "../nucleo/modos.js";
+import { ModalDoPeriodo } from "./Periodo.jsx";
 import { balancoDasDespesas, historicoDosCiclos, hojeISO } from "../nucleo/resumo.js";
 import { CORES_DO_CICLO, GraficoDosCiclos } from "./graficos.jsx";
 import { mesDoRelatorio } from "../nucleo/retrato.js";

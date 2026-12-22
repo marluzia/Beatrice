@@ -174,24 +174,54 @@
   gap: 6px;
 }
 
+/* A caixa inteira é o campo: escreve-se nela mesma, com a seta no canto. */
 .lista-de-pessoas__caixa {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
   color: var(--tinta);
-  text-align: left;
-  cursor: pointer;
+  cursor: text;
 }
 
-.lista-de-pessoas__caixa > .icone,
-.lista-de-pessoas__caixa > svg {
+.lista-de-pessoas__caixa:focus-within {
+  border-color: var(--tinta);
+}
+
+.lista-de-pessoas__campo {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: none;
+  outline: none;
+  font: inherit;
+  color: var(--tinta);
+  text-overflow: ellipsis;
+}
+
+.lista-de-pessoas__campo::placeholder {
+  color: var(--tinta-3);
+}
+
+.lista-de-pessoas__seta {
+  display: grid;
   flex: none;
-  margin-left: auto;
+  place-items: center;
+  align-self: stretch;
+  width: 44px;
+  padding: 0;
+  background: none;
+  border: none;
   color: var(--tinta-2);
   transition: transform 160ms ease;
 }
 
-.lista-de-pessoas--aberta .lista-de-pessoas__caixa > svg {
+.lista-de-pessoas--aberta .lista-de-pessoas__seta {
   transform: rotate(180deg);
 }
 
@@ -211,14 +241,6 @@
 
 .lista-de-pessoas__rostos .avatar + .avatar {
   margin-left: -6px;
-}
-
-.lista-de-pessoas__resumo {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* A lista aberta, logo embaixo da caixa: "Selecionar todos" (ou "Ninguém") no topo. */
@@ -258,38 +280,6 @@
   border-top: 1px solid var(--linha);
 }
 
-/* Escrever o nome para achar a pessoa. */
-.lista-de-pessoas__busca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--linha);
-  color: var(--tinta-2);
-}
-
-.lista-de-pessoas__busca input {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 0;
-  background: none;
-  border: none;
-  outline: none;
-  font: inherit;
-  font-size: 15px;
-  color: var(--tinta);
-}
-
-.lista-de-pessoas__busca input::placeholder {
-  color: var(--tinta-3);
-}
-
-.lista-de-pessoas__opcoes {
-  display: flex;
-  flex-direction: column;
-}
-
 /* As pessoas rolam numa janela do tamanho de três linhas (48px cada). */
 .lista-de-pessoas__rolo {
   display: flex;
@@ -313,6 +303,22 @@
 .lista-de-pessoas__opcao--topo {
   background: var(--areia);
   font-weight: 600;
+}
+
+/* A que não se escolhe (um item incompleto): esmaecida, com o motivo ao lado. */
+.lista-de-pessoas__opcao--impedida {
+  color: var(--tinta-3);
+}
+
+.lista-de-pessoas__motivo {
+  flex: none;
+  font-size: 13px;
+}
+
+/* A opção em que as setas do teclado estão. */
+.lista-de-pessoas__opcao--atual {
+  box-shadow: inset 3px 0 0 var(--tinta);
+  background: var(--areia);
 }
 
 .lista-de-pessoas__opcao .avatar {
@@ -349,7 +355,7 @@
     animation: none;
   }
 
-  .lista-de-pessoas__caixa > svg {
+  .lista-de-pessoas__seta {
     transition: none;
   }
 }

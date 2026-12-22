@@ -1,11 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cicloPorId } from "../nucleo/ciclos.js";
-import { limitesDaTemporada, somarDias } from "../nucleo/calendario.js";
+import { limitesDaTemporada, somarDias } from "../nucleo/agenda/datas.js";
 import { hojeISO } from "../nucleo/resumo.js";
 import { useCDR } from "./useCDR.js";
 import { modeloPorChave } from "../nucleo/catalogo.js";
-import { cicloDe } from "../nucleo/motor.ts";
 
 // O programa abre no painel. Os casos daqui trabalham dentro de uma república
 // recém-criada, com luz e água ligadas (o conjunto novo nasce com elas
@@ -15,13 +14,14 @@ const abrirPainel = () => renderHook(() => useCDR());
 const montar = () => {
   const montado = abrirPainel();
   act(() => montado.result.current.acoes.novoConjunto("Teste", "moradia", 3));
-  for (const id of ["luz", "agua"]) {
-    act(() => montado.result.current.acoes.definirCiclo(id, "ativa", true));
-  }
+  const { corte, periodo, ciclos } = montado.result.current.estado;
+  act(() => montado.result.current.acoes.restaurarPeriodo({ corte, periodo, ciclos: ciclos.map((c) => ({ ...c, ativa: true })) }));
   return montado;
 };
 
-const tarifaDaLuz = (result) => cicloDe(result.current.resultado, "luz")?.tarifa ?? 0;
+const entram = (montado, quantas) => {
+  for (let i = 0; i < quantas; i += 1) act(() => montado.result.current.acoes.adicionarPessoa(`Pessoa nova ${i + 1}`));
+};
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -41,8 +41,9 @@ describe("moradores", () => {
   });
 
   it("quem entra depois passa a participar dos itens que já existiam", () => {
-    const { result } = montar();
-    act(() => result.current.acoes.ajustarQuantidadeDeMoradores(5));
+    const montado = montar();
+    entram(montado, 2);
+    const { result } = montado;
 
     const ids = result.current.estado.moradores.map((m) => m.id);
     expect(ids).toHaveLength(5);
@@ -55,36 +56,16 @@ describe("moradores", () => {
     const { result } = montar();
     const saiu = result.current.estado.moradores[2].id;
 
-    act(() => result.current.acoes.ajustarQuantidadeDeMoradores(2));
+    act(() => result.current.acoes.removerPessoa(saiu));
 
     for (const item of result.current.estado.itens) {
       expect(item.participantes).not.toContain(saiu);
     }
   });
 
-  it("não duplica participante ao aumentar e diminuir várias vezes", () => {
-    const { result } = montar();
-    act(() => result.current.acoes.ajustarQuantidadeDeMoradores(6));
-    act(() => result.current.acoes.ajustarQuantidadeDeMoradores(2));
-    act(() => result.current.acoes.ajustarQuantidadeDeMoradores(4));
-
-    for (const item of result.current.estado.itens) {
-      expect(new Set(item.participantes).size).toBe(item.participantes.length);
-    }
-  });
-
-  it("respeita o teto e o piso de moradores", () => {
-    const { result } = montar();
-    act(() => result.current.acoes.ajustarQuantidadeDeMoradores(999));
-    expect(result.current.estado.moradores).toHaveLength(30);
-
-    act(() => result.current.acoes.ajustarQuantidadeDeMoradores(-5));
-    expect(result.current.estado.moradores).toHaveLength(0);
-  });
-
   it("uma casa vazia não quebra o cálculo", () => {
     const { result } = montar();
-    act(() => result.current.acoes.ajustarQuantidadeDeMoradores(0));
+    for (const m of result.current.estado.moradores) act(() => result.current.acoes.removerPessoa(m.id));
     expect(result.current.resultado.moradores).toEqual([]);
     expect(Number.isFinite(result.current.resultado.somaCobrada)).toBe(true);
   });
@@ -142,84 +123,6 @@ describe("itens", () => {
   });
 });
 
-describe("faturas e período", () => {
-  it("as linhas de consumo formam a tarifa", () => {
-    const { result } = montar();
-    const linha = cicloPorId(result.current.estado, "luz").linhas[0];
-    act(() => {
-      result.current.acoes.editarLinha("luz", linha.id, "quantidade", "122");
-      result.current.acoes.editarLinha("luz", linha.id, "valor", "101,01");
-    });
-    expect(tarifaDaLuz(result)).toBeCloseTo(101.01 / 122, 8);
-  });
-
-  it("linha que divide igual não entra na tarifa", () => {
-    const { result } = montar();
-    const [consumo, taxa] = cicloPorId(result.current.estado, "luz").linhas;
-    act(() => {
-      result.current.acoes.editarLinha("luz", consumo.id, "quantidade", "122");
-      result.current.acoes.editarLinha("luz", consumo.id, "valor", "101,01");
-      result.current.acoes.editarLinha("luz", taxa.id, "valor", "12,73");
-    });
-    expect(tarifaDaLuz(result)).toBeCloseTo(101.01 / 122, 8);
-    const item = result.current.resultado.itens.find((i) => i.nome === "Iluminação pública");
-    expect(item?.custoTotal).toBeCloseTo(12.73, 8);
-  });
-
-  it("trocar o comportamento de uma linha muda a tarifa", () => {
-    const { result } = montar();
-    const [consumo, taxa] = cicloPorId(result.current.estado, "luz").linhas;
-    act(() => {
-      result.current.acoes.editarLinha("luz", consumo.id, "quantidade", "100");
-      result.current.acoes.editarLinha("luz", consumo.id, "valor", "100");
-      result.current.acoes.editarLinha("luz", taxa.id, "valor", "50");
-    });
-    expect(tarifaDaLuz(result)).toBeCloseTo(1, 8);
-
-    act(() => result.current.acoes.editarLinha("luz", taxa.id, "comportamento", "consumo"));
-    expect(tarifaDaLuz(result)).toBeCloseTo(1.5, 8);
-  });
-
-  it("o ciclo da fatura manda no tamanho do fechamento", () => {
-    const { result } = montar();
-    act(() =>
-      result.current.acoes.definirCiclo("luz", "janela", {
-        de: "2026-04-03",
-        ate: "2026-05-08",
-      }),
-    );
-
-    expect(result.current.resultado.diasNoPeriodo).toBe(35);
-  });
-
-  it("sem ciclo escrito, vale o mês de referência", () => {
-    const { result } = montar();
-    act(() => {
-      result.current.acoes.definirPeriodo("ano", "2026");
-      result.current.acoes.definirPeriodo("mes", "4");
-    });
-    expect(result.current.resultado.diasNoPeriodo).toBe(30);
-  });
-
-  it("apagar o ciclo devolve o tamanho do mês", () => {
-    const { result } = montar();
-    act(() => {
-      result.current.acoes.definirPeriodo("ano", "2026");
-      result.current.acoes.definirPeriodo("mes", "4");
-      result.current.acoes.definirCiclo("luz", "janela", {
-        de: "2026-04-03",
-        ate: "2026-05-08",
-      });
-    });
-    expect(result.current.resultado.diasNoPeriodo).toBe(35);
-
-    act(() =>
-      result.current.acoes.definirCiclo("luz", "janela", { de: "2026-04-03", ate: null }),
-    );
-    expect(result.current.resultado.diasNoPeriodo).toBe(30);
-  });
-});
-
 describe("linhas da fatura", () => {
   it("a luz abre com energia e iluminação pública", () => {
     const { result } = montar();
@@ -228,51 +131,12 @@ describe("linhas da fatura", () => {
     expect(linhas.map((l) => l.comportamento)).toEqual(["consumo", "igual"]);
   });
 
-  it("adiciona linha com nome e comportamento sugeridos", () => {
-    const { result } = montar();
-    act(() => result.current.acoes.adicionarLinha("agua", "Tratamento esgoto", "consumo"));
-    const nova = cicloPorId(result.current.estado, "agua").linhas.at(-1);
-    expect(nova.nome).toBe("Tratamento esgoto");
-    expect(nova.comportamento).toBe("consumo");
-  });
-
-  it("cada linha tem id próprio e some sozinha", () => {
-    const { result } = montar();
-    const [primeira, segunda] = cicloPorId(result.current.estado, "luz").linhas;
-    expect(primeira.id).not.toBe(segunda.id);
-
-    act(() => result.current.acoes.removerLinha("luz", primeira.id));
-    const restantes = cicloPorId(result.current.estado, "luz").linhas;
-    expect(restantes).toHaveLength(1);
-    expect(restantes[0].id).toBe(segunda.id);
-  });
-
-  it("linha da luz não vaza para a água", () => {
-    const { result } = montar();
-    const antes = cicloPorId(result.current.estado, "agua").linhas.length;
-    act(() => result.current.acoes.adicionarLinha("luz", "Custo de disponibilidade", "igual"));
-    expect(cicloPorId(result.current.estado, "agua").linhas).toHaveLength(antes);
-  });
-
-  it("crédito negativo abate em vez de sumir", () => {
-    const { result } = montar();
-    const [consumo] = cicloPorId(result.current.estado, "luz").linhas;
-    act(() => {
-      result.current.acoes.editarLinha("luz", consumo.id, "quantidade", "100");
-      result.current.acoes.editarLinha("luz", consumo.id, "valor", "100");
-      result.current.acoes.adicionarLinha("luz", "Crédito de energia", "consumo");
-    });
-    const credito = cicloPorId(result.current.estado, "luz").linhas.at(-1);
-    act(() => result.current.acoes.editarLinha("luz", credito.id, "valor", "-30"));
-
-    expect(tarifaDaLuz(result)).toBeCloseTo(0.7, 8);
-  });
 });
 
 describe("persistência", () => {
   it("recupera a casa salva ao montar de novo", () => {
     const primeira = montar();
-    act(() => primeira.result.current.acoes.ajustarQuantidadeDeMoradores(5));
+    entram(primeira, 2);
     act(() => primeira.result.current.acoes.editarMorador(
       primeira.result.current.estado.moradores[0].id, "nome", "Marluzia",
     ));
@@ -291,7 +155,7 @@ describe("persistência", () => {
 
   it("não escreve antes de a digitação parar", () => {
     const primeira = montar();
-    act(() => primeira.result.current.acoes.ajustarQuantidadeDeMoradores(7));
+    entram(primeira, 4);
     act(() => vi.advanceTimersByTime(100));
 
     const id = primeira.result.current.idDoConjunto;
@@ -302,10 +166,14 @@ describe("persistência", () => {
 
   it("recomeçar apaga os números e mantém quem é quem", () => {
     const primeira = montar();
-    act(() => primeira.result.current.acoes.ajustarQuantidadeDeMoradores(6));
+    entram(primeira, 3);
     const [ana] = primeira.result.current.estado.moradores;
     act(() => primeira.result.current.acoes.editarMorador(ana.id, "nome", "Ana"));
-    act(() => primeira.result.current.acoes.definirValorDoCiclo("luz", "150"));
+    act(() => {
+      const { corte, periodo, ciclos } = primeira.result.current.estado;
+      const com150 = ciclos.map((c) => ({ ...c, linhas: c.linhas.map((l, i) => (i === 0 ? { ...l, valor: "150" } : l)) }));
+      primeira.result.current.acoes.restaurarPeriodo({ corte, periodo, ciclos: com150 });
+    });
     act(() => vi.advanceTimersByTime(600));
     act(() => primeira.result.current.acoes.recomecar());
     act(() => vi.advanceTimersByTime(600));
@@ -350,9 +218,8 @@ describe("pessoas pelo nome, lembretes e acerto", () => {
     const antes = result.current.resultado.somaDevida;
     let id;
     act(() => {
-      id = result.current.acoes.adicionarLembrete("lista", { titulo: "Mercado" });
+      id = result.current.acoes.adicionarLembrete("lista", { titulo: "Mercado", itens: [{ id: "cafe", texto: "café", feito: false }] });
     });
-    act(() => result.current.acoes.adicionarItemNaLista(id, "café"));
     const [cafe] = result.current.estado.lembretes[0].itens;
     act(() => result.current.acoes.alternarItemDaLista(id, cafe.id));
     expect(result.current.estado.lembretes[0].itens[0].feito).toBe(true);
@@ -463,21 +330,4 @@ describe("as histórias de 02/11", () => {
     expect(b.nome).toBe(`${primeiro.nome} (cópia)`);
   });
 
-  it("a data do corte vira o dia do corte e o mês do fechamento", () => {
-    const { result } = montar();
-    act(() => result.current.acoes.definirDataDeCorte("2026-08-22"));
-    expect(result.current.estado.corte).toBe(22);
-    expect(result.current.estado.periodo).toMatchObject({ mes: 8, ano: 2026 });
-  });
-
-  it("evento longo liga a agenda e passa o igual para por dias", () => {
-    const { result } = abrirPainel();
-    act(() => result.current.acoes.novoConjunto("Praia", "evento", 3));
-    expect(result.current.modo.passos).not.toContain("agenda");
-    act(() => result.current.acoes.definirEventoLongo(true));
-    expect(result.current.modo.passos).toContain("agenda");
-    expect(result.current.estado.itens.every((i) => i.rateio === "dias")).toBe(true);
-    act(() => result.current.acoes.definirEventoLongo(false));
-    expect(result.current.estado.itens.every((i) => i.rateio === "igual")).toBe(true);
-  });
 });

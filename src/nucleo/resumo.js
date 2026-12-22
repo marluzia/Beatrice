@@ -16,7 +16,7 @@
 import { acertoDe } from "./acerto.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "./precos.js";
 import { calcular, datasMarcadas, janelaDaFatura, polaridadeDoConjunto } from "./adaptador.js";
-import { diasDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "./calendario.js";
+import { diasDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "./agenda/datas.js";
 import { ciclosLigados, quemPagouAFatura, unidadeDoRecurso } from "./ciclos.js";
 import { MESES, nomeOu, num } from "./formato.js";
 import { modoDoConjunto } from "./modos.js";
@@ -494,6 +494,7 @@ export function atividadeDe(estado, { resultado = null } = {}) {
 /** "editou a despesa Gás", "editou o registro de Máquina de lavar". */
 export const O_QUE_FOI_EDITADO = {
   avulsa: "a despesa ",
+  item: "o item ",
   ciclica: "a conta ",
   registro: "o registro de ",
   lembrete: "o lembrete ",
@@ -668,7 +669,10 @@ export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
     for (const r of registrosDe(item)) {
       if (!r.data) continue;
       const vezes = num(r.quantidade) || 1;
-      const valor = equipamento
+      // De um período já acertado, vale o que valia ao fechar.
+      const valor = r.fechadoEm
+        ? num(r.valorFechado)
+        : equipamento
         ? valorDoRegistro(item, r)
         : Object.entries(tabela).reduce((s, [ciclo, porVez]) => s + num(porVez) * vezes * (tarifas[ciclo] ?? 0), 0);
       lista.push({

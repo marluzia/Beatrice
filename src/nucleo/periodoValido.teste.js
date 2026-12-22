@@ -4,13 +4,13 @@ import {
   LIMITES_DO_CICLO,
   cicloValido,
   dataPlausivel,
-} from "./calendario.js";
-import * as C from "./calendario.js";
+} from "./agenda/datas.js";
+import * as C from "./agenda/datas.js";
 import { listaDeCiclos } from "./teste/conjuntoAntigo.js";
 import { comMascara, paraISO } from "../componentes/CampoData.jsx";
 
 // Estes casos foram escritos com as faturas como `{ luz, agua }`. As funções
-// do calendário recebem hoje a lista de ciclos; os nomes abaixo fazem a ponte
+// da agenda recebem hoje a lista de ciclos; os nomes abaixo fazem a ponte
 // (ver teste/conjuntoAntigo.js) e chamam as funções reais.
 const emLista = (f) => (Array.isArray(f) ? f : listaDeCiclos(f ?? {}));
 const faltaNaFatura = (fatura, nome, hoje) =>

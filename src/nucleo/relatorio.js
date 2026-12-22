@@ -13,9 +13,9 @@ import {
 } from "./adaptador.js";
 import { consumoDe } from "./motor.ts";
 import { modoDe, presetDe } from "./modos.js";
-import { diasDaJanela, faturaAtiva, janelaValida } from "./calendario.js";
+import { diasDaJanela, faturaAtiva, janelaValida } from "./agenda/datas.js";
 import { ciclosDe, ciclosLigados, ehMedido, nomeNaFrase, unidadeDoRecurso } from "./ciclos.js";
-import { historicoEmTexto } from "./agenda.js";
+import { historicoEmTexto } from "./agenda/marcacoes.js";
 import { acertoDe } from "./acerto.js";
 import { cessaoDe } from "./cessao.js";
 import { MESES, nomeOu, reais } from "./formato.js";
@@ -209,6 +209,8 @@ export function dadosDoRelatorio(estado, resultado) {
       // Numa república marcam-se os dias fora; numa temporada, os de estadia.
       presenca: polaridadeDoConjunto(estado) === "presenca" ? "estadia" : "ausência",
     },
+    /** O evento não conta dias: o relatório dele não fala de presença. */
+    contaDias: polaridadeDoConjunto(estado) !== "nenhuma",
     calibragem,
     /** O preset da República, quando há um: diz que a régua foi decidida de antemão. */
     preset: presetDe(estado)?.nome ?? null,
@@ -270,9 +272,11 @@ export function montarRelatorio(estado, resultado, titulo = null) {
     regua(`CEDER   ${titulo ?? d.titulo}`),
     "",
     `Conjunto: ${d.tipo.nome}${d.tipo.exemplo ? ` (${d.tipo.exemplo})` : ""}`,
-    `Presença marcada por ${d.tipo.presenca}`,
+    ...(d.contaDias ? [`Presença marcada por ${d.tipo.presenca}`] : []),
     `Gerado em ${d.geradoEm}`,
-    `${d.preset ? `${d.preset}: uso` : "Uso"} comum calibrado em ${d.calibragem}% por igual, ${100 - d.calibragem}% pelos dias em casa.`,
+    ...(d.contaDias
+      ? [`${d.preset ? `${d.preset}: uso` : "Uso"} comum calibrado em ${d.calibragem}% por igual, ${100 - d.calibragem}% pelos dias em casa.`]
+      : []),
     "",
     regua("AS CONTAS"),
     "",
@@ -389,16 +393,19 @@ export function montarRelatorio(estado, resultado, titulo = null) {
   linhas.push("", regua("CADA PESSOA"), "");
 
   for (const p of d.pessoas) {
-    linhas.push(regua(`${p.nome}   ${simboloDe()} ${reais(p.total)}`), "", "  presença");
-    for (const pr of p.presenca) {
-      linhas.push(`    dias contados na ${pr.conta}: ${pr.contados} de ${pr.de}`);
+    linhas.push(regua(`${p.nome}   ${simboloDe()} ${reais(p.total)}`), "");
+    if (d.contaDias) {
+      linhas.push("  presença");
+      for (const pr of p.presenca) {
+        linhas.push(`    dias contados na ${pr.conta}: ${pr.contados} de ${pr.de}`);
+      }
+      linhas.push(
+        `    ${rotuloDasDatas(estado)}: ${p.ausencias.length}` +
+          (p.ausencias.length ? ` (${p.ausencias.map(diaCurto).join(", ")})` : ""),
+        "",
+      );
     }
-    linhas.push(
-      `    ${rotuloDasDatas(estado)}: ${p.ausencias.length}` +
-        (p.ausencias.length ? ` (${p.ausencias.map(diaCurto).join(", ")})` : ""),
-      "",
-      "  de onde veio o valor",
-    );
+    linhas.push("  de onde veio o valor");
     for (const l of p.linhas) {
       linhas.push(`    ${l.nome.padEnd(38)} ${simboloDe()} ${reais(l.valor).padStart(10)}`);
     }

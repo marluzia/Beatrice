@@ -1,10 +1,9 @@
 import { simboloDe } from "../nucleo/moedas.js";
 import { podeEditar } from "../nucleo/autoria.js";
-import Icone from "../componentes/Icone.jsx";
 import { dinheiro, SeloPilula } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { janelaDaFatura, linhasPorComportamento } from "../nucleo/adaptador.js";
-import { janelaDoFechamento, ultimoDiaDaJanela } from "../nucleo/calendario.js";
+import { janelaDoFechamento, ultimoDiaDaJanela } from "../nucleo/agenda/datas.js";
 import { cicloPorId, ciclosLigados, quemPagouAFatura, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { MESES, num, reais } from "../nucleo/formato.js";
 import { presetDe } from "../nucleo/modos.js";
@@ -89,7 +88,7 @@ function LinhaDasDatas({ estado, ciclo }) {
 
 /** Uma despesa cíclica por dentro: datas, do que é feita e quanto é de cada um. */
 export default function DespesaCiclica({ app, rota }) {
-  const { estado, resultado, voltar, nomeDoConjunto, eu, ir, abrirNotificacoes } = app;
+  const { estado, resultado, eu, ir } = app;
   const ciclo = cicloPorId(estado, rota.id);
   if (!ciclo) {
     return (

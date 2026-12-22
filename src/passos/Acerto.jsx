@@ -22,11 +22,8 @@ const POR_EXTENSO = ["Nenhum", "Um", "Dois", "Três", "Quatro", "Cinco", "Seis",
  * própria parte direto   todo mundo passando o próprio cartão  , aquela
  * despesa não gera dívida nenhuma entre o grupo, e ela aparece à parte para a
  * casa saber que não foi esquecida.
- *
- * Cada transferência pode ser marcada como feita ("Já paguei"). A marca fica
- * presa ao valor: se o fechamento mudar e o Pix passar a ser outro, ela some.
  */
-export default function Acerto({ estado, resultado, indicePorId = {}, modo, nomeDoConjunto, travado, acoes, eu = null, ir }) {
+export default function Acerto({ estado, resultado, indicePorId = {}, modo, travado, eu = null }) {
   const acerto = acertoDe(estado, resultado);
   const mes = MESES[(estado.periodo?.mes ?? 1) - 1];
 
@@ -61,7 +58,6 @@ export default function Acerto({ estado, resultado, indicePorId = {}, modo, nome
 
   const ninguemCentralizou = acerto.totalCentralizado === 0;
   const n = acerto.transferencias.length;
-  const nomeComVoce = (id, nome) => (id === eu ? `${nome} (você)` : nome);
 
   return (
     <section className="acerto transferencias-do-fechamento" aria-label="Transferências">

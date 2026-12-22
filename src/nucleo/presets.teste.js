@@ -9,7 +9,7 @@ import {
   presetValido,
   reguaVisivel,
 } from "./modos.js";
-import { estadoInicial, proximoMes } from "./estadoInicial.js";
+import { estadoInicial } from "./estadoInicial.js";
 import { carregarConjunto, criarConjunto, sanear } from "./persistencia.js";
 import { calcular } from "./adaptador.js";
 import { dadosDoRelatorio, montarRelatorio } from "./relatorio.js";
@@ -109,11 +109,7 @@ describe("o preset muda a conta só no uso comum", () => {
   });
 });
 
-describe("o preset atravessa salvar, importar e virar o mês", () => {
-  it("o mês seguinte herda o preset", () => {
-    expect(proximoMes(republica("comunal")).preset).toBe("comunal");
-  });
-
+describe("o preset atravessa salvar e importar", () => {
   it("República antiga, sem preset gravado, abre como Livre e mantém a régua", () => {
     const antiga = { ...republica("livre"), preset: undefined, calibragem: 0.35 };
     const limpa = sanear(antiga);

@@ -31,16 +31,6 @@
   color: var(--tinta-2);
 }
 
-.jeito-de-lancar--escuro {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--cartao);
-}
-
-.jeito-de-lancar--escuro span {
-  color: rgba(255, 255, 255, 0.7);
-}
-
 /* Lançar à mão: as categorias e o aviso de sucesso. */
 .categorias {
   display: flex;

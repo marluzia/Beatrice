@@ -5,7 +5,7 @@
 // Colabora com: Morador (quantos desses dias cada um passou em casa), Fatura.
 //
 // As datas em si   de quando a quando vai cada ciclo   são problema da tela
-// (`calendario.js`). O domínio só recebe os tamanhos já resolvidos.
+// (`agenda/datas.js`). O domínio só recebe os tamanhos já resolvidos.
 
 import type { Periodo } from "./tipos.ts";
 

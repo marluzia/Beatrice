@@ -1,6 +1,6 @@
-/* Ciclos de leitura, o calendário do mês e o dia do uso. */
+/* Ciclos de leitura, a agenda do mês e o dia do uso. */
 
-/* Ciclos de leitura, calendário e ausências ------------------------------ */
+/* Ciclos de leitura, agenda e ausências ------------------------------ */
 
 .ciclos {
   display: flex;
@@ -21,7 +21,7 @@
   gap: 4px;
 }
 
-/* O campo com o símbolo do calendário à direita: tocar em qualquer parte dele abre o calendário. */
+/* O campo com o símbolo da agenda à direita: tocar em qualquer parte dele abre a agenda. */
 .campo-data__caixa {
   position: relative;
   display: block;
@@ -49,12 +49,12 @@
 
 /* Calendário de um mês, dentro da linha do morador. */
 
-.calendario {
+.agenda {
   width: 100%;
   max-width: 21rem;
 }
 
-.calendario-topo {
+.agenda-topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -62,7 +62,7 @@
   margin-bottom: 6px;
 }
 
-.calendario-titulo {
+.agenda-titulo {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.12em;
@@ -70,7 +70,7 @@
   color: var(--tinta-fraca);
 }
 
-.calendario-seta {
+.agenda-seta {
   min-width: 30px;
   min-height: 30px;
   background: var(--branco);
@@ -82,13 +82,13 @@
   color: var(--tinta);
 }
 
-.calendario-grade {
+.agenda-grade {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 2px;
 }
 
-.calendario-cabeca {
+.agenda-cabeca {
   padding: 2px 0;
   font-family: var(--mono);
   font-size: 10px;
@@ -96,11 +96,11 @@
   color: var(--tinta-fraca);
 }
 
-.calendario-vazio {
+.agenda-vazio {
   aspect-ratio: 1;
 }
 
-.calendario-dia {
+.agenda-dia {
   aspect-ratio: 1;
   padding: 0;
   background: var(--branco);
@@ -112,20 +112,20 @@
   color: var(--tinta);
 }
 
-.calendario-dia--marcado {
+.agenda-dia--marcado {
   background: var(--tinta);
   border-color: var(--tinta);
   color: var(--papel);
 }
 
 /* Dia que nenhuma fatura cobre: visível para dar noção do mês, mas apagado. */
-.calendario-dia--fora {
+.agenda-dia--fora {
   background: transparent;
   border-color: transparent;
   color: var(--regua);
 }
 
-.calendario-seta:disabled {
+.agenda-seta:disabled {
   color: var(--regua);
   border-color: var(--regua);
 }
@@ -197,7 +197,7 @@
   min-width: 0;
 }
 
-.dia-do-uso .calendario {
+.dia-do-uso .agenda {
   flex: 1 1 100%;
 }
 
@@ -251,16 +251,16 @@
   color: var(--tinta);
 }
 
-/* Escolher um dia ou um período no calendário ------------------------------ */
+/* Escolher um dia ou um período na agenda ------------------------------ */
 
-.folha-do-calendario {
+.folha-da-agenda {
   max-height: 100dvh;
   overflow-y: auto;
   outline: none;
 }
 
-/* O título do calendário tem a letra do nome do campo que o abriu. */
-.folha-do-calendario__titulo {
+/* O título da agenda tem a letra do nome do campo que o abriu. */
+.folha-da-agenda__titulo {
   margin: 0;
   font-family: var(--sans);
   font-size: 14px;
@@ -313,17 +313,17 @@
 }
 
 /* Sem vão entre os dias, para o intervalo sair como uma faixa contínua. */
-.escolha-de-datas__mes .calendario-grade {
+.escolha-de-datas__mes .agenda-grade {
   gap: 4px 0;
 }
 
-.escolha-de-datas__mes .calendario-vazio,
-.escolha-de-datas__mes .calendario-dia {
+.escolha-de-datas__mes .agenda-vazio,
+.escolha-de-datas__mes .agenda-dia {
   aspect-ratio: auto;
   height: 42px;
 }
 
-.escolha-de-datas__mes .calendario-dia {
+.escolha-de-datas__mes .agenda-dia {
   background: none;
   border: none;
   border-radius: 12px;
@@ -331,36 +331,36 @@
   font-size: 15px;
 }
 
-.escolha-de-datas__mes .calendario-dia:disabled {
+.escolha-de-datas__mes .agenda-dia:disabled {
   color: var(--tinta-3);
   opacity: 0.55;
 }
 
-.escolha-de-datas__mes .calendario-dia--hoje {
+.escolha-de-datas__mes .agenda-dia--hoje {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.escolha-de-datas__mes .calendario-dia--no-meio,
-.escolha-de-datas__mes .calendario-dia--no-meio:disabled {
+.escolha-de-datas__mes .agenda-dia--no-meio,
+.escolha-de-datas__mes .agenda-dia--no-meio:disabled {
   background: var(--ouro-fundo);
   border-radius: 0;
   color: var(--tinta);
   opacity: 1;
 }
 
-.escolha-de-datas__mes .calendario-dia--ponta,
-.escolha-de-datas__mes .calendario-dia--ponta:disabled {
+.escolha-de-datas__mes .agenda-dia--ponta,
+.escolha-de-datas__mes .agenda-dia--ponta:disabled {
   background: var(--tinta);
   color: var(--cartao);
   opacity: 1;
 }
 
-.escolha-de-datas__mes .calendario-dia--inicio {
+.escolha-de-datas__mes .agenda-dia--inicio {
   border-radius: 12px 0 0 12px;
 }
 
-.escolha-de-datas__mes .calendario-dia--fim {
+.escolha-de-datas__mes .agenda-dia--fim {
   border-radius: 0 12px 12px 0;
 }

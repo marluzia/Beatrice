@@ -2,13 +2,19 @@ import { describe, expect, it } from "vitest";
 import { calcular } from "./adaptador.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
 import { estadoDeCriacao } from "./estadoInicial.js";
-import { definirMoedaAtual, moedaAtual, moedaValida, nomeDaMoeda, simboloDe, trocarSimbolo } from "./moedas.js";
+import { definirMoedaAtual, LISTA_DE_MOEDAS, moedaValida, nomeDaMoeda, simboloDe, trocarSimbolo } from "./moedas.js";
 import { sanear } from "./persistencia.js";
 
 describe("a moeda do conjunto", () => {
   it("dá o nome da moeda com a bandeira antes e o símbolo depois", () => {
     expect(nomeDaMoeda("GBP")).toBe("🇬🇧 Libra esterlina (£)");
     expect(nomeDaMoeda("EUR")).toBe("🇪🇺 Euro (€)");
+  });
+
+  it("tem as moedas do Japão, da China e da Índia, e nenhum símbolo se repete", () => {
+    expect(["JPY", "CNY", "INR"].map(nomeDaMoeda)).toEqual(["🇯🇵 Iene japonês (JP¥)", "🇨🇳 Yuan chinês (CN¥)", "🇮🇳 Rupia indiana (₹)"]);
+    expect(new Set(LISTA_DE_MOEDAS.map((m) => m.simbolo)).size).toBe(LISTA_DE_MOEDAS.length);
+    expect(sanear(estadoDeCriacao({ modo: "evento", voce: "Ana", moeda: "JPY" })).moeda).toBe("JPY");
   });
 
   it("moeda desconhecida vira real", () => {
@@ -18,7 +24,6 @@ describe("a moeda do conjunto", () => {
 
   it("a tela escreve na moeda do conjunto aberto", () => {
     definirMoedaAtual("EUR");
-    expect(moedaAtual()).toBe("EUR");
     expect(simboloDe()).toBe("€");
     definirMoedaAtual(null);
     expect(simboloDe()).toBe("R$");

@@ -137,8 +137,6 @@ export function novoCiclo(nome = "", recurso = null) {
   };
 }
 
-export const ehDeFabrica = (ciclo) => Boolean(DE_FABRICA[ciclo?.id]);
-
 /** A lista de ciclos de um conjunto, sempre uma lista. */
 export const ciclosDe = (estado) => (Array.isArray(estado?.ciclos) ? estado.ciclos : []);
 

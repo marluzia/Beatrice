@@ -33,10 +33,10 @@ const PASSOS_COM_CONTAS = ["moradores", "itens", "contas", "agenda", "rateio"];
  * de novo a cada fechamento.
  *
  * Um preset é um padrão, nunca um cálculo: ele só fixa a `calibragem` que já
- * existe (0 = tudo por dias, 1 = tudo por igual) e decide se a régua aparece no
- * rateio. Taxas fixas continuam por igual e cada item continua com a sua regra.
+ * existe (0 = tudo por dias, 1 = tudo por igual) e decide se a régua se
+ * ajusta. Taxas fixas continuam por igual e cada item continua com a sua regra.
  *
- * Nos três presets fechados a régua some do rateio. Isso tem um efeito bom de
+ * Nos três presets fechados a régua não se ajusta. Isso tem um efeito bom de
  * brinde: quem cede nunca é desfeito por alguém arrastando a régua depois.
  */
 export const PRESETS_DA_REPUBLICA = {
@@ -72,7 +72,7 @@ export const PRESETS_DA_REPUBLICA = {
     nome: "República Livre",
     curto: "Livre",
     gratis: false,
-    resumo: "A régua do uso comum é ajustável a cada fechamento.",
+    resumo: "A régua do uso comum é ajustável quando vocês quiserem.",
     // Só o ponto de partida: na Livre a régua aparece e a casa arrasta.
     calibragem: 0,
     regua: true,
@@ -81,12 +81,6 @@ export const PRESETS_DA_REPUBLICA = {
 
 /** O preset de quem não tem preset gravado: nunca esconde uma régua que a casa usava. */
 export const PRESET_DE_RESGATE = "livre";
-
-/**
- * A ordem em que a tela de criação mostra os tipos de conjunto. É a ordem do
- * mais simples para o mais completo.
- */
-export const ORDEM_DOS_MODOS = ["evento", "temporada", "familia", "moradia", "multipro"];
 
 export const MODOS = {
   evento: {
@@ -183,7 +177,7 @@ export const MODOS = {
       semPessoas: "Diga quantas pessoas moram aqui para montar a lista.",
     },
 
-    nota: "O uso comum divide por igual. Dá para mudar isso na régua do rateio.",
+    nota: "O uso comum divide por igual. Dá para mudar isso na régua do uso comum, em Configurar conjunto.",
   },
 
   moradia: {
@@ -265,8 +259,6 @@ export const MODOS = {
  */
 export const CHAVES_ANTIGAS = { temporada: "multipro" };
 
-export const LISTA_DE_MODOS = ORDEM_DOS_MODOS.map((chave) => MODOS[chave]);
-
 /** O modo de um conjunto, com o padrão para conjunto antigo sem modo. */
 export const modoDe = (chave) => MODOS[chave] ?? MODOS[PADRAO];
 
@@ -314,11 +306,14 @@ export function calibragemFixa(estado) {
   return preset && !preset.regua ? preset.calibragem : null;
 }
 
-/** A régua do uso comum aparece no rateio deste conjunto? */
+/** A régua do uso comum se arrasta neste conjunto? (Em Configurar conjunto e nos três pontinhos do painel.) */
 export function reguaVisivel(estado) {
   if (modoDe(estado?.modo ?? PADRAO).faturas === false) return false;
   return calibragemFixa(estado) === null;
 }
+
+/** Evento e temporada: o acerto fecha as contas e encerra o conjunto. */
+export const encerra = (modo) => modo?.faturas === false;
 
 /** Este conjunto tem período? (As casas e a temporada; o evento não.) */
 export const temPeriodo = (modo) => modo.faturas !== false || modo.chave === "temporada";

@@ -8,7 +8,7 @@ import {
   limitesDoCorte,
   somarDias,
   ultimoDiaDaJanela,
-} from "../nucleo/calendario.js";
+} from "../nucleo/agenda/datas.js";
 import { ciclosLigados, naOrdemDaTela } from "../nucleo/ciclos.js";
 
 const curto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;

@@ -5,7 +5,7 @@
 
 import { rateiosPermitidos, consumoDeclaradoPorHora } from "../motor.ts";
 import { num } from "../formato.js";
-import { faturaAtiva } from "../calendario.js";
+import { faturaAtiva } from "../agenda/datas.js";
 import { cicloPorId, deConta, doCiclo, unidadeDoRecurso } from "../ciclos.js";
 import { ciclosDoItem } from "../catalogo.js";
 import { emDinheiroPorRegistro } from "../precos.js";

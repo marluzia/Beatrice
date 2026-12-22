@@ -42,7 +42,7 @@ const ICONE_DO_EVENTO = {
   despesa: { icone: "despesa", classe: "evento-icone--vermelho" },
   transferencia: { icone: "trocar", classe: "evento-icone--vermelho" },
   receber: { icone: "trocar", classe: "evento-icone--verde" },
-  lembrete: { icone: "sino", classe: "evento-icone--azul" },
+  lembrete: { icone: "nota", classe: "evento-icone--ouro" },
   registro: { icone: "registro", classe: "evento-icone--cinza" },
 };
 

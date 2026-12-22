@@ -1,8 +1,7 @@
 import { MOEDA_PADRAO, moedaValida } from "./moedas.js";
 import { novoId } from "./formato.js";
 import { ciclosDeFabrica, novaLinha } from "./ciclos.js";
-import { totalDaFatura } from "./traducao/fatura.js";
-import { somarDias } from "./calendario.js";
+import { somarDias } from "./agenda/datas.js";
 
 const proximoDia = (iso) => somarDias(iso, 1);
 import { criarItem, modeloPorChave } from "./catalogo.js";
@@ -173,71 +172,5 @@ export function estadoDeCriacao({
     descricao: String(descricao ?? "").trim(),
     desde: data,
     moeda: moedaValida(moeda),
-  };
-}
-
-/**
- * O mesmo conjunto, um mês adiante: mantém quem mora e o que a casa tem, e limpa o
- * que é do mês que passou   valores das faturas, ciclos, dias fora e usos.
- * É o que a maioria dos clientes quer quando diz "quero refazer no mês que vem".
- */
-export function proximoMes(estado) {
-  // O corte fica: é uma regra do conjunto, não do mês.
-  const { mes, ano } = estado.periodo;
-  const seguinte = mes === 12 ? { mes: 1, ano: ano + 1 } : { mes: mes + 1, ano };
-
-  // O ciclo continua existindo, ligado ou não, com as mesmas linhas: só os
-  // números, as datas e quem pagou são do mês que passou.
-  const limparCiclo = (ciclo) => ({
-    ...ciclo,
-    janela: null,
-    vencimento: null,
-    pagoPor: null,
-    pagoEm: null,
-    linhas: (ciclo.linhas ?? []).map((l) => ({ ...l, quantidade: "", valor: "" })),
-  });
-
-  // O que cada ciclo ligado custou fica guardado para o gráfico "Os ciclos".
-  const fechado = {
-    mes,
-    ano,
-    valores: Object.fromEntries(
-      (estado.ciclos ?? [])
-        .filter((c) => c.ativa !== false)
-        .map((c) => [c.id, totalDaFatura(c)]),
-    ),
-  };
-
-  return {
-    ...estado,
-    periodo: { ...estado.periodo, ...seguinte, dias: undefined },
-    historicoDeCiclos: [...(estado.historicoDeCiclos ?? []), fechado].slice(-11),
-    // Os Pix confirmados são do acerto do mês que passou.
-    pagamentos: {},
-    ciclos: (estado.ciclos ?? []).map(limparCiclo),
-    moradores: estado.moradores.map((m) => ({
-      ...m,
-      diasFora: "",
-      ausencias: [],
-      presencas: [],
-    })),
-    // Quem cede e as tarefas são do mês que passou.
-    quemCede: null,
-    tarefas: [],
-    itens: estado.itens.map((i) => ({
-      ...i,
-      quantidade: "",
-      horas: "",
-      usos: "",
-      valor: "",
-      usosPorPessoa: {},
-      porcentagens: {},
-      valores: {},
-      // Quem pagou e quando são do mês que passou.
-      pagoPor: null,
-      data: null,
-      ate: null,
-      registrosDeUso: [],
-    })),
   };
 }

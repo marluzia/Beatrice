@@ -4,7 +4,7 @@ import { Membros } from "./Hub.jsx";
 
 /** Pessoas: quem divide o conjunto, adicionar convidado, "Sou eu", admin. */
 export default function Pessoas({ app }) {
-  const { voltar, estado, modo } = app;
+  const { estado, modo } = app;
   return (
     <div className="tela">
       <TopoDoConjunto app={app} atual="pessoas" />

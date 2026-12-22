@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { somarDias } from "../nucleo/calendario.js";
+import { somarDias } from "../nucleo/agenda/datas.js";
 import CampoData from "./CampoData.jsx";
 import { FolhaDePeriodo } from "./EscolhaDeDatas.jsx";
 
@@ -7,8 +7,8 @@ const menor = (a, b) => (!a ? b : !b ? a : a < b ? a : b);
 const maior = (a, b) => (!a ? b : !b ? a : a > b ? a : b);
 
 /**
- * Início e fim de um período: dois campos de data que abrem o mesmo
- * calendário, em que se marcam os dois dias. Quem está no teclado também pode
+ * Início e fim de um período: dois campos de data que abrem a mesma
+ * agenda, em que se marcam os dois dias. Quem está no teclado também pode
  * digitar. `ate` é o último dia, incluído; `aoMudar(de, ate)` traz os dois.
  *
  * Sem `opcional`, as datas nunca ficam vazias, e digitar um início novo traz o

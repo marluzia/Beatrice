@@ -218,12 +218,12 @@ export const APRESENTACOES = {
     nome: "Agenda",
     passos: [
       {
-        alvo: ".calendario-topo",
+        alvo: ".agenda-topo",
         titulo: "Mês",
         texto: "As setas trocam de mês.",
       },
       {
-        alvo: ".calendario-dia--hoje",
+        alvo: ".agenda-dia--hoje",
         titulo: "Dias",
         texto: "Toque num dia para ver o que foi lançado nele e marcar quem esteve (ou não) no conjunto: é isso que pesa nas divisões por dias.",
       },
@@ -235,7 +235,7 @@ export const APRESENTACOES = {
       {
         alvo: ".legenda-alternar",
         titulo: "Legenda",
-        texto: "O que cada cor e cada símbolo do calendário quer dizer.",
+        texto: "O que cada cor e cada símbolo da agenda quer dizer.",
       },
     ],
   },

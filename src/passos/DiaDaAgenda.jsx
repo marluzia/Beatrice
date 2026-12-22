@@ -3,7 +3,7 @@ import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import Icone from "../componentes/Icone.jsx";
 import { SetaComBarra } from "../componentes/Interface.jsx";
 import ListaDePessoas, { porDiferenca } from "../componentes/ListaDePessoas.jsx";
-import { dentroDaJanela } from "../nucleo/calendario.js";
+import { dentroDaJanela } from "../nucleo/agenda/datas.js";
 import { quemPagouAFatura } from "../nucleo/ciclos.js";
 import { MESES, nomeOu, reais } from "../nucleo/formato.js";
 import { dataAgendada } from "../nucleo/lembretes.js";

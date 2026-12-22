@@ -3,16 +3,15 @@ import {
   comRateioDoModo,
   estadoDeCriacao,
   estadoInicial,
-  novaLinha,
   novaPessoa,
-  novaTarefa,
   novoLembrete,
 } from "../nucleo/estadoInicial.js";
 import { atividadeDe, hojeISO, medeHoras, nomeDe, quemSouEu, resumoDoConjunto } from "../nucleo/resumo.js";
 import { comMovimento } from "../nucleo/movimentos.js";
-import { adminsDe, carimbo, comAdmin } from "../nucleo/autoria.js";
+import { adminsDe, carimbo, comAdmin, temRegistroFechado } from "../nucleo/autoria.js";
 import { comMarcacao } from "../nucleo/marcacao.js";
-import { DIAS_DA_TEMPORADA, DIAS_MINIMOS_DA_TEMPORADA, fecharPeriodo, inicioTravado, noTamanhoDoPeriodo, rolarPeriodos } from "../nucleo/periodos.js";
+import { DIAS_DA_TEMPORADA, DIAS_MINIMOS_DA_TEMPORADA, acertarHoje, inicioTravado, noTamanhoDoPeriodo, rolarPeriodos } from "../nucleo/periodos.js";
+import { conferirCessoes, responderCessao as comResposta } from "../nucleo/votacao.js";
 import { guardarPerfil, lerPerfil, perfilVazio } from "../nucleo/perfil.js";
 import {
   corteNosLimites,
@@ -25,13 +24,13 @@ import {
   periodoDasFaturas,
   somarDias,
   janelaNosLimitesDeHoje,
-} from "../nucleo/calendario.js";
+} from "../nucleo/agenda/datas.js";
 import { calcular } from "../nucleo/adaptador.js";
-import { criarItem, duplicarItem, modeloPorChave } from "../nucleo/catalogo.js";
+import { criarItem, duplicarItem } from "../nucleo/catalogo.js";
 import { comCategoriaNova, comCategoriaRenomeada, semCategoria } from "../nucleo/categorias.js";
 import { calibragemFixa, modoDoConjunto, PADRAO, presetValido } from "../nucleo/modos.js";
 import { novoId } from "../nucleo/formato.js";
-import { ehDeFabrica, MAXIMO_DE_CICLOS, novoCiclo, RECURSOS } from "../nucleo/ciclos.js";
+import { MAXIMO_DE_CICLOS, novoCiclo, RECURSOS } from "../nucleo/ciclos.js";
 import {
   apagarTudo as apagarTudoDoNavegador,
   carregarConjunto,
@@ -45,6 +44,19 @@ import {
   renomearConjunto,
   salvarConjunto,
 } from "../nucleo/persistencia.js";
+
+/** O registro é de um período já acertado? Nada dele se altera mais. */
+const registroFechado = (item, id) => (item.registrosDeUso ?? []).some((u) => u.id === id && u.fechadoEm);
+
+/** O conjunto no dia de hoje: os períodos vencidos fecham. Se algo falhar, ele fica como está. */
+const noDia = (estado, hoje) => {
+  if (modoDoConjunto(estado).faturas === false) return estado;
+  try {
+    return rolarPeriodos(estado, calcular, hoje);
+  } catch {
+    return estado;
+  }
+};
 
 export function useCDR() {
   // Qual conjunto está aberto. `null` é o painel de conjuntos. O programa
@@ -116,15 +128,42 @@ export function useCDR() {
   const resultado = useMemo(() => (estado ? calcular(estado) : null), [estado]);
 
   // Passou da data final, o período fecha sozinho e o próximo começa no fim
-  // dele, com os mesmos dias. Confere uma vez, ao abrir o conjunto (mexer no
-  // período depois, para trás, não fecha nada sozinho). Só nas casas: o evento
-  // não tem período, e a temporada tem um só, que espera acertar e encerrar.
+  // dele, com os mesmos dias. Só nas casas: o evento não tem período, e a
+  // temporada tem um só, que espera acertar e encerrar. Confere todos os
+  // conjuntos ao abrir o app e quando o dia vira com ele aberto (é o que faz a
+  // pergunta de quem cede chegar em Notificações), e um conjunto ao abri-lo.
+  // Mexer no período depois, para trás, não fecha nada na hora.
+  const idAberto = useRef(null);
+  idAberto.current = idDoConjunto;
+  const diaConferido = useRef(null);
+  useEffect(() => {
+    const conferir = () => {
+      const hoje = hojeISO();
+      if (diaConferido.current === hoje) return;
+      diaConferido.current = hoje;
+      let mudou = false;
+      for (const { id } of listarConjuntos()) {
+        if (id === idAberto.current) continue;
+        const e = carregarConjunto(id);
+        const rolado = e && noDia(e, hoje);
+        if (rolado && rolado !== e) mudou = salvarConjunto(id, rolado, { visto: false }) || mudou;
+      }
+      if (idAberto.current) definir((e) => e && noDia(e, hoje));
+      if (mudou) revisar((n) => n + 1);
+    };
+    conferir();
+    const relogio = setInterval(conferir, 60_000);
+    document.addEventListener("visibilitychange", conferir);
+    return () => {
+      clearInterval(relogio);
+      document.removeEventListener("visibilitychange", conferir);
+    };
+  }, []);
   const conferido = useRef(null);
   useEffect(() => {
     if (!estado || !idDoConjunto || conferido.current === idDoConjunto) return;
     conferido.current = idDoConjunto;
-    if (modoDoConjunto(estado).faturas === false) return;
-    const rolado = rolarPeriodos(estado, calcular, hojeISO());
+    const rolado = noDia(estado, hojeISO());
     if (rolado !== estado) definir(rolado);
   }, [estado, idDoConjunto]);
 
@@ -259,19 +298,6 @@ export function useCDR() {
     ciclos: (e.ciclos ?? []).map((c) => (c.id === id ? mudar(c) : c)),
   });
 
-  /**
-   * Muda um campo de um ciclo (nome, ativa, janela, vencimento, recurso). As
-   * datas de leitura também acertam o mês de referência, como sempre fizeram.
-   */
-  const definirCiclo = useCallback((id, campo, valor) => {
-    definir((e) => {
-      const novo = mexerNoCiclo(e, id, (c) => ({ ...c, [campo]: valor }));
-      const periodo =
-        campo === "janela" ? { ...e.periodo, ...periodoDasFaturas(novo.ciclos, e.periodo) } : e.periodo;
-      return { ...novo, periodo };
-    });
-  }, []);
-
   /** Um ciclo novo, criado pela casa: gás, aluguel, condomínio. Até oito no total. Devolve o id. */
   const adicionarCiclo = useCallback((nome, recurso) => {
     const novo = novoCiclo(nome, recurso);
@@ -359,17 +385,20 @@ export function useCDR() {
   const salvarEdicaoDaAvulsa = useCallback((id, campos, mudancas) => {
     definir((e) => {
       const antes = e.itens.find((i) => i.id === id);
-      if (!antes) return e;
+      if (!antes || antes.fechadoEm) return e;
       const depois = { ...e, itens: e.itens.map((i) => (i.id === id ? { ...i, ...campos } : i)) };
       return comEdicao(depois, { tipo: "avulsa", id }, campos.nome ?? antes.nome, mudancas);
     });
   }, []);
 
-  /** Um item inteiro (editado no cartão): fica o id, os registros e quem lançou. */
-  const salvarEdicaoDoItem = useCallback((id, item, mudancas) => {
+  /**
+   * Um item inteiro: ficam o id, os registros e quem lançou. `tipo` diz o que
+   * se editou: uma despesa avulsa ou um item do catálogo ("item").
+   */
+  const salvarEdicaoDoItem = useCallback((id, item, mudancas, tipo = "avulsa") => {
     definir((e) => {
       const antes = e.itens.find((i) => i.id === id);
-      if (!antes) return e;
+      if (!antes || antes.fechadoEm) return e;
       const fixo = {
         id,
         registrosDeUso: antes.registrosDeUso,
@@ -378,7 +407,7 @@ export function useCDR() {
         criadoEm: antes.criadoEm,
       };
       const depois = { ...e, itens: e.itens.map((i) => (i.id === id ? { ...item, ...fixo } : i)) };
-      return comEdicao(depois, { tipo: "avulsa", id }, item.nome ?? antes.nome, mudancas);
+      return comEdicao(depois, { tipo, id }, item.nome ?? antes.nome, mudancas);
     });
   }, []);
 
@@ -394,7 +423,7 @@ export function useCDR() {
   const salvarEdicaoDoRegistro = useCallback((idDoItem, idDoUso, campos, mudancas) => {
     definir((e) => {
       const item = e.itens.find((i) => i.id === idDoItem);
-      if (!item) return e;
+      if (!item || registroFechado(item, idDoUso)) return e;
       const depois = {
         ...e,
         itens: e.itens.map((i) =>
@@ -410,52 +439,11 @@ export function useCDR() {
   const salvarEdicaoDoLembrete = useCallback((id, campos, mudancas) => {
     definir((e) => {
       const antes = (e.lembretes ?? []).find((l) => l.id === id);
-      if (!antes) return e;
+      if (!antes || antes.fechadoEm) return e;
       const depois = { ...e, lembretes: e.lembretes.map((l) => (l.id === id ? { ...l, ...campos } : l)) };
       const nome = (antes.tipo === "lista" ? campos.titulo ?? antes.titulo : campos.texto ?? antes.texto) || "Lembrete";
       return comEdicao(depois, { tipo: "lembrete", id }, nome, mudancas);
     });
-  }, []);
-
-  /**
-   * Tira um ciclo criado pela casa. Luz e água não saem: desligam. Item que
-   * saía do ciclo removido fica sem conta, e o cartão dele pede uma.
-   */
-  const removerCiclo = useCallback((id) => {
-    definir((e) => {
-      const alvo = (e.ciclos ?? []).find((c) => c.id === id);
-      if (!alvo || ehDeFabrica(alvo)) return e;
-      return {
-        ...e,
-        ciclos: e.ciclos.filter((c) => c.id !== id),
-        itens: e.itens.map((i) => {
-          const semEle = { ...i };
-          if (i.ciclo === id) semEle.ciclo = null;
-          if (i.porUsoPorCiclo && id in i.porUsoPorCiclo) {
-            const { [id]: _fora, ...resto } = i.porUsoPorCiclo;
-            semEle.porUsoPorCiclo = resto;
-          }
-          return semEle;
-        }),
-      };
-    });
-  }, []);
-
-  /** O dia do mês em que o período fecha. Vazio desfaz o corte. */
-  const definirCorte = useCallback((valor) => {
-    const n = parseInt(String(valor ?? "").trim(), 10);
-    definir((e) => ({ ...e, corte: Number.isInteger(n) && n >= 1 && n <= 31 ? n : null }));
-  }, []);
-
-  /**
-   * O corte escolhido como uma data: o dia vira o corte, e o mês e o ano dela
-   * viram o mês de referência do fechamento (22/08/2026 fecha agosto no dia 22).
-   */
-  const definirDataDeCorte = useCallback((iso) => {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? ""));
-    if (!m) return;
-    const [ano, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
-    definir((e) => ({ ...e, corte: dia, periodo: { ...e.periodo, mes, ano } }));
   }, []);
 
   /**
@@ -569,38 +557,6 @@ export function useCDR() {
     );
   }, []);
 
-  /** O valor de uma conta só de valor: uma linha, que vira o total da conta. */
-  const definirValorDoCiclo = useCallback((id, valor) => {
-    definir((e) =>
-      mexerNoCiclo(e, id, (c) => {
-        const [primeira, ...resto] = c.linhas ?? [];
-        const linha = primeira ?? novaLinha(c.nome, "consumo");
-        return { ...c, linhas: [{ ...linha, valor }, ...resto] };
-      }),
-    );
-  }, []);
-
-  const adicionarLinha = useCallback((idDoCiclo, nome = "", comportamento = "consumo") => {
-    definir((e) =>
-      mexerNoCiclo(e, idDoCiclo, (c) => ({ ...c, linhas: [...c.linhas, novaLinha(nome, comportamento)] })),
-    );
-  }, []);
-
-  const editarLinha = useCallback((idDoCiclo, id, campo, valor) => {
-    definir((e) =>
-      mexerNoCiclo(e, idDoCiclo, (c) => ({
-        ...c,
-        linhas: c.linhas.map((l) => (l.id === id ? { ...l, [campo]: valor } : l)),
-      })),
-    );
-  }, []);
-
-  const removerLinha = useCallback((idDoCiclo, id) => {
-    definir((e) =>
-      mexerNoCiclo(e, idDoCiclo, (c) => ({ ...c, linhas: c.linhas.filter((l) => l.id !== id) })),
-    );
-  }, []);
-
   /** Quem fica com o centavo que a divisão não fecha. */
   const definirQuemCede = useCallback((id) => {
     definir((e) => ({ ...e, quemCede: id || null }));
@@ -636,54 +592,6 @@ export function useCDR() {
       const calibragem = fixa ?? e.calibragem;
       const mudou = calibragem !== e.calibragem;
       return { ...e, preset, calibragem, quemCede: mudou ? null : e.quemCede };
-    });
-  }, []);
-
-  const definirPeriodo = useCallback((campo, valor) => {
-    if (campo === "dias") {
-      const texto = String(valor ?? "").trim();
-      const n = parseInt(texto, 10);
-      definir((e) => ({
-        ...e,
-        periodo: { ...e.periodo, dias: texto === "" || !Number.isFinite(n) ? undefined : n },
-      }));
-      return;
-    }
-    const n = parseInt(valor, 10);
-    if (!Number.isFinite(n)) return;
-    definir((e) => ({ ...e, periodo: { ...e.periodo, [campo]: n } }));
-  }, []);
-
-  const ajustarQuantidadeDeMoradores = useCallback((alvo) => {
-    definir((e) => {
-      const teto = modoDoConjunto(e).maximoDeMoradores;
-      const n = Math.max(0, Math.min(teto, alvo));
-
-      const lista = [...e.moradores];
-      const novos = [];
-      while (lista.length < n) {
-        const m = novaPessoa();
-        lista.push(m);
-        novos.push(m.id);
-      }
-      while (lista.length > n) lista.pop();
-      const vivos = new Set(lista.map((m) => m.id));
-
-      const moraAqui = (quem) => (quem && vivos.has(quem) ? quem : null);
-
-      return {
-        ...e,
-        moradores: lista,
-        quemCede: moraAqui(e.quemCede),
-        // Pagador que saiu da casa deixa de ser pagador: o acerto é entre quem
-        // está, e um id morto viraria dinheiro sem dono em silêncio.
-        ciclos: (e.ciclos ?? []).map((c) => ({ ...c, pagoPor: moraAqui(c.pagoPor) })),
-        itens: e.itens.map((i) => ({
-          ...i,
-          pagoPor: moraAqui(i.pagoPor),
-          participantes: [...i.participantes.filter((id) => vivos.has(id)), ...novos],
-        })),
-      };
     });
   }, []);
 
@@ -729,13 +637,13 @@ export function useCDR() {
   }, []);
 
   const removerItem = useCallback((id) => {
-    definir((e) => ({ ...e, itens: e.itens.filter((i) => i.id !== id) }));
+    definir((e) => ({ ...e, itens: e.itens.filter((i) => i.id !== id || i.fechadoEm || temRegistroFechado(i)) }));
   }, []);
 
   const editarItem = useCallback((id, campo, valor) => {
     definir((e) => ({
       ...e,
-      itens: e.itens.map((i) => (i.id === id ? { ...i, [campo]: valor } : i)),
+      itens: e.itens.map((i) => (i.id === id && !i.fechadoEm ? { ...i, [campo]: valor } : i)),
     }));
   }, []);
 
@@ -743,13 +651,14 @@ export function useCDR() {
   const definirParticipantes = useCallback((idDoItem, ids) => {
     definir((e) => ({
       ...e,
-      itens: e.itens.map((i) => (i.id === idDoItem ? { ...i, participantes: [...ids] } : i)),
+      itens: e.itens.map((i) => (i.id === idDoItem && !i.fechadoEm ? { ...i, participantes: [...ids] } : i)),
     }));
   }, []);
 
   /** Uma cópia do item logo abaixo dele, com id novo. */
-  /** Duplica uma despesa. A cópia é um lançamento novo, de quem duplicou, com a hora de agora. Devolve o id. */
-  const duplicarUmItem = useCallback((idDoItem) => {
+  /** Duplica uma despesa. A cópia é um lançamento novo, de quem duplicou, com a hora de agora. Devolve o id.
+   *  Com `semRegistros`, copia só as características: os usos já lançados não contam duas vezes. */
+  const duplicarUmItem = useCallback((idDoItem, { semRegistros = false } = {}) => {
     const id = novoId("i");
     definir((e) => {
       const i = e.itens.findIndex((x) => x.id === idDoItem);
@@ -757,6 +666,7 @@ export function useCDR() {
       const itens = [...e.itens];
       itens.splice(i + 1, 0, {
         ...duplicarItem(e.itens[i]),
+        ...(semRegistros ? { registrosDeUso: [] } : {}),
         id,
         criadoEm: new Date().toISOString(),
         ...carimbo(autorDe(e)),
@@ -766,29 +676,11 @@ export function useCDR() {
     return id;
   }, []);
 
-  /**
-   * Liga ou desliga o evento longo. Ligar troca "igual" por "por dias" nos
-   * itens, que é o motivo de ligar; desligar devolve "por dias" para "igual",
-   * porque num evento curto não há dia contado e "por dias" dividiria igual
-   * calado.
-   */
-  const definirEventoLongo = useCallback((ligado) => {
-    definir((e) => ({
-      ...e,
-      eventoLongo: Boolean(ligado),
-      itens: e.itens.map((i) => {
-        if (ligado && i.rateio === "igual") return { ...i, rateio: "dias" };
-        if (!ligado && (i.rateio === "dias" || i.rateio === "presenca")) return { ...i, rateio: "igual" };
-        return i;
-      }),
-    }));
-  }, []);
-
   const alternarParticipante = useCallback((idDoItem, idDoMorador) => {
     definir((e) => ({
       ...e,
       itens: e.itens.map((i) =>
-        i.id !== idDoItem
+        i.id !== idDoItem || i.fechadoEm
           ? i
           : {
               ...i,
@@ -799,7 +691,6 @@ export function useCDR() {
       ),
     }));
   }, []);
-
 
   // ── o que acontece num dia ───────────────────────────────────────────────
   //
@@ -828,53 +719,6 @@ export function useCDR() {
     });
   }, []);
 
-  /** Uma despesa em reais lançada num dia. Vira um item como qualquer outro. */
-  const lancarDespesaNoDia = useCallback((dia) => {
-    definir((e) => {
-      const modelo = modeloPorChave("outra");
-      const item = {
-        ...comRateioDoModo(criarItem(modelo, e.moradores.map((m) => m.id)), modoDoConjunto(e)),
-        nome: "",
-        data: dia,
-        criadoEm: new Date().toISOString(),
-      };
-      return { ...e, itens: [...e.itens, item] };
-    });
-  }, []);
-
-  /** Um uso com data de um item que já existe (uma lavagem, um ciclo). */
-  const lancarUsoNoDia = useCallback((idDoItem, dia) => {
-    definir((e) => ({
-      ...e,
-      itens: e.itens.map((i) =>
-        i.id !== idDoItem
-          ? i
-          : {
-              ...i,
-              // Registrar usos de um aparelho por uso passa a dividir por uso;
-              // num aparelho por hora, os registros dão as horas e a regra fica.
-              rateio: i.especie === "porUso" && i.rateios?.includes("uso") ? "uso" : i.rateio,
-              registrosDeUso: [
-                ...(i.registrosDeUso ?? []),
-                { id: novoId("ev"), data: dia, quantidade: "1", participantes: [...i.participantes], ...carimbo(autorDe(e)) },
-              ],
-            },
-      ),
-    }));
-  }, []);
-
-  /** Muda um registro de uso: a data, a quantidade, quem usou. */
-  const editarRegistro = useCallback((idDoItem, idDoUso, campos) => {
-    definir((e) => ({
-      ...e,
-      itens: e.itens.map((i) =>
-        i.id !== idDoItem
-          ? i
-          : { ...i, registrosDeUso: (i.registrosDeUso ?? []).map((u) => (u.id === idDoUso ? { ...u, ...campos } : u)) },
-      ),
-    }));
-  }, []);
-
   /** Duplica um registro com a data de hoje. A cópia é de quem duplicou. Devolve o id. */
   const duplicarRegistro = useCallback((idDoItem, idDoUso, hoje) => {
     const id = novoId("ev");
@@ -884,7 +728,8 @@ export function useCDR() {
         if (i.id !== idDoItem) return i;
         const original = (i.registrosDeUso ?? []).find((u) => u.id === idDoUso);
         if (!original) return i;
-        const copia = { ...original, id, data: hoje, participantes: [...(original.participantes ?? [])], ...carimbo(autorDe(e)) };
+        const { fechadoEm: _fechado, valorFechado: _valor, ...aberto } = original;
+        const copia = { ...aberto, id, data: hoje, participantes: [...(original.participantes ?? [])], ...carimbo(autorDe(e)) };
         return { ...i, registrosDeUso: [...(i.registrosDeUso ?? []), copia] };
       }),
     }));
@@ -895,7 +740,7 @@ export function useCDR() {
     definir((e) => ({
       ...e,
       itens: e.itens.map((i) =>
-        i.id !== idDoItem
+        i.id !== idDoItem || registroFechado(i, idDoUso)
           ? i
           : { ...i, registrosDeUso: (i.registrosDeUso ?? []).filter((u) => u.id !== idDoUso) },
       ),
@@ -918,47 +763,18 @@ export function useCDR() {
           }))
         : {
             ...e,
-            itens: e.itens.map((i) => (i.id === id ? { ...i, pagoPor: quemPagou } : i)),
+            itens: e.itens.map((i) => (i.id === id && !i.fechadoEm ? { ...i, pagoPor: quemPagou } : i)),
           },
     );
   }, []);
 
-  /** Conclui o Fechar contas: guarda o período e abre o próximo, que começa no fim dele. */
-  const concluirFechamento = useCallback(() => {
-    definir((e) => fecharPeriodo(e, calcular(e)));
+  /** Acerta o conjunto: guarda o período, que termina hoje, e abre o próximo. */
+  const acertarConjunto = useCallback((hoje = hojeISO()) => {
+    definir((e) => acertarHoje(e, hoje));
   }, []);
 
-  /** Trabalho feito por quem mora. Fica registrado e não mexe em valor nenhum. */
-  const lancarTarefaNoDia = useCallback((dia) => {
-    definir((e) => ({ ...e, tarefas: [...(e.tarefas ?? []), novaTarefa(dia)] }));
-  }, []);
-
-  const editarTarefa = useCallback((id, campo, valor) => {
-    definir((e) => ({
-      ...e,
-      tarefas: (e.tarefas ?? []).map((t) => (t.id === id ? { ...t, [campo]: valor } : t)),
-    }));
-  }, []);
-
-  const removerTarefa = useCallback((id) => {
-    definir((e) => ({ ...e, tarefas: (e.tarefas ?? []).filter((t) => t.id !== id) }));
-  }, []);
-
-  const alternarResponsavel = useCallback((idDaTarefa, idDoMorador) => {
-    definir((e) => ({
-      ...e,
-      tarefas: (e.tarefas ?? []).map((t) =>
-        t.id !== idDaTarefa
-          ? t
-          : {
-              ...t,
-              responsaveis: t.responsaveis.includes(idDoMorador)
-                ? t.responsaveis.filter((r) => r !== idDoMorador)
-                : [...t.responsaveis, idDoMorador],
-            },
-      ),
-    }));
-  }, []);
+  /** A resposta de uma pessoa a "Você vai ceder?", de um período que fechou sozinho. */
+  const responderCessao = useCallback((id, idDoPeriodo, quem, cede) => mexerNoConjunto(id, (e) => comResposta(e, idDoPeriodo, quem, cede)), [mexerNoConjunto]);
 
   // ── pessoas pelo nome ────────────────────────────────────────────────────
 
@@ -991,7 +807,7 @@ export function useCDR() {
         e,
         autor === id ? { tipo: "saiu", quem: id, alvo: id } : { tipo: "removeu", quem: autor, alvo: id, nomeDeQuem: autor ? undefined : perfilAgora.current?.nome?.trim() || "" },
       );
-      return {
+      return conferirCessoes({
         ...e,
         moradores: e.moradores.filter((m) => m.id !== id),
         quemCede: fica(e.quemCede),
@@ -1009,7 +825,7 @@ export function useCDR() {
         })),
         tarefas: (e.tarefas ?? []).map((t) => ({ ...t, responsaveis: t.responsaveis.filter((r) => r !== id) })),
         lembretes: (e.lembretes ?? []).map((l) => (Array.isArray(l.pessoas) && l.pessoas.includes(id) ? { ...l, pessoas: l.pessoas.filter((p) => p !== id) } : l)),
-      };
+      });
     });
   }, []);
 
@@ -1045,7 +861,7 @@ export function useCDR() {
 
   const mexerNoLembrete = (e, id, mudar) => ({
     ...e,
-    lembretes: (e.lembretes ?? []).map((l) => (l.id === id ? mudar(l) : l)),
+    lembretes: (e.lembretes ?? []).map((l) => (l.id === id && !l.fechadoEm ? mudar(l) : l)),
   });
 
   const adicionarLembrete = useCallback((tipo, campos = {}) => {
@@ -1065,8 +881,9 @@ export function useCDR() {
       if (!l) return e;
       const agora = new Date().toISOString();
       const autor = autorDe(e);
+      const { fechadoEm: _fechado, ...aberto } = l;
       const copia = {
-        ...l,
+        ...aberto,
         id,
         itens: (l.itens ?? []).map((x) => ({ ...x, id: novoId("li"), feito: false })),
         autor,
@@ -1079,20 +896,8 @@ export function useCDR() {
     return id;
   }, []);
 
-  const editarLembrete = useCallback((id, campos) => {
-    definir((e) => mexerNoLembrete(e, id, (l) => ({ ...l, ...campos })));
-  }, []);
-
   const removerLembrete = useCallback((id) => {
-    definir((e) => ({ ...e, lembretes: (e.lembretes ?? []).filter((l) => l.id !== id) }));
-  }, []);
-
-  const adicionarItemNaLista = useCallback((id, texto) => {
-    const limpo = String(texto ?? "").trim();
-    if (!limpo) return;
-    definir((e) =>
-      mexerNoLembrete(e, id, (l) => ({ ...l, itens: [...l.itens, { id: novoId("li"), texto: limpo, feito: false }] })),
-    );
+    definir((e) => ({ ...e, lembretes: (e.lembretes ?? []).filter((l) => l.id !== id || l.fechadoEm) }));
   }, []);
 
   const alternarItemDaLista = useCallback((id, idDoItem) => {
@@ -1102,10 +907,6 @@ export function useCDR() {
         itens: l.itens.map((x) => (x.id === idDoItem ? { ...x, feito: !x.feito } : x)),
       })),
     );
-  }, []);
-
-  const removerItemDaLista = useCallback((id, idDoItem) => {
-    definir((e) => mexerNoLembrete(e, id, (l) => ({ ...l, itens: l.itens.filter((x) => x.id !== idDoItem) })));
   }, []);
 
   // ── acerto ───────────────────────────────────────────────────────────────
@@ -1207,7 +1008,6 @@ export function useCDR() {
       exportar,
       importar,
       // dentro de um conjunto
-      definirCiclo,
       adicionarCiclo,
       lancarCiclica,
       salvarEdicaoDaAvulsa,
@@ -1215,19 +1015,11 @@ export function useCDR() {
       salvarEdicaoDaCiclica,
       salvarEdicaoDoRegistro,
       salvarEdicaoDoLembrete,
-      editarRegistro,
       duplicarRegistro,
       duplicarLembrete,
-      removerCiclo,
-      definirCorte,
-      adicionarLinha,
-      editarLinha,
-      removerLinha,
       definirCalibragem,
       definirPreset,
       definirQuemCede,
-      definirPeriodo,
-      ajustarQuantidadeDeMoradores,
       editarMorador,
       adicionarItem,
       removerItem,
@@ -1235,24 +1027,16 @@ export function useCDR() {
       alternarParticipante,
       definirParticipantes,
       duplicarItem: duplicarUmItem,
-      definirEventoLongo,
-      definirDataDeCorte,
       definirJanelaDeCorte,
       definirPeriodoDaTemporada,
-      concluirFechamento,
+      acertarConjunto,
+      responderCessao,
       definirNaConta,
       alternarCorte,
-      definirValorDoCiclo,
       definirPagador,
       // agenda
       alternarDiaDaPessoa,
-      lancarDespesaNoDia,
-      lancarUsoNoDia,
       removerUso,
-      lancarTarefaNoDia,
-      editarTarefa,
-      removerTarefa,
-      alternarResponsavel,
       recomecar,
       // pessoas, lembretes, acerto, perfil
       adicionarPessoa,
@@ -1265,11 +1049,8 @@ export function useCDR() {
       definirCampoDoConjunto,
       definirAdmin,
       adicionarLembrete,
-      editarLembrete,
       removerLembrete,
-      adicionarItemNaLista,
       alternarItemDaLista,
-      removerItemDaLista,
       confirmarPagamento,
       mexerNoConjunto,
       restaurarPeriodo,

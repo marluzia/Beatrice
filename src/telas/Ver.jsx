@@ -5,7 +5,7 @@ import { autoriaDe } from "../nucleo/autoria.js";
 import { dataAgendada } from "../nucleo/lembretes.js";
 import { mesesParaVer } from "../nucleo/meses.js";
 import { hojeISO, todasAsDespesas } from "../nucleo/resumo.js";
-import { janelaDoFechamento, somarDias } from "../nucleo/calendario.js";
+import { janelaDoFechamento, somarDias } from "../nucleo/agenda/datas.js";
 import { DIAS_DA_TEMPORADA } from "../nucleo/periodos.js";
 import VerDespesas from "./VerDespesas.jsx";
 import VerLembretes from "./VerLembretes.jsx";
@@ -20,9 +20,6 @@ function simbolosDe(modo) {
     ...(comRegistros ? [{ valor: "registros", rotulo: "Registros" }] : []),
   ];
 }
-
-/** As telas antigas de ver, para quem chega por elas: a tela Ver no símbolo certo. */
-export const SIMBOLO_DA_TELA = { verDespesas: "despesas", verLembretes: "lembretes", verRegistros: "registros" };
 
 /**
  * A barra de meses: Mês/Ano numa fileira que se arrasta de lado. O mês que
@@ -177,11 +174,9 @@ export function useMesesDoConjunto(app) {
  */
 export default function Ver({ app, rota }) {
   const simbolos = simbolosDe(app.modo);
-  const pedido = rota?.simbolo ?? SIMBOLO_DA_TELA[rota?.de];
-  const { valor: simbolo, rotulo } = simbolos.find((s) => s.valor === pedido) ?? simbolos[0];
+  const { valor: simbolo, rotulo } = simbolos.find((s) => s.valor === rota?.simbolo) ?? simbolos[0];
   const [busca, setBusca] = useState("");
   const { meses, escolhido, janela, setMes } = useMesesDoConjunto(app);
-  const embutida = { busca, janela };
   const oQueBuscar = `Buscar ${rotulo.toLowerCase()}`;
 
   return (
@@ -196,9 +191,9 @@ export default function Ver({ app, rota }) {
       <BarraDeMeses meses={meses} valor={escolhido?.chave} aoMudar={setMes} />
 
       <div className="ver__pasta">
-        {simbolo === "despesas" && <VerDespesas app={app} rota={rota} embutida={embutida} />}
-        {simbolo === "lembretes" && <VerLembretes app={app} embutida={embutida} />}
-        {simbolo === "registros" && <VerRegistros app={app} embutida={embutida} />}
+        {simbolo === "despesas" && <VerDespesas app={app} rota={rota} busca={busca} janela={janela} />}
+        {simbolo === "lembretes" && <VerLembretes app={app} busca={busca} janela={janela} />}
+        {simbolo === "registros" && <VerRegistros app={app} busca={busca} janela={janela} />}
       </div>
     </div>
   );

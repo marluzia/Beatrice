@@ -15,14 +15,13 @@ export const TITULO_DA_FOLHA = {
 
 /**
  * Lançar despesa, no modal: no topo, importar arquivo e foto (teclas
- * pequenas, de calculadora); embaixo, a escolha Avulsa | Cíclica, que começa
- * em branco, e o formulário inteiro logo abaixo (o da avulsa, até escolher a
- * cíclica). Sem marcar a escolha, não se lança. Sem faturas, só há a avulsa.
+ * pequenas, de calculadora); embaixo, a escolha Avulsa | Cíclica, que já vem
+ * na avulsa, e o formulário dela logo abaixo. Sem faturas, só há a avulsa.
  */
 export function DespesaNaFolha({ app, params, comCiclica = app.modo.faturas !== false, aoMudarTipo = null }) {
   // No "+", a cíclica aparece se algum conjunto da pessoa tem faturas (`comCiclica`).
   const semFaturas = !comCiclica;
-  const [tipo, setTipoCru] = useState(semFaturas ? "avulsa" : params?.tipo === "ciclica" || params?.tipo === "avulsa" ? params.tipo : null);
+  const [tipo, setTipoCru] = useState(!semFaturas && params?.tipo === "ciclica" ? "ciclica" : "avulsa");
   const setTipo = (t) => {
     setTipoCru(t);
     aoMudarTipo?.(t);
@@ -50,13 +49,7 @@ export function DespesaNaFolha({ app, params, comCiclica = app.modo.faturas !== 
           rotulo="Tipo de despesa"
         />
       )}
-      {/* O formulário já vem inteiro (o da avulsa); a escolha se marca na hora, e sem ela não se lança. */}
-      <LancarDespesa
-        key={tipo === "ciclica" ? "ciclica" : "avulsa"}
-        app={app}
-        rota={{ ...params, tipo: tipo ?? "avulsa" }}
-        falta={tipo ? null : "Marque se a despesa é avulsa ou cíclica."}
-      />
+      <LancarDespesa key={tipo} app={app} rota={{ ...params, tipo }} />
     </>
   );
 }

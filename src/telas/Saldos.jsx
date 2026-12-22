@@ -4,6 +4,7 @@ import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { CATEGORIAS_DA_PARTE, composicaoPorPessoa, listaEmFrase, nomeDe, oQueCadaUmPagou } from "../nucleo/resumo.js";
 import { despesasCiclicas, despesasAvulsas } from "../nucleo/resumo.js";
 import { reais } from "../nucleo/formato.js";
+import AvisoDeAcertar from "./AvisoDeAcertar.jsx";
 
 const COR_DA_CATEGORIA = {
   aparelhos: "var(--azul)",
@@ -17,8 +18,9 @@ const COR_DA_CATEGORIA = {
  * em aparelhos, uso comum, taxas e despesas avulsas.
  */
 export default function Saldos({ app }) {
-  const { estado, resultado, modo, resumo, eu, ir, voltar, abrirNotificacoes } = app;
+  const { estado, resultado, modo, resumo, eu, ir } = app;
   const [aberta, setAberta] = useState(null);
+  const [avisando, setAvisando] = useState(false);
   const semFaturas = modo.faturas === false;
 
   const composicao = composicaoPorPessoa(resultado);
@@ -124,10 +126,18 @@ export default function Saldos({ app }) {
       )}
 
       <div className="rodape-fixo rodape-fixo--sobre-barra">
-        <button type="button" className="botao botao--largo" onClick={() => ir("fechar", { passo: "rateio", secao: "transferencias" })}>
+        <button type="button" className="botao botao--largo" onClick={() => setAvisando(true)}>
           Fechar contas
         </button>
       </div>
+      {avisando && (
+        <AvisoDeAcertar
+          estado={estado}
+          modo={app.modo}
+          aoFechar={() => setAvisando(false)}
+          aoContinuar={() => ir("fechar", { passo: "rateio", secao: "divisao" })}
+        />
+      )}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import Rotulo from "../componentes/Rotulo.jsx";
 import { GRUPO_DOS_EQUIPAMENTOS, itensPorGrupo, modeloPorChave } from "../nucleo/catalogo.js";
 import { porNome } from "../nucleo/formato.js";
 import { normal } from "../nucleo/meses.js";
-import { GRUPOS_DA_SECAO } from "../passos/secoes.js";
+import { GRUPOS_DOS_ITENS } from "../passos/secoes.js";
 
 /** Os modelos genéricos: o item criado com nome próprio nasce de um deles. */
 const GENERICOS = ["livre", "equipamento"];
@@ -17,7 +17,7 @@ const GENERICOS = ["livre", "equipamento"];
  */
 export function gruposDeItens(estado, modo) {
   return itensPorGrupo(estado.itens, modo, true)
-    .filter((g) => GRUPOS_DA_SECAO.aparelhos.includes(g.grupo))
+    .filter((g) => GRUPOS_DOS_ITENS.includes(g.grupo))
     .map(({ grupo, modelos, itens }) => {
       const generico = modelos.find((m) => GENERICOS.includes(m.chave));
       return {

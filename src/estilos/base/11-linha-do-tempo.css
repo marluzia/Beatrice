@@ -88,7 +88,7 @@
 .simbolo-ciclo--outro { color: var(--tinta-fraca); }
 
 /* Os símbolos no topo da célula do dia: quais ciclos cobrem aquele dia. */
-.calendario-ciclos {
+.agenda-ciclos {
   display: flex;
   justify-content: center;
   gap: 2px;

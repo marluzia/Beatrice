@@ -1,5 +1,5 @@
 import { CabecalhoDaSecao, mesEAno } from "../componentes/CabecalhoDoConjunto.jsx";
-import { somarDias } from "../nucleo/calendario.js";
+import { somarDias } from "../nucleo/agenda/datas.js";
 import { temPeriodo } from "../nucleo/modos.js";
 import { periodoAberto, periodosFechados } from "../nucleo/periodos.js";
 import { tituloDoRelatorio } from "../nucleo/relatorio.js";

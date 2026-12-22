@@ -43,13 +43,14 @@ export const pessoasDoLembrete = (l) => (Array.isArray(l?.pessoas) ? l.pessoas :
 /** Os lembretes fixados no quadro do painel, o mais novo primeiro. */
 export const fixadosDe = (estado) =>
   (estado?.lembretes ?? [])
-    .filter((l) => l?.fixado === true)
+    .filter((l) => l?.fixado === true && !l.fechadoEm)
     .sort((a, b) => String(b.lancadoEm ?? b.criadoEm ?? "").localeCompare(String(a.lancadoEm ?? a.criadoEm ?? "")));
 
 /**
  * O que está pregado no quadro do painel, o mais novo primeiro: os lembretes
  * fixados (post-it amarelo: o título) e os registros de uso fixados (nota azul:
- * a data, o nome do item). Cada um com quem lançou (`por`).
+ * a data, o nome do item). Cada um com quem lançou (`por`). Os de um período já
+ * acertado saem do quadro.
  */
 export function noQuadro(estado) {
   const quando = (x) => String(x?.lancadoEm ?? x?.criadoEm ?? "");
@@ -64,7 +65,7 @@ export function noQuadro(estado) {
   }));
   const registros = (estado?.itens ?? []).flatMap((i) =>
     (i.registrosDeUso ?? [])
-      .filter((r) => r?.fixado === true)
+      .filter((r) => r?.fixado === true && !r.fechadoEm)
       .map((r) => ({
         chave: `r-${i.id}-${r.id}`,
         cor: "azul",

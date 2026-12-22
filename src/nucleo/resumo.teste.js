@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { comContasLigadas } from "./teste/conjuntoAntigo.js";
 import { cicloPorId } from "./ciclos.js";
-import { estadoDeCriacao, estadoInicial, novoLembrete, proximoMes } from "./estadoInicial.js";
+import { fecharPeriodo } from "./periodos.js";
+import { estadoDeCriacao, estadoInicial, novoLembrete } from "./estadoInicial.js";
 import { calcular } from "./adaptador.js";
 import { sanear } from "./persistencia.js";
 import {
@@ -169,9 +170,9 @@ describe("a atividade e o histórico", () => {
     expect(a[1].texto).toBe("Bia pagou Faxina");
   });
 
-  it("o mês seguinte guarda quanto cada ciclo custou", () => {
+  it("fechar o período guarda quanto cada ciclo custou", () => {
     const { e } = girassol();
-    const novembro = proximoMes(e);
+    const novembro = fecharPeriodo(e, calcular(e));
     expect(novembro.historicoDeCiclos).toHaveLength(1);
     expect(novembro.historicoDeCiclos[0].valores.luz).toBeCloseTo(214.8, 6);
     expect(novembro.pagamentos).toEqual({});

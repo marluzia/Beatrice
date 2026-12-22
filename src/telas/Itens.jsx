@@ -1,17 +1,18 @@
 import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
-import Rotulo from "../componentes/Rotulo.jsx";
 import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
 import { AbasDePasta, dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { registrosDe } from "../nucleo/adaptador.js";
-import { ciclosDoItem, criarItem, ehEquipamento } from "../nucleo/catalogo.js";
+import { podeEditar, temRegistroFechado } from "../nucleo/autoria.js";
+import { ciclosDoItem, ehEquipamento, GRUPO_DOS_EQUIPAMENTOS } from "../nucleo/catalogo.js";
 import { cicloPorId, nomeNaFrase } from "../nucleo/ciclos.js";
 import { num, porNome } from "../nucleo/formato.js";
-import { normal } from "../nucleo/meses.js";
+import { faltaParaRegistrar } from "../nucleo/lancarEm.js";
 import { precosDe, unidadeDePreco } from "../nucleo/precos.js";
-import CartaoItem from "../passos/CartaoItem.jsx";
+import AdicionarItem from "./AdicionarItem.jsx";
 import { gruposDeItens } from "./EscolherItens.jsx";
+import { NAO_SE_EXCLUI, perguntaDeExcluirItem } from "./Lancamento.jsx";
 
 const COMO_MEDE = { consumo: "total do mês", porHora: "por hora", porUso: "por uso" };
 
@@ -25,171 +26,158 @@ function detalheDoItem(item, estado) {
     .map((id) => cicloPorId(estado, id))
     .filter(Boolean)
     .map(nomeNaFrase);
-  return [COMO_MEDE[item.especie], contas.join(" e ")].filter(Boolean).join(" · ");
-}
-
-/** Um item no rol, como uma despesa em Consultar: o nome e, embaixo, a etiqueta avulso ou cíclico e o detalhe. */
-function LinhaDoItem({ item, estado, aoClicar }) {
-  const avulso = ehEquipamento(item);
-  const registros = registrosDe(item).length;
-  return (
-    <button type="button" className="linha-despesa" onClick={aoClicar}>
-      <span>
-        <strong>
-          <span className="linha-despesa__emoji" aria-hidden="true">
-            {item.emoji}
-          </span>
-          {item.nome}
-        </strong>
-        <span>
-          <span className={`tipo-despesa tipo-despesa--${avulso ? "avulsa" : "ciclica"}`}>{avulso ? "avulso" : "cíclico"}</span>{" "}
-          {detalheDoItem(item, estado)}
-        </span>
-      </span>
-      {registros > 0 && (
-        <span className="linha-despesa__fim">
-          <span>{registros === 1 ? "1 registro" : `${registros} registros`}</span>
-        </span>
-      )}
-    </button>
-  );
+  return [COMO_MEDE[item.especie], contas.join(" e "), faltaParaRegistrar(item, estado) && "incompleto"].filter(Boolean).join(" · ");
 }
 
 /**
- * Catalogar › Itens, numa pasta de arquivo. Em Adicionados, o rol dos itens do
- * conjunto; tocar num abre a configuração dele. Em Adicionar, o formulário:
- * escolhe-se o item (ou se cria um com a busca) e a configuração aparece ali
- * mesmo. O item só entra no conjunto ao tocar em Adicionar item.
- * `rota.aba` diz com qual aba a tela abre.
+ * Um item no rol, como uma despesa em Consultar: o nome e, embaixo, a etiqueta avulso ou cíclico
+ * e o detalhe; tocar abre os dados dele. À direita, os atalhos: o lápis, duplicar e a lixeira.
  */
-export default function Itens({ app, rota }) {
-  const { estado, resultado, indicePorId, modo, acoes, ir } = app;
-  const [aba, setAba] = useState(rota?.aba === "adicionar" && !estado.encerrado ? "adicionar" : "adicionados");
-  const [termo, setTermo] = useState("");
-  // O item em montagem: o modelo, o item em branco e só o que a pessoa mudou nele.
-  const [rascunho, setRascunho] = useState(null);
-  const novo = termo.trim();
-  const busca = normal(novo);
+function LinhaDoItem({ item, estado, atalhos, aoClicar }) {
+  const avulso = ehEquipamento(item);
+  const registros = registrosDe(item).length;
+  return (
+    <div className="linha-do-item">
+      <button type="button" className="linha-despesa" onClick={aoClicar}>
+        <span>
+          <strong>
+            <span className="linha-despesa__emoji" aria-hidden="true">
+              {item.emoji}
+            </span>
+            {item.nome}
+          </strong>
+          <span>
+            <span className={`tipo-despesa tipo-despesa--${avulso ? "avulsa" : "ciclica"}`}>{avulso ? "avulso" : "cíclico"}</span>{" "}
+            {[detalheDoItem(item, estado), registros > 0 && (registros === 1 ? "1 registro" : `${registros} registros`)]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </span>
+      </button>
+      {atalhos.map((a) => (
+        <button key={a.icone} type="button" className="linha-do-item__atalho" aria-label={`${a.rotulo} ${item.nome}`} onClick={a.aoClicar}>
+          <Icone nome={a.icone} tamanho={18} />
+        </button>
+      ))}
+    </div>
+  );
+}
 
+const aceitaAvulsos = (grupos) => grupos.some((g) => g.grupo === GRUPO_DOS_EQUIPAMENTOS);
+
+/**
+ * A pasta com o rol dos itens do conjunto: Todos, Avulsos (onde existem) e
+ * Cíclicos. É a de Catalogar › Itens, com os atalhos de cada linha
+ * (`atalhosDe`), e a do passo Itens do Acertar conjunto, sem eles.
+ */
+export function PastaDeItens({ estado, modo, aba, aoMudarAba, atalhosDe = () => [], aoAbrir }) {
   const grupos = gruposDeItens(estado, modo);
   const doConjunto = grupos.flatMap((g) => g.itens).sort(porNome);
-  const modelos = grupos.flatMap((g) => g.modelos);
-  const igual = (o) => normal(o.nome) === busca;
-  const jaTem = novo !== "" && !modelos.some((m) => normal(m.nome).includes(busca)) ? doConjunto.find(igual) : null;
-  const podeCriar = novo !== "" && ![...doConjunto, ...modelos].some(igual);
 
-  const escolher = (modelo, mudancas = {}) => {
-    setRascunho({ modelo, base: criarItem(modelo, estado.moradores.map((m) => m.id)), mudancas });
-    setTermo("");
-  };
-  /** Enter: escolhe o item com esse nome ou cria (com dois grupos, a pessoa escolhe em qual). */
-  const confirmar = () => {
-    const modelo = modelos.find(igual);
-    if (modelo) escolher(modelo);
-    else if (podeCriar && grupos.length === 1) escolher(grupos[0].generico, { nome: novo });
-  };
-  const adicionar = () => {
-    if (!rascunho) return mostrarAviso("Escolha um item ou crie um novo.");
-    const nome = (rascunho.mudancas.nome ?? "").trim() || rascunho.modelo.nome;
-    acoes.adicionarItem(rascunho.modelo, { ...rascunho.mudancas, nome });
-    setRascunho(null);
-    setAba("adicionados");
-    mostrarAviso(`${nome} adicionado.`);
-  };
-
-  // Encerrado, o conjunto só se vê: não há o que adicionar.
+  // Avulsos, só no conjunto que os aceita (a Multi).
+  const temAvulsos = aceitaAvulsos(grupos);
   const abas = [
-    { valor: "adicionados", rotulo: "Adicionados" },
-    ...(estado.encerrado ? [] : [{ valor: "adicionar", rotulo: "Adicionar" }]),
+    { valor: "todos", rotulo: "Todos", vazio: "Nenhum item ainda." },
+    ...(temAvulsos ? [{ valor: "avulsos", rotulo: "Avulsos", vazio: "Nenhum item avulso ainda." }] : []),
+    { valor: "ciclicos", rotulo: "Cíclicos", vazio: "Nenhum item cíclico ainda." },
   ];
+  const daAba = doConjunto.filter((i) => aba === "todos" || ehEquipamento(i) === (aba === "avulsos"));
 
-  const adicionados =
-    doConjunto.length === 0 ? (
-      <p className="vazio-suave vazio-suave--na-pasta">Nenhum item ainda.</p>
+  const rol =
+    daAba.length === 0 ? (
+      <p className="vazio-suave vazio-suave--na-pasta">{abas.find((a) => a.valor === aba).vazio}</p>
     ) : (
       <>
-        <p className="rotulo-secao rotulo-secao--na-pasta">{doConjunto.length === 1 ? "1 item" : `${doConjunto.length} itens`}</p>
+        <p className="rotulo-secao rotulo-secao--na-pasta">{daAba.length === 1 ? "1 item" : `${daAba.length} itens`}</p>
         <div className="cartao-lista">
-          {doConjunto.map((item) => (
-            <LinhaDoItem key={item.id} item={item} estado={estado} aoClicar={() => ir("editarItem", { id: item.id })} />
+          {daAba.map((item) => (
+            <LinhaDoItem
+              key={item.id}
+              item={item}
+              estado={estado}
+              atalhos={atalhosDe(item)}
+              aoClicar={() => aoAbrir(item)}
+            />
           ))}
         </div>
       </>
     );
 
-  const escolha = (
-    <div className="formulario">
-      <label className="busca">
-        <Icone nome="busca" tamanho={22} />
-        <input
-          type="search"
-          value={termo}
-          onChange={(e) => setTermo(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && novo && confirmar()}
-          placeholder="Busque ou crie um novo"
-          aria-label="Buscar item"
-        />
-      </label>
-      {jaTem && <p className="ajuda-campo">{jaTem.nome} já está em Adicionados.</p>}
-      {grupos.map(({ grupo, rotulo: doGrupo, generico, modelos: doCatalogo }) => {
-        const opcoes = doCatalogo.filter((m) => normal(m.nome).includes(busca));
-        if (opcoes.length === 0 && !podeCriar) return null;
-        const rotulo = grupos.length === 1 ? "Qual item" : doGrupo;
-        return (
-          <div className="grupo" key={grupo}>
-            <Rotulo>{rotulo}</Rotulo>
-            <div className="categorias" role="group" aria-label={rotulo}>
-              {opcoes.map((m) => (
-                <button key={m.chave} type="button" className="botao--catalogo botao--item" onClick={() => escolher(m)}>
-                  <span aria-hidden="true">{m.emoji}</span>
-                  {m.nome}
-                </button>
-              ))}
-              {podeCriar && (
-                <button type="button" className="botao--catalogo botao--item botao--item-novo" onClick={() => escolher(generico, { nome: novo })}>
-                  <Icone nome="mais" tamanho={16} espessura={2.2} />
-                  Criar “{novo}”
-                </button>
-              )}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-
-  const configuracao = rascunho && (
-    <div className="formulario">
-      <div className="categorias">
-        <button type="button" className="botao--catalogo botao--item" onClick={() => setRascunho(null)}>
-          <Icone nome="voltar" tamanho={16} />
-          Escolher outro item
-        </button>
-      </div>
-      <CartaoItem
-        key={rascunho.base.id}
-        item={{ ...rascunho.base, ...rascunho.mudancas }}
-        moradores={estado.moradores}
-        indicePorId={indicePorId}
-        resultado={resultado}
-        periodo={estado.periodo}
-        ciclos={estado.ciclos}
-        corte={estado.corte}
-        acoes={{ editarItem: (_id, campo, valor) => setRascunho((r) => ({ ...r, mudancas: { ...r.mudancas, [campo]: valor } })) }}
-        modo={modo}
-        sozinho
-        soConfiguracao
-      />
-    </div>
-  );
-
   return (
-    <div className={`tela ${aba === "adicionar" ? "tela--com-rodape" : ""}`}>
-      <CabecalhoDaSecao app={app} secao="Itens" subsecao={rotuloDaAba(abas, aba)} />
-      <AbasDePasta opcoes={abas} valor={aba} aoMudar={setAba} rotulo="Itens do conjunto">
-        {aba === "adicionados" ? adicionados : configuracao || escolha}
-      </AbasDePasta>
-      {aba === "adicionar" && <RodapeDeLancar rotulo="Adicionar item" aoLancar={adicionar} pronto={Boolean(rascunho)} />}
+    <AbasDePasta opcoes={abas} valor={aba} aoMudar={aoMudarAba} rotulo="Itens do conjunto">
+      {rol}
+    </AbasDePasta>
+  );
+}
+
+/**
+ * Catalogar › Itens: o que é um item cíclico e um avulso e, numa pasta de
+ * arquivo, o rol dos itens do conjunto (Todos, Avulsos, onde existem, e
+ * Cíclicos); tocar num abre os dados dele (`Lancamento.jsx`). O botão Adicionar item, no pé
+ * da tela, abre a ficha (`AdicionarItem.jsx`) num modal, como Lançar despesa.
+ * `rota.adicionar` abre a tela já com a ficha, e `rota.aba`, na aba pedida.
+ */
+export default function Itens({ app, rota }) {
+  const { estado, modo, acoes, eu, ir } = app;
+  const [aba, setAba] = useState(rota?.aba ?? "todos");
+  const [adicionando, setAdicionando] = useState(Boolean(rota?.adicionar) && !estado.encerrado);
+
+  const temAvulsos = aceitaAvulsos(gruposDeItens(estado, modo));
+
+  const fechar = () => setAdicionando(false);
+  const adicionado = (nome) => {
+    fechar();
+    // Em Todos o item novo aparece, seja de que tipo for.
+    setAba("todos");
+    mostrarAviso(`${nome} adicionado.`);
+  };
+
+  const excluir = (item) => {
+    if (temRegistroFechado(item)) return mostrarAviso(NAO_SE_EXCLUI);
+    if (!window.confirm(perguntaDeExcluirItem({ nome: item.nome, registros: registrosDe(item).length }))) return;
+    acoes.removerItem(item.id);
+    mostrarAviso("Item excluído.");
+  };
+  const duplicar = (item) => {
+    acoes.duplicarItem(item.id, { semRegistros: true });
+    mostrarAviso("Item duplicado, sem os registros.");
+  };
+  /** Os mesmos dos três pontos do item: editar e excluir, só para quem adicionou e os administradores. */
+  const atalhosDe = (item) => {
+    if (estado.encerrado) return [];
+    const pode = podeEditar(estado, item, eu);
+    return [
+      ...(pode ? [{ icone: "editar", rotulo: "Editar", aoClicar: () => ir("editarLancamento", { tipo: "item", id: item.id }) }] : []),
+      { icone: "copiar", rotulo: "Duplicar", aoClicar: () => duplicar(item) },
+      ...(pode ? [{ icone: "lixo", rotulo: "Excluir", aoClicar: () => excluir(item) }] : []),
+    ];
+  };
+
+  // Encerrado, o conjunto só se vê: não há o que adicionar.
+  return (
+    <div className={`tela ${estado.encerrado ? "" : "tela--com-rodape"}`}>
+      <CabecalhoDaSecao app={app} secao="Itens" />
+      <p className="texto-apoio">
+        <strong>Cíclico</strong> é o item que consome um recurso já faturado, como um eletrodoméstico: o gasto dele sai da conta
+        de luz ou de água.
+        {temAvulsos && (
+          <>
+            {" "}
+            <strong>Avulso</strong> é o que não sai de fatura nenhuma, como uma embarcação: tem preço próprio, por mês, dia, hora
+            ou uso.
+          </>
+        )}
+      </p>
+      <PastaDeItens
+        estado={estado}
+        modo={modo}
+        aba={aba}
+        aoMudarAba={setAba}
+        atalhosDe={atalhosDe}
+        aoAbrir={(item) => ir("lancamento", { tipo: "item", id: item.id })}
+      />
+      {!estado.encerrado && <RodapeDeLancar rotulo="Adicionar item" aoLancar={() => setAdicionando(true)} />}
+      {adicionando && <AdicionarItem app={app} avulso={aba === "avulsos"} aoAdicionar={adicionado} aoFechar={fechar} />}
     </div>
   );
 }

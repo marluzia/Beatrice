@@ -2,12 +2,10 @@ import { notaDoRegistro, tituloDoLembrete } from "../nucleo/lembretes.js";
 import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import { AbasDePasta, dinheiro } from "../componentes/Interface.jsx";
-import { CabecalhoDaSecao, rotuloDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { ciclosDoRegistro, janelaDaFatura, registravel, registrosDe } from "../nucleo/adaptador.js";
-import { dentroDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "../nucleo/calendario.js";
+import { dentroDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "../nucleo/agenda/datas.js";
 import { unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { num, reais, porNome } from "../nucleo/formato.js";
-import { simboloDe } from "../nucleo/moedas.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "../nucleo/precos.js";
 import { curta, diasAte, hojeISO, listaEmFrase, medeHoras, nomeDe } from "../nucleo/resumo.js";
 import { naJanela } from "../nucleo/meses.js";
@@ -93,6 +91,7 @@ function LinhaDeRegistro({ app, item, r, mostrarDia }) {
                 : "fora dos ciclos lançados: entra na próxima fatura"}
             </small>
           )}
+          {ciclos.length === 0 && !emReais(item) && <small>a conta ainda não está ativada: conta quando ela for</small>}
           {emReais(item) && <small>{noPeriodo ? "dentro do período" : "fora do período: não entra nesta conta"}</small>}
           {lembrete && (
             <span className="vinculo vinculo--pequeno">
@@ -119,10 +118,8 @@ function LinhaDeRegistro({ app, item, r, mostrarDia }) {
  * Ver registros: os usos lançados, com busca e a pasta Todos | um item por
  * aba, agrupados por quando (hoje, marcados para depois, esta semana, antes).
  */
-export default function VerRegistros({ app, embutida = null }) {
-  const { estado, resultado, ir, voltar } = app;
-  const [buscaPropria, setBusca] = useState("");
-  const busca = embutida ? embutida.busca : buscaPropria;
+export default function VerRegistros({ app, busca, janela }) {
+  const { estado } = app;
   const [filtro, setFiltro] = useState("todos");
   const [tudoDeAntes, setTudoDeAntes] = useState(false);
   const hoje = hojeISO();
@@ -133,7 +130,7 @@ export default function VerRegistros({ app, embutida = null }) {
   const filtroValido = filtros.some((f) => f.valor === filtro) ? filtro : "todos";
 
   const termo = normal(busca.trim());
-  const todos = todosOsRegistros(estado).filter(({ r }) => naJanela(r.data, embutida?.janela));
+  const todos = todosOsRegistros(estado).filter(({ r }) => naJanela(r.data, janela));
   const lista = todos.filter(
     ({ item, r }) =>
       (filtroValido === "todos" || item.id === filtroValido) &&
@@ -150,74 +147,30 @@ export default function VerRegistros({ app, embutida = null }) {
     { chave: "antes", titulo: "Antes", lista: lista.filter(({ r }) => diasAte(r.data, hoje) > 7) },
   ].filter((g) => g.lista.length > 0);
 
-  const pasta = (
-      <AbasDePasta opcoes={filtros} valor={filtroValido} aoMudar={setFiltro} rotulo="Item do registro">
-        {grupos.length === 0 ? (
-          <p className="vazio-suave vazio-suave--na-pasta">
-            {todos.length === 0 ? (embutida ? "Nenhum uso registrado neste mês." : "Nenhum uso registrado ainda.") : "Nenhum registro com essa busca."}
-          </p>
-        ) : (
-          grupos.map((g) => (
-            <div key={g.chave} className="grupo-na-pasta">
-              <p className="rotulo-secao rotulo-secao--na-pasta">{g.titulo}</p>
-              <div className="cartao-lista">
-                {(g.chave === "antes" && !tudoDeAntes ? g.lista.slice(0, ANTES_VISIVEIS) : g.lista).map(({ item, r }) => (
-                  <LinhaDeRegistro key={`${item.id}-${r.id}`} app={app} item={item} r={r} mostrarDia={g.chave !== "hoje"} />
-                ))}
-                {g.chave === "antes" && g.lista.length > ANTES_VISIVEIS && (
-                  <button type="button" className="linha-despesa linha-despesa--mais" onClick={() => setTudoDeAntes((v) => !v)}>
-                    <strong>{tudoDeAntes ? "Mostrar menos" : `Ver os outros ${g.lista.length - ANTES_VISIVEIS} registros`}</strong>
-                    <Icone nome={tudoDeAntes ? "baixo" : "seta"} tamanho={18} />
-                  </button>
-                )}
-              </div>
-            </div>
-          ))
-        )}
-      </AbasDePasta>
-  );
-  if (embutida) return pasta;
-
   return (
-    <div className="tela tela--com-rodape">
-      <CabecalhoDaSecao app={app} secao="Ver registros" subsecao={rotuloDaAba(filtros, filtroValido)} />
-
-      <label className="busca">
-        <Icone nome="busca" tamanho={22} />
-        <input
-          type="search"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar registro"
-          aria-label="Buscar registro"
-        />
-      </label>
-
-      {pasta}
-
-      {comUso.length > 0 && (
-        <section className="cartao-areia">
-          <h3>Quanto vale cada uso</h3>
-          <p>
-            {comUso.some(emReais)
-              ? "Equipamento fora das faturas vale o preço da hora ou do uso, em reais, e conta só o que cai dentro do período. "
-              : ""}
-            Cada registro de aparelho é valorado pelo preço da grandeza ({simboloDe()} por kWh ou por m³) do ciclo vigente na data do uso.
-            {resultado.ciclos.some((c) => c.tarifa > 0)
-              ? ` Neste fechamento: ${resultado.ciclos
-                  .filter((c) => c.tarifa > 0)
-                  .map((c) => `${(c.nome || "conta").toLowerCase()} ${simboloDe()} ${reais(c.tarifa)} por ${unidadeDoRecurso(c.recurso)}`)
-                  .join(", ")}.`
-              : " O valor aparece quando a fatura daquele ciclo chegar."}
-          </p>
-        </section>
+    <AbasDePasta opcoes={filtros} valor={filtroValido} aoMudar={setFiltro} rotulo="Item do registro">
+      {grupos.length === 0 ? (
+        <p className="vazio-suave vazio-suave--na-pasta">
+          {todos.length === 0 ? "Nenhum uso registrado neste mês." : "Nenhum registro com essa busca."}
+        </p>
+      ) : (
+        grupos.map((g) => (
+          <div key={g.chave} className="grupo-na-pasta">
+            <p className="rotulo-secao rotulo-secao--na-pasta">{g.titulo}</p>
+            <div className="cartao-lista">
+              {(g.chave === "antes" && !tudoDeAntes ? g.lista.slice(0, ANTES_VISIVEIS) : g.lista).map(({ item, r }) => (
+                <LinhaDeRegistro key={`${item.id}-${r.id}`} app={app} item={item} r={r} mostrarDia={g.chave !== "hoje"} />
+              ))}
+              {g.chave === "antes" && g.lista.length > ANTES_VISIVEIS && (
+                <button type="button" className="linha-despesa linha-despesa--mais" onClick={() => setTudoDeAntes((v) => !v)}>
+                  <strong>{tudoDeAntes ? "Mostrar menos" : `Ver os outros ${g.lista.length - ANTES_VISIVEIS} registros`}</strong>
+                  <Icone nome={tudoDeAntes ? "baixo" : "seta"} tamanho={18} />
+                </button>
+              )}
+            </div>
+          </div>
+        ))
       )}
-
-      <div className="rodape-fixo">
-        <button type="button" className="botao botao--largo" onClick={() => ir("lancarRegistro")}>
-          + Lançar registro
-        </button>
-      </div>
-    </div>
+    </AbasDePasta>
   );
 }

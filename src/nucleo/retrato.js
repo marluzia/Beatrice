@@ -9,8 +9,10 @@
 // totais: a divisão e as transferências aparecem, o relatório individual não.
 
 import { acertoDe } from "./acerto.js";
+import { calcular } from "./adaptador.js";
+import { semPendentes } from "./naConta.js";
 import { cessaoDe } from "./cessao.js";
-import { janelaDoFechamento, partesDoDia, somarDias } from "./calendario.js";
+import { janelaDoFechamento, partesDoDia, somarDias } from "./agenda/datas.js";
 import { modoDoConjunto } from "./modos.js";
 import { dadosDoRelatorio, montarRelatorio, tituloDoRelatorio } from "./relatorio.js";
 import { balancoDasDespesas, chaveDaTransferencia, curta, diasAte, hojeISO } from "./resumo.js";
@@ -102,11 +104,16 @@ export function periodoDetalhado(estado, resultado, chave, { hoje, nomeDoConjunt
   if (chave === "aberto") {
     const { de, ate } = janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte);
     const ultimoDia = somarDias(ate, -1);
+    const balanco = balancoDasDespesas(estado, resultado, hoje);
+    // Acertado e encerrado (evento, temporada), as despesas pendentes não entram na divisão.
+    if (estado.encerrado) {
+      estado = semPendentes(estado);
+      resultado = calcular(estado);
+    }
     const retrato = retratoSeguro(estado, resultado);
     const acerto = acertoDe(estado, resultado);
     const pagamentos = estado.pagamentos ?? {};
     const titulo = mesEAnoDe(mesDoRelatorio(estado, hoje)) || "Período";
-    const balanco = balancoDasDespesas(estado, resultado, hoje);
     const pago = Math.round(balanco.pago * 100);
     const pendente = Math.round(balanco.aberto * 100);
     return {
@@ -150,7 +157,7 @@ export function periodoDetalhado(estado, resultado, chave, { hoje, nomeDoConjunt
     fechado: true,
     total: p.total,
     pessoas,
-    emAberto: false,
+    emAberto: Boolean(p.cessao && !p.cessao.quem),
     transferencias,
     arquivo: arquivoDoPeriodo(titulo, p.de),
   };
@@ -180,7 +187,7 @@ export function textoDoPeriodo(d, nomeDoConjunto = "") {
   }
 
   linhas.push("", regua("TRANSFERÊNCIAS"), "");
-  if (d.transferencias.length === 0) linhas.push("  Nenhuma transferência.");
+  if (d.transferencias.length === 0) linhas.push(d.emAberto ? "  Falta alguém ceder o centavo que não fecha." : "  Nenhuma transferência.");
   for (const t of d.transferencias) linhas.push(`  ${t.deNome} → ${t.paraNome}: ${dinheiroTxt(t.centavos)}${t.confirmada ? "  (confirmada)" : "  (pendente)"}`);
 
   const comIndividual = d.pessoas.filter((p) => p.individual);

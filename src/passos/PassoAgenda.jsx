@@ -16,9 +16,9 @@ import {
   partesDoDia,
   semanasDoMes,
   ultimoDiaDaJanela,
-} from "../nucleo/calendario.js";
+} from "../nucleo/agenda/datas.js";
 import { MESES } from "../nucleo/formato.js";
-import { agendaPorDia, ROTULO_DA_NATUREZA } from "../nucleo/agenda.js";
+import { agendaPorDia, ROTULO_DA_NATUREZA } from "../nucleo/agenda/marcacoes.js";
 import { hojeISO } from "../nucleo/resumo.js";
 import { mostra } from "./secoes.js";
 
@@ -143,10 +143,10 @@ export default function PassoAgenda({
           </div>
         )}
 
-        <div className="calendario-topo">
+        <div className="agenda-topo">
           <button
             type="button"
-            className="calendario-seta"
+            className="agenda-seta"
             aria-label="Mês anterior"
             disabled={!podeVoltar}
             onClick={() => {
@@ -156,12 +156,12 @@ export default function PassoAgenda({
           >
             ‹
           </button>
-          <span className="calendario-titulo">
+          <span className="agenda-titulo">
             {MESES[visivel.mes - 1]} <em>{visivel.ano}</em>
           </span>
           <button
             type="button"
-            className="calendario-seta"
+            className="agenda-seta"
             aria-label="Próximo mês"
             disabled={!podeAvancar}
             onClick={() => {
@@ -173,15 +173,15 @@ export default function PassoAgenda({
           </button>
         </div>
 
-        <div className="calendario-grade calendario-grade--agenda">
+        <div className="agenda-grade agenda-grade--agenda">
           {NOMES_CURTOS_DOS_DIAS.map((letra, i) => (
-            <span key={`c${i}`} className="calendario-cabeca" aria-hidden="true">
+            <span key={`c${i}`} className="agenda-cabeca" aria-hidden="true">
               {letra}
             </span>
           ))}
 
           {semanas.flat().map((dia, i) => {
-            if (!dia) return <span key={`v${i}`} className="calendario-vazio" />;
+            if (!dia) return <span key={`v${i}`} className="agenda-vazio" />;
 
             const doDia = semTarefa(porDia[dia] ?? []);
             const cobre = (solto && !temporada) || !limite || dentroDaJanela(dia, limite);
@@ -191,12 +191,12 @@ export default function PassoAgenda({
             const doCiclo = ligados.filter((c) => dentroDaJanela(dia, c.janela));
 
             const classes = [
-              "calendario-dia",
-              "calendario-dia--agenda",
-              aberto === dia ? "calendario-dia--aberto" : "",
-              dia === hoje ? "calendario-dia--hoje" : "",
-              lembretesDoDia(dia).length > 0 ? "calendario-dia--lembrete" : "",
-              cobre ? "" : "calendario-dia--fora",
+              "agenda-dia",
+              "agenda-dia--agenda",
+              aberto === dia ? "agenda-dia--aberto" : "",
+              dia === hoje ? "agenda-dia--hoje" : "",
+              lembretesDoDia(dia).length > 0 ? "agenda-dia--lembrete" : "",
+              cobre ? "" : "agenda-dia--fora",
             ]
               .filter(Boolean)
               .join(" ");
@@ -216,7 +216,7 @@ export default function PassoAgenda({
                 }
                 onClick={() => setAberto(aberto === dia ? null : dia)}
               >
-                <span className="calendario-ciclos" aria-hidden="true">
+                <span className="agenda-ciclos" aria-hidden="true">
                   {doCiclo.map((c) => (
                     <SimboloDoCiclo key={c.id} ciclo={c} tamanho={8} />
                   ))}

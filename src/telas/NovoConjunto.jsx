@@ -6,7 +6,7 @@ import TopoDaCriacao from "../componentes/TopoDaCriacao.jsx";
 import { CabecalhoDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { MODOS, modoDe, presetValido } from "../nucleo/modos.js";
 import { hojeISO } from "../nucleo/resumo.js";
-import { somarDias } from "../nucleo/calendario.js";
+import { somarDias } from "../nucleo/agenda/datas.js";
 import { LISTA_DE_MOEDAS, MOEDA_PADRAO } from "../nucleo/moedas.js";
 
 /** Um nome de exemplo por tipo, para o campo não nascer vazio de ideia. */
@@ -275,7 +275,7 @@ export default function NovoConjunto({
     const eu = meuNome.trim();
     if (eu && eu !== perfil?.nome) acoes.definirNomeDoPerfil(eu);
     // A data do conjunto é a de hoje: ele nasce agora, e isso não se edita.
-    // A temporada começa hoje com uma semana; o período se ajusta na aba Período.
+    // A temporada começa hoje com uma semana; o período se ajusta em Financeiro.
     const hoje = hojeISO();
     aoCriar({
       nome: nome.trim(),

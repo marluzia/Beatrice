@@ -4,7 +4,7 @@ import { despesasPagaveis } from "./acerto.js";
 import { parteNoRegistro } from "./traducao/uso.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
 import { estadoDeCriacao } from "./estadoInicial.js";
-import { janelaDoFechamento } from "./calendario.js";
+import { janelaDoFechamento } from "./agenda/datas.js";
 import {
   emDinheiroPorRegistro,
   precosDe,

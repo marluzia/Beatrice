@@ -16,10 +16,10 @@
 // Nada aqui calcula dinheiro. A agenda é uma leitura do estado; quem divide é
 // o motor, e ele continua recebendo o estado do mesmo jeito de antes.
 
-import { simboloDe } from "./moedas.js";
-import { MESES, nomeOu, num, reais } from "./formato.js";
-import { partesDoDia } from "./calendario.js";
-import { modoDoConjunto, polaridadeDoConjuntoNoModo as polaridadeDe } from "./modos.js";
+import { simboloDe } from "../moedas.js";
+import { MESES, nomeOu, num, reais } from "../formato.js";
+import { partesDoDia } from "./datas.js";
+import { modoDoConjunto, polaridadeDoConjuntoNoModo as polaridadeDe } from "../modos.js";
 
 /** As quatro naturezas de marcação, na ordem em que aparecem num dia. */
 export const NATUREZAS = ["presenca", "uso", "despesa", "tarefa"];

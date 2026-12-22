@@ -24,7 +24,7 @@
 import { moedaValida } from "./moedas.js";
 import { calibragemFixa, CHAVES_ANTIGAS, PADRAO, presetValido } from "./modos.js";
 import { DIVISOES_DO_CICLO, divisaoDoCiclo, RECURSOS, REGRAS_DO_CICLO } from "./ciclos.js";
-import { corteValido, janelaTotal, somarDias } from "./calendario.js";
+import { corteValido, janelaTotal, somarDias } from "./agenda/datas.js";
 import { especiesDe } from "./catalogo.js";
 import { adminsDe } from "./autoria.js";
 import { categoriasGuardadas } from "./categorias.js";
@@ -277,7 +277,7 @@ export function carregarConjunto(id) {
 }
 
 /** Salva o estado e atualiza a ficha. Devolve se conseguiu. */
-export function salvarConjunto(id, estado) {
+export function salvarConjunto(id, estado, { visto = true } = {}) {
   const guarda = deposito();
   if (!guarda || !id || !pareceUmConjunto(estado)) return false;
 
@@ -291,7 +291,7 @@ export function salvarConjunto(id, estado) {
   guardarIndice(guarda, {
     ...indice,
     conjuntos: indice.conjuntos.map((c) =>
-      c.id === id ? fichaDe(id, antes.nome, estado, antes, { visto: true }) : c,
+      c.id === id ? fichaDe(id, antes.nome, estado, antes, { visto }) : c,
     ),
   });
 
@@ -941,6 +941,8 @@ function lembretesLimpos(lista) {
       pessoas: Array.isArray(l.pessoas) ? l.pessoas.filter((id) => typeof id === "string") : [],
       // Fixado no quadro do painel; sem fixar, é só a notificação de quem foi marcado.
       fixado: l.fixado === true,
+      // De um período já acertado: não se altera mais.
+      ...(typeof l.fechadoEm === "string" ? { fechadoEm: l.fechadoEm } : {}),
       criadoEm: typeof l.criadoEm === "string" ? l.criadoEm : null,
     }));
 }

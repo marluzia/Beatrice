@@ -9,10 +9,10 @@ import {
   partesDoDia,
   semanasDoMes,
   ultimoDiaDaJanela,
-} from "../nucleo/calendario.js";
+} from "../nucleo/agenda/datas.js";
 import { MESES } from "../nucleo/formato.js";
 
-export default function Calendario({ periodo, limite, dias = [], aoMudar, etiqueta }) {
+export default function MesDaAgenda({ periodo, limite, dias = [], aoMudar, etiqueta }) {
   const inicio = limite?.de ? partesDoDia(limite.de) : null;
   const [visivel, setVisivel] = useState(
     inicio ? { mes: inicio.mes, ano: inicio.ano } : { mes: periodo.mes, ano: periodo.ano },
@@ -29,23 +29,23 @@ export default function Calendario({ periodo, limite, dias = [], aoMudar, etique
     aoMudar(marcados.has(dia) ? dias.filter((d) => d !== dia) : [...dias, dia].sort());
 
   return (
-    <div className="calendario" role="group" aria-label={etiqueta}>
-      <div className="calendario-topo">
+    <div className="agenda" role="group" aria-label={etiqueta}>
+      <div className="agenda-topo">
         <button
           type="button"
-          className="calendario-seta"
+          className="agenda-seta"
           aria-label="Mês anterior"
           disabled={!podeVoltar}
           onClick={() => setVisivel(mesAnterior(visivel))}
         >
           ‹
         </button>
-        <span className="calendario-titulo">
+        <span className="agenda-titulo">
           {MESES[visivel.mes - 1]} {visivel.ano}
         </span>
         <button
           type="button"
-          className="calendario-seta"
+          className="agenda-seta"
           aria-label="Próximo mês"
           disabled={!podeAvancar}
           onClick={() => setVisivel(mesSeguinte(visivel))}
@@ -54,24 +54,24 @@ export default function Calendario({ periodo, limite, dias = [], aoMudar, etique
         </button>
       </div>
 
-      <div className="calendario-grade">
+      <div className="agenda-grade">
         {NOMES_CURTOS_DOS_DIAS.map((letra, i) => (
-          <span key={`c${i}`} className="calendario-cabeca" aria-hidden="true">
+          <span key={`c${i}`} className="agenda-cabeca" aria-hidden="true">
             {letra}
           </span>
         ))}
 
         {semanas.flat().map((dia, i) => {
-          if (!dia) return <span key={`v${i}`} className="calendario-vazio" />;
+          if (!dia) return <span key={`v${i}`} className="agenda-vazio" />;
 
           const marcado = marcados.has(dia);
           const cobre = !limite || dentroDaJanela(dia, limite);
           const numero = partesDoDia(dia).dia;
 
           const classes = [
-            "calendario-dia",
-            marcado ? "calendario-dia--marcado" : "",
-            cobre ? "" : "calendario-dia--fora",
+            "agenda-dia",
+            marcado ? "agenda-dia--marcado" : "",
+            cobre ? "" : "agenda-dia--fora",
           ]
             .filter(Boolean)
             .join(" ");

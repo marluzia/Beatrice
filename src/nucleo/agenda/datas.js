@@ -6,7 +6,7 @@
 // As funções que olham os ciclos recebem a LISTA de ciclos do conjunto
 // (`estado.ciclos`). Só os ligados contam.
 
-import { doCiclo } from "./ciclos.js";
+import { doCiclo } from "../ciclos.js";
 
 const doisDigitos = (n) => String(n).padStart(2, "0");
 

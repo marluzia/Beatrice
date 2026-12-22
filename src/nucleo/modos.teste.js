@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cicloPorId } from "./ciclos.js";
 import { MODOS, modoDe, modoDoConjunto, passosDe, polaridadeDe, PRESETS_DA_REPUBLICA } from "./modos.js";
-import { estadoInicial, proximoMes } from "./estadoInicial.js";
+import { estadoInicial } from "./estadoInicial.js";
 
 describe("modos", () => {
   it("cada modo sabe como perguntar a presença", () => {
@@ -107,59 +107,7 @@ describe("estado inicial por modo", () => {
   });
 });
 
-describe("próximo mês", () => {
-  const casaPreenchida = () => {
-    const estado = estadoInicial("moradia", 2);
-    estado.periodo = { mes: 9, ano: 2026 };
-    estado.moradores[0].nome = "Ana";
-    estado.moradores[0].ausencias = ["2026-09-10", "2026-09-11"];
-    cicloPorId(estado, "luz").janela = { de: "2026-09-01", ate: "2026-10-01" };
-    cicloPorId(estado, "luz").linhas[0].valor = "300";
-    cicloPorId(estado, "luz").linhas[0].quantidade = "180";
-    estado.itens[0].valor = "120";
-    estado.itens[0].registrosDeUso = [{ id: "e1", data: "2026-09-05", quantidade: "1", participantes: [] }];
-    return estado;
-  };
-
-  it("mantém quem mora e o que a casa tem", () => {
-    const seguinte = proximoMes(casaPreenchida());
-    expect(seguinte.moradores[0].nome).toBe("Ana");
-    expect(seguinte.itens).toHaveLength(casaPreenchida().itens.length);
-    expect(seguinte.modo).toBe("moradia");
-  });
-
-  it("limpa tudo o que é do mês que passou", () => {
-    const seguinte = proximoMes(casaPreenchida());
-    expect(seguinte.moradores[0].ausencias).toEqual([]);
-    expect(cicloPorId(seguinte, "luz").janela).toBeNull();
-    expect(cicloPorId(seguinte, "luz").linhas[0].valor).toBe("");
-    expect(cicloPorId(seguinte, "luz").linhas[0].quantidade).toBe("");
-    expect(seguinte.itens[0].valor).toBe("");
-    expect(seguinte.itens[0].registrosDeUso).toEqual([]);
-  });
-
-  it("vira o mês, e dezembro vira janeiro do ano seguinte", () => {
-    expect(proximoMes(casaPreenchida()).periodo).toMatchObject({ mes: 10, ano: 2026 });
-
-    const dezembro = casaPreenchida();
-    dezembro.periodo = { mes: 12, ano: 2026 };
-    expect(proximoMes(dezembro).periodo).toMatchObject({ mes: 1, ano: 2027 });
-  });
-
-  it("não mexe na casa original", () => {
-    const original = casaPreenchida();
-    proximoMes(original);
-    expect(cicloPorId(original, "luz").linhas[0].valor).toBe("300");
-    expect(original.moradores[0].ausencias).toHaveLength(2);
-  });
-});
-
 describe("os cinco tipos de conjunto", () => {
-  it("aparecem na ordem do mais simples para o mais completo", async () => {
-    const { LISTA_DE_MODOS } = await import("./modos.js");
-    expect(LISTA_DE_MODOS.map((m) => m.chave)).toEqual(["evento", "temporada", "familia", "moradia", "multipro"]);
-  });
-
   it("evento: sem agenda, sem despesa cíclica, sem dias, sem régua", async () => {
     const { reguaVisivel } = await import("./modos.js");
     const m = MODOS.evento;

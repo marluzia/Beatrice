@@ -10,8 +10,8 @@
 // isso que impede a mesma lavagem de ser cobrada duas vezes.
 
 import { nomeOu, num } from "../formato.js";
-import { dentroDaJanela, partesDoDia } from "../calendario.js";
-import { ciclosMedidos, nomeNaFrase } from "../ciclos.js";
+import { dentroDaJanela, partesDoDia } from "../agenda/datas.js";
+import { aceitaItens, ciclosDe, ciclosMedidos, nomeNaFrase } from "../ciclos.js";
 import { janelaDaFatura } from "./fatura.js";
 
 /** Os usos com data de um item. */
@@ -82,6 +82,20 @@ export const quantidadeNaJanela = (item, janela) =>
     .filter((r) => dentroDaJanela(r.data, janela))
     .reduce((soma, r) => soma + (num(r.quantidade) > 0 ? num(r.quantidade) : 1), 0);
 
+/** O gasto de cada uso ou hora, por conta; null no item que não se mede assim. */
+export const tabelaDoRegistro = (item) =>
+  item.especie === "porHora"
+    ? (item.porHoraPorCiclo ?? {})
+    : item.especie === "porUso" && item.origemUso !== "reais"
+      ? (item.porUsoPorCiclo ?? {})
+      : null;
+
+/** As contas de onde os registros do item tiram consumo, ativadas ou não. */
+export const contasDoRegistro = (item, estado) => {
+  const tabela = tabelaDoRegistro(item) ?? {};
+  return ciclosDe(estado).filter((c) => aceitaItens(c) && c.id in tabela);
+};
+
 /**
  * De quais ciclos medidos (kWh, m³) ligados um aparelho tira consumo quando
  * se registra um uso dele: a tabela "por uso" ou "por hora" do item. É isto
@@ -90,12 +104,7 @@ export const quantidadeNaJanela = (item, janela) =>
  * não têm registro.
  */
 export function ciclosDoRegistro(item, estado) {
-  const tabela =
-    item.especie === "porHora"
-      ? item.porHoraPorCiclo
-      : item.especie === "porUso" && item.origemUso !== "reais"
-        ? item.porUsoPorCiclo
-        : null;
+  const tabela = tabelaDoRegistro(item);
   if (!tabela) return [];
   const ids = Object.keys(tabela);
   return ciclosMedidos(estado).filter((c) => ids.includes(c.id));
@@ -103,11 +112,12 @@ export function ciclosDoRegistro(item, estado) {
 
 /**
  * Este item aceita registro de uso? Os aparelhos que tiram kWh ou m³ de uma
- * fatura e, na Multi, os equipamentos fora das faturas (a lancha, o gerador),
- * cujo registro vale em reais.
+ * fatura (a conta não precisa estar ativada: o registro conta quando ela for)
+ * e, na Multi, os equipamentos fora das faturas (a lancha, o gerador), cujo
+ * registro vale em reais.
  */
 export const registravel = (item, estado) =>
-  ciclosDoRegistro(item, estado).length > 0 ||
+  contasDoRegistro(item, estado).length > 0 ||
   (Boolean(item.equipamento) && item.especie === "porUso" && item.origemUso === "reais");
 
 /**

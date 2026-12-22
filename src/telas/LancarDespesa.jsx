@@ -13,7 +13,7 @@ import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { EXPLICACOES_DOS_RATEIOS, TabelaDeclarada } from "../passos/CartaoItem.jsx";
 import QuemPagou from "../passos/QuemPagou.jsx";
 import { rateiosDoItem } from "../nucleo/adaptador.js";
-import { somarDias, ultimoDiaDaJanela } from "../nucleo/calendario.js";
+import { somarDias, ultimoDiaDaJanela } from "../nucleo/agenda/datas.js";
 import { catalogoDe, criarItem, modeloPorChave } from "../nucleo/catalogo.js";
 import { categoriaDoItem, categoriaPeloNome, categoriasDoConjunto, OUTRAS, rotuloDaCategoria } from "../nucleo/categorias.js";
 import { divisaoDoCiclo, naOrdemDaTela, RECURSOS, REGRAS_DA_CALCULADORA, unidadeDoRecurso } from "../nucleo/ciclos.js";
@@ -198,7 +198,7 @@ export function rascunhoDoItem(item) {
  * O formulário clássico da avulsa. Para lançar, começa em branco; para editar
  * (`edicao`), começa com a despesa como ela está e o botão salva a edição.
  */
-export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta = null }) {
+export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
   const { estado, modo, indicePorId, acoes, eu } = app;
   const ids = estado.moradores.map((m) => m.id);
   // As categorias do conjunto, em ordem alfabética; a despesa começa sem nenhuma (em Outras).
@@ -227,7 +227,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
   const criarCategoria = (nome) => setCategoria(categoriaPeloNome(estado, nome)?.chave ?? acoes.adicionarCategoria(nome));
 
   const lancar = () => {
-    if (falta) return mostrarAviso(falta);
     if (!(custo > 0)) return mostrarAviso("Escreva o valor da despesa.");
     if (r.participantes.length === 0) return mostrarAviso("Marque quem divide a despesa.");
     const campos = {
@@ -274,7 +273,7 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
   const porUso = regra === "uso" || regra === "horas";
 
   // Obrigatórios: o valor e quem divide. Sem eles, o botão de lançar fica esmaecido.
-  const pronto = !falta && custo > 0 && r.participantes.length > 0;
+  const pronto = custo > 0 && r.participantes.length > 0;
 
   return (
     <>
@@ -363,7 +362,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null, falta =
         />
       </div>
 
-      {edicao?.rodape}
 
       <RodapeDeLancar
         rotulo={edicao ? "Salvar edição" : `Lançar ${custo > 0 ? dinheiro(custo) : "despesa"}`}
@@ -661,7 +659,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
         </div>
       </div>
 
-      {edicao?.rodape}
 
       <RodapeDeLancar
         rotulo={edicao ? "Salvar edição" : `Lançar ${total > 0 ? dinheiro(total) : "fatura"}`}
@@ -683,8 +680,8 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
  * (quem pagou, valor, como divide, quem paga, quando foi). Depois de lançar,
  * só o aviso de sucesso: o que foi lançado se confere em Ver despesas.
  */
-export default function LancarDespesa({ app, rota, falta = null }) {
-  const { modo, ir, voltar } = app;
+export default function LancarDespesa({ app, rota }) {
+  const { modo, ir } = app;
   const ciclica = rota?.tipo === "ciclica" && modo.faturas !== false;
   const [lancadas, setLancadas] = useState(0);
   // A última despesa lançada: o "Ver despesa" do aviso abre a tela dela.
@@ -699,12 +696,12 @@ export default function LancarDespesa({ app, rota, falta = null }) {
     <div className="tela tela--com-rodape">
       <CabecalhoDaSecao app={app} secao="Lançar despesas" subsecao={ciclica ? "Cíclica" : "Avulsa"} />
 
-      {lancadas > 0 && <Sucesso key={lancadas} aoVer={() => (ultima ? ir("lancamento", ultima) : ir("verDespesas"))} />}
+      {lancadas > 0 && <Sucesso key={lancadas} aoVer={() => (ultima ? ir("lancamento", ultima) : ir("ver", { simbolo: "despesas" }))} />}
 
       {ciclica ? (
         <FormularioDaCiclica key={lancadas} app={app} aoLancar={depoisDeLancar} cicloInicial={rota?.ciclo} />
       ) : (
-        <FormularioDaAvulsa app={app} aoLancar={depoisDeLancar} data={rota?.data ?? null} falta={falta} />
+        <FormularioDaAvulsa app={app} aoLancar={depoisDeLancar} data={rota?.data ?? null} />
       )}
     </div>
   );

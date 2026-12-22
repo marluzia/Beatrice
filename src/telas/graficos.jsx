@@ -64,7 +64,7 @@ export function GraficoDosCiclos({ estado, historico, cores }) {
           <line x1="0" x2={largura} y1={base + 0.5} y2={base + 0.5} stroke="#1b1a17" strokeWidth="1.2" />
         </svg>
         {historico.length === 1 && (
-          <p className="ajuda-campo">Os meses anteriores aparecem aqui quando você abrir o fechamento seguinte em Configurar → Próximo mês.</p>
+          <p className="ajuda-campo">Os meses anteriores aparecem aqui depois que o período fechar.</p>
         )}
       </div>
     </section>

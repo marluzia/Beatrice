@@ -10,7 +10,7 @@ import {
   partesDoDia,
   semanasDoMes,
   somarDias,
-} from "../nucleo/calendario.js";
+} from "../nucleo/agenda/datas.js";
 import { MESES } from "../nucleo/formato.js";
 import { hojeISO } from "../nucleo/resumo.js";
 
@@ -29,23 +29,23 @@ function Mes({ inicial, min, max, pode, classeDo, sobre = () => "", aoTocar }) {
   const chave = chaveDoMes(visivel);
   const nome = MESES[visivel.mes - 1];
   return (
-    <div className="calendario escolha-de-datas__mes">
-      <div className="calendario-topo">
+    <div className="agenda escolha-de-datas__mes">
+      <div className="agenda-topo">
         <button
           type="button"
-          className="calendario-seta"
+          className="agenda-seta"
           aria-label="Mês anterior"
           disabled={Boolean(min) && chave <= mesDoDia(min)}
           onClick={() => setVisivel(mesAnterior)}
         >
           ‹
         </button>
-        <span className="calendario-titulo" aria-live="polite">
+        <span className="agenda-titulo" aria-live="polite">
           {nome} <em>{visivel.ano}</em>
         </span>
         <button
           type="button"
-          className="calendario-seta"
+          className="agenda-seta"
           aria-label="Próximo mês"
           disabled={Boolean(max) && chave >= mesDoDia(max)}
           onClick={() => setVisivel(mesSeguinte)}
@@ -53,23 +53,23 @@ function Mes({ inicial, min, max, pode, classeDo, sobre = () => "", aoTocar }) {
           ›
         </button>
       </div>
-      <div className="calendario-grade">
+      <div className="agenda-grade">
         {NOMES_CURTOS_DOS_DIAS.map((letra, i) => (
-          <span key={`c${i}`} className="calendario-cabeca" aria-hidden="true">
+          <span key={`c${i}`} className="agenda-cabeca" aria-hidden="true">
             {letra}
           </span>
         ))}
         {semanasDoMes(visivel.mes, visivel.ano)
           .flat()
           .map((dia, i) => {
-            if (!dia) return <span key={`v${i}`} className="calendario-vazio" />;
+            if (!dia) return <span key={`v${i}`} className="agenda-vazio" />;
             const numero = partesDoDia(dia).dia;
             const classe = classeDo(dia);
             return (
               <button
                 key={dia}
                 type="button"
-                className={`calendario-dia ${dia === hoje ? "calendario-dia--hoje" : ""} ${classe}`}
+                className={`agenda-dia ${dia === hoje ? "agenda-dia--hoje" : ""} ${classe}`}
                 aria-label={`${numero} de ${nome} de ${visivel.ano}${sobre(dia)}`}
                 aria-pressed={classe !== ""}
                 disabled={!pode(dia)}
@@ -92,7 +92,7 @@ export function mensagemDoPeriodo({ de, ate, minimoDeDias = 1, maximoDeDias = nu
 }
 
 /**
- * Início e fim num calendário só, como numa reserva de hospedagem: o primeiro
+ * Início e fim numa agenda só, como numa reserva de hospedagem: o primeiro
  * toque marca o início, o segundo o fim, e o intervalo fica pintado. Tocar em
  * Início ou Fim, no alto, diz qual dos dois o próximo toque muda.
  *
@@ -134,8 +134,8 @@ export function EscolhaDePeriodo({
 
   const classeDo = (dia) => {
     if (dia === de || dia === ate)
-      return `calendario-dia--ponta ${ate && de !== ate ? (dia === de ? "calendario-dia--inicio" : "calendario-dia--fim") : ""}`;
-    return de && ate && dia > de && dia < ate ? "calendario-dia--no-meio" : "";
+      return `agenda-dia--ponta ${ate && de !== ate ? (dia === de ? "agenda-dia--inicio" : "agenda-dia--fim") : ""}`;
+    return de && ate && dia > de && dia < ate ? "agenda-dia--no-meio" : "";
   };
   const sobre = (dia) => `${dia === de ? ", início" : ""}${dia === ate ? ", fim" : ""}`;
 
@@ -168,14 +168,14 @@ export function EscolhaDePeriodo({
   );
 }
 
-/** A folha que sobe com o calendário, por cima de tudo (até do modal de lançar). */
-function FolhaDoCalendario({ titulo, comFoco, aoFechar, children }) {
+/** A folha que sobe com a agenda, por cima de tudo (até do modal de lançar). */
+function FolhaDaAgenda({ titulo, comFoco, aoFechar, children }) {
   const folha = useRef(null);
   useEffect(() => {
     if (comFoco) folha.current?.focus();
   }, [comFoco]);
   useEffect(() => {
-    // Na captura: o Esc fecha só o calendário, não o modal que está embaixo.
+    // Na captura: o Esc fecha só a agenda, não o modal que está embaixo.
     const tecla = (e) => {
       if (e.key !== "Escape") return;
       e.stopPropagation();
@@ -194,7 +194,7 @@ function FolhaDoCalendario({ titulo, comFoco, aoFechar, children }) {
       }}
     >
       <section
-        className="calculadora-valor folha-do-calendario"
+        className="calculadora-valor folha-da-agenda"
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
@@ -202,7 +202,7 @@ function FolhaDoCalendario({ titulo, comFoco, aoFechar, children }) {
         ref={folha}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="folha-do-calendario__titulo">{titulo}</h2>
+        <h2 className="folha-da-agenda__titulo">{titulo}</h2>
         {children}
       </section>
     </div>,
@@ -214,13 +214,13 @@ function FolhaDoCalendario({ titulo, comFoco, aoFechar, children }) {
 export function FolhaDeUmDia({ titulo, valor, min, max, comFoco = false, aoEscolher, aoLimpar = null, aoFechar }) {
   const dentro = (dia) => (!min || dia >= min) && (!max || dia <= max);
   return (
-    <FolhaDoCalendario titulo={titulo} comFoco={comFoco} aoFechar={aoFechar}>
+    <FolhaDaAgenda titulo={titulo} comFoco={comFoco} aoFechar={aoFechar}>
       <Mes
         inicial={valor}
         min={min}
         max={max}
         pode={dentro}
-        classeDo={(dia) => (dia === valor ? "calendario-dia--ponta" : "")}
+        classeDo={(dia) => (dia === valor ? "agenda-dia--ponta" : "")}
         aoTocar={aoEscolher}
       />
       <div className={`calculadora-valor__rodape ${aoLimpar ? "" : "calculadora-valor__rodape--um"}`}>
@@ -233,7 +233,7 @@ export function FolhaDeUmDia({ titulo, valor, min, max, comFoco = false, aoEscol
           </button>
         )}
       </div>
-    </FolhaDoCalendario>
+    </FolhaDaAgenda>
   );
 }
 
@@ -241,7 +241,7 @@ export function FolhaDeUmDia({ titulo, valor, min, max, comFoco = false, aoEscol
 export function FolhaDePeriodo({ titulo, de, ate, comFoco = false, aoConfirmar, aoLimpar = null, aoFechar, ...regras }) {
   const [r, setR] = useState({ de: de ?? null, ate: ate ?? null });
   return (
-    <FolhaDoCalendario titulo={titulo} comFoco={comFoco} aoFechar={aoFechar}>
+    <FolhaDaAgenda titulo={titulo} comFoco={comFoco} aoFechar={aoFechar}>
       <p className="ajuda-campo" aria-live="polite">
         {mensagemDoPeriodo({ ...regras, ...r })}
       </p>
@@ -259,6 +259,6 @@ export function FolhaDePeriodo({ titulo, de, ate, comFoco = false, aoConfirmar, 
           Confirmar
         </button>
       </div>
-    </FolhaDoCalendario>
+    </FolhaDaAgenda>
   );
 }

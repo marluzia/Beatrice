@@ -18,7 +18,7 @@ describe("Quem cede, no Fechar contas", () => {
   it("é o select de pessoas (uma só); escolher chama definirQuemCede", () => {
     const definirQuemCede = vi.fn();
     render(<QuemCede estado={estado()} resultado={{ residuoDeCentavos: 1 }} indicePorId={indicePorId} acoes={{ definirQuemCede }} />);
-    fireEvent.click(screen.getByRole("button", { name: /^Quem cede:/ }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Quem cede" }));
     const lista = screen.getByRole("listbox", { name: "Quem cede" });
     expect(lista.getAttribute("aria-multiselectable")).toBe("false");
     fireEvent.click(within(lista).getByRole("option", { name: /Bia/ }));
@@ -38,6 +38,6 @@ describe("Quem cede, no Fechar contas", () => {
   it("com a divisão redonda, ninguém precisa ceder", () => {
     render(<QuemCede estado={estado()} resultado={{ residuoDeCentavos: 0 }} indicePorId={indicePorId} acoes={{ definirQuemCede: () => {} }} />);
     expect(screen.getByText("Fizemos o sistema ceder ;)")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Quem cede:/ })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Quem cede" })).toBeNull();
   });
 });

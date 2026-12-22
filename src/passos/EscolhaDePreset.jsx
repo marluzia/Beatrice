@@ -1,9 +1,8 @@
 import { presetsDe } from "../nucleo/modos.js";
 
 /**
- * Os jeitos da República dividir o uso comum, como uma lista de rádio. Aparece
- * no passo Pessoas do Fechar contas (a criação e o Configurar têm a mesma
- * lista). Modo sem presets não desenha nada.
+ * Os jeitos da República dividir o uso comum, como uma lista de rádio (em
+ * UsoComum.jsx). Modo sem presets não desenha nada.
  */
 export default function EscolhaDePreset({ modo, valor, aoMudar }) {
   const presets = presetsDe(modo);

@@ -5,7 +5,7 @@
 // domínio quer números: quanto foi consumido, quanto custou, quais taxas.
 
 import { num } from "../formato.js";
-import { cicloValido, diasDaJanela, janelaDoMes } from "../calendario.js";
+import { cicloValido, diasDaJanela, janelaDoMes } from "../agenda/datas.js";
 import { divisaoDoCiclo, ehMedido } from "../ciclos.js";
 
 export function linhasPorComportamento(fatura, comportamento) {

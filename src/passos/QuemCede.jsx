@@ -30,7 +30,7 @@ export default function QuemCede({ estado, resultado, indicePorId, acoes }) {
       <section className="quem-cede" aria-label="Quem cede">
         <h2 className="titulo-tela titulo-tela--secao">Quem cede</h2>
         <p className="cessao-vitoria">Fizemos o sistema ceder ;)</p>
-        <p className="texto-apoio texto-apoio--colado">A divisão fechou redonda: juntos dividimos justo, ninguém precisa ceder.</p>
+        <p className="texto-apoio texto-apoio--colado">Juntos dividimos justo.</p>
       </section>
     );
   }

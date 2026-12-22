@@ -37,7 +37,7 @@ import { nomeOu, num } from "./formato.js";
 import { totalDaFatura } from "./traducao/fatura.js";
 import { ciclosLigados, deConta, quemPagouAFatura } from "./ciclos.js";
 import { emCentavos, quemCedeDe } from "./cessao.js";
-import { dentroDaJanela, janelaDoFechamento } from "./calendario.js";
+import { dentroDaJanela, janelaDoFechamento } from "./agenda/datas.js";
 import { temPrecos, valorDoRegistro } from "./precos.js";
 import { pesosDoRegistro, registrosDe } from "./traducao/uso.js";
 

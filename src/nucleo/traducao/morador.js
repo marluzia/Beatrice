@@ -19,7 +19,7 @@
 // lugar; o motor não sabe que existem dois jeitos de perguntar.
 
 import { num } from "../formato.js";
-import { diasDaJanela, diasNaJanela, janelaDoFechamento, janelaValida, somarDias } from "../calendario.js";
+import { diasDaJanela, diasNaJanela, janelaDoFechamento, janelaValida, somarDias } from "../agenda/datas.js";
 import { polaridadeDoConjuntoNoModo } from "../modos.js";
 import { janelaDaFatura } from "./fatura.js";
 

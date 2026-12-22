@@ -5,27 +5,23 @@ import { mostra, secoesDaEtapa, vizinha } from "./secoes.js";
 
 const contagem = (estado) => {
   const modo = modoDoConjunto(estado);
-  return passosDe(modo).map((p) => secoesDaEtapa(p.chave, estado, modo).length);
+  return passosDe(modo).map((p) => secoesDaEtapa(p.chave).length);
 };
 
 describe("as macrosseções de cada etapa", () => {
   it("Pessoas, Itens, Despesas e Agenda são revisão: uma seção só", () => {
-    const e = estadoInicial("moradia", 3);
     for (const chave of ["moradores", "itens", "contas", "agenda"]) {
-      expect(secoesDaEtapa(chave, e, modoDoConjunto(e))).toHaveLength(1);
+      expect(secoesDaEtapa(chave)).toHaveLength(1);
     }
   });
 
   it("o Fechar: quem cede (com o calibrar em cima), divisão, transferências e exportar", () => {
-    const casa = estadoInicial("moradia", 3);
-    expect(secoesDaEtapa("rateio", casa, modoDoConjunto(casa)).map((s) => s.chave)).toEqual([
+    expect(secoesDaEtapa("rateio").map((s) => s.chave)).toEqual([
       "quemcede",
       "divisao",
       "transferencias",
       "exportar",
     ]);
-    const evento = estadoInicial("evento", 3);
-    expect(secoesDaEtapa("rateio", evento, modoDoConjunto(evento)).map((s) => s.chave)).toEqual(["quemcede", "divisao", "transferencias", "exportar"]);
   });
 
   it("sem seção escolhida, tudo aparece", () => {

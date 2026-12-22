@@ -211,6 +211,13 @@ const DESENHOS = {
     </>
   ),
   saldos: <path d="M5 12h14M12 5v7M8 19h8" />,
+  regua: (
+    <>
+      <path d="M3 8h8M17 8h4M3 16h4M13 16h8" />
+      <circle cx="14" cy="8" r="3" />
+      <circle cx="10" cy="16" r="3" />
+    </>
+  ),
   trocar: <path d="M5 8.5h13l-3.5-3.5M19 15.5H6l3.5 3.5" />,
   copiar: (
     <>

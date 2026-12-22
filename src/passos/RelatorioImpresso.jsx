@@ -40,9 +40,13 @@ export default function RelatorioImpresso({ estado, resultado, titulo = null }) 
               <br />
             </>
           )}
-          Uso comum: {d.calibragem}% por igual, {100 - d.calibragem}% pelos dias em casa
-          <br />
-          Presença marcada por {d.tipo.presenca}
+          {d.contaDias && (
+            <>
+              Uso comum: {d.calibragem}% por igual, {100 - d.calibragem}% pelos dias em casa
+              <br />
+              Presença marcada por {d.tipo.presenca}
+            </>
+          )}
         </p>
       </header>
 
@@ -150,13 +154,15 @@ export default function RelatorioImpresso({ estado, resultado, titulo = null }) 
             </div>
           )}
 
-          <p className="impresso-presenca">
-            {p.presenca.map((pr) => `${pr.contados} de ${pr.de} dias na ${pr.conta}`).join(" · ")}
-            {" · "}
-            {p.ausencias.length === 0
-              ? "nenhuma falta"
-              : `${p.ausencias.length} ${p.ausencias.length === 1 ? "falta" : "faltas"} (${p.ausencias.map(diaCurto).join(", ")})`}
-          </p>
+          {d.contaDias && (
+            <p className="impresso-presenca">
+              {p.presenca.map((pr) => `${pr.contados} de ${pr.de} dias na ${pr.conta}`).join(" · ")}
+              {" · "}
+              {p.ausencias.length === 0
+                ? "nenhuma falta"
+                : `${p.ausencias.length} ${p.ausencias.length === 1 ? "falta" : "faltas"} (${p.ausencias.map(diaCurto).join(", ")})`}
+            </p>
+          )}
 
           <table>
             <thead>

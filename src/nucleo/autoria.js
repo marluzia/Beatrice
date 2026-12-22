@@ -36,11 +36,16 @@ export function comAdmin(estado, id, sim) {
 /**
  * Quem pode editar um lançamento: quem lançou e os admins do conjunto. O que
  * não tem autor (veio de antes) qualquer um edita; e, enquanto ninguém disse
- * quem é e o conjunto não tem admin, não há de quem proteger.
+ * quem é e o conjunto não tem admin, não há de quem proteger. O que é de um
+ * período já acertado (`fechadoEm`) ninguém altera.
  */
 export function podeEditar(estado, lancamento, eu) {
+  if (lancamento?.fechadoEm) return false;
   const { por } = autoriaDe(lancamento);
   if (!por) return true;
   if (eu) return eu === por || adminsDe(estado).includes(eu);
   return adminsDe(estado).length === 0;
 }
+
+/** O item tem registro de um período já acertado? Então não se exclui: o registro iria junto. */
+export const temRegistroFechado = (item) => (item?.registrosDeUso ?? []).some((r) => r?.fechadoEm);

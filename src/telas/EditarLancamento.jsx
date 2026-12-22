@@ -6,17 +6,20 @@ import { dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { autoriaDe, podeEditar } from "../nucleo/autoria.js";
 import { categoriaDoItem, categoriaPorChave, rotuloDaCategoria } from "../nucleo/categorias.js";
+import { comparacaoDoItem } from "../nucleo/descricaoDoItem.js";
 import { RECURSOS, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { num } from "../nucleo/formato.js";
 import { listaEmFrase, medeHoras, nomeDaRegra, nomeDe, PALAVRA_DO_USO } from "../nucleo/resumo.js";
 import CartaoItem from "../passos/CartaoItem.jsx";
+import { FormularioDeEditarItem } from "./AdicionarItem.jsx";
 import { acharLancamento, momento } from "./Lancamento.jsx";
 import { FormularioDaAvulsa, FormularioDaCiclica, NOME_DA_REGRA_DO_CICLO, rascunhoDaFatura, rascunhoDoItem } from "./LancarDespesa.jsx";
 import { CamposDaLista, CamposDaNota, itensDaLista, rascunhoDoLembrete } from "./LancarLembrete.jsx";
 import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
 
-const PALAVRA = { avulsa: "despesa", ciclica: "despesa", registro: "registro", lembrete: "lembrete" };
-const APAGAR = { avulsa: "Apagar esta despesa", registro: "Apagar este registro", lembrete: "Apagar este lembrete" };
+const PALAVRA = { avulsa: "despesa", ciclica: "despesa", registro: "registro", lembrete: "lembrete", item: "item" };
+/** Só o registro e o lembrete se apagam aqui; a despesa e o item, nos três pontos da tela deles. */
+const APAGAR = { registro: "Apagar este registro", lembrete: "Apagar este lembrete" };
 
 /** Só o que mudou: cada campo com o antes e o depois, já em texto. */
 const soOQueMudou = (campos) =>
@@ -48,9 +51,8 @@ function textos(estado) {
   return { nomes, pagador, partes };
 }
 
-/** A tela de cada tipo termina igual: o aviso de quem não pode, ou o "apagar". */
+/** O "apagar", no fim da edição de um registro ou de um lembrete. */
 function Apagar({ tipo, aoApagar }) {
-  if (!APAGAR[tipo]) return null;
   return (
     <button type="button" className="apagar-lancamento" onClick={aoApagar}>
       {APAGAR[tipo]}
@@ -64,7 +66,7 @@ function Apagar({ tipo, aoApagar }) {
  * O cartão do item, mexendo num rascunho: nada muda no conjunto até salvar.
  * As ações do cartão escrevem no rascunho.
  */
-function EdicaoNoCartao({ app, item, aoSalvar, rodape }) {
+function EdicaoNoCartao({ app, item, aoSalvar }) {
   const { estado, resultado, indicePorId, modo } = app;
   const [r, setR] = useState(() => structuredClone(item));
   const acoesDoRascunho = {
@@ -94,7 +96,6 @@ function EdicaoNoCartao({ app, item, aoSalvar, rodape }) {
         modo={modo}
         sozinho
       />
-      {rodape}
       <div className="rodape-fixo">
         <button type="button" className="botao botao--largo" onClick={() => aoSalvar(r)}>
           Salvar edição
@@ -182,7 +183,7 @@ function EdicaoDoLembrete({ app, lembrete, aoSalvar, rodape }) {
  * quando e o que mudou, antes e depois. Quem lançou o original não muda.
  */
 export default function EditarLancamento({ app, rota }) {
-  const { estado, acoes, eu, voltar, voltarSem, nomeDoConjunto } = app;
+  const { estado, acoes, eu, voltar, voltarSem } = app;
   const lancamento = rota ? acharLancamento(app, rota) : null;
   const palavra = PALAVRA[rota?.tipo] ?? "lançamento";
 
@@ -204,8 +205,13 @@ export default function EditarLancamento({ app, rota }) {
       <div className="tela">
         {topo}
         <p className="nota-tipo">
-          Só {nomeDe(estado, por)} (quem lançou){ouOsAdmins(estado, por)}{" "}
-          pode editar este lançamento.
+          {original.fechadoEm ? (
+            "Este lançamento é de um período já acertado: não se altera mais."
+          ) : (
+            <>
+              Só {nomeDe(estado, por)} (quem lançou){ouOsAdmins(estado, por)} pode editar este lançamento.
+            </>
+          )}
         </p>
       </div>
     );
@@ -223,7 +229,6 @@ export default function EditarLancamento({ app, rota }) {
 
   const apagar = () => {
     if (!window.confirm(`${APAGAR[rota.tipo]}?`)) return;
-    if (rota.tipo === "avulsa") acoes.removerItem(rota.id);
     if (rota.tipo === "registro") acoes.removerUso(rota.item, rota.id);
     if (rota.tipo === "lembrete") acoes.removerLembrete(rota.id);
     voltarSem(["lancamento", "editarLancamento"]);
@@ -239,7 +244,6 @@ export default function EditarLancamento({ app, rota }) {
         app={app}
         edicao={{
           item: original,
-          rodape,
           aoSalvar: (preenchidos) => {
             const antes = { ...rascunhoDoItem(original), categoria: categoriaDoItem(app.estado, original)?.chave ?? null };
             // Uma despesa sem data própria continua sem, se ninguém mexeu no dia.
@@ -269,7 +273,6 @@ export default function EditarLancamento({ app, rota }) {
       <EdicaoNoCartao
         app={app}
         item={original}
-        rodape={rodape}
         aoSalvar={(depois) => {
           const antes = original;
           const mexidos = ["nome", "pagoPor", "valor", "valorPorUso", "usos", "rateio", "participantes", "data", "ate"];
@@ -295,6 +298,16 @@ export default function EditarLancamento({ app, rota }) {
             (m) => acoes.salvarEdicaoDoItem(rota.id, depois, m),
           );
         }}
+      />
+    );
+  } else if (rota.tipo === "item") {
+    formulario = (
+      <FormularioDeEditarItem
+        app={app}
+        item={original}
+        aoSalvar={(depois) =>
+          salvar(soOQueMudou(comparacaoDoItem(estado, original, depois)), (m) => acoes.salvarEdicaoDoItem(rota.id, depois, m, "item"))
+        }
       />
     );
   } else if (rota.tipo === "ciclica") {
@@ -329,7 +342,6 @@ export default function EditarLancamento({ app, rota }) {
         app={app}
         edicao={{
           ciclo: original,
-          rodape: null,
           aoSalvar: (dados, r) => {
             const antes = descrever(rascunhoDaFatura(original));
             const depois = descrever(r);
@@ -404,9 +416,6 @@ export default function EditarLancamento({ app, rota }) {
   return (
     <div className="tela tela--com-rodape">
       {topo}
-      <p className="texto-apoio">
-        Mude o que precisar e salve. A edição entra como um lançamento seu, com a data de agora, e fica no histórico.
-      </p>
       {formulario}
     </div>
   );

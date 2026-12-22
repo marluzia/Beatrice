@@ -129,24 +129,6 @@
   gap: 10px;
 }
 
-.cartao-areia {
-  padding: 16px;
-  background: var(--areia);
-  border-radius: 20px;
-}
-
-.cartao-areia h3 {
-  margin: 0 0 6px;
-  font-size: 16px;
-}
-
-.cartao-areia p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--tinta-2);
-}
-
 .cartao-vazio {
   display: flex;
   flex-direction: column;

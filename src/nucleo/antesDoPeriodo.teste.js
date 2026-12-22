@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { acertoDe } from "./acerto.js";
 import { calcular } from "./adaptador.js";
-import { limitesDeHoje, somarAnos } from "./calendario.js";
+import { limitesDeHoje, somarAnos } from "./agenda/datas.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
 import { estadoDeCriacao } from "./estadoInicial.js";
 import { antesDoPeriodo, estadoDaConta } from "./naConta.js";

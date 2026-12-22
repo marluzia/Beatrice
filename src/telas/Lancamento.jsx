@@ -6,11 +6,13 @@ import { FolhaDeExportar } from "../componentes/ExportarRelatorio.jsx";
 import Icone from "../componentes/Icone.jsx";
 import Segmentado from "../componentes/Segmentado.jsx";
 import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
-import { Avatar, dinheiro, LinhaDeMenu, mostrarAviso, SetaComBarra } from "../componentes/Interface.jsx";
+import { Avatar, dinheiro, LinhaDeMenu, mostrarAviso } from "../componentes/Interface.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
-import { adminsDe, autoriaDe, podeEditar } from "../nucleo/autoria.js";
+import { adminsDe, autoriaDe, podeEditar, temRegistroFechado } from "../nucleo/autoria.js";
+import { ehEquipamento } from "../nucleo/catalogo.js";
+import { descricaoDoItem } from "../nucleo/descricaoDoItem.js";
 import { registrosDe } from "../nucleo/adaptador.js";
-import { ultimoDiaDaJanela } from "../nucleo/calendario.js";
+import { ultimoDiaDaJanela } from "../nucleo/agenda/datas.js";
 import { categoriaDoItem, rotuloDaCategoria } from "../nucleo/categorias.js";
 import { divisaoDoCiclo, quemPagouAFatura, RECURSOS, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { num, reais } from "../nucleo/formato.js";
@@ -47,11 +49,9 @@ const NOME_DO_TIPO = {
   ciclica: "Despesa cíclica",
   registro: "Registro de uso",
   lembrete: "Lembrete",
+  item: "Item",
   edicao: "Edição",
 };
-
-/** A edição aponta para o lançamento editado: a mesma referência da rota. */
-const mesmaRef = (a, b) => a?.tipo === b?.tipo && a?.id === b?.id && (a?.item ?? null) === (b?.item ?? null);
 
 /** "04/11/2026, 10:20", no fuso de quem olha. */
 export function momento(iso) {
@@ -112,6 +112,24 @@ export function acharLancamento(app, rota) {
               : null,
         ],
         ["Vencimento", item.vencimento ? momento(item.vencimento) : "sem vencimento"],
+      ],
+    };
+  }
+
+  // Um item do catálogo do conjunto: as características dele, sem valor nem divisão.
+  if (rota.tipo === "item") {
+    const item = estado.itens.find((i) => i.id === rota.id);
+    if (!item) return null;
+    const registros = registrosDe(item).length;
+    return {
+      original: item,
+      nome: item.nome?.trim() || "Item",
+      duplicavel: true,
+      registros,
+      dados: [
+        ["Tipo", ehEquipamento(item) ? "avulso" : "cíclico"],
+        ...descricaoDoItem(estado, item),
+        ["Registros", registros === 0 ? "nenhum ainda" : String(registros)],
       ],
     };
   }
@@ -198,13 +216,6 @@ export function acharLancamento(app, rota) {
   return null;
 }
 
-/** As edições de um lançamento, da mais recente para a mais antiga. */
-export function edicoesDe(estado, ref) {
-  return (estado.edicoes ?? [])
-    .filter((ed) => mesmaRef(ed.ref, ref))
-    .sort((a, b) => String(b.lancadoEm ?? "").localeCompare(String(a.lancadoEm ?? "")));
-}
-
 /** O nome de uma pessoa, com "(você)" quando é você. */
 const quem = (estado, id, eu) => `${nomeDe(estado, id)}${id === eu ? " (você)" : ""}`;
 
@@ -256,11 +267,18 @@ function TransferenciasDaDespesa({ estado, divisao, eu, indicePorId }) {
   );
 }
 
-/** O menu dos três pontos da despesa: Notificar, Exportar recibo, Editar e Duplicar. */
-function MenuDaDespesa({ opcoes, aoFechar }) {
+/** Por que um item com registros já acertados fica no catálogo. */
+export const NAO_SE_EXCLUI = "Este item tem registros de um período já acertado: não dá para excluir.";
+
+/** A pergunta antes de excluir um item: com registros, diz que eles saem junto. */
+export const perguntaDeExcluirItem = ({ nome, registros }) =>
+  `Excluir ${nome}?${registros > 0 ? ` ${registros === 1 ? "O registro dele sai" : `Os ${registros} registros dele saem`} junto.` : ""}`;
+
+/** O menu dos três pontos. Na despesa: Notificar, Exportar recibo, Editar, Duplicar e Excluir (a cíclica só se edita); no item: Editar, Duplicar e Excluir. */
+function MenuDosPontos({ rotulo, opcoes, aoFechar }) {
   return (
     <div className="menu-pontos__fundo" onClick={aoFechar}>
-      <div className="menu-pontos" role="menu" aria-label="Opções da despesa" onClick={(e) => e.stopPropagation()}>
+      <div className="menu-pontos" role="menu" aria-label={rotulo} onClick={(e) => e.stopPropagation()}>
         {opcoes.map((o) => (
           <button
             key={o.rotulo}
@@ -303,12 +321,13 @@ function Mudancas({ mudancas }) {
 
 /**
  * Um lançamento sozinho: uma despesa avulsa, uma fatura, um registro, um
- * lembrete ou uma edição. Mostra os dados dele e quem lançou e quando. O lápis
+ * lembrete, um item do catálogo ou uma edição. Mostra os dados dele e quem lançou e quando. O lápis
  * no papel (editar) leva à tela de editar, para quem lançou e para o admin;
  * duplicar faz uma cópia que passa a ser um lançamento de quem duplicou.
+ * As edições não aparecem aqui: ficam no Histórico do conjunto.
  */
 export default function Lancamento({ app, rota }) {
-  const { estado, resultado, acoes, eu, ir, voltar, nomeDoConjunto, indicePorId = {} } = app;
+  const { estado, resultado, acoes, eu, ir, voltarSem, nomeDoConjunto, indicePorId = {} } = app;
   const lancamento = acharLancamento(app, rota ?? {});
   const [menu, setMenu] = useState(false);
   const [vista, setVista] = useState("divisao");
@@ -334,18 +353,21 @@ export default function Lancamento({ app, rota }) {
   const ref = { tipo: rota.tipo, id: rota.id, ...(rota.item ? { item: rota.item } : {}) };
   const { por, em } = autoriaDe(lancamento.original);
   const editavel = lancamento.editavel !== false;
-  const pode = editavel && podeEditar(estado, lancamento.original, eu);
+  const acertado = Boolean(lancamento.original?.fechadoEm);
+  const pode = editavel && !estado.encerrado && podeEditar(estado, lancamento.original, eu);
   const status = lancamento.status ? STATUS_DA_DESPESA[lancamento.status] : null;
   const edicao = rota.tipo === "edicao" ? lancamento.original : null;
-  const edicoes = edicao ? [] : edicoesDe(estado, ref);
 
+
+  const ehItem = rota.tipo === "item";
   const duplicar = () => {
     let novo = null;
     if (rota.tipo === "avulsa") novo = { tipo: "avulsa", id: acoes.duplicarItem(rota.id) };
     if (rota.tipo === "registro") novo = { tipo: "registro", item: rota.item, id: acoes.duplicarRegistro(rota.item, rota.id, hojeISO()) };
     if (rota.tipo === "lembrete") novo = { tipo: "lembrete", id: acoes.duplicarLembrete(rota.id) };
+    if (ehItem) novo = { tipo: "item", id: acoes.duplicarItem(rota.id, { semRegistros: true }) };
     if (!novo?.id) return;
-    mostrarAviso("Duplicado. A cópia é um lançamento seu.");
+    mostrarAviso(ehItem ? "Item duplicado, sem os registros." : "Duplicado. A cópia é um lançamento seu.");
     ir("lancamento", novo);
   };
 
@@ -359,19 +381,36 @@ export default function Lancamento({ app, rota }) {
     mostrarAviso(`Notificação enviada para ${listaEmFrase(ids.map((id) => nomeDe(estado, id)))}.`);
   };
 
-  // Na despesa, editar e duplicar moram no menu dos três pontos (com Notificar e Exportar recibo).
+  const excluir = () => {
+    if (temRegistroFechado(lancamento.original)) return mostrarAviso(NAO_SE_EXCLUI);
+    const registros = lancamento.original.registrosDeUso?.length ?? 0;
+    if (!window.confirm(perguntaDeExcluirItem({ nome: lancamento.nome, registros }))) return;
+    acoes.removerItem(rota.id);
+    voltarSem(["lancamento"]);
+    mostrarAviso(ehItem ? "Item excluído." : "Despesa excluída.");
+  };
+
+  // Na despesa, editar, duplicar e excluir moram no menu dos três pontos (com Notificar e Exportar recibo).
   const opcoesDoMenu = [
-    { icone: "sino", rotulo: "Notificar", aoClicar: notificar },
-    // O que se exporta de uma despesa é o recibo; de um conjunto, o relatório.
-    { icone: "exportar", rotulo: "Exportar recibo", aoClicar: () => setExportando(true) },
+    ...(ehDespesa
+      ? [
+          { icone: "sino", rotulo: "Notificar", aoClicar: notificar },
+          // O que se exporta de uma despesa é o recibo; de um conjunto, o relatório.
+          { icone: "exportar", rotulo: "Exportar recibo", aoClicar: () => setExportando(true) },
+        ]
+      : []),
     ...(pode ? [{ icone: "editar", rotulo: "Editar", aoClicar: editar }] : []),
-    ...(lancamento.duplicavel ? [{ icone: "copiar", rotulo: "Duplicar", aoClicar: duplicar }] : []),
+    ...(lancamento.duplicavel && !estado.encerrado ? [{ icone: "copiar", rotulo: "Duplicar", aoClicar: duplicar }] : []),
+    ...((ehItem || rota.tipo === "avulsa") && pode ? [{ icone: "lixo", rotulo: "Excluir", aoClicar: excluir }] : []),
   ];
-  const icones = ehDespesa
+  // Num conjunto encerrado e no Acertar conjunto (`soVer`), o item só se vê.
+  const icones = ehItem && (estado.encerrado || rota.soVer)
+    ? []
+    : ehDespesa || ehItem
     ? [{ icone: "pontos", rotulo: "Mais opções", aoClicar: () => setMenu((v) => !v) }]
     : [
         ...(pode ? [{ icone: "editar", rotulo: "Editar", aoClicar: editar }] : []),
-        ...(lancamento.duplicavel ? [{ icone: "copiar", rotulo: "Duplicar", aoClicar: duplicar }] : []),
+        ...(lancamento.duplicavel && !estado.encerrado ? [{ icone: "copiar", rotulo: "Duplicar", aoClicar: duplicar }] : []),
       ];
 
   const pagaPorMim = Boolean(eu && divisao?.pagoPor === eu);
@@ -402,10 +441,10 @@ export default function Lancamento({ app, rota }) {
           {dado}
         </Dado>
       ))}
-      <Dado rotulo={edicao ? "Editado por" : "Lançado por"}>
+      <Dado rotulo={edicao ? "Editado por" : ehItem ? "Adicionado por" : "Lançado por"}>
         {por ? `${nomeDe(estado, por)}${por === eu ? " (você)" : ""}` : "sem registro"}
       </Dado>
-      <Dado rotulo={edicao ? "Editado em" : "Lançado em"}>{momento(em) ?? "sem registro"}</Dado>
+      <Dado rotulo={edicao ? "Editado em" : ehItem ? "Adicionado em" : "Lançado em"}>{momento(em) ?? "sem registro"}</Dado>
     </section>
   );
 
@@ -420,7 +459,7 @@ export default function Lancamento({ app, rota }) {
         </div>
       )}
 
-      {menu && <MenuDaDespesa opcoes={opcoesDoMenu} aoFechar={() => setMenu(false)} />}
+      {menu && <MenuDosPontos rotulo={ehItem ? "Opções do item" : "Opções da despesa"} opcoes={opcoesDoMenu} aoFechar={() => setMenu(false)} />}
 
       {exportando && (
         <FolhaDeExportar
@@ -432,16 +471,18 @@ export default function Lancamento({ app, rota }) {
         />
       )}
 
+      {acertado && <p className="nota-tipo">De um período já acertado: não se altera mais.</p>}
+
       {lancamento.valor > 0 && <strong className="valor-do-lancamento">{dinheiro(lancamento.valor)}</strong>}
 
       {ehDespesa && divisao && (
         <>
-          {(!paga || desfazendo) && (
+          {(!paga || desfazendo) && !acertado && (
             <MarcaComLapis marcada={pagaPorMim} aoMudar={marcarComoPaga}>
               Marcar como paga por mim
             </MarcaComLapis>
           )}
-          {!paga && (
+          {!paga && !acertado && (
             <p className="aviso-da-despesa" role="note">
               Ninguém assumiu o pagamento do total da despesa. A relação de transferências será calculada a partir disso.
             </p>
@@ -472,13 +513,14 @@ export default function Lancamento({ app, rota }) {
                 type="button"
                 className={`ficha-da-lista ${i.feito ? "ficha-da-lista--feita" : ""}`}
                 aria-pressed={i.feito}
+                disabled={acertado || Boolean(estado.encerrado)}
                 onClick={() => acoes.alternarItemDaLista(lancamento.original.id, i.id)}
               >
                 {i.texto}
               </button>
             ))}
             {(lancamento.original.itens ?? []).length === 0 && <p className="vazio-suave">Lista sem itens.</p>}
-            {(lancamento.original.itens ?? []).length > 0 && <p className="dica dica--na-lista">Toque num item para riscar.</p>}
+            {(lancamento.original.itens ?? []).length > 0 && !acertado && !estado.encerrado && <p className="dica dica--na-lista">Toque num item para riscar.</p>}
           </div>
         ) : (
           <p className="nota-papel nota-papel__texto nota-papel--so-leitura">{lancamento.original.texto || "Nota em branco"}</p>
@@ -492,7 +534,7 @@ export default function Lancamento({ app, rota }) {
         <div className="cartao-lista">
           <LinhaDeMenu
             icone="documento"
-            titulo="Ver o lançamento editado"
+            titulo={edicao.ref?.tipo === "item" ? "Ver o item editado" : "Ver o lançamento editado"}
             subtitulo={NOME_DO_TIPO[edicao.ref?.tipo]?.toLowerCase() ?? "lançamento"}
             aoClicar={() => ir("lancamento", edicao.ref)}
           />
@@ -510,33 +552,12 @@ export default function Lancamento({ app, rota }) {
         </div>
       )}
 
-      {edicoes.length > 0 && (
-        <section className="edicoes-do-lancamento" aria-label="Edições">
-          <h2 className="rotulo-secao">
-            {edicoes.length} {edicoes.length === 1 ? "edição" : "edições"}
-          </h2>
-          <div className="cartao-lista">
-            {edicoes.map((ed) => (
-              <button key={ed.id} type="button" className="linha-despesa" onClick={() => ir("lancamento", { tipo: "edicao", id: ed.id })}>
-                <span>
-                  <strong>
-                    {ed.lancadoPor ? nomeDe(estado, ed.lancadoPor) : "Alguém"} · {momento(ed.lancadoEm) ?? "sem data"}
-                  </strong>
-                  <span>{(ed.mudancas ?? []).map((m) => m.campo.toLowerCase()).join(", ") || "sem mudança"}</span>
-                </span>
-                <SetaComBarra />
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
       {editavel && !pode && (
         <p className="nota-tipo">
-          Só {nomeDe(estado, por)} (quem lançou
+          Só {nomeDe(estado, por)} ({ehItem ? "quem adicionou" : "quem lançou"}
           {adminsDe(estado).includes(por) ? " e administra o conjunto" : ""})
-          {ouOsAdmins(estado, por)} pode editar este
-          lançamento.{lancamento.duplicavel ? " Duplicar faz uma cópia sua." : ""}
+          {ouOsAdmins(estado, por)} pode editar este{" "}
+          {ehItem ? "item" : "lançamento"}.{lancamento.duplicavel ? " Duplicar faz uma cópia sua." : ""}
         </p>
       )}
     </div>

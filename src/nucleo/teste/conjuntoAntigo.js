@@ -14,7 +14,7 @@ import { migrarEstado, sanear } from "../persistencia.js";
 export const deDuasFaturas = (estado) => sanear(migrarEstado(estado, 9));
 
 /**
- * `{ luz, agua }` vira a lista de ciclos que as funções do calendário recebem.
+ * `{ luz, agua }` vira a lista de ciclos que as funções da agenda recebem.
  * Cada parte entra com o id e o recurso dela; parte ausente não entra.
  */
 export function listaDeCiclos(faturas = {}) {

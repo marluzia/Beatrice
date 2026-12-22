@@ -14,8 +14,7 @@ O que sobra das faturas depois dos itens de consumo vira uso comum, dividido por
 ## Conjuntos e modos
 
 A CEDER divide despesas de **conjuntos**. O app abre no **Início** (meu saldo
-somado de todos os conjuntos, o que vence e o que foi lançado hoje, os
-conjuntos recentes) e tem quatro abas embaixo: Início, Conjuntos, Atividade (por
+somado, por moeda, e o que vence e o que foi lançado hoje) e tem quatro abas embaixo: Início, Conjuntos, Atividade (por
 enquanto, só "Aguardando Sir Artur, Sir Charles e Sir Gabriel.") e
 Perfil, com o **+** no meio para criar conjunto, despesa, registro ou lembrete.
 Cada conjunto guarda o próprio fechamento, e dá para ter quantos quiser no mesmo
@@ -36,11 +35,10 @@ conjunto de padrões, nunca um cálculo diferente:
 
 O que separa uma Moradia Livre da Multi é a marcação: a república
 marca sempre quem saiu; a Multi escolhe (`estado.marcacao`, em Configurar
-conjunto ou no topo da agenda). Trocar converte as marcas de cada pessoa
-dia a dia dentro do período, sem mudar os dias contados (`nucleo/marcacao.js`).
+conjunto ou no topo da agenda). Trocar não converte nada: a estadia e a falta
+guardam, cada uma, os dias marcados nela (`nucleo/marcacao.js`).
 
-Todos os tipos estão em `nucleo/modos.js`, um objeto cada, na ordem de
-`ORDEM_DOS_MODOS`. **Se um tipo algum dia precisar de uma conta própria, o
+Todos os tipos estão em `nucleo/modos.js`, um objeto cada. **Se um tipo algum dia precisar de uma conta própria, o
 modelo quebrou**   não falta um campo no tipo.
 
 Até a v11 a Multipropriedade tinha a chave `temporada`, e a Temporada era um
@@ -54,7 +52,7 @@ uma é lançada com o nome dela.
 
 A Temporada não tem ciclos, mas tem **período** (`estado.corte`, `{ de, ate }`
 com `ate` exclusivo). Ela nasce com uma semana a partir de hoje, e o período se
-ajusta na aba Período do painel (`definirPeriodoDaTemporada`). As estadias marcadas dentro dele dão o
+ajusta em Configurar período, o lápis ao lado do mês (`definirPeriodoDaTemporada`). As estadias marcadas dentro dele dão o
 peso de cada um nas divisões por dias e por presença; fora dele, não contam.
 
 ### Os presets da República
@@ -64,7 +62,7 @@ preset só fixa a `calibragem` que já existia e decide se a régua aparece. No
 cabeçalho do conjunto aparece só o nome curto (Moderado, Comunal, Temporal ou
 Livre):
 
-| preset | uso comum | régua no rateio |
+| preset | uso comum | régua ajustável |
 | --- | --- | --- |
 | `moderada` (padrão, Moderado) | 50% por igual, 50% por dias | escondida |
 | `comunal` | 100% por igual | escondida |
@@ -101,7 +99,7 @@ relatório em texto desenhado numa imagem) e Compartilhar.
 
 **A moeda** (`estado.moeda`, `nucleo/moedas.js`): real, dólar, euro, libra,
 pesos argentino, uruguaio, mexicano e colombiano, sol peruano, dólares canadense
-e australiano e franco suíço   todas de duas casas decimais, que é como o motor
+e australiano, franco suíço, iene, yuan e rupia indiana   todas de duas casas decimais, que é como o motor
 arredonda. O cálculo não muda com a moeda; muda o símbolo. Dentro de um
 conjunto, o App chama `definirMoedaAtual` e todo `dinheiro()` e todo texto que
 escrevia "R$" escreve o símbolo dele; os avisos do motor passam por
@@ -112,11 +110,10 @@ soma dinheiro da mesma moeda). Conjuntos de antes da v13 são em real.
 
 **Início**: o saldo (por moeda), a ação rápida e Hoje. A lupa abre a **busca
 geral** (`telas/Busca.jsx`), com abas de pasta: Conjuntos, Despesas, Itens,
-Lembretes, Pessoas. Não há mais "Conjuntos recentes".
+Lembretes, Pessoas.
 
-**Filtros de busca em abas de pasta** (`AbasDePasta`): Ver despesas, Ver
-lembretes, Histórico, a busca geral, o Avulsa | Cíclica de Lançar despesas e o
-Lista | Nota de Lançar lembretes. A aba escolhida se emenda com o conteúdo.
+**Filtros em abas de pasta** (`AbasDePasta`): Consultar, Catalogar › Itens, o
+Histórico, a busca geral e os Saldos. Avulso vem sempre antes de cíclico. A aba escolhida se emenda com o conteúdo.
 Uma aba sozinha fica do tamanho do nome; com mais de uma, todas ficam da
 largura da maior (medida em negrito, como fica a escolhida, e guardada em
 `--largura-da-aba`). Quando a linha enche, as que sobram descem para a linha
@@ -128,29 +125,22 @@ texto por uma barra (`SetaComBarra`). Nos cartões do "+", a seta e a barra
 ocupam uma coluna própria da altura do cartão (a barra fica à mesma distância
 do topo e da base), e o seletor "em [conjunto]" termina antes da barra.
 
-**O topo do conjunto** tem dois ícones: os três pontos (Compartilhar e
-Histórico) e a engrenagem (Configurar conjunto).
+**O topo do conjunto** tem os três pontos: Compartilhar, Histórico, Régua do uso
+comum (onde ela existe) e Configurar conjunto.
 
-**Lançar despesas** (`telas/Despesas.jsx`): a pasta Avulsa | Cíclica e três
-jeitos: Importar arquivo e Foto (ainda "em breve") e Lançar manualmente, que
-abre **Nova avulsa** ou **Nova cíclica** (`telas/LancarDespesa.jsx`): título,
-categorias e o formulário clássico (quem pagou, valor, como divide, quem paga,
-quando foi). A cíclica escreve a fatura do ciclo de uma vez (`lancarCiclica`);
-"+ Outra conta" cria um ciclo novo. Lançar nunca mostra o que já foi lançado:
-depois de lançar aparece só "Sucesso. Confira em Ver despesas". Em **Ver
-despesas**, tocar numa despesa abre **Abrir** ou **Duplicar** (a cíclica não se
-duplica; um registro duplica com a data de hoje).
-
-**Lembretes** tem o mesmo jeito: a aba Lembretes do painel mostra **Lançar
-lembretes** e **Ver lembretes**. Lançar (`telas/LancarLembrete.jsx`) tem a
-pasta Lista | Nota; depois de lançar aparece só "Sucesso. Confira em Ver
-lembretes". Ver (`telas/VerLembretes.jsx`) tem busca, a pasta Todos | Listas |
-Notas e, ao tocar, Abrir ou Duplicar.
+**Lançar** abre um modal por cima do painel (`telas/FolhasDeLancar.jsx`), para
+despesa, lembrete ou registro. A despesa já vem como **avulsa**; a escolha
+Avulsa | Cíclica fica em cima do formulário (`telas/LancarDespesa.jsx`): categoria,
+nome, quem pagou, valor, como divide, quem paga e quando foi. Importar arquivo e
+Foto ainda são "em breve". A cíclica escreve a fatura do ciclo de uma vez
+(`lancarCiclica`); "+ Outra conta" cria um ciclo novo. O lembrete é Lista ou Nota
+(`telas/LancarLembrete.jsx`). Depois de lançar aparece só o aviso de sucesso, com
+o caminho para conferir.
 
 **Um lançamento sozinho** (`telas/Lancamento.jsx`, a rota `lancamento` com
-`tipo` avulsa, cíclica, registro ou lembrete): fora das seções "Ver", tocar em
-qualquer lançamento (Recente, Histórico, Hoje, atrasos, notificações, busca
-geral, o dia da agenda, Registros) abre só ele, com os dados,
+`tipo` avulsa, cíclica, registro ou lembrete): tocar em
+qualquer lançamento (Histórico, Hoje, atrasos, notificações, busca geral, o dia
+da agenda) abre só ele, com os dados,
 **Lançado por** e **Lançado em**. No topo, o lápis no papel (editar) para quem
 tem direito e o ícone de duplicar. Quem lançou e o admin editam
 (`podeEditar`, `nucleo/autoria.js`); o que foi lançado antes de existir autoria
@@ -165,40 +155,33 @@ o lápis abre o mesmo formulário de lançar, já preenchido   na avulsa,
 categoria, nome, quem pagou, valor, como divide, quem paga e quando foi; na
 cíclica, a fatura da conta (a conta não se troca). Registro e lembrete têm o
 seu Editar registro e Editar lembrete, no mesmo jeito. Nada muda até **Salvar
-edição**; no fim da tela fica "Apagar". Avulsa que não é em dinheiro (faxina por
+edição**; no fim da tela, o registro e o lembrete têm "Apagar" (a despesa e
+o item se excluem nos três pontos da tela deles). Avulsa que não é em dinheiro (faxina por
 uso, equipamento) abre o cartão do item mexendo num rascunho.
 
 **A edição é um lançamento** (`estado.edicoes`): salvar guarda quem editou,
 quando, o que foi editado e o que mudou, campo a campo, com o antes e o depois
 já em texto (`salvarEdicaoDa…` no `useCDR`). Quem lançou o original continua
-o mesmo. A edição entra na atividade ("Duda editou a despesa Streaming"), no
-Histórico (aba Edições) e embaixo do lançamento editado; tocar nela abre a
-edição sozinha (a rota `lancamento` com `tipo: "edicao"`). Editar sem mudar
-nada não lança nada. As mudanças feitas dentro de Fechar contas são o
-assistente e não viram edição.
+o mesmo. A edição entra na atividade ("Duda editou a despesa Streaming") e no
+Histórico, nunca na página do que foi editado; tocar nela abre a edição
+sozinha (a rota `lancamento` com `tipo: "edicao"`). Editar sem mudar
+nada não lança nada.
 
-Configurar → Itens é uma lista dos
-aparelhos (e, na Multi, dos equipamentos), com os botões de adicionar; cada um
-abre **Editar item** (`telas/EditarItem.jsx`), o cartão daquele item sozinho.
-Ali o que muda vale na hora: é configuração, não lançamento.
+Catalogar → Itens explica o que é um item cíclico e um avulso e lista os itens
+numa pasta: Todos, Avulsos (na Multi) e Cíclicos. O passo Itens do
+Acertar conjunto mostra a mesma pasta (`PastaDeItens`), só para ver. O botão Adicionar item, no pé
+da tela, abre a ficha (`telas/AdicionarItem.jsx`) num modal, com as mesmas
+peças de Lançar despesa. Nem adicionar nem editar um item pede uma conta de
+luz ou água ativada: o item fica guardado e conta quando ela for. Tocar num
+item abre os dados dele (`telas/Lancamento.jsx`), como os de uma despesa: nos três
+pontos, Editar, Duplicar (sem os registros) e Excluir, os mesmos atalhos
+que cada linha da lista tem à direita. Editar é a tela
+de editar uma despesa: só vale ao salvar, e a edição entra no histórico.
 
-Dentro de um conjunto: o **painel** (total, meu saldo, **Recente** com a última
-atividade e "mostrar mais" para o histórico, contas atrasadas, próximo
-vencimento e o toggle **Despesas | Lembretes | Registros | Período**   o
-evento tem só Despesas e Lembretes; a temporada, Despesas, Lembretes e
-Período), **Lançar despesas**, **Ver despesas** (uma
-linha própria do painel, logo abaixo de Lançar despesas: busca e filtro
-Avulsas / Cíclicas / Registradas, com o status de cada uma, da mais recente
-para a mais antiga, `todasAsDespesas`), **Histórico** (nos três pontos do topo:
-filtros Despesas, Lembretes e Registros; nas despesas, filtro por status),
-**Saldos** (a parte de cada um em
-aparelhos, uso comum, taxas e avulsas), **Fechar contas** (o assistente de
-sempre: Pessoas, Contas, Itens, Agenda, Rateio), a **despesa cíclica por
-dentro**, **Agenda**, **Lembretes**, **Registros**, **Notificações** e
-**Configurar conjunto** (Dados gerais | Itens; Itens é onde se cadastram os
-aparelhos que saem da fatura e recebem registros   evento e temporada não têm
-essa parte). As telas antigas de `passos/` continuam sendo os editores de
-Fechar contas.
+O **painel** do conjunto (`telas/Hub.jsx`) tem o mês do período (o lápis ao lado
+abre Configurar período), o total, o meu saldo, o quadro de lembretes e as quatro
+teclas. **Histórico** (nos três pontos) junta despesas, lembretes, registros e
+edições. As telas de `passos/` são as etapas de Acertar conjunto.
 
 **O anel do total** mostra o balanço das despesas que estão na conta: o que
 está em aberto em amarelo e o que já foi pago em verde-água
@@ -210,18 +193,40 @@ sem pagamento, **atrasada** (passou do vencimento), **a vencer** (faltam até 3
 dias) ou **aberta** (no resto, e sempre quando não há vencimento). Avulsa sem
 pagador conta como aberta.
 
-**A aba Período** (`telas/Periodo.jsx`) tem o período do fechamento (com ou
-sem corte, a barra e as datas) ou o da temporada. O início nunca vai mais de
-**40 dias antes de hoje** e o fim nunca mais de **2 anos depois**
-(`limitesDeHoje`, aplicado nos campos e nas ações). Embaixo, **Antes do
-período**: avulsa datada antes do início, ou fatura que termina antes dele,
-em aberto, ganha a escolha "Entra na conta / Fica de fora" (`naConta` no item
-ou no ciclo). `estadoDaConta` (`nucleo/naConta.js`) tira o que ficou de fora
-antes do motor e do acerto; a escolha só vale enquanto a despesa continua antes
-do período. Sem escolha, tudo entra, como sempre.
+**Acertar o conjunto** avisa antes (`telas/AvisoDeAcertar.jsx`), ao entrar e ao
+ir para as **Transferências**, que é onde o acerto passa a valer: o período fecha
+hoje e o próximo começa amanhã (`acertarHoje` em `nucleo/periodos.js`). Antes da
+data final, só com o período de ao menos 25 dias (`acertaDesde`; antes disso o aviso
+barra a entrada), que é também o
+mínimo entre dois acertos. Passada a data, ele fecha sozinho (`rolarPeriodos`), ao
+abrir o app ou quando o dia vira. Se falta alguém ceder, cada pessoa recebe "Você
+vai ceder?" em Notificações e no painel (`nucleo/votacao.js`): o primeiro sim cede;
+se todos dizem não, cede o último. As transferências desse período esperam a resposta.
+
+**A régua do uso comum** (`passos/UsoComum.jsx`) muda-se em Configurar conjunto e
+nos três pontinhos do painel; não faz mais parte do acerto.
+
+Só ficam de fora a despesa **pendente** (sem ninguém que
+pagou, `semPendentes` em `nucleo/naConta.js`), que continua pendente, e a
+transferência já confirmada; a não confirmada entra na conta do período seguinte.
+A fatura pendente segue como uma avulsa pendente, com a parte de cada um. As
+despesas pagas, os registros e os lembretes do período ganham `fechadoEm` e
+ninguém os altera mais (`podeEditar`); o lembrete fixado sem data continua no quadro.
+
+**O período** (`telas/Periodo.jsx`) se ajusta num modal, Configurar período, pelo
+lápis ao lado do mês, no painel e no Financeiro. Tem de 25 a 40 dias, com ou sem
+corte (a barra e as datas); o início nunca vai mais de **40 dias antes de hoje**
+(`limitesDeHoje`). O da temporada tem de 2 a 90 dias (`limitesDaTemporada`).
+Depois do primeiro fechamento, o início é o fim do anterior e só o fim se escolhe.
+Na etapa Despesas do acerto, **Antes do período**: avulsa datada antes do início,
+ou fatura que termina antes dele, em aberto, ganha a escolha "Entra na conta /
+Fica de fora" (`naConta` no item ou no ciclo). `estadoDaConta`
+(`nucleo/naConta.js`) tira o que ficou de fora antes do motor e do acerto; a
+escolha só vale enquanto a despesa continua antes do período. Sem escolha, tudo
+entra.
 
 **Dentro de um conjunto não há barra de baixo**: o painel tem as próprias
-teclas (Lançar, Acertar, Catalogar, Consultar), o menu de cima leva
+teclas (Acertar, Lançar, Catalogar, Consultar), o menu de cima leva
 às seções (Financeiro, Agenda, Pessoas) e a seta do topo sai do conjunto. No
 evento, a Agenda avisa que evento não conta dias. Lembretes e registros se
 veem em **Consultar**: o modal escolhe Despesas, Lembretes, Registros
@@ -256,15 +261,17 @@ por uso (a máquina de lavar) ou por hora (o ar-condicionado):
 `registravel`/`ciclosDoRegistro` em `traducao/uso.js`. Num aparelho por hora com
 registros, as horas vêm deles, cada uma no ciclo em que caiu, e o campo de
 horas do cartão some (`traducao/item.js`). Faxina (em reais) e geladeira (total
-do mês) não têm registro.
+do mês) não têm registro. A conta não precisa estar ativada, mas o item precisa
+estar completo (`faltaParaRegistrar`, `nucleo/lancarEm.js`): em Lançar registro, o
+incompleto aparece esmaecido e só avisa o que falta.
 
-Na **Multi**, Configurar → Itens também cadastra **equipamentos fora das
+Na **Multi**, Catalogar → Itens também cadastra **equipamentos fora das
 faturas** (`CATALOGO_DOS_EQUIPAMENTOS`: Embarcação, por hora; Equipamento, por
 uso). O custo é em reais (`valorPorUso` vezes as horas ou usos), e os registros
-de cada um contam só dentro do período do fechamento. Eles aparecem em
-Registros com o valor em reais e nas avulsas, com pagador.
+de cada um contam só dentro do período do fechamento. Eles aparecem nos
+registros com o valor em reais e nas avulsas, com pagador.
 
-**Compartilhar conjunto** (o ícone de enviar, ao lado do info) gera um link ou
+**Compartilhar conjunto** (nos três pontos do painel) gera um link ou
 o QR Code desse link (`nucleo/compartilhar/`). O link leva uma **cópia** do
 conjunto dentro do próprio endereço (`#conjunto=…`, compactado com
 `CompressionStream`, sem servidor); cada item viaja só com o que difere do
@@ -295,6 +302,9 @@ Nenhum entra no cálculo:
 | `historicoDeCiclos` | quanto cada ciclo custou nos fechamentos anteriores (o gráfico "Os ciclos") |
 | `ciclo.pagoEm`, `item.criadoEm`, `morador.convidado` | datas para a atividade e a marca de convidado |
 | `lancadoPor`, `lancadoEm` | em cada despesa, ciclo, registro e lembrete: quem lançou e quando (decide quem pode editar) |
+| `periodosFechados` | os períodos acertados: datas, total, transferências e o retrato de cada um |
+| `periodosFechados[].cessao` | a votação de quem cede, num período que fechou sozinho |
+| `fechadoEm` | em cada despesa, registro e lembrete de um período fechado: ninguém altera mais |
 | `edicoes` | as edições lançadas: `ref` (o que foi editado), `nome`, `mudancas` (campo, antes, depois), `lancadoPor`, `lancadoEm` |
 
 O perfil (seu nome e quando avisar) fica em `ceder:perfil`, fora dos conjuntos.
@@ -348,16 +358,16 @@ aparelho). Conta só de valor (`recurso: null`) tem regra própria em
 `estado.eventoLongo` é de antes da v12: um evento salvo com ele ligado abre
 como Temporada (`modoDoConjunto`), e a migração já grava `modo: "temporada"`.
 
-### Etapas e seções (Fechar contas)
+### Etapas e seções (Acertar conjunto)
 
-As etapas, na ordem do Figma: Pessoas, Contas, Itens, Agenda e Rateio.
-Cada etapa mostra uma macrosseção por vez. A lista de cada uma está em
-`passos/secoes.js` (`secoesDaEtapa`); `telas/FecharContas.jsx` guarda a seção
-aberta, passa `secao` para a tela e anda com `vizinha`: o botão da direita vai
-à seção seguinte (e diz o nome dela) e, na última, à etapa seguinte; **Voltar**
-da primeira seção cai na última da etapa anterior. Uma tela montada sem
-`secao` mostra tudo (é assim que os testes de componente a montam). A linha de
-etapas fica grudada no topo (`.assistente-topo`).
+As etapas: Pessoas, Itens, Despesas, Agenda e Fechar; o evento e a temporada não
+têm Itens, e o evento também não tem Agenda. Todas antes de Fechar são conferência (`passos/Revisao.jsx`). Fechar mostra uma seção
+por vez: **Quem cede, Divisão, Transferências e Exportar** (`secoesDaEtapa`, em
+`passos/secoes.js`). `telas/FecharContas.jsx` guarda a seção aberta, passa `secao`
+para a tela e anda com `vizinha`: o botão da direita vai à seção seguinte e, na
+última, à etapa seguinte; **Voltar** da primeira seção cai na última da etapa
+anterior. Uma tela montada sem `secao` mostra tudo (é assim que os testes de
+componente a montam). A linha de etapas fica grudada no topo (`.assistente-topo`).
 
 ### A polaridade da presença
 

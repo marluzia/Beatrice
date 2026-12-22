@@ -11,31 +11,6 @@
   color: var(--tinta-2);
 }
 
-.barrinha {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--areia);
-  overflow: hidden;
-}
-
-.barrinha__valor {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-}
-
-.barrinha__valor--pagar {
-  background: var(--vermelho);
-}
-
-.barrinha__valor--receber {
-  background: var(--verde);
-}
-
-.barrinha__valor--zero {
-  background: var(--tinta-3);
-}
-
 .cartao--perfil {
   display: flex;
   align-items: flex-start;

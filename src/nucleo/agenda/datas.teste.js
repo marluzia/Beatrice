@@ -17,12 +17,12 @@ import {
   partesDoDia,
   somarDias,
   ultimoDiaDaJanela,
-} from "./calendario.js";
-import * as C from "./calendario.js";
-import { listaDeCiclos } from "./teste/conjuntoAntigo.js";
+} from "./datas.js";
+import * as C from "./datas.js";
+import { listaDeCiclos } from "../teste/conjuntoAntigo.js";
 
 // Estes casos foram escritos com as faturas como `{ luz, agua }`. As funções
-// do calendário recebem hoje a lista de ciclos; os nomes abaixo fazem a ponte
+// da agenda recebem hoje a lista de ciclos; os nomes abaixo fazem a ponte
 // (ver teste/conjuntoAntigo.js) e chamam as funções reais.
 const emLista = (f) => (Array.isArray(f) ? f : listaDeCiclos(f ?? {}));
 const diasSemSobreposicao = (f, ...resto) => C.diasSemSobreposicao(emLista(f), ...resto);

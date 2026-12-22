@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agendaDe, ehDespesaDatada, fimDoItem } from "./agenda.js";
+import { agendaDe, ehDespesaDatada, fimDoItem } from "./agenda/marcacoes.js";
 import { carregarConjunto, listarConjuntos } from "./persistencia.js";
 import { estadoInicial } from "./estadoInicial.js";
 

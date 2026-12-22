@@ -32,7 +32,7 @@ import {
   diasSemSobreposicao,
   janelaTotal,
   ultimoDiaDaJanela,
-} from "../nucleo/calendario.js";
+} from "../nucleo/agenda/datas.js";
 import {
   cicloPorId,
   ciclosMedidos,
@@ -119,7 +119,6 @@ export default function CartaoItem({
   acoes,
   modo,
   sozinho = false,
-  soConfiguracao = false,
 }) {
   // O pedaço do estado que este cartão consulta: os ciclos e o período.
   const estado = { ciclos, periodo, corte, itens: [item], moradores };
@@ -226,8 +225,6 @@ export default function CartaoItem({
 
   const participantes = moradores.filter((m) => item.participantes.includes(m.id));
   const totaisPorHora = item.especie === "porHora" ? totalDeclaradoPorHora(item) : {};
-  // O que conta horas ou usos: esses números saem dos registros, não do cartão.
-  const medeOUso = item.especie === "porHora" || item.especie === "porUso";
 
   const blocoQuemPagou = saiDoBolso ? (
     <QuemPagou
@@ -410,28 +407,12 @@ export default function CartaoItem({
 
           {/* Quem pagou vem primeiro, logo abaixo do nome da despesa: é a
               pergunta que decide se existe acerto ou não. */}
-          {/* No item avulso, quem pagou é de cada registro (em Lançar registros). */}
-          {!(soConfiguracao && comPrecos) && blocoQuemPagou}
-
-          {/* Na configuração de um item cíclico: de quais contas ele puxa e a
-              unidade de consumo, antes das configurações de cada conta. */}
-          {soConfiguracao && campo && blocoDasContas}
-          {soConfiguracao && campo && (
-            <div className="grupo">
-              <Rotulo>Unidade de consumo</Rotulo>
-              <Segmentado
-                rotuloDoGrupo="Unidade de consumo"
-                opcoes={["consumo", "porHora", "porUso"].map((e) => ({ valor: e, texto: NOMES_DAS_ESPECIES[e] }))}
-                valor={item.especie}
-                aoMudar={trocarEspecie}
-              />
-            </div>
-          )}
+          {blocoQuemPagou}
 
           {dica && <p className="dica">{dica}</p>}
 
           {/* Como medir: total do mês, por hora ou por uso, conforme o item. */}
-          {!soConfiguracao && podeTrocarEspecie && (
+          {podeTrocarEspecie && (
             <Segmentado
               rotuloDoGrupo="Como medir"
               opcoes={especies.map((e) => ({ valor: e, texto: NOMES_DAS_ESPECIES[e] }))}
@@ -442,7 +423,7 @@ export default function CartaoItem({
 
           {/* De quais contas o aparelho puxa. Livre: a pessoa escolhe e tira
               com o x. Fixo (a geladeira é luz): não há escolha. */}
-          {!soConfiguracao && campo && item.ciclosLivres && blocoDasContas}
+          {campo && item.ciclosLivres && blocoDasContas}
 
           <div className="linha-campos">
             {campo &&
@@ -486,16 +467,7 @@ export default function CartaoItem({
               </p>
             )}
 
-            {soConfiguracao && medeOUso && registrosDe(item).length === 0 && (
-              <p className="dica">
-                {emHoras || item.especie === "porHora"
-                  ? "As horas ligadas vêm dos registros: cada registro diz o dia, quantas horas e quem usou."
-                  : "Os usos vêm dos registros: cada registro diz o dia, quantas vezes e quem usou."}{" "}
-                Lance em Registros, no painel do conjunto.
-              </p>
-            )}
-
-            {!soConfiguracao && item.especie === "porHora" && registrosDe(item).length === 0 && (
+            {item.especie === "porHora" && registrosDe(item).length === 0 && (
               <Campo
                 rotulo="Horas ligado no mês"
                 sufixo="h"
@@ -517,7 +489,7 @@ export default function CartaoItem({
               />
             )}
 
-            {!soConfiguracao && !(comPrecos && item.precos) && item.especie === "porUso" && item.rateio !== "uso" && item.rateio !== "horas" && (
+            {!(comPrecos && item.precos) && item.especie === "porUso" && item.rateio !== "uso" && item.rateio !== "horas" && (
               <Campo
                 rotulo="Usos no mês"
                 valor={item.usos}
@@ -552,9 +524,6 @@ export default function CartaoItem({
               </p>
             )}
 
-          {/* Na configuração (Itens), o item é só a caracterização: como divide
-              e quem paga são de cada registro, em Lançar registros. */}
-          {!soConfiguracao && (
           <div className="grupo">
             <Rotulo>Como divide</Rotulo>
             <TecladoDeDivisao opcoes={rateios} valor={item.rateio} aoMudar={(v) => set("rateio", v)} />
@@ -562,9 +531,7 @@ export default function CartaoItem({
               <p className="dica">{EXPLICACOES_DOS_RATEIOS[item.rateio]}</p>
             )}
           </div>
-          )}
 
-          {!soConfiguracao && (
           <div className="grupo">
             <Rotulo>Quem divide</Rotulo>
             <ListaDePessoas
@@ -575,9 +542,8 @@ export default function CartaoItem({
               aoMudar={(ids) => acoes.definirParticipantes(item.id, ids)}
             />
           </div>
-          )}
 
-          {!soConfiguracao && TABELAS[item.rateio] && item.rateio !== "uso" && item.rateio !== "horas" &&
+          {TABELAS[item.rateio] && item.rateio !== "uso" && item.rateio !== "horas" &&
             item.participantes.length > 0 && (
               <TabelaDeclarada
                 item={item}
@@ -588,7 +554,7 @@ export default function CartaoItem({
               />
             )}
 
-          {!soConfiguracao && (item.rateio === "uso" || item.rateio === "horas") && item.participantes.length > 0 && (
+          {(item.rateio === "uso" || item.rateio === "horas") && item.participantes.length > 0 && (
             <div className="grupo">
               <Rotulo>{item.rateio === "horas" ? "Horas de cada um" : "Usos de cada um"}</Rotulo>
 
@@ -735,7 +701,7 @@ export default function CartaoItem({
 
           {/* Quando foi é sempre a última seção. Com usos lançados por data,
               cada uso já diz quando foi, e a data do item não se aplica. */}
-          {soConfiguracao ? null : eventos.length > 0 ? (
+          {eventos.length > 0 ? (
             <div className="grupo">
               <Rotulo>Quando foi</Rotulo>
               <p className="dica">

@@ -1,4 +1,4 @@
-/* Mensagens, ajuda, barreira de erro, linhas da fatura e apoio. */
+/* Mensagens, ajuda, barreira de erro, linhas da fatura. */
 
 /* Mensagem de coleta ------------------------------------------------------ */
 
@@ -147,27 +147,4 @@
   line-height: 1;
   cursor: pointer;
   padding: 0.2rem 0.35rem;
-}
-
-/* Apoio ------------------------------------------------------------------- */
-
-.apoio-chave {
-  margin: 0 0 1rem;
-  padding: 0.9rem 1rem;
-  background: #fff;
-  border: 1px solid var(--regua);
-  border-radius: var(--canto-pequeno);
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  color: var(--tinta);
-  word-break: break-all;
-  user-select: all;
-}
-
-.apoio-rodape {
-  margin: 0.75rem 0 0;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  color: var(--tinta-fraca);
 }

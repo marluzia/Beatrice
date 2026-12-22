@@ -29,7 +29,7 @@ planilha qualquer.
 
 Os dados ficam no navegador de quem atendeu. Não há servidor, não há conta, não
 há login. Se você limpar os dados do site, os conjuntos somem   por isso existe o
-botão **Baixar** em **Configurar conjunto** (o lápis no topo do painel do
+botão **Baixar** em **Configurar conjunto** (nos três pontos do painel do
 conjunto). Para qualquer conjunto que você não possa perder, baixe o arquivo e
 guarde.
 
@@ -44,7 +44,7 @@ a conta por conta própria.
 Mande os dois: o **relatório** (PDF ou JPG), que é o que ele lê, e o **JSON**,
 que é o que ele abre. Um é a conclusão, o outro é a conta aberta.
 
-Atalho: no painel do conjunto, o ícone de **enviar** (ao lado do info) gera um
+Atalho: nos três pontos do painel do conjunto, **Compartilhar** gera um
 **link** ou o **QR Code** desse link. Quem abre recebe a mesma cópia que o
 `.ceder.json` levaria, sem precisar baixar arquivo. É um retrato do momento:
 o que mudar depois, de um lado ou do outro, não se sincroniza. Conjunto muito
@@ -122,29 +122,28 @@ primeiro, e os outros entram como **Convidado** (pelo nome, sem conta no app).
 Link, QR code e Contato ainda não funcionam para convidar. **A moeda não muda
 depois**: um conjunto em euro fica em euro. Se o grupo tiver gastos em duas
 moedas, são dois conjuntos. A data do conjunto é a de criação; o período da
-temporada se ajusta depois, na aba Período.
+temporada se escolhe na última etapa da criação e se ajusta depois, no lápis ao
+lado do mês.
 
-Dentro do conjunto, a barra de baixo troca de seções e tem **Agenda**,
-**Pessoas** e **Análise**. Lembretes e Registros ficam nas abas do painel, ao
-lado de Despesas e Período. Para voltar ao resto do app, a seta do topo.
+O painel do conjunto tem quatro teclas: **Acertar**, **Lançar**, **Catalogar** e
+**Consultar**. O menu de cima leva a **Financeiro**, **Agenda** e **Pessoas**. Para
+voltar ao resto do app, a seta do topo.
 
-Para lançar: no conjunto, **Lançar despesas** → Avulsa ou Cíclica → **Lançar
-manualmente**. Escolha a categoria e preencha quem pagou, o valor, como divide,
-quem paga e quando foi. O que foi lançado se confere em **Ver despesas**, onde
-cada despesa abre ou se duplica. Lembretes têm o mesmo jeito: na aba Lembretes,
-**Lançar lembretes** (Lista ou Nota) e **Ver lembretes**.
+Para lançar: **Lançar** → Despesa, Lembrete ou Registro. A despesa já vem como
+avulsa; para uma conta que chega todo mês, troque para **Cíclica**. Escolha a
+categoria e preencha quem pagou, o valor, como divide, quem paga e quando foi. O
+que foi lançado se confere em **Consultar**.
 
-Tocar num lançamento fora de "Ver" (Recente, Histórico, Hoje, o dia da
-agenda) mostra só ele, com **quem lançou** e **quando**. O lápis (editar)
-só aparece para quem lançou e para o admin; os outros podem **duplicar**, e a
-cópia passa a ser deles. Se o cliente disser que "não consegue editar", é
-isso: peça a quem lançou, ao admin, ou duplique.
+Tocar num lançamento mostra só ele, com **quem lançou** e **quando**. Nos três
+pontos, **Editar** só aparece para quem lançou e para o admin; os outros podem
+**duplicar**, e a cópia passa a ser deles. Se o cliente disser que "não consegue
+editar", é isso: peça a quem lançou, ao admin, ou duplique. O que já foi acertado
+num período fechado ninguém edita.
 
-O lápis abre **Editar despesa**: o mesmo formulário de lançar, já preenchido.
-Só muda depois de **Salvar edição**, e cada edição fica lançada, com quem
-editou, quando e o antes e o depois de cada campo (Histórico → Edições, ou
-embaixo da própria despesa). É por ali que se responde "quem mudou esse
-valor?". As correções feitas dentro de Fechar contas não aparecem como edição.
+**Editar** abre o mesmo formulário de lançar, já preenchido. Só muda depois de
+**Salvar edição**, e cada edição fica no **Histórico** (nos três pontos do
+painel), com quem editou, quando e o antes e o depois de cada campo. É por ali
+que se responde "quem mudou esse valor?".
 
 **O tipo não muda depois de criado.** Evento não vira Temporada, nem o
 contrário; escolha certo na criação. Só a Moradia troca depois o
@@ -152,16 +151,17 @@ jeito de dividir o uso comum, em Configurar conjunto. Evento e Temporada
 começam sem nenhuma despesa.
 
 Os aparelhos que gastam kWh ou m³ (geladeira, máquina de lavar, ar, chuveiro)
-se cadastram em **Configurar conjunto → Itens**. São eles que recebem os
+se cadastram em **Catalogar → Itens**. São eles que recebem os
 registros de uso. Na Multi, ali também entram **embarcações e equipamentos**
 (lancha, jet ski, gerador): escreva quanto custa a hora (ou o uso) e registre
 quem usou; só conta o que cai dentro do período.
 
-**O período** fica no painel, na aba **Período**. O início não pode ir mais de
-40 dias para trás, nem o fim mais de 2 anos para a frente. Se houver despesa em
-aberto com data de antes do período (ou fatura que terminou antes), ela aparece
-ali com a escolha **Entra na conta / Fica de fora**. Pergunte ao cliente:
-aquilo já foi acertado no mês anterior? Se sim, fica de fora.
+**O período** se ajusta no lápis ao lado do mês, no painel e no Financeiro. Tem de
+25 a 40 dias (a temporada, de 2 a 90), e o início não vai mais de 40 dias para
+trás. Se houver despesa em aberto com data de antes do período (ou fatura que
+terminou antes), ela aparece na etapa **Despesas** do acerto com a escolha
+**Entra na conta / Fica de fora**. Pergunte ao cliente: aquilo já foi acertado no
+mês anterior? Se sim, fica de fora.
 
 O modo não muda o cálculo. Muda com o que o conjunto abre, e **como a tela pergunta
 a presença**: na moradia marcam-se os dias **fora**; na Multi, os
@@ -172,43 +172,22 @@ proposital.
 Dê um nome ao conjunto que você reconheça daqui a um mês: `República da Serra  
 setembro`, não `teste 3`.
 
-### Os quatro passos, na ordem
+### Lançar e acertar, na ordem
 
 O programa sempre abre no **Início**. Abra o conjunto pela lista em
-**Conjuntos** (ou pelos recentes do Início). O painel do conjunto mostra o total,
-o seu saldo e as despesas; o assistente de sempre fica em **Fechar contas**.
+**Conjuntos**. Primeiro se lança tudo; depois, **Acertar → Conjunto** passa por
+cinco etapas: **Pessoas, Itens, Despesas e Agenda**, que são conferência, e
+**Fechar**, com as seções **Quem cede, Divisão, Transferências e Exportar**. O
+evento e a temporada não têm Itens, e o evento também não tem Agenda.
 
-No topo, as etapas aparecem numa linha com nós: cada nó tem o número da
-etapa e o nome fica em cima. O nó cheio é a etapa atual. A linha fica grudada
-no topo da tela, e embaixo dela vão as seções da etapa: cada etapa mostra uma
-seção por vez (nas Contas, **Faturas cíclicas** e depois **Período**), e
-**Continuar** passa para a seção seguinte antes de mudar de etapa. Tocar no
-nome de uma seção pula direto para ela.
+**As contas do mês.** Em **Lançar → Despesa → Cíclica**, escolha a conta (água,
+luz ou outra que o grupo já tenha) ou **+ Outra conta** para gás encanado,
+aluguel, condomínio, internet: dê o nome e diga o que ela mede. **Só valor** pede
+o valor e como divide; **kWh** ou **m³** abrem como a fatura de luz ou de água,
+com linhas. Até 8 contas.
 
-**Contas.** Em **Faturas cíclicas**, todas as contas começam desligadas. Toque
-em **Água** ou **Luz** para ligar e em **editar** para preencher. As faturas
-ligadas viram abas de fichário: uma folha aberta por vez, o que cabe bem no
-celular. Toda conta criada pelo grupo tem um **x** ao lado do editar para
-removê-la; água e luz não, só desligam. Dentro dela, na ordem: quem pagou, o período de
-leitura (as duas datas da fatura) e as linhas. Outra conta que chega todo
-mês   gás encanado, aluguel, condomínio, internet   entra em **+ Gás ou
-outras**: dê o nome e diga o que ela mede. **Só valor** pede o valor e como
-divide (igual, por dias, porcentagem ou régua do uso comum); **kWh** ou **m³**
-abrem como a fatura de luz ou de água, com linhas e **+ outra**. Até 8 contas.
-
-Em **Período**, a figura mostra os ciclos de cada conta ao longo do período,
-com uma linha preta tracejada marcando o começo e o fim dele. **Sem corte**, o
-período vai do ciclo que começa primeiro ao que termina por último. **Com
-período de corte**, o grupo diz o período analisado inteiro: digite início e
-fim, ou arraste as duas bolinhas da própria barra do período, que preenchem
-as datas sozinhas (até 40 dias). Arrastar sem corte liga o corte. O início
-vai até 30 dias antes do ciclo que começa primeiro e o fim até 30 dias depois
-do que termina por último. Uma conta que termina depois do corte aparece com
-aviso, porque é do período seguinte. O
-**vencimento** de cada conta é só registro.
-
-**Contas.** Lance as linhas da fatura como elas estão escritas. Para cada
-linha, escolha o comportamento:
+Lance as linhas da fatura como elas estão escritas. Para cada linha, escolha o
+comportamento:
 
 - **consumo**   acompanha o que foi medido (energia elétrica, tarifa de água).
   Tem quantidade em kWh ou m³.
@@ -218,63 +197,57 @@ linha, escolha o comportamento:
 Essa classificação é sua, não da pessoa. Ela copia; você interpreta.
 
 As duas datas de leitura resolvem o ciclo. Se não vierem, **deixe as duas em
-branco**   aí vale o mês de referência inteiro. Meia data trava a tela de
-propósito, porque um ciclo pela metade gera contagem de dias que não vem de
-lugar nenhum e o erro só aparece três telas depois.
+branco**   aí vale o mês de referência inteiro. Meia data gera contagem de dias
+que não vem de lugar nenhum.
 
-**Pessoas.** Quantas pessoas e os dias de cada uma, conforme o modo. (Na
-tela, moradores, cotistas e participantes são todos "pessoas".)
+**Período de corte.** Em Configurar período, a figura mostra os ciclos de cada
+conta. **Sem corte**, o período vai do ciclo que começa primeiro ao que termina
+por último. **Com corte**, o grupo diz o período inteiro: digite início e fim, ou
+arraste as duas bolinhas da barra. Uma conta que termina depois do corte aparece
+com aviso, porque é do período seguinte.
 
-**Marque os dias na agenda, um a um**   não só o total. Com as datas, a
-divisão por presença passa a ser exata: o app sabe se duas viagens coincidiram.
-Só com o total ele precisa supor que não coincidiram, e avisa em amarelo que
-supôs. A diferença é dinheiro de verdade: num ar-condicionado de R$ 300 com
-duas pessoas fora cinco dias, quem ficou paga R$ 133,33 se as ausências
-coincidiram e R$ 116,67 se não.
+**Pessoas.** Quem está no conjunto se acerta em **Pessoas**, no menu de cima.
+
+**Marque os dias na agenda, um a um.** Com as datas, a divisão por presença passa
+a ser exata: o app sabe se duas viagens coincidiram. Sem elas ele precisa supor
+que não coincidiram, e avisa em amarelo que supôs. A diferença é dinheiro de
+verdade: num ar-condicionado de R$ 300 com duas pessoas fora cinco dias, quem
+ficou paga R$ 133,33 se as ausências coincidiram e R$ 116,67 se não.
 
 **Itens.** O que a casa tem que gasta luz ou água, e quem usa. Só o que for
-relevante: um chuveiro que todo mundo usa igual não muda o rateio; o
-ar-condicionado de um quarto muda muito.
+relevante: um chuveiro que todo mundo usa igual não muda a divisão; o
+ar-condicionado de um quarto muda muito. O item **cíclico** consome um recurso
+que já vem numa fatura (tem teto, porque sai de dentro da conta); o **avulso**
+tem preço próprio e soma por cima.
 
-Os itens entram como pilha: o último adicionado fica logo abaixo da seção
-Adicionar. Os que saem da fatura e os que não saem ficam em seções separadas:
-**Continuar** passa de um grupo para o outro, e depois para a mensagem de
-coleta. No celular o nome do item fica em cima e os controles descem para a
-linha de baixo. Num evento, a seção **Duração** vem antes de **O que o conjunto
-gasta**.
-
-Os itens aparecem nas mesmas duas categorias da seção Adicionar: **sai do ciclo
-de faturas** (tem teto, porque sai de dentro da conta) e **independente do
-ciclo de faturas** (soma por cima, sem teto).
-
-Ao abrir um item, a primeira pergunta é **quem pagou**, porque é ela que decide
-se vai existir acerto. Item que sai da fatura não tem essa escolha: ali o
-cartão só mostra quem pagou a conta de luz ou de água, e a troca é feita em
-Contas.
-
-**Quando foi** tem três opções: *sem data*, *dia* e *período*. Ela não muda a
-divisão   serve para o item aparecer na agenda e no histórico. Um período
-entra na agenda uma vez só, no dia em que começa.
+**Quando foi**, numa despesa, não muda a divisão   serve para ela aparecer na
+agenda e no histórico. Um período entra na agenda uma vez só, no dia em que
+começa.
 
 Para cada item, escolha a regra de divisão. A regra é da casa, não nossa   a
 aba 4 da planilha diz como eles dividem hoje, e esse é o ponto de partida.
 
-**Rateio.** Na ordem: a régua do uso comum, quem cede, quanto cada um deve,
-quanto cada um paga, como cada item foi dividido, a conferência e, por último,
-os botões de exportar. Exportar vem no fim de propósito   é o passo depois de
-conferir, e não antes.
+**A régua do uso comum** muda-se em Configurar conjunto ou nos três pontos do
+painel, não no acerto. Ajuste antes de acertar.
+
+**Fechar.** Primeiro **Quem cede**, depois a **Divisão** (quanto é de cada um e
+por quê), depois **Transferências** e, por último, **Exportar**.
+
+**O acerto passa a valer em Transferências.** Antes de entrar ali o app avisa
+para conferir tudo: o período fecha, o próximo começa, e as despesas pagas, os
+registros e os lembretes dele não se alteram mais. O período precisa ter ao menos
+25 dias para ser acertado antes da data final. Passada a data, ele fecha sozinho,
+e cada pessoa recebe a pergunta "Você vai ceder?": o primeiro sim cede; se todos
+disserem não, cede o último a responder.
 
 ### Quem pagou (e quando deixar em branco)
 
-O pagador é **opcional**, e deixar em branco quer dizer alguma coisa:
+Despesa **sem pagador fica pendente**: não entra nas transferências e segue
+pendente no período seguinte, até alguém marcar quem pagou. **Com pagador**,
+alguém adiantou pelo grupo, e os outros devem a essa pessoa.
 
-- **Sem pagador** = cada um pagou a própria parte direto. Quatro pessoas
-  rachando o jantar, cada uma passando o próprio cartão. Não gera dívida.
-- **Com pagador** = alguém adiantou pelo grupo. Os outros devem a essa pessoa.
-
-Pergunte isso ao cliente com essas palavras: *"alguém pagou a conta inteira e
-os outros devolveram depois, ou cada um pagou a sua parte na hora?"*. É a
-pergunta que decide se existe acerto ou não.
+Pergunte ao cliente quem pagou cada conta. Pendentes se marcam como pagas em
+**Acertar → Despesas**.
 
 O que sai de dentro da fatura   geladeira, máquina, chuveiro   **não tem
 pagador próprio**. Quem pagou aquilo foi quem pagou a conta de luz.
@@ -282,15 +255,15 @@ pagador próprio**. Quem pagou aquilo foi quem pagou a conta de luz.
 ### Quem cede o centavo
 
 Quando a divisão não fecha em dinheiro, alguém fica com a diferença. A seção
-**vem antes** de "quanto cada um deve", porque a escolha muda aqueles valores.
+**vem antes** da Divisão, porque a escolha muda aqueles valores.
 
 Toque na caixa de quem cede. Cada pessoa tem uma caixa com o nome e o R; só
 a caixa de quem cede troca para o R. (com o ponto, que é a moeda), e o valor
 muda na hora na seção de baixo.
 
 **O app não escolhe por ninguém.** Se a casa não decidir, a moeda fica sem dono,
-a soma do que cada um deve não bate com o devido (e a tela diz isso), e a seção
-**Quanto cada um paga fica travada**. Não é bug: é a conta estar em aberto.
+a soma do que cada um deve não bate com o devido (e a tela diz isso), e as
+**Transferências ficam travadas**. Não é bug: é a conta estar em aberto.
 
 Então pergunte à casa quem cede, sempre. Vale puxar o assunto: é o momento em
 que a casa percebe o que a CEDER está fazendo.
@@ -330,7 +303,8 @@ E dois avisos amarelos que **devem ir no relatório, não ser escondidos**:
 
 ## Passo 5   entregar e pedir o feedback
 
-Exporte pelo botão da tela de Rateio (PDF ou JPG) e mande. O cabeçalho do
+Exporte pela seção **Exportar** do acerto (PDF ou JPG) ou, depois, por
+**Consultar → Relatórios**, e mande. O cabeçalho do
 relatório traz o R. e **diz que tipo de conjunto é**   moradia,
 multipropriedade, casa ou família, evento   e se a presença foi marcada por
 ausência ou por estadia. Quem recebe lê os mesmos números de jeitos diferentes
@@ -360,9 +334,9 @@ motor.
 
 ## Para o mês seguinte
 
-Em **Configurar conjunto**, **Próximo mês** copia o conjunto com as mesmas pessoas e os
-mesmos itens, já virada para o mês seguinte e com os valores em branco. É o
-caminho normal para quem já testou e quer repetir   não crie conjunto novo.
+Não há o que copiar: ao acertar (ou passada a data final), o período fecha e o
+seguinte começa no mesmo conjunto, com as mesmas pessoas e os mesmos itens. Os
+períodos fechados ficam em **Consultar → Relatórios**. Não crie conjunto novo.
 
 ---
 

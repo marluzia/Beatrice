@@ -21,9 +21,9 @@ import {
   janelaDoFechamento,
   janelaTotal,
   diasDaJanela,
-} from "./calendario.js";
+} from "./agenda/datas.js";
 import { calcular, paraMotor } from "./adaptador.js";
-import { estadoInicial, proximoMes } from "./estadoInicial.js";
+import { estadoInicial } from "./estadoInicial.js";
 import { carregarConjunto, conjuntoAtual, listarConjuntos, migrarEstado, sanear } from "./persistencia.js";
 import { cicloDe, conferir } from "./motor.ts";
 import { criarItem, modeloPorChave } from "./catalogo.js";
@@ -280,11 +280,6 @@ describe("o dia de corte", () => {
     expect(alerta.texto).toContain("11/09");
   });
 
-  it("o corte atravessa o mês seguinte", () => {
-    const e = republica();
-    e.corte = 22;
-    expect(proximoMes(e).corte).toBe(22);
-  });
 });
 
 describe("migração da v9 até a atual", () => {

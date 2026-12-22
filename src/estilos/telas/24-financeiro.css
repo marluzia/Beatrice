@@ -175,18 +175,18 @@
 
 .conferencia-do-fechamento > summary {
   cursor: pointer;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--tinta-2);
   padding: 8px 0;
 }
 
-.conferencia-do-fechamento[open] {
+.conferencia-do-fechamento__corpo {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.conferencia-do-fechamento__subtitulo {
+  margin-top: 12px;
+  font-size: 18px;
 }
 
 .transferencias-do-fechamento .transferencia-da-despesa {
@@ -642,11 +642,18 @@
   color: var(--tinta-2);
 }
 
+/* A régua do uso comum, em Configurar conjunto e nos três pontinhos. */
 .exportar-do-fechamento,
-.calibrar-do-fechamento {
+.uso-comum {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* O aviso antes de acertar o conjunto. */
+.aviso-de-acertar p {
+  margin: 0;
+  line-height: 1.5;
 }
 
 /* Acertar conjunto: mais respiro entre o cabeçalho e os passos. */
@@ -751,6 +758,6 @@
 }
 
 /* Os ícones dos ciclos vigentes (os da legenda) no topo de cada dia, em toda agenda. */
-.agenda-solta .calendario-ciclos {
+.agenda-solta .agenda-ciclos {
   display: flex;
 }

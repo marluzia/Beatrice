@@ -1,3 +1,5 @@
+import PerguntaDeCeder from "../componentes/PerguntaDeCeder.jsx";
+import { ModalDoUsoComum, temUsoComum } from "../passos/UsoComum.jsx";
 import { mesDoRelatorio } from "../nucleo/retrato.js";
 import { temVariosRelatorios } from "./Relatorios.jsx";
 import { administra, adminsDe } from "../nucleo/autoria.js";
@@ -11,7 +13,8 @@ import { Anel, Avatar, centavosEmDinheiro, dinheiro, TituloDeSecao, tomDoSaldo }
 import { OpcoesDeAdicionar } from "./NovoConjunto.jsx";
 import FolhaDeCompartilhar from "./FolhaDeCompartilhar.jsx";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
-import { ModalDoPeriodo, temPeriodo } from "./Periodo.jsx";
+import { temPeriodo } from "../nucleo/modos.js";
+import { ModalDoPeriodo } from "./Periodo.jsx";
 import { colunasDoQuadro, noQuadro } from "../nucleo/lembretes.js";
 import { balancoDasDespesas, hojeISO, nomeDe } from "../nucleo/resumo.js";
 import { entradaNoConjunto } from "../nucleo/movimentos.js";
@@ -267,8 +270,8 @@ function AvisoDeEncerrado({ app }) {
  * Acertar vai direto à seção Acertar do Financeiro.
  */
 const TECLAS = [
-  { chave: "lancar", nome: "Lançar", icone: "importar" },
   { chave: "acertar", nome: "Acertar", icone: "acertar", direto: (app) => app.irParaSecao("analise", { acertar: true }) },
+  { chave: "lancar", nome: "Lançar", icone: "importar" },
   { chave: "catalogar", nome: "Catalogar", icone: "rotulo" },
   { chave: "ver", nome: "Consultar", icone: "pasta" },
 ];
@@ -418,6 +421,7 @@ export default function Hub({ app, rota }) {
   const [menu, setMenu] = useState(false);
   // O lápis ao lado do Mês/Ano (só do admin) abre Configurar período (como no Financeiro).
   const [configurandoPeriodo, setConfigurandoPeriodo] = useState(false);
+  const [regua, setRegua] = useState(false);
   const { esconderBarra } = app;
   useEffect(() => {
     if (!configurandoPeriodo) return undefined;
@@ -449,6 +453,8 @@ export default function Hub({ app, rota }) {
       <TopoDoConjunto app={app} atual="hub" menuAberto={menu} aoAbrirMenu={() => setMenu((v) => !v)} />
 
       {estado.encerrado && <AvisoDeEncerrado app={app} />}
+      <PerguntaDeCeder estado={estado} eu={eu} id={app.idDoConjunto} nome={app.nomeDoConjunto} acoes={app.acoes} />
+      {regua && <ModalDoUsoComum app={app} aoFechar={() => setRegua(false)} />}
       {configurandoPeriodo && <ModalDoPeriodo app={app} aoFechar={() => setConfigurandoPeriodo(false)} />}
 
       {temPeriodo(app.modo) && (
@@ -485,6 +491,19 @@ export default function Hub({ app, rota }) {
             >
               <Icone nome="relogio" tamanho={20} /> Histórico
             </button>
+            {temUsoComum(estado) && (
+              <button
+                type="button"
+                role="menuitem"
+                className="menu-pontos__item"
+                onClick={() => {
+                  setMenu(false);
+                  setRegua(true);
+                }}
+              >
+                <Icone nome="regua" tamanho={20} /> Régua do uso comum
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"

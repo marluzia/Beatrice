@@ -1,4 +1,4 @@
-/* Um lançamento sozinho, divisão, edição e Configurar → Itens. */
+/* Um lançamento sozinho, divisão, edição e itens. */
 
 /* Hoje, no Início: os cartões do dia dentro da pasta. */
 .pasta__conteudo > .pilha .cartao-evento {
@@ -258,12 +258,6 @@
 .mudanca__depois {
   font-weight: 600;
   color: var(--tinta);
-}
-
-.edicoes-do-lancamento {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 /* Apagar, no fim de uma tela de editar: discreto e vermelho. */

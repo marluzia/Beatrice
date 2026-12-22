@@ -3,11 +3,11 @@
 // delas não quebra nada   só faz o dia sumir da agenda em silêncio.
 
 import { describe, expect, it } from "vitest";
-import { cicloPorId } from "./ciclos.js";
-import { estadoInicial, novaTarefa } from "./estadoInicial.js";
-import { agendaDe, agendaPorDia, historicoEmTexto } from "./agenda.js";
-import { calcular } from "./adaptador.js";
-import { conferir } from "./motor.ts";
+import { cicloPorId } from "../ciclos.js";
+import { estadoInicial, novaTarefa } from "../estadoInicial.js";
+import { agendaDe, agendaPorDia, historicoEmTexto } from "./marcacoes.js";
+import { calcular } from "../adaptador.js";
+import { conferir } from "../motor.ts";
 
 const CICLO = { de: "2026-09-01", ate: "2026-10-01" };
 

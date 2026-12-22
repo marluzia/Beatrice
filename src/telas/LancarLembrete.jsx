@@ -136,7 +136,7 @@ export function CamposDaNota({ nota, setNota, estado, indicePorId }) {
  * lançado se confere em Ver lembretes.
  */
 export default function LancarLembrete({ app, rota }) {
-  const { estado, acoes, ir, voltar, indicePorId } = app;
+  const { estado, acoes, ir, indicePorId } = app;
   // A nota vem marcada; a lista só quando pedida.
   const [tipo, setTipo] = useState(rota?.tipo === "lista" ? "lista" : "nota");
   const fixar = rota?.fixado === true;
@@ -165,7 +165,7 @@ export default function LancarLembrete({ app, rota }) {
       {lancados > 0 && (
         <AvisoDeSucesso key={lancados}>
           Sucesso. Confira em{" "}
-          <button type="button" className="link-sublinhado" onClick={() => ir("verLembretes")}>
+          <button type="button" className="link-sublinhado" onClick={() => ir("ver", { simbolo: "lembretes" })}>
             Ver lembretes
           </button>
           .

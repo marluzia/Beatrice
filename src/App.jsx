@@ -16,32 +16,24 @@ import BoasVindas, { jaViuAsBoasVindas, marcarBoasVindasVistas } from "./telas/B
 import ConteudoDaFolha, { TITULO_DA_FOLHA } from "./telas/FolhasDeLancar.jsx";
 import NovoConjunto from "./telas/NovoConjunto.jsx";
 import Hub from "./telas/Hub.jsx";
-import Despesas from "./telas/Despesas.jsx";
-import VerDespesas from "./telas/VerDespesas.jsx";
 import Historico from "./telas/Historico.jsx";
-import LancarDespesa from "./telas/LancarDespesa.jsx";
 import Busca from "./telas/Busca.jsx";
 import Pessoas from "./telas/Pessoas.jsx";
 import Itens from "./telas/Itens.jsx";
 import Analise from "./telas/Analise.jsx";
 import Lancamento from "./telas/Lancamento.jsx";
-import LancarLembrete from "./telas/LancarLembrete.jsx";
 import EditarLancamento from "./telas/EditarLancamento.jsx";
-import EditarItem from "./telas/EditarItem.jsx";
-import VerLembretes from "./telas/VerLembretes.jsx";
-import LancarRegistro from "./telas/LancarRegistro.jsx";
-import VerRegistros from "./telas/VerRegistros.jsx";
 import Saldos from "./telas/Saldos.jsx";
 import FecharContas from "./telas/FecharContas.jsx";
 import AgendaDoConjunto from "./telas/AgendaDoConjunto.jsx";
 import DespesaCiclica from "./telas/DespesaCiclica.jsx";
 import Notificacoes from "./telas/Notificacoes.jsx";
+import { perguntasPara } from "./nucleo/votacao.js";
 import Atividade from "./telas/Atividade.jsx";
 import Perfil from "./telas/Perfil.jsx";
 import Configurar from "./telas/Configurar.jsx";
 import CategoriasDoConjunto from "./telas/CategoriasDoConjunto.jsx";
-import { TelaDoPeriodo } from "./telas/Periodo.jsx";
-import Ver, { SIMBOLO_DA_TELA } from "./telas/Ver.jsx";
+import Ver from "./telas/Ver.jsx";
 import AcertoRapido from "./telas/AcertoRapido.jsx";
 import LancarEm from "./telas/LancarEm.jsx";
 import PrimeirosPassos from "./telas/PrimeirosPassos.jsx";
@@ -61,10 +53,7 @@ function aoTopo() {
 /** As telas de dentro de um conjunto, pela chave da rota. */
 const TELAS_DO_CONJUNTO = {
   hub: Hub,
-  despesas: Despesas,
-  verDespesas: VerDespesas,
   historico: Historico,
-  lancar: LancarDespesa,
   saldos: Saldos,
   fechar: FecharContas,
   agenda: AgendaDoConjunto,
@@ -72,17 +61,11 @@ const TELAS_DO_CONJUNTO = {
   itens: Itens,
   analise: Analise,
   lancamento: Lancamento,
-  lancarLembrete: LancarLembrete,
   editarLancamento: EditarLancamento,
-  editarItem: EditarItem,
-  verLembretes: VerLembretes,
-  lancarRegistro: LancarRegistro,
-  verRegistros: VerRegistros,
   ciclo: DespesaCiclica,
   configurar: Configurar,
   categorias: CategoriasDoConjunto,
   notificacoes: Notificacoes,
-  periodo: TelaDoPeriodo,
   ver: Ver,
   primeiros: PrimeirosPassos,
   periodoDoConjunto: DetalheDoPeriodo,
@@ -94,20 +77,11 @@ const TELAS_DO_CONJUNTO = {
  * teclas, o menu de cima leva às seções e a seta de voltar sai do conjunto.
  */
 /** As telas que mexem no conjunto: num conjunto encerrado, não abrem. */
-const SO_ATIVO = new Set(["lancar", "lancarLembrete", "lancarRegistro", "despesas", "fechar", "editarLancamento", "editarItem", "ciclo"]);
-
-/** Ver despesas, lembretes e registros viraram uma tela só: Consultar, cada um com a sua busca. */
-const VIROU_VER = new Set(["verDespesas", "verLembretes", "verRegistros"]);
-const naAba = (destino) => {
-  if (!destino) return destino;
-  const { tela } = destino;
-  if (VIROU_VER.has(tela)) return { ...destino, tela: "ver", simbolo: destino.simbolo ?? SIMBOLO_DA_TELA[tela] };
-  return destino;
-};
+const SO_ATIVO = new Set(["fechar", "editarLancamento", "ciclo"]);
 
 export default function App() {
   const cdr = useCDR();
-  const { estado, resultado, modo, acoes, conjuntos, panorama, perfil, idDoConjunto } = cdr;
+  const { estado, resultado, acoes, conjuntos, panorama, perfil, idDoConjunto } = cdr;
 
   // A aba de baixo, quando nenhum conjunto está aberto.
   const [aba, setAba] = useState("inicio");
@@ -164,7 +138,7 @@ export default function App() {
   const ir = useCallback(
     (tela, params = {}) => {
       if (encerrado && SO_ATIVO.has(tela)) return mostrarAviso("Este conjunto está encerrado: só o administrador reativa.");
-      setPilha((p) => [...p, naAba({ tela, ...params })]);
+      setPilha((p) => [...p, { tela, ...params }]);
       aoTopo();
     },
     [encerrado],
@@ -211,6 +185,11 @@ export default function App() {
     aoTopo();
   }, []);
 
+  /** Guarda na tela de cima em que ponto ela está (a etapa do Acertar), para voltar ali depois. */
+  const lembrar = useCallback((params) => {
+    setPilha((p) => [...p.slice(0, -1), { ...p[p.length - 1], ...params }]);
+  }, []);
+
   const sairDoConjunto = useCallback(() => {
     setLancando(null);
     acoes.fecharConjunto();
@@ -250,7 +229,7 @@ export default function App() {
       }
       // `lancar` abre o painel com o modal daquele lançamento por cima.
       const { lancar = null, ...resto } = destino ?? {};
-      const alvo = naAba(destino && !lancar ? resto : null);
+      const alvo = destino && !lancar ? resto : null;
       setPilha(!alvo ? [{ tela: "hub" }] : alvo.tela === "hub" ? [alvo] : [{ tela: "hub" }, alvo]);
       setLancando(lancar ? { oque: lancar } : null);
       setFora(null);
@@ -342,6 +321,7 @@ export default function App() {
     eu,
     ir,
     trocar,
+    lembrar,
     voltar,
     voltarSem,
     abrir,
@@ -496,7 +476,7 @@ export default function App() {
   if (estado && lancando) comBarra = false;
   if (lancandoEm) comBarra = false;
 
-  const sino = { abrir: app.abrirNotificacoes, pendente: panorama.some((p) => p.resumo?.aPagar > 0) };
+  const sino = { abrir: app.abrirNotificacoes, pendente: panorama.some((p) => p.resumo?.aPagar > 0 || perguntasPara(p.estado, p.resumo?.eu).length > 0) };
 
   return (
     <SinoContexto.Provider value={sino}>

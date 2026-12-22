@@ -21,6 +21,21 @@
   color: var(--cartao);
 }
 
+/* "Você vai ceder?": a pergunta, com Não e Sim embaixo. */
+.pergunta-de-ceder .aviso__textos {
+  flex: 1;
+}
+
+.pergunta-de-ceder__botoes {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pergunta-de-ceder__botoes .botao {
+  flex: 1;
+}
+
 .aviso__marca {
   display: grid;
   place-items: center;

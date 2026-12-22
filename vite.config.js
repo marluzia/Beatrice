@@ -14,7 +14,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // React em arquivo separado: muda pouco, fica no cache do navegador.
+        // React em arquivo separado. fica no cache do navegador.
         codeSplitting: {
           groups: [{ name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }],
         },
