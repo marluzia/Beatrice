@@ -14,7 +14,6 @@ const CORES_DAS_PECAS = ["#3f7fae", "#c9962a", "#23633f", "#6b5b95", "#8c6a3d"];
 const CORES_DOS_MISTOS = ["#b4432f", "#a34f76", "#1f7a7a"];
 const iso = (d) => (d ? String(d).slice(0, 10) : null);
 
-/** A linha do tempo da despesa: o fechamento, o consumo, os outros ciclos e as datas soltas. */
 function LinhaDasDatas({ estado, ciclo }) {
   const fechamento = janelaDoFechamento(estado.ciclos, estado.periodo, estado.corte);
   const consumo = janelaDaFatura(ciclo, estado.periodo);
@@ -86,14 +85,13 @@ function LinhaDasDatas({ estado, ciclo }) {
   );
 }
 
-/** Uma despesa cíclica por dentro: datas, do que é feita e quanto é de cada um. */
 export default function DespesaCiclica({ app, rota }) {
   const { estado, resultado, eu, ir } = app;
   const ciclo = cicloPorId(estado, rota.id);
   if (!ciclo) {
     return (
       <div className="tela">
-        <CabecalhoDaSecao app={app} secao="Despesa cíclica" />
+        <CabecalhoDaSecao app={app} secao="Despesa recorrente" />
         <p className="vazio-suave">Esta conta não existe mais.</p>
       </div>
     );
@@ -135,7 +133,7 @@ export default function DespesaCiclica({ app, rota }) {
 
   return (
     <div className="tela">
-      <CabecalhoDaSecao app={app} secao="Despesa cíclica" subsecao={ciclo.nome} />
+      <CabecalhoDaSecao app={app} secao="Despesa recorrente" subsecao={ciclo.nome} />
       <p className="valor-gigante">{dinheiro(valor)}</p>
       <div className="pilulas">
         {quemPagouAFatura(ciclo) ? (

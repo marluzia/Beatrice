@@ -1,6 +1,6 @@
 // Tradução: Fatura
 //
-// A tela guarda a fatura como ela vem no papel   linhas com nome, quantidade,
+// A tela guarda a fatura como ela vem no papel: linhas com nome, quantidade,
 // valor e comportamento ("consumo", "igual", "abatimento"), tudo em texto. O
 // domínio quer números: quanto foi consumido, quanto custou, quais taxas.
 
@@ -22,7 +22,6 @@ export function valorDoConsumo(fatura) {
     .reduce((s, l) => s + num(l.valor), 0);
 }
 
-/** Quanto foi consumido, na unidade do ciclo, somando as linhas de consumo. */
 export function consumoMedido(fatura) {
   return linhasPorComportamento(fatura, "consumo").reduce((s, l) => s + num(l.quantidade), 0);
 }
@@ -74,7 +73,6 @@ export function regraDoCiclo(ciclo) {
       return { tipo: "cotas", cotas: tabela("cotas") };
     case "ajuste":
       return { tipo: "ajuste", ajustes: tabela("ajustes") };
-    // Horas e uso: quanto cada um declarou nesta fatura.
     case "horas":
     case "uso":
       return { tipo: ciclo.rateio, usos: tabela("usosPorPessoa") };

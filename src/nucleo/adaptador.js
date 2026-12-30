@@ -31,6 +31,7 @@ export {
   diasContadosDe,
   diasContadosNaFatura,
   diasForaNaJanela,
+  polaridadeDaPessoa,
   polaridadeDoConjunto,
   presentesPorDia,
   temDatasMarcadas,

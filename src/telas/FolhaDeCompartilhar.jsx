@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Icone from "../componentes/Icone.jsx";
+import { useSemBarra } from "../componentes/semBarra.js";
 import { mostrarAviso } from "../componentes/Interface.jsx";
 import { mensagemDoAcerto } from "../nucleo/acerto.js";
 import { linkDoConjunto } from "../nucleo/compartilhar/link.js";
 import { matrizDoQR } from "../nucleo/compartilhar/qr.js";
 
-/** O QR Code como SVG desenhado aqui mesmo (cada módulo escuro é um quadradinho). */
 function QRCode({ texto, rotulo }) {
   const matriz = useMemo(() => (texto ? matrizDoQR(new TextEncoder().encode(texto)) : null), [texto]);
   if (!matriz) return null;
@@ -30,12 +30,9 @@ async function copiar(texto, aviso) {
   }
 }
 
-/**
- * Compartilhar o conjunto: um link (que leva uma cópia do conjunto) ou o QR
- * Code desse link, para abrir com a câmera de outro celular.
- */
 export default function FolhaDeCompartilhar({ app, aoFechar, inicial = "link" }) {
   const { acoes, idDoConjunto, nomeDoConjunto, resumo, estado } = app;
+  useSemBarra();
   const [forma, setForma] = useState(inicial);
   const [link, setLink] = useState(null);
   const [erro, setErro] = useState(false);

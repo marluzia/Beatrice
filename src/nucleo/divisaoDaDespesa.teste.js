@@ -52,7 +52,6 @@ describe("os avisos de despesa", () => {
     expect(avisos(pizza({ vencimento: "2026-11-10" }).e, "2026-11-12").map((a) => a.tipo)).toContain("atraso");
     expect(avisos(pizza({ vencimento: "2026-11-12" }).e, "2026-11-12").find((a) => a.tipo === "vencimento").titulo).toBe("Pizza vence hoje");
     expect(avisos(pizza({ data: "2026-11-12" }).e, "2026-11-12").map((a) => a.tipo)).toContain("agendada");
-    // Paga, não está atrasada.
     expect(avisos(pizza({ vencimento: "2026-11-10", pagoPor: 1 }).e, "2026-11-12").map((a) => a.tipo)).not.toContain("atraso");
   });
 

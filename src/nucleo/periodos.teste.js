@@ -72,7 +72,6 @@ describe("as transferências pendentes ao fechar", () => {
     const levada = depois.itens.find((i) => i.transportada);
     expect(levada).toMatchObject({ especie: "reais", pagoPor: ids[0], participantes: [ids[1]], data: "2026-12-01" });
     expect(levada.nome).toMatch(/^Pendente de novembro\/2026/);
-    // No período novo, a Bia continua devendo os 30 à Ana.
     const r = calcular(depois);
     expect(r.somaDevida).toBeCloseTo(30);
   });
@@ -140,7 +139,6 @@ describe("o que fica de fora do fechamento", () => {
     expect(lancha.fechadoEm).toBeUndefined();
     expect(temRegistroFechado(lancha)).toBe(true);
     expect(depois.itens.filter((i) => i.adiada).map((i) => [i.valor, i.pagoPor])).toEqual([["180,00", null]]);
-    // O valor do registro fica como estava, mesmo se o preço mudar.
     lancha.precos = { hora: "500" };
     expect(todasAsDespesas(depois, calcular(depois)).filter((d) => d.tipo === "registrada").map((d) => d.valor)).toEqual([180, 180]);
   });
@@ -178,7 +176,6 @@ describe("o período que vence", () => {
       ["2026-10-01", "2026-10-31", true],
     ]);
     expect(depois.corte).toEqual({ de: "2026-10-31", ate: "2026-11-30" });
-    // Antes de vencer, nada muda.
     expect(rolarPeriodos(depois, calcular, "2026-11-20")).toBe(depois);
   });
 });
@@ -200,7 +197,6 @@ describe("acertar antes da data", () => {
     const depois = acertarHoje(e, "2026-12-25");
     expect(depois.periodosFechados[0]).toMatchObject({ de: "2026-12-01", ate: "2026-12-26", mes: 12 });
     expect(depois.corte).toEqual({ de: "2026-12-26", ate: "2027-01-26" });
-    // De novo, só 25 dias depois do último fechamento.
     expect(acertaDesde(depois, "2026-12-26")).toBe("2027-01-19");
     expect(acertarHoje(depois, "2027-01-18")).toBe(depois);
   });

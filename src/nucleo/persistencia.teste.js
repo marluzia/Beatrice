@@ -196,7 +196,6 @@ describe("v11 → v12: os cinco tipos", () => {
     const migrado = migrarEstado(e, 13);
     expect(migrado.moradores[0].ausencias).toEqual([]);
     expect(migrado.moradores[1].ausencias).toEqual(["2026-07-01", "2026-07-03"]);
-    // Sem nenhuma estadia, nada muda; e a Multi continua marcando estadia.
     expect(migrarEstado({ ...estadoInicial("temporada", 2), periodo: { mes: 7, ano: 2026 } }, 13).moradores[0].ausencias ?? []).toEqual([]);
     const multi = { ...estadoInicial("multipro", 2), periodo: { mes: 7, ano: 2026 } };
     multi.moradores[0].presencas = ["2026-07-02"];

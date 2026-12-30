@@ -1,25 +1,12 @@
-// Persistência: os conjuntos salvos neste navegador.
+// Persistência: os conjuntos salvos neste navegador, no localStorage.
 //
-// Duas chaves de natureza diferente:
+// `ceder:conjuntos` é o índice, com uma ficha por conjunto (nome, modo, mês): listar não
+// custa carregar. `ceder:conjunto:<id>` é o estado de um conjunto, lido só quando ele
+// abre.
 //
-//   ceder:conjuntos      → o índice. Uma ficha por conjunto (nome, modo, mês) e
-//                          qual deles está aberto. É o que o painel lê, sem
-//                          abrir nenhum.
-//   ceder:conjunto:<id>  → o estado de um conjunto. Só é lido quando ele abre.
-//
-// Guardar o índice separado é o que faz o painel abrir rápido com trinta
-// conjuntos salvos: listar não custa carregar.
-//
-// Até a v10 as chaves eram `cdr:casas` e `cdr:casa:<id>`. Na primeira leitura
-// sem o índice novo, o índice antigo e cada conjunto são COPIADOS para as
-// chaves novas, sem transformação (a migração do estado acontece ao abrir, como
-// sempre). As chaves antigas ficam onde estavam, como cópia de segurança: uma
-// falha aqui não pode custar o conjunto de ninguém.
-//
-// Tudo isto vive no localStorage deste navegador. Limpar os dados do site
-// apaga os conjuntos, e nenhum outro aparelho os vê   por isso
-// `exportarConjunto` e `importarConjunto` existem, e por isso o painel oferece
-// o download.
+// Até a v10 as chaves eram `cdr:casas` e `cdr:casa:<id>`. Sem o índice novo, elas são
+// COPIADAS para as chaves novas, sem transformação, e ficam onde estavam, como cópia de
+// segurança.
 
 import { moedaValida } from "./moedas.js";
 import { calibragemFixa, CHAVES_ANTIGAS, PADRAO, presetValido } from "./modos.js";
@@ -96,7 +83,6 @@ function lerIndice(guarda, chave = INDICE) {
   };
 }
 
-/** A ficha que o painel mostra, derivada do estado do conjunto. */
 function fichaDe(id, nome, estado, antes, { visto = false } = {}) {
   return {
     id,
@@ -190,7 +176,6 @@ function fichasNaVersaoAtual(guarda, indice) {
   };
 }
 
-/** O índice, criando-o (e trazendo o que houver nas chaves antigas) se for a primeira vez. */
 function indiceVivo(guarda) {
   const existente = lerIndice(guarda);
   if (existente) {
@@ -232,7 +217,6 @@ export function listarConjuntos() {
   );
 }
 
-/** Qual conjunto estava aberto da última vez. */
 export function conjuntoAtual() {
   const guarda = deposito();
   if (!guarda) return null;
@@ -249,7 +233,6 @@ export function definirConjuntoAtual(id) {
   guardarIndice(guarda, { ...indice, atual: id ?? null });
 }
 
-/** Marca o conjunto como visto agora: as novidades dele zeram. */
 export function marcarComoVisto(id) {
   const guarda = deposito();
   if (!guarda || !id) return;
@@ -298,7 +281,6 @@ export function salvarConjunto(id, estado, { visto = true } = {}) {
   return true;
 }
 
-/** Cria um conjunto a partir de um estado pronto. Devolve o id. */
 export function criarConjunto(nome, estado) {
   const guarda = deposito();
   const id = novoIdDeConjunto();
@@ -373,7 +355,6 @@ export function apagarTudo() {
 
 // ── sair e voltar do navegador ─────────────────────────────────────────────
 
-/** O conjunto num texto que dá para guardar em arquivo e trazer de volta. */
 export function exportarConjunto(id) {
   const estado = carregarConjunto(id);
   if (!estado) return null;
@@ -411,11 +392,8 @@ export function importarConjunto(texto) {
 }
 
 /**
- * Um nome que ainda não está em uso no painel.
- *
- * Importar o mesmo arquivo duas vezes é fácil de fazer sem querer, e antes
- * deixava três linhas chamadas "República da Serra" sem jeito de saber qual
- * era qual. A cópia ganha um número; o original fica como está.
+ * Importar o mesmo arquivo duas vezes dá à cópia um número no nome; o original fica como
+ * está.
  */
 function nomeLivre(nome) {
   const usados = new Set(listarConjuntos().map((c) => c.nome));
@@ -593,7 +571,7 @@ function migrar(estado, versao) {
 
   // v8 → v9: a data do item deixa de ser só um dia e passa a poder ser um
   // período. Item antigo tem no máximo um dia marcado, e `ate: null` quer
-  // dizer exatamente isso   dia único, não período de um dia só.
+  // dizer exatamente isso: dia único, não período de um dia só.
   if (versao === 8) {
     return migrar({
       ...estado,
@@ -604,7 +582,7 @@ function migrar(estado, versao) {
   // v9 → v10: luz e água deixam de ser duas faturas fixas e viram os dois
   // primeiros ciclos de uma lista, com os ids "luz" e "agua". Nada no valor
   // muda: o mesmo conjunto fecha com os mesmos números. Junto vêm o corte
-  // (null: ninguém escolheu ainda) e os nomes novos dos itens   o ciclo de
+  // (null: ninguém escolheu ainda) e os nomes novos dos itens: o ciclo de
   // onde sai o consumo, o consumo por uso de cada ciclo e os registros de uso,
   // que antes se chamavam `eventos`.
   if (versao === 9) {
@@ -800,7 +778,6 @@ function sanearCampos(estado) {
     admins: [...new Set(adminsDe(estado))].filter((id) => moradorVivo(estado, id)),
     descricao: typeof estado.descricao === "string" ? estado.descricao : "",
     desde: typeof estado.desde === "string" ? estado.desde : null,
-    // v13: a moeda do conjunto. Quem veio antes dela era em real.
     moeda: moedaValida(estado.moeda),
     lembretes: lembretesLimpos(estado.lembretes),
     // As categorias de despesa do conjunto, se o grupo já mexeu nelas (senão, null: valem as do tipo).
@@ -824,7 +801,6 @@ function sanearCampos(estado) {
       pagoEm:
         typeof c.pagoPor === "string" && (typeof c.pagoEm === "string" || c.pagoEm === undefined) ? c.pagoEm : null,
       linhas: Array.isArray(c.linhas) ? c.linhas.filter(Boolean) : [],
-      // Como a cíclica se divide e quem divide (sem lista, todo o conjunto).
       divisao: DIVISOES_DO_CICLO.includes(c.divisao) ? c.divisao : divisaoDoCiclo(c),
       participantes: Array.isArray(c.participantes) ? c.participantes.filter((id) => typeof id === "string") : null,
       // A regra da calculadora e as tabelas de cada um. Conta só de valor sem
@@ -847,6 +823,7 @@ function sanearCampos(estado) {
       diasFora: typeof m.diasFora === "string" ? m.diasFora : "",
       ausencias: soDatas(m.ausencias),
       presencas: soDatas(m.presencas),
+      marcacao: m.marcacao === "presenca" || m.marcacao === "ausencia" ? m.marcacao : null,
     })),
     tarefas: (Array.isArray(estado.tarefas) ? estado.tarefas : [])
       .filter(Boolean)
@@ -862,7 +839,6 @@ function sanearCampos(estado) {
       participantes: Array.isArray(i.participantes) ? i.participantes : [],
       pagoPor: typeof i.pagoPor === "string" ? i.pagoPor : null,
       data: typeof i.data === "string" ? i.data : null,
-      // O vencimento de uma avulsa (opcional): sem ele, a despesa não vence.
       vencimento: typeof i.vencimento === "string" && i.vencimento ? i.vencimento : null,
       // A categoria da despesa, pela chave (sem ela, a do modelo antigo, se houver).
       categoria: typeof i.categoria === "string" && i.categoria ? i.categoria : null,
@@ -884,7 +860,6 @@ function sanearCampos(estado) {
   };
 }
 
-/** Um id de morador que ainda mora no conjunto, ou null. */
 function moradorVivo(estado, id) {
   if (typeof id !== "string") return null;
   return (estado.moradores ?? []).some((m) => m && m.id === id) ? id : null;
@@ -917,7 +892,6 @@ function edicoesLimpas(lista) {
     }));
 }
 
-/** Listas e notas: só a forma, nenhum dinheiro. */
 function lembretesLimpos(lista) {
   if (!Array.isArray(lista)) return [];
   return lista
@@ -936,12 +910,9 @@ function lembretesLimpos(lista) {
       // Quem lançou e quando (os lembretes antigos só tinham autor e criadoEm).
       lancadoPor: typeof l.lancadoPor === "string" ? l.lancadoPor : typeof l.autor === "string" ? l.autor : null,
       lancadoEm: typeof l.lancadoEm === "string" ? l.lancadoEm : typeof l.criadoEm === "string" ? l.criadoEm : null,
-      // O dia agendado; sem ele, vale o do lançamento (`dataAgendada`).
       data: typeof l.data === "string" && l.data ? l.data : null,
       pessoas: Array.isArray(l.pessoas) ? l.pessoas.filter((id) => typeof id === "string") : [],
-      // Fixado no quadro do painel; sem fixar, é só a notificação de quem foi marcado.
       fixado: l.fixado === true,
-      // De um período já acertado: não se altera mais.
       ...(typeof l.fechadoEm === "string" ? { fechadoEm: l.fechadoEm } : {}),
       criadoEm: typeof l.criadoEm === "string" ? l.criadoEm : null,
     }));

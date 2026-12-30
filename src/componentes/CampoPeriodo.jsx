@@ -7,13 +7,9 @@ const menor = (a, b) => (!a ? b : !b ? a : a < b ? a : b);
 const maior = (a, b) => (!a ? b : !b ? a : a > b ? a : b);
 
 /**
- * Início e fim de um período: dois campos de data que abrem a mesma
- * agenda, em que se marcam os dois dias. Quem está no teclado também pode
- * digitar. `ate` é o último dia, incluído; `aoMudar(de, ate)` traz os dois.
- *
- * Sem `opcional`, as datas nunca ficam vazias, e digitar um início novo traz o
- * fim junto, para caber no tamanho permitido. Vai dentro de uma linha de
- * campos: não tem caixa própria.
+ * `ate` é o último dia, incluído; `aoMudar(de, ate)` traz os dois. Sem `opcional`, as
+ * datas nunca ficam vazias, e digitar um início novo traz o fim junto, para caber no
+ * tamanho permitido.
  */
 export default function CampoPeriodo({
   de,
@@ -29,7 +25,6 @@ export default function CampoPeriodo({
   travado = false,
   opcional = false,
 }) {
-  // Aberto por qual campo ("de" ou "ate") e se foi pelo teclado.
   const [aberto, setAberto] = useState(null);
   const fimMinimo = de ? somarDias(de, minimoDeDias - 1) : min;
   const fimMaximo = de && maximoDeDias ? menor(somarDias(de, maximoDeDias - 1), max) : max;

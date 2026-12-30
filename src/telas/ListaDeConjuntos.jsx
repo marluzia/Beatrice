@@ -5,20 +5,14 @@ import { CabecalhoDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { hojeISO } from "../nucleo/resumo.js";
 import { fraseDoConjunto, novidadesDe, porAtividade } from "./comum.js";
 
-/**
- * A aba Conjuntos: a barra de busca (que leva à Busca, já na aba Conjuntos) e
- * todos os conjuntos, o de atividade mais recente primeiro. Embaixo do saldo,
- * um quadrado preto com quantas movimentações houve desde a última vez que a
- * pessoa abriu o conjunto.
- */
 export default function ListaDeConjuntos({ app }) {
-  const { panorama, abrir, abrirBusca, escolherAba } = app;
+  const { panorama, abrir, abrirBusca } = app;
   const hoje = hojeISO();
   const lista = porAtividade(panorama);
 
   return (
     <div className="tela">
-      <CabecalhoDaAba titulo="Conjuntos" aoVoltar={() => escolherAba("inicio")} comSino />
+      <CabecalhoDaAba titulo="Conjuntos" aoVoltar={app.voltarDaAba} comSino />
 
       <button type="button" className="busca busca--botao" onClick={() => abrirBusca({ aba: "conjuntos" })}>
         <Icone nome="busca" tamanho={22} />

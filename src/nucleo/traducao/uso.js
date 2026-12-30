@@ -14,7 +14,6 @@ import { dentroDaJanela, partesDoDia } from "../agenda/datas.js";
 import { aceitaItens, ciclosDe, ciclosMedidos, nomeNaFrase } from "../ciclos.js";
 import { janelaDaFatura } from "./fatura.js";
 
-/** Os usos com data de um item. */
 export const registrosDe = (item) => (Array.isArray(item.registrosDeUso) ? item.registrosDeUso : []);
 
 export const temUsoDatado = (item) => registrosDe(item).length > 0;
@@ -42,7 +41,6 @@ export function pesosDoRegistro(registro) {
   return soma > 0 ? { pesos, soma } : { pesos: Object.fromEntries(participantes.map((id) => [id, 1])), soma: participantes.length };
 }
 
-/** A parte de uma pessoa num uso: a quantidade dividida entre quem participou, pelo "como divide" do registro. */
 export function parteNoRegistro(registro, id) {
   const participantes = registro?.participantes ?? [];
   if (!participantes.includes(id)) return 0;
@@ -52,14 +50,12 @@ export function parteNoRegistro(registro, id) {
   return ((quantidade > 0 ? quantidade : 1) * (pesos[id] ?? 0)) / soma;
 }
 
-/** Os usos de uma pessoa no item, com data ou sem. */
 export const usosDe = (item, id) => {
   const registros = registrosDe(item);
   if (registros.length === 0) return num(item.usosPorPessoa?.[id]);
   return registros.reduce((soma, r) => soma + parteNoRegistro(r, id), 0);
 };
 
-/** Os usos de cada participante que caíram dentro de um ciclo. */
 export const usosPorJanela = (item, janela) =>
   Object.fromEntries(
     (item.participantes ?? []).map((id) => {

@@ -12,7 +12,6 @@ const normal = (texto) =>
     .trim()
     .toLowerCase();
 
-/** O título da escolha, por tipo de lançamento. */
 const TITULO = {
   despesa: "Lançar despesa em",
   registro: "Lançar registro em",
@@ -26,12 +25,6 @@ function motivo(estado, oque) {
   return null;
 }
 
-/**
- * Lançar pelo "+": um atalho. Primeiro se escolhe o conjunto; tocar nele abre
- * o conjunto com o formulário de sempre por cima (o mesmo de dentro dele).
- * Os conjuntos que não recebem o lançamento ficam esmaecidos, com o motivo.
- * Voltar leva de novo a "O que vamos criar?".
- */
 export default function LancarEm({ app, oque, aoFechar, aoVoltar = aoFechar }) {
   const { panorama, idDoConjunto } = app;
   const [termo, setTermo] = useState("");

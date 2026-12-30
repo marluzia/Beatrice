@@ -2,7 +2,6 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// O app não usa fonte serifada: nem nos estilos, nem na fonte carregada.
 describe("sem fontes serifadas", () => {
   it("nenhum estilo pede serifa", () => {
     const arquivos = readdirSync("src/estilos", { recursive: true }).filter((n) => String(n).endsWith(".css"));

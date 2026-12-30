@@ -1,7 +1,3 @@
-/**
- * O símbolo de cada ciclo na agenda e na linha do tempo: gota para a água,
- * raio para a luz, círculo para os ciclos criados pelo grupo.
- */
 export default function SimboloDoCiclo({ ciclo, tamanho = 10, titulo }) {
   const nome = titulo ?? ciclo?.nome ?? "Conta";
   const comum = { width: tamanho, height: tamanho, viewBox: "0 0 10 10", role: "img", "aria-label": nome, className: `simbolo-ciclo simbolo-ciclo--${ciclo?.id === "agua" || ciclo?.id === "luz" ? ciclo.id : "outro"}` };

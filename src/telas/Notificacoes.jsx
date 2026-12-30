@@ -9,14 +9,12 @@ import { periodosFechados } from "../nucleo/periodos.js";
 import { cessoesEmAberto, perguntasPara } from "../nucleo/votacao.js";
 import { avisosDasDespesas } from "../nucleo/divisaoDaDespesa.js";
 
-/** As notificações de hoje, montadas do que está nos conjuntos. */
 function avisosDeHoje(panorama, perfil, hoje) {
   const lista = [];
   for (const p of panorama) {
     const e = p.estado;
     const r = p.resumo;
 
-    // Despesas: atrasos, vencimentos, o dia agendado, e o que você paga ou recebe no acerto.
     if (r) {
       for (const n of avisosDasDespesas({ estado: e, resultado: r.resultado, resumo: r, eu: r.eu, hoje, avisos: perfil.avisos })) {
         const valor = n.centavos !== undefined ? n.centavos / 100 : n.valor;
@@ -29,7 +27,6 @@ function avisosDeHoje(panorama, perfil, hoje) {
       }
     }
 
-    // Decidido hoje quem cedeu num período que fechou sozinho.
     for (const f of periodosFechados(e)) {
       const { quem, em, porUltimo } = f.cessao ?? {};
       if (!quem || !String(em).startsWith(hoje)) continue;
@@ -40,7 +37,7 @@ function avisosDeHoje(panorama, perfil, hoje) {
         conjunto: p.ficha.id,
         titulo: porUltimo ? `${nome} cede: todos os outros disseram não` : `${nome} cedeu`,
         texto: `${p.ficha.nome} · as transferências do período já saíram`,
-        destino: { tela: "analise", aba: "relatorios" },
+        destino: { tela: "hub", aba: "relatorios" },
       });
     }
     // Alguém precisa ceder, mas não se sabe quem é você neste conjunto.
@@ -55,8 +52,6 @@ function avisosDeHoje(panorama, perfil, hoje) {
       });
     }
 
-    // Lembretes agendados para hoje (sem data agendada, o dia do lançamento),
-    // para quem foi marcado neles; sem ninguém marcado, para o grupo todo.
     if (perfil.avisos.lembrete !== false) {
       for (const l of e.lembretes ?? []) {
         if (dataAgendada(l) === hoje && lembreteParaMim(l, r?.eu ?? null)) {
@@ -65,7 +60,6 @@ function avisosDeHoje(panorama, perfil, hoje) {
       }
     }
 
-    // O que foi lançado hoje.
     for (const a of p.atividade ?? []) {
       if (!String(a.quando).startsWith(hoje) || a.tipo !== "despesa") continue;
       lista.push({
@@ -80,13 +74,11 @@ function avisosDeHoje(panorama, perfil, hoje) {
   return lista;
 }
 
-/** Notificações: o que pede atenção hoje, o que aconteceu antes e quando avisar. */
 export default function Notificacoes({ app, rota, aoVoltar }) {
   const { panorama, perfil, acoes, abrir, voltar, idDoConjunto } = app;
   const hoje = hojeISO();
   const fonte = rota?.soEste ? panorama.filter((p) => p.ficha.id === idDoConjunto) : panorama;
   const deHoje = avisosDeHoje(fonte, perfil, hoje);
-  // As perguntas de quem cede ficam até a pessoa responder.
   const perguntas = fonte.filter((p) => perguntasPara(p.estado, p.resumo?.eu).length > 0);
 
   const antes = fonte
@@ -95,10 +87,9 @@ export default function Notificacoes({ app, rota, aoVoltar }) {
     .sort((a, b) => String(b.quando).localeCompare(String(a.quando)))
     .slice(0, 12);
 
-  // Cada aviso abre o lançamento dele, sozinho; pagar e receber vão para o acerto.
   const destino = (n) =>
     n.destino ?? (n.tipo === "pagar" || n.tipo === "receber"
-      ? { tela: "analise", acertar: n.tipo === "receber" ? "receber" : "pagar" }
+      ? { tela: "hub", aba: "acertos", acertar: n.tipo === "receber" ? "receber" : "pagar" }
       : n.ref
           ? { tela: "lancamento", ...n.ref }
           : n.tipo === "lembrete"
@@ -139,7 +130,7 @@ export default function Notificacoes({ app, rota, aoVoltar }) {
               <span className="aviso__textos">
                 <strong>{n.titulo}</strong>
                 <span>{n.texto}</span>
-                {(n.tipo === "pagar" || n.tipo === "receber") && <span className="aviso__link">Abrir no Financeiro</span>}
+                {(n.tipo === "pagar" || n.tipo === "receber") && <span className="aviso__link">Abrir em Acertos</span>}
               </span>
             </button>
           ))}

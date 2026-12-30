@@ -1,6 +1,4 @@
-// Num evento não existe fatura de luz nem de água, então os itens que saem
-// dela não têm de onde tirar dinheiro: custariam zero e ficariam na tela
-// ocupando espaço e confundindo quem está lançando um churrasco.
+// Num evento não há fatura: os itens que saem dela custariam zero.
 
 import { describe, expect, it } from "vitest";
 import { CATALOGO, CATALOGO_DOS_EQUIPAMENTOS, catalogoDe, ehEmReais, ehEquipamento, grupoDoItem } from "./catalogo.js";
@@ -18,7 +16,6 @@ describe("o catálogo que cada modo vê", () => {
     expect(catalogoDe(MODOS.multipro)).toEqual([...CATALOGO, CATALOGO_DOS_EQUIPAMENTOS]);
     const nomes = CATALOGO_DOS_EQUIPAMENTOS.itens.map((i) => i.nome);
     expect(nomes).toEqual(["Embarcação", "Equipamento"]);
-    // A embarcação saiu das avulsas da casa: é equipamento, com registro.
     expect(CATALOGO.flatMap((g) => g.itens).some((i) => i.chave === "embarcacao")).toBe(false);
     const lancha = criarItem(modeloPorChave("embarcacao"), ["a"]);
     expect(ehEquipamento(lancha)).toBe(true);

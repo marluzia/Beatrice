@@ -10,7 +10,6 @@ const normal = (s) =>
     .toLowerCase()
     .trim();
 
-/** O quadradinho (ou a bolinha, numa escolha só) de cada linha. */
 function Marca({ ligada, redonda = false }) {
   return (
     <span
@@ -56,7 +55,6 @@ function CampoComLista({ rotulo, texto, convite, antes = null, linhasDe, semNada
     campo.current?.blur();
   };
 
-  // Tocar fora fecha a lista.
   useEffect(() => {
     if (!aberta) return undefined;
     const fora = (e) => {
@@ -70,7 +68,6 @@ function CampoComLista({ rotulo, texto, convite, antes = null, linhasDe, semNada
   const topo = linhas.filter((l) => l.topo);
   const rolo = linhas.filter((l) => !l.topo);
 
-  // A opção em que as setas estão fica sempre à vista.
   useEffect(() => {
     if (atual >= 0) document.getElementById(`${id}-${atual}`)?.scrollIntoView?.({ block: "nearest" });
   }, [atual, id]);
@@ -233,7 +230,6 @@ export default function ListaDePessoas({ pessoas, indicePorId = {}, selecionados
           aoEscolher: () => aoMudar(todos ? [] : pessoas.map((m) => m.id)),
         };
     return [
-      // Procurando alguém, só as pessoas.
       ...(busca ? [] : [topo]),
       ...gente
         .filter((p) => normal(p.nome).includes(busca))

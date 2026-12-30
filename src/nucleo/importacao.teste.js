@@ -38,8 +38,6 @@ const casa = () => {
 
 beforeEach(() => window.localStorage.clear());
 
-// O cliente recebe um .ceder.json por e-mail e traz no navegador dele. Se este
-// caminho quebrar, o teste não serviu para nada.
 describe("exportar e importar devolve a mesma casa", () => {
   it("o arquivo é JSON com cabeçalho reconhecível", () => {
     const pacote = JSON.parse(exportarConjunto(criarConjunto("Serra", casa())));

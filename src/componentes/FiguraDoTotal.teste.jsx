@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import FiguraDoTotal, { verticesDoPoligono } from "./FiguraDoTotal.jsx";
+import FiguraDoTotal, { poligonoNoQuadrado, verticesDoPoligono } from "./FiguraDoTotal.jsx";
 
 afterEach(cleanup);
 
@@ -30,6 +30,16 @@ describe("a figura do total, uma ponta por pessoa", () => {
       expect(container.querySelector(".figura-total--poligono")).not.toBeNull();
       expect(container.querySelectorAll(".figura-total__ponto")).toHaveLength(n);
       cleanup();
+    }
+  });
+
+  it("o polígono fica à mesma distância das bordas opostas e encosta em duas delas", () => {
+    for (const n of [3, 4, 5, 6, 7]) {
+      const { vertices } = poligonoNoQuadrado(n, 148, 5);
+      const [xs, ys] = [vertices.map(([x]) => x), vertices.map(([, y]) => y)];
+      expect(Math.min(...xs)).toBeCloseTo(148 - Math.max(...xs));
+      expect(Math.min(...ys)).toBeCloseTo(148 - Math.max(...ys));
+      expect(Math.min(...xs, ...ys)).toBeCloseTo(5);
     }
   });
 

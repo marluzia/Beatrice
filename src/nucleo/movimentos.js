@@ -18,7 +18,6 @@ export const TIPOS_DE_MOVIMENTO = ["criou", "adicionou", "entrou", "saiu", "remo
 
 const agora = () => new Date().toISOString();
 
-/** O estado com mais um movimento, já com os nomes de agora. */
 export function comMovimento(estado, { tipo, quem = null, alvo = null, nomeDeQuem, nomeDoAlvo, quando = agora() }) {
   const antes = Array.isArray(estado.movimentos) ? estado.movimentos : [];
   const novo = {

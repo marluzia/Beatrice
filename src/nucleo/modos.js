@@ -7,7 +7,7 @@
 // conta, nenhum ciclo, nenhum dia contado). Entre os dois muda o que o
 // conjunto abre, não o cálculo:
 //
-//   modo        agenda  despesa cíclica  régua do uso comum
+//   modo        agenda  despesa recorrente  régua do uso comum
 //   evento      não         não              não
 //   temporada   sim         não              não
 //   familia     sim         sim              sim, começa por igual
@@ -20,24 +20,19 @@
 // existem: tudo o que está aqui vira estado comum antes de chegar ao motor.
 //
 // No dia em que um modo precisar de uma conta própria, é sinal de que o modelo
-// quebrou   não de que falta um campo aqui.
+// quebrou, não de que falta um campo aqui.
 
 export const PADRAO = "moradia";
 
-// A ordem do "Fechar contas": as pessoas, os itens, as despesas (as contas), os dias e o rateio.
 const PASSOS_COM_CONTAS = ["moradores", "itens", "contas", "agenda", "rateio"];
 
 /**
- * Presets da República: o jeito da casa dividir o USO COMUM   a sobra da luz
- * e da água que nenhum aparelho explica   decidido uma vez, na criação, e não
- * de novo a cada fechamento.
+ * Presets da República: o jeito de dividir o USO COMUM (a sobra da luz e da água que
+ * nenhum aparelho explica), decidido na criação.
  *
- * Um preset é um padrão, nunca um cálculo: ele só fixa a `calibragem` que já
- * existe (0 = tudo por dias, 1 = tudo por igual) e decide se a régua se
- * ajusta. Taxas fixas continuam por igual e cada item continua com a sua regra.
- *
- * Nos três presets fechados a régua não se ajusta. Isso tem um efeito bom de
- * brinde: quem cede nunca é desfeito por alguém arrastando a régua depois.
+ * Um preset é um padrão, nunca um cálculo: só fixa a `calibragem` (0 = tudo por dias, 1 =
+ * tudo por igual) e decide se a régua se ajusta. Taxas fixas continuam por igual, e cada
+ * item, com a sua regra.
  */
 export const PRESETS_DA_REPUBLICA = {
   moderada: {
@@ -96,7 +91,6 @@ export const MODOS = {
     calibragem: 1,
     moradores: 4,
     maximoDeMoradores: 30,
-    // Nasce sem despesa nenhuma: cada uma é lançada com o nome dela.
     itens: [],
     passos: ["moradores", "itens", "rateio"],
 
@@ -131,7 +125,6 @@ export const MODOS = {
     rateioPadrao: "dias",
     moradores: 4,
     maximoDeMoradores: 30,
-    // Nasce sem despesa nenhuma: cada uma é lançada com o nome dela.
     itens: [],
     passos: ["moradores", "itens", "agenda", "rateio"],
 
@@ -224,8 +217,8 @@ export const MODOS = {
       "Ninguém costuma ficar o mês inteiro. Possui maior catálogo. Comporta ciclos de fatura.",
     pago: true,
 
-    // Marca-se a estadia por padrão; o conjunto pode trocar para dias fora
-    // (`estado.marcacao`), em Configurar ou na própria agenda.
+    // Marca-se a estadia por padrão; cada pessoa pode trocar para dias fora
+    // (`morador.marcacao`), em Configurar conjunto › Preferências.
     presenca: "presenca",
     marcacaoEscolhida: true,
     faturas: true,
@@ -262,13 +255,10 @@ export const CHAVES_ANTIGAS = { temporada: "multipro" };
 /** O modo de um conjunto, com o padrão para conjunto antigo sem modo. */
 export const modoDe = (chave) => MODOS[chave] ?? MODOS[PADRAO];
 
-/** Como este modo pergunta a presença. */
 export const polaridadeDe = (chave) => modoDe(chave).presenca;
 
-/** Este modo conta dias de alguma forma? */
 export const contaDias = (chave) => polaridadeDe(chave) !== "nenhuma";
 
-/** Os presets que este modo oferece, na ordem da tela. Lista vazia = modo sem presets. */
 export const presetsDe = (chave) =>
   (modoDe(chave).presets ?? []).map((p) => PRESETS_DA_REPUBLICA[p]).filter(Boolean);
 
@@ -306,7 +296,6 @@ export function calibragemFixa(estado) {
   return preset && !preset.regua ? preset.calibragem : null;
 }
 
-/** A régua do uso comum se arrasta neste conjunto? (Em Configurar conjunto e nos três pontinhos do painel.) */
 export function reguaVisivel(estado) {
   if (modoDe(estado?.modo ?? PADRAO).faturas === false) return false;
   return calibragemFixa(estado) === null;
@@ -315,10 +304,12 @@ export function reguaVisivel(estado) {
 /** Evento e temporada: o acerto fecha as contas e encerra o conjunto. */
 export const encerra = (modo) => modo?.faturas === false;
 
+/** Este tipo tem Itens (e registros de uso)? Só onde há fatura de onde puxar, ou equipamentos. */
+export const temItens = (modo) => modo.faturas !== false || Boolean(modo.equipamentos);
+
 /** Este conjunto tem período? (As casas e a temporada; o evento não.) */
 export const temPeriodo = (modo) => modo.faturas !== false || modo.chave === "temporada";
 
-/** Os títulos dos passos deste modo, na ordem em que a navegação os mostra. */
 export function passosDe(modoOuChave) {
   const modo = typeof modoOuChave === "string" ? modoDe(modoOuChave) : modoOuChave ?? modoDe(PADRAO);
   const semFaturas = modo.faturas === false;
@@ -342,16 +333,30 @@ export function passosDe(modoOuChave) {
 export function modoDoConjunto(estado) {
   const modo = modoDe(estado?.modo ?? PADRAO);
   if (modo.chave === "evento" && estado?.eventoLongo) return MODOS.temporada;
-  // Na Multi, o conjunto escolhe o que a agenda marca: a estadia (o
-  // padrão) ou os dias fora. Nos outros tipos a marcação é a do tipo.
+  // Na Multi, cada pessoa escolhe o que marca (`polaridadeDaPessoa`). `estado.marcacao` é de
+  // quando a escolha era do conjunto: ainda vale para quem não escolheu.
   if (modo.marcacaoEscolhida && MARCACOES.includes(estado?.marcacao) && estado.marcacao !== modo.presenca) {
     return { ...modo, presenca: estado.marcacao };
   }
   return modo;
 }
 
-/** O que a agenda de um conjunto pode marcar: a estadia ou os dias fora. */
 export const MARCACOES = ["presenca", "ausencia"];
 
-/** Como este conjunto pergunta a presença, considerando o evento longo. */
 export const polaridadeDoConjuntoNoModo = (estado) => modoDoConjunto(estado).presenca;
+
+/**
+ * Como ESTA pessoa marca os dias dela. Na Multi é uma preferência de cada um
+ * (`morador.marcacao`); sem escolha, e nos outros tipos, vale a do conjunto.
+ */
+export function polaridadeDaPessoa(estado, pessoa) {
+  const modo = modoDoConjunto(estado);
+  return modo.marcacaoEscolhida && MARCACOES.includes(pessoa?.marcacao) ? pessoa.marcacao : modo.presenca;
+}
+
+/** As marcações em uso no conjunto, sem repetir, a estadia primeiro. */
+export function polaridadesEmUso(estado) {
+  const usadas = new Set((estado?.moradores ?? []).map((m) => polaridadeDaPessoa(estado, m)));
+  if (usadas.size === 0) return [polaridadeDoConjuntoNoModo(estado)];
+  return ["presenca", "ausencia", "nenhuma"].filter((p) => usadas.has(p));
+}

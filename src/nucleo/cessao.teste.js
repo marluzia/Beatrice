@@ -17,8 +17,6 @@ describe("cem reais entre três", () => {
   // 33,33 três vezes são 99,99: falta um centavo que divisão nenhuma produz.
   const r = resultado(TRES, 1);
 
-  // Não existe padrão. A calculadora não escolhe quem cede: enquanto a casa
-  // não decide, o centavo fica sem dono e a conta fica declaradamente aberta.
   it("sem escolha, ninguém fica com o centavo", () => {
     const c = cessaoDe({ quemCede: null }, r);
     expect(c.quemCede).toBeNull();

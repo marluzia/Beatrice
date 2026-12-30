@@ -1,7 +1,5 @@
 /* A aba Conjuntos. */
 
-/* ------------------------------------------------------------ conjuntos --- */
-
 .busca {
   display: flex;
   align-items: center;
@@ -28,7 +26,6 @@
   color: var(--tinta-3);
 }
 
-/* Em Conjuntos, a barra é um botão: leva à Busca, já na aba Conjuntos. */
 .busca--botao {
   width: 100%;
   font: inherit;
@@ -52,14 +49,8 @@
   }
 }
 
-/*
- * As telas não têm transição: chegam prontas, sem nada subindo ou aparecendo.
- *
- * Toda tela com botões de ação presos embaixo (Voltar, Continuar, Criar,
- * Pular, Lançar…) prende também o título no alto: o cabeçalho (ou o bloco
- * .topo-fixo, quando o título da ação vem logo embaixo dele) fica no topo ao
- * rolar, e os botões ficam no lugar da barra de baixo.
- */
+/* Telas com botões presos embaixo prendem também o título no alto: o cabeçalho ou o
+   bloco .topo-fixo. */
 .tela--com-rodape > .cabecalho-conjunto,
 .tela > .topo-fixo {
   position: sticky;
@@ -77,7 +68,6 @@
   border-bottom: 1px solid var(--linha);
 }
 
-/* Em criar, a linha de bolinhas já separa o topo da etapa. */
 .tela > .topo-fixo--etapas {
   border-bottom: none;
 }
@@ -124,7 +114,6 @@
   font-weight: 700;
 }
 
-/* Quantas movimentações houve desde a última vez que a pessoa abriu o conjunto. */
 .linha-conjunto__valor .contador-novidades {
   display: inline-grid;
   place-items: center;

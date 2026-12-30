@@ -23,7 +23,6 @@ const normal = (s) =>
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 
-/** Um item da seção Itens: aparelho que sai da fatura ou equipamento da Multi. */
 const ehItemConfigurado = (item) => !ehEmReais(item) || Boolean(item.equipamento);
 
 const achadoDoConjunto = (p) => ({
@@ -38,8 +37,8 @@ const achadoDoConjunto = (p) => ({
 export const todosOsConjuntos = (panorama) => porAtividade(panorama).map(achadoDoConjunto);
 
 /**
- * Tudo o que a busca encontra, por aba. Conjunto bate pelo título. Cada achado sabe de qual conjunto
- * veio e para onde leva.
+ * Tudo o que a busca encontra, por aba. Cada achado sabe de qual conjunto veio e para
+ * onde leva.
  */
 export function achados(panorama, termo) {
   const t = normal(termo.trim());
@@ -61,7 +60,7 @@ export function achados(panorama, termo) {
         chave: `${id}-${d.tipo}-${d.id}`,
         conjunto: id,
         titulo: d.nome,
-        detalhe: `${d.tipo === "ciclica" ? "cíclica" : "avulsa"} · ${nomeDoConjunto}`,
+        detalhe: `${d.tipo === "ciclica" ? "recorrente" : "avulsa"} · ${nomeDoConjunto}`,
         valor: d.valor,
         moeda: e.moeda,
         destino: { tela, ...params },
@@ -105,7 +104,6 @@ export function achados(panorama, termo) {
   return r;
 }
 
-/** A busca geral do Início: um campo e as abas de pasta. */
 export default function Busca({ app, aoVoltar, abaInicial = "conjuntos" }) {
   const { panorama, abrir } = app;
   const [termo, setTermo] = useState("");

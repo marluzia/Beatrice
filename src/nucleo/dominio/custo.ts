@@ -27,11 +27,9 @@ export function custoDe(item: Item, tarifas: Tarifas): CustoBruto {
   return { porCiclo, reais: consumo.reais ?? 0 };
 }
 
-/** Quanto um custo soma, de todas as contas. */
 export const totalDoBruto = (bruto: CustoBruto): number =>
   Object.values(bruto.porCiclo).reduce((s, v) => s + v, 0) + bruto.reais;
 
-/** De qual conta o custo de um item saiu, para a tela saber como rotulá-lo. */
 export function origemDoCusto(bruto: CustoBruto): ItemCalculado["origem"] {
   if (bruto.reais !== 0) return "reais";
 

@@ -44,7 +44,7 @@ export function retratoDoPeriodo(estado, resultado) {
             linhas: (d.linhas ?? []).map((l) => ({ nome: l.nome, valor: l.valor })),
             participacoes: d.participacoes.map((p) => ({ item: p.item, proporcao: p.proporcao, total: p.total, detalhe: p.detalhe })),
             presenca: d.presenca,
-            ausencias: d.ausencias.length,
+            ausencias: d.datas.length,
           }
         : null,
     };
@@ -170,7 +170,6 @@ const arquivoDoPeriodo = (titulo, de) => `ceder-periodo-${de}-${titulo.toLowerCa
 const regua = (texto) => `${texto}\n${"=".repeat(texto.length)}`;
 const dinheiroTxt = (centavos) => `${simboloDe()} ${reais((centavos ?? 0) / 100)}`;
 
-/** O relatório de um período fechado, a partir do que ficou guardado nele. */
 export function textoDoPeriodo(d, nomeDoConjunto = "") {
   const linhas = [
     regua(`CEDER   ${tituloDoRelatorio(d.titulo, nomeDoConjunto)}`),

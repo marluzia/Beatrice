@@ -1,6 +1,5 @@
 /* As abas de pasta de arquivo. */
 
-/* Abas de pasta de arquivo: a escolhida se emenda com o conteúdo. */
 .pasta {
   display: flex;
   flex-direction: column;
@@ -99,7 +98,6 @@
   content: "";
 }
 
-/* Enquanto as abas trocam de fileira, as que vêm para a frente passam por cima. */
 .pasta--em-camadas .pasta__abas--animando .pasta__fileira--frente {
   z-index: 2;
 }
@@ -113,7 +111,6 @@
   background: color-mix(in srgb, var(--areia) 45%, var(--cartao));
 }
 
-/* A folha de trás encosta no conteúdo: os cantos de cima ficam retos. */
 .pasta--em-camadas .pasta__conteudo {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
@@ -125,7 +122,6 @@
   }
 }
 
-/* Uma lista dentro da pasta não precisa de moldura própria. */
 .pasta__conteudo > .cartao-lista {
   margin: 0 -14px;
   border: none;

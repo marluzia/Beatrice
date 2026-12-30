@@ -17,13 +17,12 @@ import {
 } from "../agenda/datas.js";
 import { aceitaItens, ciclosLigados, doCiclo } from "../ciclos.js";
 import { faturaParaMotor, janelaDaFatura } from "./fatura.js";
-import { diasForaNaJanela, polaridadeDoConjunto, presentesPorDia } from "./morador.js";
+import { diasForaNaJanela, polaridadeDaPessoa, presentesPorDia } from "./morador.js";
 import { itemParaMotor } from "./item.js";
 import { estadoDaConta } from "../naConta.js";
 import { MOEDA_PADRAO, moedaValida, trocarSimbolo } from "../moedas.js";
 import { alertaDeLavagens } from "./uso.js";
 
-/** O item sem o consumo que ele tiraria das contas que não aceitam itens. */
 function semContasDaCalculadora(item, naCalculadora) {
   const porCiclo = item.custo?.porCiclo;
   if (!porCiclo || naCalculadora.size === 0) return item;
@@ -37,7 +36,7 @@ export function paraMotor(estado) {
   const ligados = ciclosLigados(estado);
   const doFechamento = janelaDoFechamento(estado.ciclos, periodo, estado.corte);
   const janelas = Object.fromEntries(ligados.map((c) => [c.id, janelaDaFatura(c, periodo)]));
-  const polaridade = polaridadeDoConjunto(estado);
+  const polaridade = (m) => polaridadeDaPessoa(estado, m);
 
   const porCiclo = (f) => Object.fromEntries(ligados.map((c) => [c.id, f(janelas[c.id])]));
   // As contas na calculadora não aceitam itens: o consumo deles nelas não conta.
@@ -50,8 +49,8 @@ export function paraMotor(estado) {
     moradores: estado.moradores.map((m) => ({
       id: m.id,
       nome: m.nome,
-      diasFora: diasForaNaJanela(m, doFechamento, polaridade),
-      diasForaPorCiclo: porCiclo((janela) => diasForaNaJanela(m, janela, polaridade)),
+      diasFora: diasForaNaJanela(m, doFechamento, polaridade(m)),
+      diasForaPorCiclo: porCiclo((janela) => diasForaNaJanela(m, janela, polaridade(m))),
     })),
     itens: estado.itens.map((i) => semContasDaCalculadora(itemParaMotor(i, janelas, doFechamento), naCalculadora)),
     // Quem estava em casa em cada dia de cada ciclo. Só existe quando todo
@@ -66,9 +65,8 @@ export function paraMotor(estado) {
 const curto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 /**
- * Ciclo que termina fora do período do corte. Ele ainda entra na conta   o
- * app não tira dinheiro do fechamento por conta própria   mas a casa fica
- * sabendo que ele é de outro período.
+ * Ciclo que termina fora do período do corte. Ele entra na conta mesmo assim, e a casa
+ * fica sabendo que é de outro período.
  */
 export function alertaDoCorte(estado) {
   const fora = ciclosForaDoCorte(estado.ciclos, estado.periodo, estado.corte);
@@ -87,7 +85,6 @@ export function alertaDoCorte(estado) {
 
 /** O fechamento do conjunto, com os avisos que só a tela sabe dar. */
 export const calcular = (estadoCompleto) => {
-  // O que o grupo tirou da conta (de antes do período) não chega ao motor.
   const estado = estadoDaConta(estadoCompleto);
   const resultado = fecharNoDominio(paraMotor(estado));
   const extras = [...alertaDeLavagens(estado), ...alertaDoCorte(estado)];

@@ -64,7 +64,6 @@ export const EXPLICACOES_DOS_RATEIOS = {
     "Divide por igual, e cada um pode ter um ajuste em reais: + para pagar a mais, − para pagar a menos. O que sobra depois dos ajustes se divide por igual.",
 };
 
-/** As divisões em que cada participante escreve o próprio número. */
 const TABELAS = {
   porcentagem: { campo: "porcentagens", sufixo: "%", teclado: "decimal", passo: "qualquer" },
   valor: { campo: "valores", sufixo: "moeda", teclado: "decimal", passo: "qualquer" },
@@ -74,7 +73,6 @@ const TABELAS = {
   horas: { campo: "usosPorPessoa", sufixo: "h", teclado: "decimal", passo: "qualquer" },
 };
 
-/** Os ciclos da tabela do item, como objetos do estado (os que existem). */
 function contasDoItem(item, estado) {
   return ciclosDoItem(item)
     .map((id) => cicloPorId(estado, id))
@@ -95,7 +93,6 @@ function dicaDoItem(item, estado) {
 
 const NOMES_DAS_ESPECIES = { consumo: "total do mês", porHora: "por hora", porUso: "por uso" };
 
-/** O rótulo do campo de consumo de um ciclo, conforme o jeito de medir. */
 function rotuloDoConsumo(especie, ciclo) {
   const nome = nomeNaFrase(ciclo);
   if (especie === "porHora") return `Gasto por hora (${nome})`;
@@ -120,7 +117,6 @@ export default function CartaoItem({
   modo,
   sozinho = false,
 }) {
-  // O pedaço do estado que este cartão consulta: os ciclos e o período.
   const estado = { ciclos, periodo, corte, itens: [item], moradores };
   // Sozinho (numa tela de editar um item só), o cartão já abre ajustando e
   // não tem duplicar nem remover: isso fica na própria tela.
@@ -140,9 +136,8 @@ export default function CartaoItem({
   const especies = especiesDe(item).filter((e) => e !== "reais");
   const podeTrocarEspecie = especies.length > 1 && item.origemUso !== "reais";
 
-  // Só tem pagador o que sai do bolso. O que sai de dentro da fatura já foi
-  // pago por quem pagou a conta de onde ele sai; pedir pagador aqui faria a
-  // mesma despesa ser contada duas vezes no acerto.
+  // Só tem pagador o que sai do bolso: o que sai da fatura já foi pago por quem pagou a
+  // conta, e contaria duas vezes no acerto.
   const saiDoBolso =
     item.especie === "reais" || (item.especie === "porUso" && item.origemUso === "reais");
 
@@ -154,7 +149,6 @@ export default function CartaoItem({
 
   const eventos = registrosDe(item);
 
-  // A lancha da Multi também registra cada uso com data, como a máquina.
   const comRegistro = porFatura || Boolean(item.equipamento);
   const emHoras = medeHoras(item);
   const [porData, setPorData] = useState(comRegistro);
@@ -203,7 +197,6 @@ export default function CartaoItem({
     set("especie", nova);
   };
 
-  /** Liga ou tira (o x) uma conta da tabela de consumo do aparelho. */
   const alternarCiclo = (id) => {
     if (!campo) return;
     if (id in tabela) {
@@ -283,7 +276,6 @@ export default function CartaoItem({
     </div>
   );
 
-  // Os preços do avulso: as unidades ligadas (mês, dia, hora, uso) e o valor de cada.
   const comPrecos = temPrecos(item);
   const precos = comPrecos ? precosDe(item) : {};
   const guardarPrecos = (novos) => {
@@ -401,17 +393,12 @@ export default function CartaoItem({
 
       {aberto && !bloqueado && (
         <div className="item-corpo">
-          {/* Avulso (equipamento fora das faturas): primeiro a unidade de
-              consumo, com o preço de cada unidade ligada. */}
           {comPrecos && blocoDosPrecos}
 
-          {/* Quem pagou vem primeiro, logo abaixo do nome da despesa: é a
-              pergunta que decide se existe acerto ou não. */}
           {blocoQuemPagou}
 
           {dica && <p className="dica">{dica}</p>}
 
-          {/* Como medir: total do mês, por hora ou por uso, conforme o item. */}
           {podeTrocarEspecie && (
             <Segmentado
               rotuloDoGrupo="Como medir"
@@ -421,8 +408,6 @@ export default function CartaoItem({
             />
           )}
 
-          {/* De quais contas o aparelho puxa. Livre: a pessoa escolhe e tira
-              com o x. Fixo (a geladeira é luz): não há escolha. */}
           {campo && item.ciclosLivres && blocoDasContas}
 
           <div className="linha-campos">
@@ -632,8 +617,6 @@ export default function CartaoItem({
                         </p>
                       )}
 
-                      {/* O aviso de fora do ciclo fica embaixo de quem usou,
-                          no lançamento a que ele se refere. */}
                       {orfasDoRegistro(evento.id).map((o) => (
                         <p className="dica dica--alerta" key={`${o.registroId}-${o.faltando}`}>
                           <strong>{diaCurto(o.dia)}</strong>: este uso está fora do ciclo da conta de{" "}
@@ -699,8 +682,7 @@ export default function CartaoItem({
             </div>
           )}
 
-          {/* Quando foi é sempre a última seção. Com usos lançados por data,
-              cada uso já diz quando foi, e a data do item não se aplica. */}
+          {/* Com usos lançados por data, a data do item não se aplica. */}
           {eventos.length > 0 ? (
             <div className="grupo">
               <Rotulo>Quando foi</Rotulo>
@@ -718,20 +700,12 @@ export default function CartaoItem({
 }
 
 /**
- * Quando a despesa aconteceu   opcional, e de dois formatos.
- *
- * Um dia só (o mercado do dia 12) ou um período (a diária da casa de praia, de
- * 2 a 9). Sem nada marcado, o item vale para o fechamento inteiro, que é o
- * caso mais comum e por isso é o estado inicial.
- *
- * O período guarda o começo em `data` e o fim em `ate`. Trocar para "dia único"
- * apaga só o fim: a pessoa que marcou o começo não perde o que já digitou.
+ * Opcional: um dia (`data`) ou um período (`data` e `ate`). Trocar para "dia único" apaga
+ * só o fim.
  */
 function QuandoFoi({ item, set }) {
-  // A escolha da pessoa vive aqui, e não é deduzida dos campos do item.
-  // Deduzir era o bug: num item ainda sem data, escolher "dia" não mudava
-  // campo nenhum, a dedução continuava dizendo "sem data", e os campos para
-  // digitar a data nunca apareciam   justamente os que ela foi pedir.
+  // A escolha não se deduz dos campos: num item ainda sem data, "dia" não muda campo
+  // nenhum (ver `nucleo/quandoFoi.js`).
   const [escolha, setEscolha] = useState(null);
   const { formato, mostraInicio, mostraFim } = telaDoQuando(item, escolha);
 
@@ -768,7 +742,6 @@ function QuandoFoi({ item, set }) {
               de={item.data ?? null}
               ate={item.ate ?? null}
               aoMudar={(de, ate) => {
-                // Mudou só o início: o fim acompanha; senão, valem os dois.
                 const inicio = aoMudarInicio(item, de);
                 aplicar(ate === (item.ate ?? null) ? inicio : { ...inicio, ...aoMudarFim({ ...item, ...inicio }, ate) });
               }}
@@ -800,14 +773,8 @@ function QuandoFoi({ item, set }) {
 }
 
 /**
- * As divisões em que cada participante escreve o próprio número: porcentagem e
- * reais.
- *
- * As duas mostram a soma enquanto a pessoa digita, porque as duas podem não
- * fechar   e descobrir isso só no fim, lendo um alerta, é pior do que ver o
- * número andando. Em reais o aviso é duro de propósito: ali o número digitado
- * é o valor final, não uma proporção, e um item que não soma o próprio custo
- * é dinheiro sem dono.
+ * As divisões em que cada participante escreve o próprio número. A soma aparece enquanto
+ * se digita; em reais, não fechar é erro, porque o número digitado é o valor final.
  */
 export function TabelaDeclarada({ item, moradores, indicePorId, custoTotal, set }) {
   const { campo, sufixo: tipoDoSufixo, teclado } = TABELAS[item.rateio];
@@ -823,7 +790,6 @@ export function TabelaDeclarada({ item, moradores, indicePorId, custoTotal, set 
   const escrito = (v) =>
     regra === "porcentagem" ? `${v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%` : `${simboloDe()} ${reais(v)}`;
 
-  // Ajuste: a parte de cada um é o resto por igual mais o ajuste dele.
   const quantos = item.participantes.length;
   const base = quantos > 0 ? (custoTotal - soma) / quantos : 0;
   const parteNoAjuste = (id) => base + num(tabela[id]);
@@ -854,6 +820,7 @@ export function TabelaDeclarada({ item, moradores, indicePorId, custoTotal, set 
               placeholder={regra === "cotas" ? "1" : "0"}
               sufixo={sufixo}
               tipoDeTeclado={teclado}
+              aceitaNegativo={regra === "ajuste"}
             />
           );
         })}

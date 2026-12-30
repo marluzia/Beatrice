@@ -1,6 +1,3 @@
-// As peças pequenas das telas novas: anel, avatar, topo, título, abas,
-// linhas de lista, ladrilhos e o aviso que some sozinho.
-
 import { simboloDe } from "../nucleo/moedas.js";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Icone from "./Icone.jsx";
@@ -19,10 +16,8 @@ export function dinheiro(valor, { sinal = false, simbolo = true, moeda } = {}) {
   return `${v < 0 ? MENOS : "+"}${corpo}`;
 }
 
-/** O mesmo, a partir de centavos. */
 export const centavosEmDinheiro = (c, opcoes) => dinheiro((c ?? 0) / 100, opcoes);
 
-/** Cor do saldo: vermelho a pagar, verde a receber, tinta no zero. */
 export const tomDoSaldo = (v) => (v < -0.004 ? "pagar" : v > 0.004 ? "receber" : "zero");
 
 // ── avatar ─────────────────────────────────────────────────────────────────
@@ -39,7 +34,6 @@ export function Avatar({ nome, indice, tamanho = 44, foto = null }) {
       style={{ background: cor, color: claro ? "#1b1a17" : "#faf6ec", width: tamanho, height: tamanho, fontSize: tamanho * 0.38 }}
       aria-hidden="true"
     >
-      {/* Com foto (quem tem conta no app), a foto; sem, a inicial. */}
       {foto ? <img src={foto} alt="" /> : (String(nome ?? "").trim()[0] ?? "?").toUpperCase()}
     </span>
   );
@@ -100,7 +94,6 @@ export function Anel({ partes, tamanho = 200, espessura = 9, folga = 0, children
 /** O sino de toda tela: o App diz o que ele abre e se há aviso pendente. */
 export const SinoContexto = createContext(null);
 
-/** O botão do sino, igual em toda tela. */
 export function BotaoSino() {
   const sino = useContext(SinoContexto);
   if (!sino) return null;
@@ -115,8 +108,8 @@ export function BotaoSino() {
 const LIGACOES = new Set(["de", "do", "da", "dos", "das", "e", "a", "o", "em", "no", "na"]);
 
 /**
- * O nome com o fim marcado em <em> (sem serifa nem itálico): "República
- * *Girassol*", "Churrasco *do sábado*". Nome de uma palavra só fica reto.
+ * O nome com o fim marcado em <em>: "República *Girassol*". Nome de uma palavra só fica
+ * reto.
  */
 export function NomeComItalico({ texto, italico }) {
   const t = String(texto ?? "").trim();
@@ -138,11 +131,18 @@ export function NomeComItalico({ texto, italico }) {
   );
 }
 
-/** Título de seção com um rótulo mono à direita. */
-export function TituloDeSecao({ children, direita, aoClicarDireita }) {
+/** O título de uma seção; `acao` é um botão redondo à esquerda dele, e `direita`, um texto ou link na outra ponta. */
+export function TituloDeSecao({ children, acao, direita, aoClicarDireita }) {
   return (
     <div className="titulo-secao">
-      <h2 className="titulo-secao__texto">{children}</h2>
+      {acao ? (
+        <div className="titulo-secao__com-acao">
+          {acao}
+          <h2 className="titulo-secao__texto">{children}</h2>
+        </div>
+      ) : (
+        <h2 className="titulo-secao__texto">{children}</h2>
+      )}
       {direita &&
         (aoClicarDireita ? (
           <button type="button" className="titulo-secao__direita titulo-secao__direita--botao" onClick={aoClicarDireita}>
@@ -157,7 +157,6 @@ export function TituloDeSecao({ children, direita, aoClicarDireita }) {
 
 // ── abas, chips, linhas ────────────────────────────────────────────────────
 
-/** Uma linha de menu: ícone num quadrado, título, subtítulo, selo e seta. */
 export function LinhaDeMenu({ icone, iconeEscuro = false, titulo, subtitulo, selo, aoClicar, desabilitado }) {
   return (
     <button type="button" className="linha-menu" onClick={aoClicar} disabled={desabilitado}>
@@ -180,10 +179,6 @@ const VAO_ENTRE_ABAS = 3;
 const semMovimento = () =>
   typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/**
- * Divide as abas em fileiras: cada fileira leva as abas que cabem na
- * largura, na ordem, cada uma do tamanho do próprio nome.
- */
 function emFileiras(opcoes, larguras, espaco) {
   if (!larguras || larguras.length !== opcoes.length || !(espaco > 0)) return [opcoes];
   const fileiras = [[]];
@@ -204,14 +199,9 @@ function emFileiras(opcoes, larguras, espaco) {
 }
 
 /**
- * Abas como as de uma pasta de arquivo: a aba escolhida se emenda com o
- * conteúdo embaixo, as outras ficam atrás. Para os filtros de busca e para
- * escolher entre Avulsa e Cíclica.
- *
- * Quando as abas não cabem numa linha, elas se dividem em fileiras, cada uma
- * numa folha: as de trás ficam numa folha atrás, e a fileira da aba escolhida
- * sempre vem para a frente, colada no conteúdo. Ao trocar de fileira, as abas
- * deslizam até o lugar novo (FLIP), a não ser com movimento reduzido.
+ * Abas de pasta de arquivo. Quando não cabem numa linha, dividem-se em fileiras, e a da
+ * aba escolhida vem sempre para a frente. Ao trocar de fileira, as abas deslizam até o
+ * lugar novo (FLIP), a não ser com movimento reduzido.
  */
 export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
   const abas = useRef(null);
@@ -236,7 +226,6 @@ export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
     medir();
     let vivo = true;
     document.fonts?.ready?.then(() => vivo && medir());
-    // Girar o celular ou mudar a janela muda quantas cabem por fileira.
     let largura = caixa.clientWidth;
     const observador =
       typeof ResizeObserver === "function"
@@ -259,7 +248,6 @@ export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
     0,
     fileiras.findIndex((f) => f.some((o) => o.valor === valor)),
   );
-  // A fileira da aba escolhida vai para a frente; as outras mantêm a ordem.
   const ordem = [...fileiras.filter((_, i) => i !== daEscolhida), fileiras[daEscolhida]];
   const emCamadas = ordem.length > 1;
   const primeira = ordem[ordem.length - 1][0]?.valor === valor;
@@ -274,7 +262,6 @@ export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
     aoMudar(v);
   };
 
-  // FLIP: cada aba sai de onde estava e desliza até o lugar novo.
   useLayoutEffect(() => {
     const anterior = antes.current;
     antes.current = null;
@@ -320,7 +307,7 @@ export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
                   type="button"
                   role="tab"
                   aria-selected={ativa}
-                  className={`pasta__aba ${ativa ? "pasta__aba--ativa" : o.tom ? `pasta__aba--${o.tom}` : ""}`}
+                  className={`pasta__aba ${ativa ? "pasta__aba--ativa" : ""}`}
                   data-rotulo={typeof o.rotulo === "string" ? o.rotulo : undefined}
                   onClick={() => escolher(o.valor)}
                 >
@@ -338,7 +325,6 @@ export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
   );
 }
 
-/** A seta "›" do fim de uma linha, separada do texto por uma barra à esquerda. */
 export function SetaComBarra({ tamanho = 18 }) {
   return (
     <span className="seta-com-barra" aria-hidden="true">
@@ -355,7 +341,6 @@ export function SeloPilula({ tom = "ouro", children }) {
 
 let avisar = () => {};
 
-/** Mostra um aviso curto embaixo da tela ("Em breve"). */
 export const mostrarAviso = (texto) => avisar(texto);
 
 export function Avisos() {
@@ -380,5 +365,4 @@ export function Avisos() {
   );
 }
 
-/** O aviso padrão do que ainda não existe. */
 export const emBreve = (oque) => mostrarAviso(`${oque}: em breve.`);

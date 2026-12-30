@@ -2,7 +2,7 @@
   "name": "ceder",
   "private": true,
   "version": "1.0.0",
-  "description": "CEDER   Calculadora de Despesas, Divisão por ciclos, eventos e uso",
+  "description": "CEDER: calculadora de despesas, com divisão por ciclos, eventos e uso",
   "type": "module",
 
   "engines": {

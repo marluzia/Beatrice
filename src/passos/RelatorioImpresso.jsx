@@ -13,19 +13,23 @@ const diaCurto = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : " ")
 const diaLongo = (iso) =>
   iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : " ";
 
+/** "2 faltas (03/06, 04/06)" ou, para quem marca a estadia, "2 dias de estadia (…)". */
+function datasDaPessoa({ datas, estadia }) {
+  if (datas.length === 0) return estadia ? "nenhum dia de estadia" : "nenhuma falta";
+  const nome = estadia ? (datas.length === 1 ? "dia de estadia" : "dias de estadia") : datas.length === 1 ? "falta" : "faltas";
+  return `${datas.length} ${nome} (${datas.map(diaCurto).join(", ")})`;
+}
+
 export default function RelatorioImpresso({ estado, resultado, titulo = null }) {
   const d = dadosDoRelatorio(estado, resultado);
 
   return (
     <div className="impresso" aria-hidden="true">
       <header className="impresso-topo">
-        {/* O monograma assina o documento que sai da casa. */}
         <MarcaR tamanho={38} cor="#000000" titulo="CEDER" />
         <div>
           <h1>CEDER</h1>
           <p>{titulo ?? d.titulo}</p>
-          {/* Qual conjunto é este: o mesmo relatório serve a uma república e a
-              uma multipropriedade, e elas leem os números de jeitos diferentes. */}
           <p className="impresso-tipo">
             {d.tipo.nome}
             {d.tipo.exemplo && <span> · {d.tipo.exemplo}</span>}
@@ -120,8 +124,6 @@ export default function RelatorioImpresso({ estado, resultado, titulo = null }) 
             {d.itens.map((i, k) => (
               <tr key={k}>
                 <td>{i.nome}</td>
-                {/* Os kWh e m³ de cada aparelho: é com eles que a casa confere
-                    o relatório contra a etiqueta e contra a fatura. */}
                 <td className="num">{i.consumo || " "}</td>
                 <td className="num">{simboloDe()} {reais(i.custoTotal)}</td>
                 <td>{i.rateio}</td>
@@ -158,9 +160,7 @@ export default function RelatorioImpresso({ estado, resultado, titulo = null }) 
             <p className="impresso-presenca">
               {p.presenca.map((pr) => `${pr.contados} de ${pr.de} dias na ${pr.conta}`).join(" · ")}
               {" · "}
-              {p.ausencias.length === 0
-                ? "nenhuma falta"
-                : `${p.ausencias.length} ${p.ausencias.length === 1 ? "falta" : "faltas"} (${p.ausencias.map(diaCurto).join(", ")})`}
+              {datasDaPessoa(p)}
             </p>
           )}
 
@@ -196,8 +196,6 @@ export default function RelatorioImpresso({ estado, resultado, titulo = null }) 
         </section>
       ))}
 
-      {/* Quem desembolsou. Sem isto, o relatório dizia quanto cada um deve e
-          não dizia quem já tinha posto dinheiro   que é metade do fechamento. */}
       <section className="impresso-bloco">
         <h2>Quem paga</h2>
         <table>

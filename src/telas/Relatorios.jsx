@@ -1,4 +1,4 @@
-import { CabecalhoDaSecao, mesEAno } from "../componentes/CabecalhoDoConjunto.jsx";
+import { mesEAno } from "../componentes/CabecalhoDoConjunto.jsx";
 import { somarDias } from "../nucleo/agenda/datas.js";
 import { temPeriodo } from "../nucleo/modos.js";
 import { periodoAberto, periodosFechados } from "../nucleo/periodos.js";
@@ -7,27 +7,19 @@ import { curta, hojeISO } from "../nucleo/resumo.js";
 import { mesDoRelatorio, vigenteJaFechou } from "../nucleo/retrato.js";
 
 /**
- * Um relatório por período: as casas têm vários. O evento e a temporada têm um
- * só (a não ser que uma temporada antiga já tenha período fechado guardado).
+ * Os relatórios do conjunto, do mais recente ao mais antigo, cada um com o
+ * Mês/Ano, as datas e o status. Nas casas há um por período; o evento e a
+ * temporada têm um só. Fechado: o admin acertou o conjunto (nas casas, também
+ * quando passou da data final). Vigente: o de agora.
  */
-export const temVariosRelatorios = (estado, modo) => modo.faturas !== false || periodosFechados(estado).length > 0;
-
-/**
- * Relatórios: uma linha por relatório, do mais recente ao mais antigo, com o
- * Mês/Ano e o nome do conjunto, as datas e o status. Nas casas há um por
- * período; o evento e a temporada têm um só, na mesma linha. Fechado: o admin
- * acertou o conjunto (nas casas, também quando passou da data final). Vigente:
- * o de agora. Tocar abre o relatório.
- * `secao` é de onde se chegou, para o cabeçalho dele.
- */
-export function Relatorios({ app, secao = "Financeiro" }) {
-  const { estado, modo, ir, nomeDoConjunto } = app;
+export function relatoriosDe({ estado, modo }) {
   const aberto = periodoAberto(estado);
-  const fechados = [...periodosFechados(estado)].reverse();
-  const linhas = [
+  const vigente = mesDoRelatorio(estado);
+  return [
     {
       chave: "aberto",
-      titulo: mesEAno(mesDoRelatorio(estado)) || "Período",
+      ano: vigente?.ano ?? Number(aberto.de.slice(0, 4)),
+      titulo: mesEAno(vigente) || "Período",
       detalhe: temPeriodo(modo)
         ? `de ${curta(aberto.de)} a ${curta(aberto.ultimoDia)}`
         : estado.encerrado?.em
@@ -35,38 +27,26 @@ export function Relatorios({ app, secao = "Financeiro" }) {
           : "ainda não acertado",
       fechado: vigenteJaFechou(estado, aberto.ultimoDia, hojeISO()),
     },
-    ...fechados.map((p) => ({
+    ...[...periodosFechados(estado)].reverse().map((p) => ({
       chave: p.id,
+      ano: p.ano ?? Number(p.de.slice(0, 4)),
       titulo: mesEAno(p) || "Período",
       detalhe: `de ${curta(p.de)} a ${curta(somarDias(p.ate, -1))}`,
       fechado: true,
     })),
   ];
-  return (
-    <section className="periodos-do-conjunto" aria-label="Relatórios">
-      <div className="cartao-lista">
-        {linhas.map((l) => (
-          <button key={l.chave} type="button" className="linha-despesa" onClick={() => ir("periodoDoConjunto", { periodo: l.chave, secao })}>
-            <span>
-              <strong>{tituloDoRelatorio(l.titulo, nomeDoConjunto)}</strong>
-              <span>{l.detalhe}</span>
-            </span>
-            <span className="linha-despesa__fim">
-              <span className={`status-despesa status-despesa--${l.fechado ? "agua" : "ouro"}`}>{l.fechado ? "fechado" : "vigente"}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
 }
 
-/** Consultar › Relatórios: a mesma lista do Financeiro, numa tela que volta ao modal Consultar. */
-export default function TelaDosRelatorios({ app }) {
+export function LinhaDoRelatorio({ app, relatorio: r }) {
   return (
-    <div className="tela">
-      <CabecalhoDaSecao app={app} secao="Consultar" subsecao={temVariosRelatorios(app.estado, app.modo) ? "Relatórios" : "Relatório"} />
-      <Relatorios app={app} secao="Consultar" />
-    </div>
+    <button type="button" className="linha-despesa" onClick={() => app.ir("periodoDoConjunto", { periodo: r.chave })}>
+      <span>
+        <strong>{tituloDoRelatorio(r.titulo, app.nomeDoConjunto)}</strong>
+        <span>{r.detalhe}</span>
+      </span>
+      <span className="linha-despesa__fim">
+        <span className={`status-despesa status-despesa--${r.fechado ? "agua" : "ouro"}`}>{r.fechado ? "fechado" : "vigente"}</span>
+      </span>
+    </button>
   );
 }

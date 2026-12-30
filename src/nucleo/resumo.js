@@ -1,21 +1,10 @@
-// Resumo: o que as telas novas mostram por cima do fechamento.
-//
-// Nada aqui calcula divisão. O motor diz quanto cada um deve; o acerto diz
-// quem transfere para quem. Este arquivo só junta essas respostas do jeito
-// que o Início, o painel do conjunto e os Saldos perguntam:
-//
-//   · quem é você neste conjunto, e qual é o seu saldo
-//   · de que é feita a parte de cada pessoa (aparelhos, uso comum, taxas,
-//     despesas avulsas)
-//   · o que acontece num dia (vencimento, despesa, registro, lembrete,
-//     ausência)
-//   · o que aconteceu por último (a atividade)
-//
-// Tudo é função pura do estado (e do resultado, quando precisa de valor).
+// Resumo: o que as telas mostram por cima do fechamento. Nada aqui calcula divisão: junta
+// as respostas do motor e do acerto do jeito que o Início, o painel e os Saldos
+// perguntam. Tudo é função pura do estado (e do resultado, quando precisa de valor).
 
 import { acertoDe } from "./acerto.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "./precos.js";
-import { calcular, datasMarcadas, janelaDaFatura, polaridadeDoConjunto } from "./adaptador.js";
+import { calcular, datasMarcadas, janelaDaFatura, polaridadeDaPessoa } from "./adaptador.js";
 import { diasDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "./agenda/datas.js";
 import { ciclosLigados, quemPagouAFatura, unidadeDoRecurso } from "./ciclos.js";
 import { MESES, nomeOu, num } from "./formato.js";
@@ -120,7 +109,6 @@ export function nomeDe(estado, id) {
   return i < 0 ? "" : nomeOu(estado.moradores[i].nome, i);
 }
 
-/** Primeira letra para o avatar. */
 export const inicial = (nome) => (String(nome ?? "").trim()[0] ?? "?").toUpperCase();
 
 // ── o fechamento ───────────────────────────────────────────────────────────
@@ -213,7 +201,6 @@ export const CATEGORIAS_DA_PARTE = [
   { chave: "avulsas", nome: "Despesas avulsas" },
 ];
 
-/** Em que categoria um item calculado cai. */
 export function categoriaDoItem(item) {
   if (item.automatico && String(item.id).startsWith("__taxa_")) return "taxas";
   if (item.automatico) return "comum";
@@ -256,7 +243,6 @@ export function listaEmFrase(lista) {
 
 // ── despesas ───────────────────────────────────────────────────────────────
 
-/** As despesas cíclicas (faturas ligadas), com o que a tela mostra delas. */
 export function despesasCiclicas(estado, resultado) {
   return ciclosLigados(estado).map((c) => {
     const calculado = resultado?.ciclos?.find((x) => x.id === c.id);
@@ -291,7 +277,6 @@ export function valorDeclarado(item) {
   return 0;
 }
 
-/** As despesas avulsas: tudo o que sai do bolso, sem passar por fatura. */
 export function despesasAvulsas(estado, resultado) {
   return (estado.itens ?? [])
     .filter(saiDoBolso)
@@ -307,7 +292,6 @@ export function despesasAvulsas(estado, resultado) {
     }));
 }
 
-/** O nome curto de cada divisão, na ordem em que a tela as oferece. */
 export const NOME_DA_REGRA = {
   igual: "igual",
   porcentagem: "%",
@@ -324,13 +308,8 @@ export const nomeDaRegra = (regra) => NOME_DA_REGRA[regra] ?? regra ?? "";
 
 // ── os dias ────────────────────────────────────────────────────────────────
 
-/**
- * O que acontece num dia, de todas as naturezas. É o que a agenda marca
- * e o que o Início lista em "Hoje".
- */
 export function eventosDoDia(estado, dia) {
   const eventos = [];
-  const polaridade = polaridadeDoConjunto(estado);
 
   for (const c of ciclosLigados(estado)) {
     if (c.vencimento === dia) {
@@ -350,7 +329,6 @@ export function eventosDoDia(estado, dia) {
     if (saiDoBolso(i) && i.data && (i.data === dia || (i.ate && i.data <= dia && dia <= i.ate))) {
       eventos.push({ tipo: "despesa", id: `d-${i.id}`, item: i.id, titulo: i.nome?.trim() || "Despesa", valor: num(i.valor), pagoPor: i.pagoPor ?? null });
     }
-    // A avulsa com vencimento vence no dia dele.
     if (saiDoBolso(i) && i.vencimento === dia) {
       eventos.push({ tipo: "vencimento", id: `va-${i.id}`, item: i.id, titulo: `${i.nome?.trim() || "Despesa"} vence`, valor: num(i.valor), pagoPor: i.pagoPor ?? null });
     }
@@ -365,13 +343,9 @@ export function eventosDoDia(estado, dia) {
     if (dataAgendada(l) === dia) eventos.push({ tipo: "lembrete", id: `l-${l.id}`, lembrete: l.id, titulo: l.titulo || l.texto || "Lembrete", pessoas: l.pessoas ?? [] });
   }
 
-  if (polaridade !== "nenhuma") {
-    for (const m of estado.moradores ?? []) {
-      const marcados = datasMarcadas(m, polaridade);
-      const marcou = marcados.includes(dia);
-      if (polaridade === "ausencia" ? marcou : false) {
-        eventos.push({ tipo: "ausencia", id: `a-${m.id}`, morador: m.id, titulo: `${nomeDe(estado, m.id)} fora` });
-      }
+  for (const m of estado.moradores ?? []) {
+    if (polaridadeDaPessoa(estado, m) === "ausencia" && datasMarcadas(m, "ausencia").includes(dia)) {
+      eventos.push({ tipo: "ausencia", id: `a-${m.id}`, morador: m.id, titulo: `${nomeDe(estado, m.id)} fora` });
     }
   }
 
@@ -467,7 +441,6 @@ export function atividadeDe(estado, { resultado = null } = {}) {
     });
   }
 
-  // Editar também é lançar: a edição entra na atividade com quem editou.
   for (const ed of estado.edicoes ?? []) {
     if (!ed.lancadoEm) continue;
     const titulo = ed.nome?.trim() || "um lançamento";
@@ -483,7 +456,6 @@ export function atividadeDe(estado, { resultado = null } = {}) {
     });
   }
 
-  // O conjunto em si: quem o criou, adicionou, entrou, saiu.
   for (const m of movimentosLimpos(estado.movimentos)) {
     lista.push({ quando: m.quando, tipo: "conjunto", movimento: m.tipo, texto: textoDoMovimento(m), autor: autorDoMovimento(m) });
   }
@@ -528,7 +500,7 @@ export function historicoDosCiclos(estado, maximo = 6) {
 // ── um ciclo por dentro ────────────────────────────────────────────────────
 
 /**
- * Do que uma despesa cíclica é feita: os itens que tiram dela, o uso comum e
+ * Do que uma despesa recorrente é feita: os itens que tiram dela, o uso comum e
  * as taxas, cada um com o total e a fatia de cada pessoa.
  */
 export function composicaoDoCiclo(estado, resultado, idDoCiclo) {
@@ -541,7 +513,7 @@ export function composicaoDoCiclo(estado, resultado, idDoCiclo) {
     pecas.push({ ...item, categoria: categoriaDoItem(item) });
   }
   // A parte de cada um nesta conta vem pronta do motor (`porCiclo`). Uso
-  // comum e taxas saem das peças automáticas; o resto são os aparelhos   inclusive
+  // comum e taxas saem das peças automáticas; o resto são os aparelhos, inclusive
   // os que puxam de mais de uma conta, que não têm peça própria aqui.
   const porPessoa = {};
   for (const m of resultado.moradores) {
@@ -610,9 +582,9 @@ export const PALAVRA_DO_USO = (item, n) => {
 
 /**
  * Tudo o que custa, numa lista só e do mais recente para o mais antigo:
- * avulsas (do bolso), cíclicas (as faturas) e registradas (os usos de
+ * avulsas (do bolso), recorrentes (as faturas) e registradas (os usos de
  * aparelho, valorados pelo preço do kWh ou do m³ do ciclo). Avulsa vem antes
- * de cíclica quando a data empata, na ordem alfabética.
+ * de recorrente quando a data empata, na ordem alfabética.
  */
 export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
   const lista = [];

@@ -30,7 +30,6 @@ const seguinte = ({ mes, ano }) => (mes === 12 ? { mes: 1, ano: ano + 1 } : { me
 export function mesesParaVer(datas, atual, mesesDepois = 12) {
   const validos = datas.filter((d) => typeof d === "string" && /^\d{4}-\d{2}/.test(d)).map(mesDe);
   let primeiro = atual;
-  // A barra vai até doze meses depois do mês atual (ou mais, se houver data lá).
   let ultimo = atual;
   for (let i = 0; i < mesesDepois; i += 1) ultimo = seguinte(ultimo);
   for (const m of validos) {

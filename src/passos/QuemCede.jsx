@@ -5,17 +5,8 @@ import { nomeOu } from "../nucleo/formato.js";
 import { fechouRedondo } from "../nucleo/cessao.js";
 
 /**
- * Quem fica com o centavo que a divisão não fecha.
- *
- * Vem antes da Divisão, porque a escolha muda o número que ela mostra, e antes
- * das Transferências, que ficam travadas até alguém assumir o centavo.
- *
- * **Não existe padrão.** Enquanto ninguém escolhe, o centavo não tem dono e a
- * conta fica declaradamente em aberto.
- *
- * A escolha é o mesmo select de pessoas das despesas (uma só). Embaixo dele,
- * o monograma sem o ponto, centralizado; escolhida a pessoa, o ponto acende (o ponto é
- * a moeda): o desenho diz que a moeda ficou com alguém.
+ * Quem fica com o centavo que a divisão não fecha. Não existe padrão: sem escolha, a
+ * conta fica em aberto, e as transferências, travadas.
  */
 export default function QuemCede({ estado, resultado, indicePorId, acoes }) {
   const moradores = estado.moradores ?? [];

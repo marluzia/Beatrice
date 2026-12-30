@@ -1,5 +1,3 @@
-// Ciclos além de luz e água, o dia de corte e a migração para a v10.
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { comContasLigadas } from "./teste/conjuntoAntigo.js";
 import {
@@ -360,7 +358,6 @@ describe("as chaves antigas do navegador", () => {
     expect(carregarConjunto("c-1").moradores[0].nome).toBe("Quem já usava");
     expect(carregarConjunto("c-1").ciclos).toHaveLength(2);
 
-    // A cópia de segurança continua onde estava.
     expect(window.localStorage.getItem("cdr:casas")).not.toBeNull();
     expect(window.localStorage.getItem("cdr:casa:c-1")).not.toBeNull();
     expect(window.localStorage.getItem("ceder:conjunto:c-1")).not.toBeNull();

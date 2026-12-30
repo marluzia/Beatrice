@@ -1,10 +1,5 @@
-// O acerto é a última conta antes do dinheiro mudar de mão, então é onde um
-// centavo perdido vira discussão no grupo.
-//
-// O caso que estes testes mais protegem é a diferença entre as duas situações:
-// despesa que alguém centralizou (gera dívida interna) e despesa que cada um
-// pagou direto (não gera). Confundir as duas infla a dívida de todo mundo com
-// dinheiro que já foi pago   foi o erro da primeira versão deste módulo.
+// O que estes testes mais protegem é a diferença entre a despesa que alguém centralizou
+// (gera dívida interna) e a que cada um pagou direto (não gera).
 
 import { describe, expect, it } from "vitest";
 import { comContasLigadas } from "./teste/conjuntoAntigo.js";
@@ -14,7 +9,6 @@ import { calcular } from "./adaptador.js";
 import { acertoDe, despesasPagaveis, mensagemDoAcerto, transferenciasDe } from "./acerto.js";
 
 const CICLO = { de: "2026-09-01", ate: "2026-10-01" };
-
 
 function conjunto(quantos = 3) {
   const e = comContasLigadas(estadoInicial("moradia", quantos));
@@ -88,12 +82,10 @@ describe("despesa centralizada x despesa paga direto", () => {
 
     const a = acerto(e);
 
-    // O jantar não entra na dívida interna; o gás entra.
     expect(a.saldos[1].saldo).toBe(6000); // pagou 90, deve 30
     expect(a.saldos[0].saldo).toBe(-3000);
     expect(soma(a.transferencias)).toBe(6000);
 
-    // Mas os dois continuam no rateio do fechamento.
     expect(calcular(e).somaDevida).toBeCloseTo(390, 2);
   });
 
@@ -109,7 +101,6 @@ describe("despesa centralizada x despesa paga direto", () => {
     const a = acerto(e);
     const r = calcular(e);
 
-    // Cada um deve R$ 130 do fechamento, mas só R$ 30 por dentro.
     expect(r.moradores[1].total).toBeCloseTo(130, 2);
     expect(a.saldos[1].deve).toBe(3000);
   });
@@ -233,8 +224,6 @@ describe("quem cede o centavo", () => {
     return e;
   };
 
-  // Não existe padrão: a escolha é da casa, e enquanto ela não acontece a
-  // moeda fica sem dono e o acerto fica em aberto.
   it("sem escolha, ninguém cede e o acerto se declara em aberto", () => {
     const a = acerto(naoFecha());
 
@@ -274,8 +263,6 @@ describe("quem cede o centavo", () => {
     expect(a.saldos[2].cedeu).toBe(0);
   });
 
-  // Herdar a escolha de alguém que não mora mais aqui seria pior do que
-  // perdê-la: a casa veria um nome que não pode ceder nada.
   it("escolhido que saiu da casa volta a ser ninguém, e a tela trava", () => {
     const e = naoFecha();
     e.quemCede = "m-que-saiu";

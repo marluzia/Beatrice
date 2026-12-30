@@ -8,9 +8,8 @@ import {
 import * as C from "./agenda/datas.js";
 import { listaDeCiclos } from "./teste/conjuntoAntigo.js";
 
-// Estes casos foram escritos com as faturas como `{ luz, agua }`. As funções
-// da agenda recebem hoje a lista de ciclos; os nomes abaixo fazem a ponte
-// (ver teste/conjuntoAntigo.js) e chamam as funções reais.
+// As faturas dos casos, `{ luz, agua }`, viram a lista de ciclos que as funções da agenda
+// recebem.
 const emLista = (f) => (Array.isArray(f) ? f : listaDeCiclos(f ?? {}));
 const diasSemSobreposicao = (f, ...resto) => C.diasSemSobreposicao(emLista(f), ...resto);
 const janelaComum = (f, ...resto) => C.janelaComum(emLista(f), ...resto);

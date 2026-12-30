@@ -1,9 +1,8 @@
 import { dinheiro } from "../componentes/Interface.jsx";
 import { STATUS_DA_DESPESA } from "../nucleo/resumo.js";
 
-const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "cíclica", registrada: "registrada" };
+const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "recorrente", registrada: "registrada" };
 
-/** Uma linha de "Ver despesas": o tipo antes do detalhe; o valor e o status à direita. */
 export function LinhaDaDespesa({ d, aoClicar }) {
   const s = d.status ? STATUS_DA_DESPESA[d.status] : null;
   return (
@@ -23,7 +22,6 @@ export function LinhaDaDespesa({ d, aoClicar }) {
   );
 }
 
-/** Para onde leva abrir uma despesa: a tela dela, sozinha (o lançamento). */
 export const destinoDaDespesa = (d) =>
   d.tipo === "ciclica"
     ? ["lancamento", { tipo: "ciclica", id: d.id }]

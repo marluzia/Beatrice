@@ -151,7 +151,6 @@ describe("desmarcar", () => {
     abrir();
 
     const lancamento = document.querySelector(".evento-uso");
-    // Quem usou é a lista de pessoas: abre e desmarca a única marcada.
     fireEvent.click(within(lancamento).getByRole("combobox", { name: "Quem usou" }));
     fireEvent.click(within(lancamento).getByRole("option", { name: /Pessoa 1/ }));
 

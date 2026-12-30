@@ -29,7 +29,6 @@
   }
 }
 
-/* Ver despesas: o tipo de cada lançamento, antes do detalhe. */
 .tipo-despesa {
   display: inline-block;
   margin-right: 4px;
@@ -51,7 +50,6 @@
   color: #2f6b47 !important;
 }
 
-/* Configurar: Dados gerais | Itens, com a ilustração em cima do nome. */
 .alternador-ilustrado {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -59,7 +57,6 @@
   margin: 4px 0 18px;
 }
 
-/* Início · Hoje: conta que passou do vencimento sem ninguém pagar. */
 .evento-icone--atraso {
   background: var(--vermelho);
   color: var(--cartao);
@@ -74,7 +71,6 @@
   color: var(--vermelho-texto);
 }
 
-/* Hub: a atividade mais recente, logo abaixo dos dois anéis. */
 .recente {
   display: flex;
   flex-direction: column;
@@ -102,7 +98,6 @@
   background: var(--ouro);
 }
 
-/* Compartilhar conjunto: link e QR Code. */
 .alternador-ilustrado--icones {
   margin: 0;
 }
@@ -167,7 +162,6 @@
   color: var(--vermelho-texto);
 }
 
-/* Status de uma despesa: aberta, a vencer, atrasada, paga. */
 .status-despesa {
   display: inline-block;
   margin-right: 4px;
@@ -237,53 +231,6 @@
   text-decoration-thickness: 1px;
 }
 
-.legenda-anel__ponto {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.legenda-anel__ponto--agua {
-  background: var(--agua);
-}
-
-.legenda-anel__ponto--ouro {
-  background: var(--ouro);
-}
-
-.legenda-anel__ponto--vermelho {
-  background: var(--vermelho);
-}
-
-.legenda-anel__ponto--verde {
-  background: var(--verde);
-}
-
-/* A legenda de cada anel do painel: bolinha, nome e valor, um embaixo do outro. */
-.legenda-do-anel {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: 100%;
-  padding: 0 6px;
-  font-size: 13px;
-  color: var(--tinta-2);
-}
-
-.legenda-do-anel__item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legenda-do-anel__item strong {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-weight: 500;
-  color: var(--tinta);
-}
-
 .tipo-despesa--lembrete {
   background: rgba(63, 127, 174, 0.14);
   color: #2b5f86 !important;
@@ -301,7 +248,6 @@
   text-decoration: line-through;
 }
 
-/* Um campo que só mostra: a moeda e a data de criação do conjunto. */
 .caixa--fixa {
   display: flex;
   align-items: center;
@@ -315,7 +261,6 @@
   margin-top: -8px;
 }
 
-/* A seta do fim da linha, separada do texto por uma barra. */
 .seta-com-barra {
   display: flex;
   flex: none;
@@ -327,7 +272,6 @@
   color: var(--tinta-2);
 }
 
-/* O menu dos três pontos, no topo do conjunto: Compartilhar e Histórico. */
 .menu-pontos__fundo {
   position: fixed;
   inset: 0;

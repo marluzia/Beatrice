@@ -76,7 +76,6 @@ const capacidade = (nivel, v) => {
   return b1 * d1 + b2 * d2;
 };
 
-/** Os alinhamentos de cada versão. */
 function centrosDeAlinhamento(v) {
   if (v === 1) return [];
   const n = Math.floor(v / 7) + 2;

@@ -1,6 +1,5 @@
-// A agenda junta quatro origens de marcação datada numa lista só. O teste existe
-// porque cada origem mora numa entidade diferente do estado, e esquecer uma
-// delas não quebra nada   só faz o dia sumir da agenda em silêncio.
+// As marcações vêm de quatro lugares do estado; esquecer um deles não quebra nada, só faz
+// o dia sumir da agenda em silêncio.
 
 import { describe, expect, it } from "vitest";
 import { cicloPorId } from "../ciclos.js";
@@ -10,7 +9,6 @@ import { calcular } from "../adaptador.js";
 import { conferir } from "../motor.ts";
 
 const CICLO = { de: "2026-09-01", ate: "2026-10-01" };
-
 
 function conjunto(modo = "moradia", quantos = 2) {
   const estado = estadoInicial(modo, quantos);

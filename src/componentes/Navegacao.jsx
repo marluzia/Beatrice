@@ -1,13 +1,7 @@
 /**
- * As etapas do fechamento numa linha com nós: cada nó tem o número da etapa,
- * e o nome dela fica em cima. A linha entre os nós enche até a etapa atual.
- *
- * No DOM, o número vem antes do nome (o texto do botão termina no nome, como
- * os testes e os leitores de tela esperam); a ordem visual, com o nome em
- * cima, é do CSS.
- *
- * Embaixo da linha, quando a etapa tem mais de uma macrosseção, vão os nomes
- * delas: a pessoa vê onde está e pode pular direto para uma.
+ * As etapas numa linha com nós. No DOM, o número vem antes do nome (o texto do botão
+ * termina no nome, como os testes e os leitores de tela esperam); a ordem visual é do
+ * CSS. Embaixo, as macrosseções da etapa, quando há mais de uma.
  */
 export default function Navegacao({
   passos,

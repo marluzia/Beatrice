@@ -1,6 +1,5 @@
 import { simboloDe } from "../nucleo/moedas.js";
 
-/** A tecla de cada regra de divisão: o símbolo grande, como numa calculadora. */
 const TECLAS = {
   igual: { simbolo: "=", nome: "igual" },
   dias: { simbolo: "×d", nome: "dias" },
@@ -12,14 +11,12 @@ const TECLAS = {
   cotas: { simbolo: "÷", nome: "cotas" },
   ajuste: { simbolo: "±", nome: "ajuste" },
   comum: { simbolo: "Σ", nome: "uso comum" },
-  // Único: quem pagou é o único que divide. A tecla tracejada acende sozinha.
   unico: { simbolo: "•", nome: "único" },
 };
 
 /** A tecla de quem paga sozinho: acende sozinha quando quem pagou é o único que divide. */
 export const UNICO = "unico";
 
-/** Quem pagou é o único que divide? */
 export const pagaSozinho = (pagoPor, participantes) =>
   Boolean(pagoPor) && participantes?.length === 1 && participantes[0] === pagoPor;
 
@@ -49,7 +46,6 @@ export function regraDaDespesa({ pagoPor, participantes, rateio, todos }) {
  */
 export const ORDEM_DA_CALCULADORA = ["igual", "cotas", "porcentagem", "valor", "ajuste", "presenca", "dias", "horas", "uso"];
 
-/** As regras pedidas, na ordem da calculadora. */
 export const naOrdemDaCalculadora = (regras) => {
   const posicao = (r) => {
     const i = ORDEM_DA_CALCULADORA.indexOf(typeof r === "string" ? r : r.valor);
@@ -59,12 +55,8 @@ export const naOrdemDaCalculadora = (regras) => {
 };
 
 /**
- * "Como divide" como o teclado de uma calculadora: uma tecla por regra, com o
- * símbolo grande e o nome embaixo. A tecla escolhida fica acesa. As teclas
- * ficam sempre centralizadas na linha; a do "único" tem a borda tracejada.
- *
- * `opcoes` são as chaves das regras (["igual", "dias", …]) ou objetos
- * { valor, texto } para dar outro nome a uma delas.
+ * `opcoes` são chaves de regras (["igual", "dias", …]) ou objetos { valor, texto }, para
+ * dar outro nome a uma delas.
  */
 export default function TecladoDeDivisao({ opcoes, valor, aoMudar, rotulo = "Como divide" }) {
   return (

@@ -62,7 +62,6 @@ describe("criar um conjunto com nomes", () => {
     expect(e.voce).toBe(e.moradores[0].id);
     expect(e.admins).toEqual([e.moradores[0].id]);
     expect(e.moradores.map((m) => m.convidado)).toEqual([false, true, true]);
-    // Todo mundo entra nas despesas que o modo traz.
     for (const i of e.itens) expect(i.participantes).toHaveLength(3);
   });
 
@@ -90,7 +89,6 @@ describe("de que é feita a parte de cada um", () => {
       const c = comp[m.moradorId];
       expect(c.aparelhos + c.comum + c.taxas + c.avulsas).toBeCloseTo(m.total, 6);
     }
-    // A taxa de iluminação é igual entre os quatro.
     expect(comp[r.moradores[0].moradorId].taxas).toBeCloseTo(5.4, 6);
   });
 
@@ -137,7 +135,7 @@ describe("o saldo de quem usa", () => {
 });
 
 describe("as despesas e os dias", () => {
-  it("cíclicas e avulsas saem separadas", () => {
+  it("recorrentes e avulsas saem separadas", () => {
     const { e } = girassol();
     const r = calcular(e);
     expect(despesasCiclicas(e, r).map((d) => d.id)).toEqual(["luz"]);

@@ -42,19 +42,16 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
       ? "veredito veredito--torto"
       : "veredito";
 
-  // O evento não conta dias: a divisão mostra só o valor de cada um.
   const contaDias = polaridadeDoConjunto(estado) !== "nenhuma";
 
   const alternar = (id) => setAbertos((s) => ({ ...s, [id]: !s[id] }));
 
-  // Quanto cada um deve de verdade, em centavos, com o resíduo já no colo de
-  // quem cedeu. É daqui que sai o número da tela: o total solto do motor tem
-  // casas decimais que ninguém consegue pagar.
+  // Em centavos, com o resíduo já em quem cedeu: o total do motor tem casas decimais que
+  // ninguém consegue pagar.
   const cessao = cessaoDe(estado, resultado);
   const deveDe = (id) => (cessao.porMorador[id] ?? 0) / 100;
 
-  // O texto do resíduo é mostrado dentro de "Quem cede". Repeti-lo no topo
-  // faria a mesma frase aparecer duas vezes na mesma tela.
+  // O texto do resíduo aparece dentro de "Quem cede".
   const alertasGerais = resultado.alertas.filter((a) => !a.texto.includes("sistema monetário"));
 
   const orfas = lavagensForaDoCiclo(estado);
@@ -66,7 +63,6 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
   const imprimir = () => imprimirRelatorio();
   const emJPG = () =>
     relatorioEmJPG(montarRelatorio(estado, resultado, titulo), { titulo, arquivo: nomeDoArquivo({ periodo: mes }) });
-  // Compartilhar: o resumo do acerto pelo compartilhar do aparelho; sem ele, copiado.
   const compartilhar = () =>
     compartilharTexto(nomeDoConjunto, mensagemDoAcerto(acertoDe(estado, resultado), mes, nomeDoConjunto), "Resumo do acerto copiado.");
 
@@ -76,7 +72,6 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
     <div className="coluna">
       {mostra(secao, "quemcede") && (
         <>
-          {/* Os alertas do motor (o do centavo mora aqui mesmo, em Quem cede). */}
           {alertasGerais.map((a, i) => (
             <Alerta key={i} nivel={a.nivel}>
               {a.texto}
@@ -103,7 +98,6 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
                     <span className="lista-da-divisao__nome">
                       {nome}
                       {m.moradorId === eu ? " (você)" : ""}
-                      {/* A tag de quem cede, ao lado do nome. */}
                       {cessao.quemCede === m.moradorId && cessao.residuo !== 0 && (
                         <span className="pessoa-cedeu" title="ficou com o centavo que não fecha">
                           cede
@@ -185,7 +179,6 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
               </div>
               <h3 className="titulo-tela conferencia-do-fechamento__subtitulo">Como cada item foi dividido</h3>
               <p className="texto-apoio texto-apoio--colado">Cada barra é um item inteiro. A largura de cada cor é a fatia daquela pessoa.</p>
-              {/* Os itens em ordem alfabética; o que o app calcula (uso comum, taxas), no fim. */}
               {[...resultado.itens].sort((a, b) => Number(Boolean(a.automatico)) - Number(Boolean(b.automatico)) || porNome(a, b)).map((i) => (
                 <Regua key={i.id} item={i} moradores={estado.moradores} indicePorId={indicePorId} />
               ))}

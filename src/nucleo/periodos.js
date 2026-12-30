@@ -32,10 +32,8 @@ import { totalDaFatura } from "./traducao/fatura.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
 import { MESES } from "./formato.js";
 
-/** Um período tem no mínimo 25 e no máximo 40 dias. */
 export const DIAS_MINIMOS = 25;
 export const DIAS_MAXIMOS = 40;
-/** A temporada tem de 2 a 90 dias. */
 export const DIAS_MINIMOS_DA_TEMPORADA = 2;
 export const DIAS_DA_TEMPORADA = 90;
 
@@ -75,7 +73,6 @@ function emPartes(porPessoa, total, quemCede) {
   return partes;
 }
 
-/** O mês do período, para o nome do que passa dele para o seguinte. */
 const mesDoPeriodo = (p) => (p.mes ? `${MESES[p.mes - 1]}${p.ano ? `/${p.ano}` : ""}` : "período anterior");
 
 /** As transferências não confirmadas de um período fechado, como despesas do período aberto. */
@@ -143,10 +140,8 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
     ...(automatico ? { automatico: true } : {}),
   };
 
-  // O próximo período: começa no fim deste e dura os mesmos dias.
   const corte = noTamanhoDoPeriodo({ de: janela.ate, ate: somarDias(janela.ate, dias ?? duracaoEmDias(janela.de, janela.ate)) });
 
-  // O que cada ciclo ligado custou fica para o gráfico "Os ciclos".
   const historico = {
     mes: fechado.mes,
     ano: fechado.ano,
@@ -209,10 +204,8 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
     corte,
     periodo: { ...estado.periodo, ...(mesDaMaiorParte(corte) ?? {}), dias: undefined },
     historicoDeCiclos: [...(estado.historicoDeCiclos ?? []), historico].slice(-11),
-    // As transferências confirmadas e quem cede são do período que fechou.
     pagamentos: {},
     quemCede: null,
-    // As faturas recomeçam: cada ciclo tem uma por período.
     ciclos: (estado.ciclos ?? []).map((c) => ({
       ...c,
       janela: null,
@@ -221,7 +214,6 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
       pagoEm: null,
       linhas: (c.linhas ?? []).map((l) => ({ ...l, quantidade: "", valor: "" })),
     })),
-    // As avulsas pagas ficam como história, fora da conta.
     itens: [
       ...(estado.itens ?? [])
         .map((i) => (ehAvulsa(i) && !i.equipamento && i.pagoPor && !doSeguinte(i) && !i.fechadoEm ? { ...i, fechadoEm: fechado.id } : i))
@@ -233,7 +225,6 @@ export function fecharPeriodo(estado, resultado, agora = new Date().toISOString(
   };
 }
 
-/** O período aberto como [de, ate). */
 const janelaAberta = (estado) => janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte);
 
 /**
@@ -253,7 +244,6 @@ export function janelaDoAcerto(estado, hoje) {
   return acertaDesde(estado, hoje) || janela.ate <= amanha ? janela : { de: janela.de, ate: amanha };
 }
 
-/** O conjunto com o período até hoje, como o acerto o vê. */
 export function ateHoje(estado, hoje) {
   const janela = janelaDoAcerto(estado, hoje);
   return janela.ate === janelaAberta(estado).ate ? estado : { ...estado, corte: janela };
@@ -282,7 +272,7 @@ export function rolarPeriodos(estado, calcular, hoje, limite = 24) {
   return e;
 }
 
-/** O período aberto, para a lista do Financeiro: as datas e se já houve fechamento antes. */
+/** O período aberto, para a lista de Relatórios: as datas e se já houve fechamento antes. */
 export function periodoAberto(estado) {
   const janela = janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte);
   return { de: janela.de, ate: janela.ate, ultimoDia: somarDias(janela.ate, -1) };

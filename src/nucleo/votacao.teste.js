@@ -47,7 +47,6 @@ describe("o período que fecha sozinho com centavo sem dono", () => {
     const d = periodoDetalhado(depois, calcular(depois), fechado(depois).id, {});
     expect(d.emAberto).toBe(false);
     expect(d.pessoas.reduce((s, p) => s + p.saldo, 0)).toBe(0);
-    // Decidido, ninguém mais é perguntado, e responder de novo não muda nada.
     expect(perguntasPara(depois, ids[1])).toEqual([]);
     expect(responderCessao(depois, fechado(depois).id, ids[1], true)).toBe(depois);
   });

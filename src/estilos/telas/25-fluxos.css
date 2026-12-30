@@ -2,7 +2,6 @@
 
 /* ------------------------------------------------------ Lançar em (+) --- */
 
-/* A lista dos conjuntos do "Lançar em": a busca no alto, Voltar e Confirmar no fim. */
 .lancar-em {
   display: flex;
   flex-direction: column;
@@ -22,7 +21,6 @@
   background: var(--areia);
 }
 
-/* O conjunto que não recebe este lançamento: esmaecido, com o motivo embaixo do nome. */
 .lancar-em__conjunto--fora {
   opacity: 0.42;
   cursor: not-allowed;
@@ -36,7 +34,6 @@
 
 /* -------------------------------------------------- a apresentação --- */
 
-/* A primeira visita a uma seção: a tela escurece e só a parte explicada fica acesa. */
 .apresentacao {
   position: fixed;
   inset: 0;

@@ -143,10 +143,6 @@ describe("casos extremos", () => {
   });
 });
 
-// Com a agenda preenchida, "presença" deixa de ser estimativa e vira uma
-// conta direta: percorre os dias do ciclo e divide cada dia entre quem estava.
-// A diferença não é cosmética   ela muda quanto cada um paga, e é exatamente
-// por isso que o aviso de estimativa não pode mais aparecer aqui.
 describe("com as datas marcadas: presença é exata, não estimada", () => {
   const trio = ["m0", "m1", "m2"];
 

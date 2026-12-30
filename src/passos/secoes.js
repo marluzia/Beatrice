@@ -1,9 +1,6 @@
-// As macrosseções de cada etapa: a tela mostra uma por vez, e "Continuar"
-// anda de uma para a outra antes de passar para a etapa seguinte. Assim a
-// pessoa não precisa rolar por cima de uma seção para achar a próxima.
-//
-// Uma etapa sem seção listada aqui é uma seção só. Uma tela que recebe
-// `secao` indefinida mostra tudo de uma vez (é como os testes a montam).
+// As macrosseções de cada etapa: a tela mostra uma por vez, e "Continuar" anda por elas
+// antes de passar à etapa seguinte. Etapa sem seção listada aqui é uma seção só; uma tela
+// com `secao` indefinida mostra tudo.
 
 import { GRUPO_DA_FATURA, GRUPO_DOS_EQUIPAMENTOS } from "../nucleo/catalogo.js";
 
@@ -13,9 +10,6 @@ import { GRUPO_DA_FATURA, GRUPO_DOS_EQUIPAMENTOS } from "../nucleo/catalogo.js";
  */
 export function secoesDaEtapa(chave) {
   switch (chave) {
-    // Pessoas, Itens, Despesas e Agenda são revisão: uma seção só cada.
-    // O Fechar anda por Quem cede, Divisão, Transferências (onde o acerto
-    // passa a valer) e Exportar; depois, Concluir.
     case "rateio":
       return [
         { chave: "quemcede", titulo: "Quem cede" },
@@ -29,7 +23,6 @@ export function secoesDaEtapa(chave) {
   }
 }
 
-/** Os grupos de itens que consomem: os das faturas e, na Multi, os equipamentos fora delas. */
 export const GRUPOS_DOS_ITENS = [GRUPO_DA_FATURA, GRUPO_DOS_EQUIPAMENTOS];
 
 /** Esta seção aparece? Sem seção escolhida, tudo aparece. */
@@ -38,7 +31,7 @@ export const mostra = (secao, ...chaves) => !secao || chaves.includes(secao);
 /**
  * A posição vizinha no assistente: a próxima (sentido 1) ou a anterior
  * (sentido -1). Dentro da etapa anda de seção em seção; na borda, pula para a
- * etapa ao lado   para a primeira seção dela, indo, e para a última, voltando.
+ * etapa ao lado: para a primeira seção dela, indo, e para a última, voltando.
  *
  * @param {{ passo: number, secao: number }} pos
  * @param {1 | -1} sentido

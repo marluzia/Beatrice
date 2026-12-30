@@ -46,7 +46,7 @@ function quemCedeNaDespesa(estado, item, pessoa) {
 
 const NOME_DO_TIPO = {
   avulsa: "Despesa avulsa",
-  ciclica: "Despesa cíclica",
+  ciclica: "Despesa recorrente",
   registro: "Registro de uso",
   lembrete: "Lembrete",
   item: "Item",
@@ -68,7 +68,6 @@ export function momento(iso) {
   }).format(d);
 }
 
-/** Uma linha da ficha: o rótulo à esquerda, o dado à direita. */
 function Dado({ rotulo, children }) {
   if (children === null || children === undefined || children === "") return null;
   return (
@@ -79,7 +78,6 @@ function Dado({ rotulo, children }) {
   );
 }
 
-/** Encontra o lançamento da rota no conjunto, com tudo o que a ficha mostra. */
 export function acharLancamento(app, rota) {
   const { estado, resultado } = app;
   const hoje = hojeISO();
@@ -116,7 +114,6 @@ export function acharLancamento(app, rota) {
     };
   }
 
-  // Um item do catálogo do conjunto: as características dele, sem valor nem divisão.
   if (rota.tipo === "item") {
     const item = estado.itens.find((i) => i.id === rota.id);
     if (!item) return null;
@@ -127,7 +124,7 @@ export function acharLancamento(app, rota) {
       duplicavel: true,
       registros,
       dados: [
-        ["Tipo", ehEquipamento(item) ? "avulso" : "cíclico"],
+        ["Tipo", ehEquipamento(item) ? "tabelado" : "faturado"],
         ...descricaoDoItem(estado, item),
         ["Registros", registros === 0 ? "nenhum ainda" : String(registros)],
       ],
@@ -216,17 +213,14 @@ export function acharLancamento(app, rota) {
   return null;
 }
 
-/** O nome de uma pessoa, com "(você)" quando é você. */
 const quem = (estado, id, eu) => `${nomeDe(estado, id)}${id === eu ? " (você)" : ""}`;
 
-/** Quanto tempo a caixa "Marcar como paga por mim" fica depois de marcada, para desfazer. */
+/** Quanto tempo a caixa "Marcar como paga por mim" fica na tela depois de marcada. */
 export const SEGUNDOS_PARA_DESFAZER = 5;
 
-/** Você primeiro: a lista começa pelo que é seu. */
 export const vocePrimeiro = (lista, eu, envolve) =>
   eu ? [...lista.filter((x) => envolve(x)), ...lista.filter((x) => !envolve(x))] : lista;
 
-/** A parte de cada um: o ícone da pessoa, o nome e o valor. A sua vem no topo, destacada. */
 function DivisaoDoCusto({ estado, divisao, eu, indicePorId }) {
   const partes = vocePrimeiro(divisao.partes, eu, (p) => p.moradorId === eu);
   return (
@@ -242,7 +236,6 @@ function DivisaoDoCusto({ estado, divisao, eu, indicePorId }) {
   );
 }
 
-/** As transferências da despesa paga: o ícone de quem paga, a seta, o de quem recebe, e a frase. */
 function TransferenciasDaDespesa({ estado, divisao, eu, indicePorId }) {
   const nome = (id) => (id === eu ? "você" : nomeDe(estado, id));
   return (
@@ -267,14 +260,11 @@ function TransferenciasDaDespesa({ estado, divisao, eu, indicePorId }) {
   );
 }
 
-/** Por que um item com registros já acertados fica no catálogo. */
 export const NAO_SE_EXCLUI = "Este item tem registros de um período já acertado: não dá para excluir.";
 
-/** A pergunta antes de excluir um item: com registros, diz que eles saem junto. */
 export const perguntaDeExcluirItem = ({ nome, registros }) =>
   `Excluir ${nome}?${registros > 0 ? ` ${registros === 1 ? "O registro dele sai" : `Os ${registros} registros dele saem`} junto.` : ""}`;
 
-/** O menu dos três pontos. Na despesa: Notificar, Exportar recibo, Editar, Duplicar e Excluir (a cíclica só se edita); no item: Editar, Duplicar e Excluir. */
 function MenuDosPontos({ rotulo, opcoes, aoFechar }) {
   return (
     <div className="menu-pontos__fundo" onClick={aoFechar}>
@@ -298,7 +288,6 @@ function MenuDosPontos({ rotulo, opcoes, aoFechar }) {
   );
 }
 
-/** O que mudou numa edição: cada campo com o antes e o depois. */
 function Mudancas({ mudancas }) {
   if (!mudancas?.length) return null;
   return (
@@ -320,11 +309,9 @@ function Mudancas({ mudancas }) {
 }
 
 /**
- * Um lançamento sozinho: uma despesa avulsa, uma fatura, um registro, um
- * lembrete, um item do catálogo ou uma edição. Mostra os dados dele e quem lançou e quando. O lápis
- * no papel (editar) leva à tela de editar, para quem lançou e para o admin;
- * duplicar faz uma cópia que passa a ser um lançamento de quem duplicou.
- * As edições não aparecem aqui: ficam no Histórico do conjunto.
+ * Um lançamento sozinho: uma despesa avulsa, uma fatura, um registro, um lembrete, um
+ * item do catálogo ou uma edição. As edições de um lançamento não aparecem aqui: ficam no
+ * Histórico do conjunto.
  */
 export default function Lancamento({ app, rota }) {
   const { estado, resultado, acoes, eu, ir, voltarSem, nomeDoConjunto, indicePorId = {} } = app;
@@ -332,7 +319,6 @@ export default function Lancamento({ app, rota }) {
   const [menu, setMenu] = useState(false);
   const [vista, setVista] = useState("divisao");
   const [exportando, setExportando] = useState(false);
-  // Marcada como paga aqui, a caixa fica 5 segundos para desfazer; depois some (mudar é pelo Editar).
   const [desfazendo, setDesfazendo] = useState(false);
   useEffect(() => {
     if (!desfazendo) return undefined;
@@ -358,7 +344,6 @@ export default function Lancamento({ app, rota }) {
   const status = lancamento.status ? STATUS_DA_DESPESA[lancamento.status] : null;
   const edicao = rota.tipo === "edicao" ? lancamento.original : null;
 
-
   const ehItem = rota.tipo === "item";
   const duplicar = () => {
     let novo = null;
@@ -374,7 +359,6 @@ export default function Lancamento({ app, rota }) {
   const ehDespesa = rota.tipo === "avulsa" || rota.tipo === "ciclica";
   const editar = () => ir("editarLancamento", ref);
 
-  // Notificar: com a despesa paga, quem está nas transferências pendentes; sem pagador, quem divide.
   const notificar = () => {
     const ids = quemNotificar(divisao, eu);
     if (ids.length === 0) return mostrarAviso("Não há ninguém para notificar nesta despesa.");
@@ -390,12 +374,10 @@ export default function Lancamento({ app, rota }) {
     mostrarAviso(ehItem ? "Item excluído." : "Despesa excluída.");
   };
 
-  // Na despesa, editar, duplicar e excluir moram no menu dos três pontos (com Notificar e Exportar recibo).
   const opcoesDoMenu = [
     ...(ehDespesa
       ? [
           { icone: "sino", rotulo: "Notificar", aoClicar: notificar },
-          // O que se exporta de uma despesa é o recibo; de um conjunto, o relatório.
           { icone: "exportar", rotulo: "Exportar recibo", aoClicar: () => setExportando(true) },
         ]
       : []),
@@ -403,7 +385,6 @@ export default function Lancamento({ app, rota }) {
     ...(lancamento.duplicavel && !estado.encerrado ? [{ icone: "copiar", rotulo: "Duplicar", aoClicar: duplicar }] : []),
     ...((ehItem || rota.tipo === "avulsa") && pode ? [{ icone: "lixo", rotulo: "Excluir", aoClicar: excluir }] : []),
   ];
-  // Num conjunto encerrado e no Acertar conjunto (`soVer`), o item só se vê.
   const icones = ehItem && (estado.encerrado || rota.soVer)
     ? []
     : ehDespesa || ehItem

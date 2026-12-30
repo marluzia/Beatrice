@@ -2,7 +2,6 @@
 
 /* ------------------------------------------------------ caixa que é lista --- */
 
-/* Tocar abre a lista; escrever filtra. A seta à direita só abre e fecha. */
 .caixa-lista {
   position: relative;
   flex: 1;
@@ -64,8 +63,6 @@
 
 /* ------------------------------------------- como divide: teclado de calculadora --- */
 
-/* As teclas sempre centralizadas na linha: quatro por linha, e a linha que
-   sobra fica no meio. */
 .teclado-divisao {
   --teclas-por-linha: 4;
   display: flex;
@@ -125,7 +122,6 @@
   color: var(--tinta-2);
 }
 
-/* A tecla escolhida acende como o "=" da calculadora: preta, com a sombra mostarda. */
 .teclado-divisao__tecla--ativa {
   background: var(--tinta);
   border-color: var(--tinta);
@@ -148,7 +144,6 @@
   }
 }
 
-/* O "único": a borda tracejada, porque acende sozinha. */
 .teclado-divisao__tecla--tracejada {
   border: 1.5px dashed var(--tinta-2);
   box-shadow: none;
@@ -167,14 +162,12 @@
 
 /* ------------------------------------------------- quem pagou, quem divide --- */
 
-/* A caixa que abre a lista das pessoas: quem está marcado, e a seta. */
 .lista-de-pessoas {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-/* A caixa inteira é o campo: escreve-se nela mesma, com a seta no canto. */
 .lista-de-pessoas__caixa {
   display: flex;
   align-items: center;
@@ -243,7 +236,6 @@
   margin-left: -6px;
 }
 
-/* A lista aberta, logo embaixo da caixa: "Selecionar todos" (ou "Ninguém") no topo. */
 .lista-de-pessoas__lista {
   display: flex;
   flex-direction: column;
@@ -269,7 +261,6 @@
   text-align: left;
 }
 
-/* "+ Criar …": o que foi escrito na busca vira uma opção nova (uma categoria). */
 .lista-de-pessoas__criar {
   font-weight: 600;
 }
@@ -305,7 +296,6 @@
   font-weight: 600;
 }
 
-/* A que não se escolhe (um item incompleto): esmaecida, com o motivo ao lado. */
 .lista-de-pessoas__opcao--impedida {
   color: var(--tinta-3);
 }
@@ -315,7 +305,6 @@
   font-size: 13px;
 }
 
-/* A opção em que as setas do teclado estão. */
 .lista-de-pessoas__opcao--atual {
   box-shadow: inset 3px 0 0 var(--tinta);
   background: var(--areia);

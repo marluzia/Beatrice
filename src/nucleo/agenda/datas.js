@@ -1,10 +1,7 @@
-// Calendário: datas, janelas e os ciclos de leitura.
+// Datas, janelas e os ciclos de leitura.
 //
-// Uma janela é um intervalo [de, ate): `ate` é a leitura que fecha o ciclo e
-// abre o seguinte, e por isso o dia dela não é contado aqui.
-//
-// As funções que olham os ciclos recebem a LISTA de ciclos do conjunto
-// (`estado.ciclos`). Só os ligados contam.
+// Uma janela é um intervalo [de, ate): `ate` é a leitura que fecha o ciclo e abre o
+// seguinte, e o dia dela não conta aqui.
 
 import { doCiclo } from "../ciclos.js";
 
@@ -112,7 +109,6 @@ export function faltaNaFatura(ciclo, hoje) {
   return `O ciclo ${de} deu ${dias} dias. Uma leitura de fatura fica entre ${LIMITES_DO_CICLO.minimo} e ${LIMITES_DO_CICLO.maximo}.`;
 }
 
-/** Os ciclos de uma lista que estão ligados. */
 export const ciclosAtivos = (ciclos) => (Array.isArray(ciclos) ? ciclos : []).filter(faturaAtiva);
 
 export function faltasDoFechamento(ciclos, hoje) {
@@ -200,20 +196,17 @@ export function periodoDasFaturas(ciclos, padrao) {
 export const LIMITE_DO_PERIODO = 40;
 
 /**
- * O corte é válido? Ele pode ser o PERÍODO DE CORTE escolhido pelo grupo   uma
- * janela `{ de, ate }`, com `ate` sendo o dia seguinte ao último   ou, em
- * conjuntos da v11, um dia do mês de 1 a 31.
+ * O corte é um período `{ de, ate }` (`ate` é o dia seguinte ao último) ou, em conjuntos
+ * da v11, um dia do mês de 1 a 31.
  */
 export const corteValido = (corte) =>
   (Number.isInteger(corte) && corte >= 1 && corte <= 31) ||
   (Boolean(corte) && typeof corte === "object" && janelaValida(corte));
 
-/** O corte é um período escolhido (e não um dia do mês)? */
 export const corteEhPeriodo = (corte) => Boolean(corte) && typeof corte === "object" && janelaValida(corte);
 
 const diaDoCorteNoMes = ({ mes, ano }, corte) => diaISO(ano, mes, Math.min(corte, diasDoMes(mes, ano)));
 
-/** A janela do período que fecha no corte deste mês de referência. */
 export function janelaDoCorte(periodo, corte) {
   if (corteEhPeriodo(corte)) return { de: corte.de, ate: corte.ate };
   if (!corteValido(corte)) return janelaDoMes(periodo);
@@ -274,7 +267,6 @@ export function limitesDaTemporada(hoje) {
   return { min: diaISO(ano, mes, 1), max: somarAnos(hoje, 1) };
 }
 
-/** Uma janela (ate exclusivo) trazida para dentro dos limites de hoje, ou null. */
 export function janelaNosLimitesDeHoje(janela, hoje) {
   const { min, max } = limitesDeHoje(hoje);
   return corteNosLimites(janela, { de: min, ate: somarDias(max, 1) });
@@ -306,7 +298,6 @@ export function corteNosLimites(janela, limites) {
   return de < ate ? { de, ate } : null;
 }
 
-/** O mês em que caiu a maior parte de uma janela qualquer (sem limite de tamanho). */
 export function mesDaMaiorParte(janela) {
   if (!janelaValida(janela)) return null;
   const dias = {};
@@ -328,8 +319,8 @@ const janelasValidas = (ciclos) =>
     .filter((j) => cicloValido(j));
 
 /**
- * Da data mais cedo à mais tarde que algum ciclo ligado cobre   e o período
- * do corte, quando há corte. É onde faz sentido marcar presença e usos.
+ * Da data mais cedo à mais tarde que algum ciclo ligado cobre, e o período do corte,
+ * quando há.
  */
 export function janelaTotal(ciclos, periodo, corte = null) {
   const janelas = janelasValidas(ciclos);
@@ -358,7 +349,6 @@ export function janelaComum(ciclos, periodo) {
   return de < ate ? { de, ate } : null;
 }
 
-/** Quantos dias são cobertos por algum ciclo, mas não por todos. */
 export function diasSemSobreposicao(ciclos, periodo) {
   const total = janelaTotal(ciclos, periodo);
   const comum = janelaComum(ciclos, periodo);

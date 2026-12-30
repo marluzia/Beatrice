@@ -1,22 +1,18 @@
 import PerguntaDeCeder from "../componentes/PerguntaDeCeder.jsx";
-import { ModalDoUsoComum, temUsoComum } from "../passos/UsoComum.jsx";
 import { mesDoRelatorio } from "../nucleo/retrato.js";
-import { temVariosRelatorios } from "./Relatorios.jsx";
 import { administra, adminsDe } from "../nucleo/autoria.js";
-import { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import { ApresentacaoDa } from "../componentes/Apresentacao.jsx";
-import FiguraDoTotal from "../componentes/FiguraDoTotal.jsx";
 import { souAdmin, TituloDoPeriodo, TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
-import { Anel, Avatar, centavosEmDinheiro, dinheiro, TituloDeSecao, tomDoSaldo } from "../componentes/Interface.jsx";
+import { Avatar, TituloDeSecao } from "../componentes/Interface.jsx";
 import { OpcoesDeAdicionar } from "./NovoConjunto.jsx";
 import FolhaDeCompartilhar from "./FolhaDeCompartilhar.jsx";
-import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import { temPeriodo } from "../nucleo/modos.js";
+import PastaDoPainel from "./PastaDoPainel.jsx";
 import { ModalDoPeriodo } from "./Periodo.jsx";
 import { colunasDoQuadro, noQuadro } from "../nucleo/lembretes.js";
-import { balancoDasDespesas, hojeISO, nomeDe } from "../nucleo/resumo.js";
+import { nomeDe } from "../nucleo/resumo.js";
 import { entradaNoConjunto } from "../nucleo/movimentos.js";
 
 /** "05/11/2026", de uma data ISO (com ou sem hora). */
@@ -153,53 +149,10 @@ export function Membros({ app }) {
   );
 }
 
-/** A legenda de um anel: só a bolinha da cor e o nome, numa linha (os valores ficam no Financeiro). */
-function Legenda({ itens }) {
-  return (
-    <span className="legenda-do-anel legenda-do-anel--linha">
-      {itens.map((i) => (
-        <span key={i.rotulo} className="legenda-do-anel__item">
-          <i className={`legenda-anel__ponto legenda-anel__ponto--${i.cor}`} aria-hidden="true" />
-          <span>{i.rotulo}</span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Um painel de saldo do conjunto: tocar leva aos Saldos do Financeiro. */
-function PainelDeSaldo({ rotulo, aoAbrir, children }) {
-  return (
-    <div
-      className="cartao-anel cartao-anel--abre"
-      role="button"
-      tabIndex={0}
-      aria-label={rotulo}
-      onClick={aoAbrir}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          aoAbrir();
-        }
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-/**
- * O quadro de fixados do painel, de madeira: os lembretes fixados, cada um num
- * post-it com o título e o nome de quem lançou. O alfinete fica no topo, no
- * centro, e abre o modal de lançar um lembrete já para fixar. O quadro mostra
- * uma fileira só; passou disso, os outros se escondem e, no fim, o botão "…"
- * (no jeito do alfinete) abre o quadro inteiro.
- */
 function QuadroDoDia({ app }) {
   const { ir, estado } = app;
   const [aberto, setAberto] = useState(false);
   const todos = noQuadro(estado);
-  // O "…" só aparece quando o quadro chega à altura máxima (oito bilhetes, no máximo).
   const { escondidos } = colunasDoQuadro(todos, false);
   const { colunas } = colunasDoQuadro(todos, aberto);
   return (
@@ -221,30 +174,24 @@ function QuadroDoDia({ app }) {
           ))}
         </div>
       )}
-      <div className="quadro-do-dia__botoes">
-        {!estado.encerrado && <button type="button" className="quadro-do-dia__fixar" onClick={() => app.lancarNaFolha("lembrete", { fixado: true })} aria-label="Fixar um lembrete">
-          <Icone nome="pin" tamanho={24} />
-        </button>}
-        {escondidos > 0 && (
+      {todos.length === 0 && <p className="quadro-do-dia__vazio">Nenhum lembrete fixado</p>}
+      {escondidos > 0 && (
+        <div className="quadro-do-dia__botoes">
           <button
             type="button"
-            className="quadro-do-dia__fixar quadro-do-dia__mais"
+            className="quadro-do-dia__mais"
             onClick={() => setAberto((v) => !v)}
             aria-expanded={aberto}
             aria-label={aberto ? "Mostrar menos fixados" : "Ver todos fixados"}
           >
             <Icone nome="reticencias" tamanho={22} />
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
 
-/**
- * O conjunto encerrado (evento ou temporada que fechou as contas): só se vê o
- * que ficou. O administrador pode reativar.
- */
 function AvisoDeEncerrado({ app }) {
   const { estado, modo, eu, acoes } = app;
   const quando = estado.encerrado.em.slice(0, 10);
@@ -264,197 +211,18 @@ function AvisoDeEncerrado({ app }) {
   );
 }
 
-/**
- * As quatro teclas do painel, numa fileira: o símbolo e o nome embaixo.
- * Lançar, Catalogar e Consultar abrem um modal (o nome é o título dele);
- * Acertar vai direto à seção Acertar do Financeiro.
- */
-const TECLAS = [
-  { chave: "acertar", nome: "Acertar", icone: "acertar", direto: (app) => app.irParaSecao("analise", { acertar: true }) },
-  { chave: "lancar", nome: "Lançar", icone: "importar" },
-  { chave: "catalogar", nome: "Catalogar", icone: "rotulo" },
-  { chave: "ver", nome: "Consultar", icone: "pasta" },
-];
-
-/**
- * O que cada operação oferece no modal, neste conjunto: cada opção com o
- * ícone, o nome e uma linha que diz o que há nela.
- */
-function opcoesDaOperacao(operacao, modo, estado) {
-  const comRegistros = modo.faturas !== false || Boolean(modo.equipamentos);
-  // Despesas, lembretes, itens e registros têm o mesmo subtítulo em Lançar, Catalogar e Consultar.
-  const SUBTITULO = {
-    despesas: modo.faturas === false ? "avulsas, por categoria" : "avulsas e cíclicas",
-    lembretes: "listas e notas",
-    itens: "aparelhos ou equipamentos",
-    registros: "uso de itens",
-  };
-  switch (operacao) {
-    case "lancar":
-      return [
-        { nome: "Despesa", icone: "despesa", subtitulo: SUBTITULO.despesas, folha: "despesa" },
-        { nome: "Lembrete", icone: "nota", subtitulo: SUBTITULO.lembretes, folha: "lembrete" },
-        ...(comRegistros ? [{ nome: "Registro", icone: "registro", subtitulo: SUBTITULO.registros, folha: "registro" }] : []),
-      ];
-    // Catalogar: o que o conjunto tem para usar nos lançamentos. Itens, só onde há registros de uso.
-    case "catalogar":
-      return [
-        ...(comRegistros ? [{ nome: "Itens", icone: "itens", subtitulo: SUBTITULO.itens, tela: "itens" }] : []),
-        { nome: "Categorias", icone: "rotulo", subtitulo: "as das despesas do conjunto", tela: "categorias" },
-      ];
-    // Consultar: o que foi lançado, os relatórios e o histórico.
-    case "ver":
-      return [
-        { nome: "Despesas", icone: "despesa", subtitulo: SUBTITULO.despesas, tela: "ver", params: { simbolo: "despesas" } },
-        { nome: "Lembretes", icone: "nota", subtitulo: SUBTITULO.lembretes, tela: "ver", params: { simbolo: "lembretes" } },
-        ...(comRegistros
-          ? [{ nome: "Registros", icone: "registro", subtitulo: SUBTITULO.registros, tela: "ver", params: { simbolo: "registros" } }]
-          : []),
-        {
-          nome: temVariosRelatorios(estado, modo) ? "Relatórios" : "Relatório",
-          icone: "documento",
-          subtitulo: "a consolidação do conjunto",
-          tela: "relatorios",
-        },
-        { nome: "Histórico", icone: "relogio", subtitulo: "tudo o que aconteceu no conjunto", tela: "historico" },
-      ];
-    default:
-      return [];
-  }
-}
-
-/**
- * A calculadora do painel: as quatro teclas, só com o símbolo (lançar,
- * acertar, catalogar e consultar). Tocar numa abre um modal com o nome da operação e as
- * opções dela, uma por linha, de altura fixa. `operacaoInicial` abre o painel
- * já com um modal: é assim que o voltar de uma tela de Consultar ou Catalogar cai de novo no modal.
- */
-function CalculadoraDoConjunto({ app, operacaoInicial = null }) {
-  const { modo, estado, ir, trocar } = app;
-  // Tocar numa tecla abre o modal com as opções dela; fechar o modal solta a tecla.
-  const [operacao, setOperacao] = useState(operacaoInicial);
-  const tecla = TECLAS.find((t) => t.chave === operacao) ?? null;
-  const opcoes = operacao ? opcoesDaOperacao(operacao, modo, estado) : [];
-  // O modal tem altura fixa: a da operação com mais opções neste conjunto.
-  const linhas = Math.max(...TECLAS.filter((t) => !t.direto).map((t) => opcoesDaOperacao(t.chave, modo, estado).length));
-  const fechar = useCallback(() => {
-    setOperacao(null);
-    // Fechado, o modal de uma consulta não reabre quando se voltar ao painel.
-    if (operacaoInicial) trocar("hub");
-  }, [operacaoInicial, trocar]);
-  // Com o modal aberto, a barra de baixo some (como nos modais de lançar).
-  const { esconderBarra } = app;
-  useEffect(() => {
-    esconderBarra?.(Boolean(operacao));
-  }, [operacao, esconderBarra]);
-  useEffect(() => () => esconderBarra?.(false), [esconderBarra]);
-  const escolher = (o) => {
-    fechar();
-    if (o.folha) app.lancarNaFolha(o.folha);
-    else {
-      // O voltar da tela cai no painel com o mesmo modal aberto.
-      trocar("hub", { operacao });
-      ir(o.tela, o.params ?? {});
-    }
-  };
-  return (
-    <section className="calculadora-do-conjunto" aria-label="Operações do conjunto">
-      <div className="calculadora-do-conjunto__teclas">
-        {TECLAS.filter((t) => !(app.estado.encerrado && t.chave === "lancar")).map((t) => (
-          <button
-            key={t.chave}
-            type="button"
-            className={`calculadora-do-conjunto__tecla ${operacao === t.chave ? "calculadora-do-conjunto__tecla--ativa" : ""}`}
-            aria-haspopup={t.direto ? undefined : "dialog"}
-            aria-expanded={t.direto ? undefined : operacao === t.chave}
-            onClick={() => {
-              if (t.direto) return t.direto(app);
-              // No evento e na temporada, Lançar vai direto ao modal de lançar despesa.
-              if (t.chave === "lancar" && modo.faturas === false) return app.lancarNaFolha("despesa");
-              setOperacao(t.chave);
-            }}
-          >
-            <Icone nome={t.icone} tamanho={26} />
-            <span className="calculadora-do-conjunto__nome">{t.nome}</span>
-          </button>
-        ))}
-      </div>
-      {tecla &&
-        createPortal(
-          <FolhaDeLancamento titulo={tecla.nome} aoFechar={fechar} classe="folha--operacoes">
-            <div className="calculadora-do-conjunto__opcoes" style={{ "--linhas-do-visor": linhas }}>
-              {opcoes.map((o) => (
-                <button
-                  key={o.nome}
-                  type="button"
-                  className="calculadora-do-conjunto__opcao"
-                  aria-label={o.nome}
-                  onClick={() => escolher(o)}
-                >
-                  <span className="calculadora-do-conjunto__icone" aria-hidden="true">
-                    <Icone nome={o.icone} tamanho={20} />
-                  </span>
-                  <span className="calculadora-do-conjunto__textos" aria-hidden="true">
-                    <strong>{o.nome}</strong>
-                    <span>{o.subtitulo}</span>
-                  </span>
-                  <Icone nome="seta" tamanho={18} />
-                </button>
-              ))}
-            </div>
-          </FolhaDeLancamento>,
-          document.body,
-        )}
-    </section>
-  );
-}
-
-/**
- * O painel de um conjunto, de cima para baixo: o cabeçalho (o nome e os
- * membros; tocar abre Configurar), o menu de cima (Painel, Financeiro, Agenda,
- * Pessoas), o mês do período, os dois saldos, as seis teclas das operações
- * e os Lembretes, no quadro de madeira.
- */
 export default function Hub({ app, rota }) {
-  const { estado, resultado, resumo, eu, ir } = app;
+  const { estado, eu, ir } = app;
   const [compartilhando, setCompartilhando] = useState(false);
   const [menu, setMenu] = useState(false);
-  // O lápis ao lado do Mês/Ano (só do admin) abre Configurar período (como no Financeiro).
   const [configurandoPeriodo, setConfigurandoPeriodo] = useState(false);
-  const [regua, setRegua] = useState(false);
-  const { esconderBarra } = app;
-  useEffect(() => {
-    if (!configurandoPeriodo) return undefined;
-    esconderBarra?.(true);
-    return () => esconderBarra?.(false);
-  }, [configurandoPeriodo, esconderBarra]);
-  const hoje = hojeISO();
-  const abrirSaldos = () => app.irParaSecao("analise");
-
-  const aberto = (resumo?.aberto ?? 0) / 100;
-  const tom = eu ? tomDoSaldo(aberto) : "zero";
-
-  // O total: o que está em aberto (amarelo) e o que já foi pago (verde-água).
-  // Quando tudo foi pago e o acerto entre vocês terminou, preto.
-  const balanco = balancoDasDespesas(estado, resultado, hoje);
-  // O total é o do período vigente: as despesas na conta, pagas e em aberto.
-  const total = balanco.pago + balanco.aberto;
-  const acertoFeito = !resumo?.acerto?.precisaCeder && (resumo?.transferencias ?? []).every((t) => t.confirmada);
-  const quitado = balanco.aberto < 0.005 && balanco.pago > 0 && acertoFeito;
-  const partesDoTotal = quitado
-    ? [{ valor: 1, cor: "var(--tinta)" }]
-    : [
-        { valor: balanco.pago, cor: "var(--agua)" },
-        { valor: balanco.aberto, cor: "var(--ouro)" },
-      ];
 
   return (
-    <div className="tela">
+    <div className="tela tela--painel">
       <TopoDoConjunto app={app} atual="hub" menuAberto={menu} aoAbrirMenu={() => setMenu((v) => !v)} />
 
       {estado.encerrado && <AvisoDeEncerrado app={app} />}
       <PerguntaDeCeder estado={estado} eu={eu} id={app.idDoConjunto} nome={app.nomeDoConjunto} acoes={app.acoes} />
-      {regua && <ModalDoUsoComum app={app} aoFechar={() => setRegua(false)} />}
       {configurandoPeriodo && <ModalDoPeriodo app={app} aoFechar={() => setConfigurandoPeriodo(false)} />}
 
       {temPeriodo(app.modo) && (
@@ -486,100 +254,41 @@ export default function Hub({ app, rota }) {
               className="menu-pontos__item"
               onClick={() => {
                 setMenu(false);
-                ir("historico");
+                ir("configurar");
               }}
             >
-              <Icone nome="relogio" tamanho={20} /> Histórico
+              <Icone nome="engrenagem" tamanho={20} /> Configurar conjunto
             </button>
-            {temUsoComum(estado) && (
-              <button
-                type="button"
-                role="menuitem"
-                className="menu-pontos__item"
-                onClick={() => {
-                  setMenu(false);
-                  setRegua(true);
-                }}
-              >
-                <Icone nome="regua" tamanho={20} /> Régua do uso comum
-              </button>
-            )}
             <button
               type="button"
               role="menuitem"
               className="menu-pontos__item"
               onClick={() => {
                 setMenu(false);
-                ir("configurar");
+                ir("historico");
               }}
             >
-              <Icone nome="engrenagem" tamanho={20} /> Configurar conjunto
+              <Icone nome="relogio" tamanho={20} /> Histórico
             </button>
           </div>
         </div>
       )}
 
-      <div className="aneis">
-        <PainelDeSaldo rotulo="Total do conjunto" aoAbrir={abrirSaldos}>
-          <FiguraDoTotal tamanho={140} pessoas={estado.moradores.length} partes={partesDoTotal}>
-            <span className="rotulo">Total</span>
-          </FiguraDoTotal>
-          <strong className="valor-anel">{dinheiro(total)}</strong>
-          <Legenda
-            itens={[
-              { cor: "agua", rotulo: "pago", valor: balanco.pago },
-              { cor: "ouro", rotulo: "pendente", valor: balanco.aberto },
-            ]}
-          />
-        </PainelDeSaldo>
-        <PainelDeSaldo rotulo="Meu saldo" aoAbrir={abrirSaldos}>
-          <Anel
-            tamanho={140}
-            partes={
-              eu
-                ? [
-                    { valor: resumo.aPagar, cor: "var(--vermelho)" },
-                    { valor: resumo.aReceber, cor: "var(--verde)" },
-                  ]
-                : [{ valor: 1, cor: "var(--tinta)" }]
-            }
-          >
-            <span className="rotulo">Meu saldo</span>
-          </Anel>
-          <strong className={`valor-anel valor--${tom}`}>{eu ? centavosEmDinheiro(resumo.aberto, { sinal: true }) : "—"}</strong>
-          {eu ? (
-            <Legenda
-              itens={[
-                {
-                  cor: "vermelho",
-                  rotulo: "pagar",
-                  valor: resumo.aPagar / 100,
-                },
-                {
-                  cor: "verde",
-                  rotulo: "receber",
-                  valor: resumo.aReceber / 100,
-                },
-              ]}
-            />
-          ) : (
-            <button
-              type="button"
-              className="cartao-anel__nota link-sublinhado"
-              onClick={(e) => {
-                e.stopPropagation();
-                app.irParaSecao("pessoas");
-              }}
-            >
-              Quem é você aqui?
+      <PastaDoPainel app={app} rota={rota} />
+
+      <TituloDeSecao
+        acao={
+          !estado.encerrado && (
+            <button type="button" className="titulo-secao__acao" onClick={() => app.lancarNaFolha("lembrete", { fixado: true })} aria-label="Lançar lembrete">
+              <Icone nome="pin" tamanho={20} />
             </button>
-          )}
-        </PainelDeSaldo>
-      </div>
-
-      <CalculadoraDoConjunto app={app} operacaoInicial={rota?.operacao ?? null} />
-
-      <TituloDeSecao>Lembretes</TituloDeSecao>
+          )
+        }
+        direita="Ver todos"
+        aoClicarDireita={() => ir("ver", { simbolo: "lembretes" })}
+      >
+        Lembretes
+      </TituloDeSecao>
       <QuadroDoDia app={app} />
 
       {!eu && estado.moradores.length > 0 && (

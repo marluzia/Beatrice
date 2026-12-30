@@ -50,7 +50,6 @@ describe("registros de um aparelho por hora", () => {
     // 7,5 h dentro do ciclo × 1,1 kWh/h × R$ 1 = R$ 8,25
     expect(custoDoAr(e)).toBeCloseTo(8.25, 6);
     expect(horasDoAparelho(e.itens[0])).toBeCloseTo(11.5, 6);
-    // A fatura continua fechando: o resto vira uso comum.
     const r = calcular(e);
     expect(r.somaCobrada).toBeCloseTo(300, 6);
   });

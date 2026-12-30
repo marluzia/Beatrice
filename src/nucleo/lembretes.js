@@ -11,6 +11,8 @@
 // lembrete: um registro pode apontar para um lembrete (lista ou nota); o
 // lembrete não aponta para registro nenhum.
 
+import { ATE_VER_MAIS } from "./limites.js";
+
 /**
  * O dia local de um instante: `lancadoEm` é guardado em UTC ("…T01:30Z"), e
  * às 22h30 de 27/11 em Brasília já é 28/11 em UTC. O dia é o do aparelho.
@@ -24,20 +26,16 @@ function diaLocal(instante) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** Títulos e textos de lembrete (nome da lista, itens, texto da nota) têm até 50 caracteres. */
 export const MAXIMO_DO_LEMBRETE = 50;
 
-/** O título de um lembrete: o nome da lista ou o texto da nota. */
 export const tituloDoLembrete = (l) => (l?.tipo === "lista" ? l.titulo || "Lista sem nome" : l?.texto || "Nota em branco");
 
-/** O dia em que o lembrete aparece na agenda: o agendado ou, sem ele, o do lançamento. */
 export function dataAgendada(l) {
   if (!l) return null;
   if (typeof l.data === "string" && l.data) return l.data;
   return diaLocal(l.lancadoEm ?? l.criadoEm);
 }
 
-/** Quem o lembrete marcou (ids). */
 export const pessoasDoLembrete = (l) => (Array.isArray(l?.pessoas) ? l.pessoas : []);
 
 /** Os lembretes fixados no quadro do painel, o mais novo primeiro. */
@@ -87,15 +85,10 @@ const LETRAS_POR_LINHA = 16;
 export const alturaDoBilhete = (b) => Math.min(4, Math.max(1, Math.ceil(String(b.titulo ?? "").length / LETRAS_POR_LINHA))) + (b.detalhe ? 1 : 0) + 2;
 /** O bilhete mais alto: 50 letras (4 linhas), a data, o nome e o respiro. */
 export const ALTURA_MAXIMA_DO_BILHETE = 4 + 1 + 2;
-/** No quadro fechado ficam no máximo oito bilhetes fixados. */
-export const MAXIMO_NO_QUADRO = 8;
-/** E ele cabe até oito bilhetes do tamanho máximo, em duas colunas (quatro em cada). */
-export const ALTURA_DO_QUADRO = 4 * ALTURA_MAXIMA_DO_BILHETE;
-
 /**
  * Os bilhetes nas duas colunas do quadro (cada um vai para a coluna mais
- * baixa). Fechado, cada coluna para antes de passar da altura do quadro, e o
- * resto fica escondido (o "…" abre).
+ * baixa). Fechado, só os primeiros (`ATE_VER_MAIS`); o resto fica escondido (o
+ * "…" abre).
  */
 export function colunasDoQuadro(bilhetes, aberto = false) {
   const colunas = [
@@ -107,7 +100,7 @@ export function colunasDoQuadro(bilhetes, aberto = false) {
     const h = alturaDoBilhete(b);
     const c = colunas[0].altura <= colunas[1].altura ? colunas[0] : colunas[1];
     const mostrados = colunas[0].itens.length + colunas[1].itens.length;
-    if (!aberto && (mostrados >= MAXIMO_NO_QUADRO || c.altura + h > ALTURA_DO_QUADRO)) {
+    if (!aberto && mostrados >= ATE_VER_MAIS) {
       escondidos += 1;
       continue;
     }
@@ -123,13 +116,10 @@ export function lembreteParaMim(l, eu) {
   return marcadas.length === 0 || !eu || marcadas.includes(eu);
 }
 
-/** Os lembretes do conjunto (listas e notas), para um registro apontar. */
 export const notasDe = (estado) => (estado?.lembretes ?? []).filter((l) => l && (l.tipo === "nota" || l.tipo === "lista"));
 
-/** O lembrete a que um registro aponta (`registro.nota`), se ele ainda existe. */
 export const notaDoRegistro = (estado, r) => (r?.nota ? notasDe(estado).find((l) => l.id === r.nota) ?? null : null);
 
-/** Os registros (com o item de cada um) que apontam para esta nota. */
 export function registrosDaNota(estado, idDaNota) {
   const achados = [];
   for (const item of estado?.itens ?? []) {

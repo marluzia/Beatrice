@@ -21,13 +21,11 @@ const PALAVRA = { avulsa: "despesa", ciclica: "despesa", registro: "registro", l
 /** Só o registro e o lembrete se apagam aqui; a despesa e o item, nos três pontos da tela deles. */
 const APAGAR = { registro: "Apagar este registro", lembrete: "Apagar este lembrete" };
 
-/** Só o que mudou: cada campo com o antes e o depois, já em texto. */
 const soOQueMudou = (campos) =>
   campos
     .map(([campo, antes, depois]) => ({ campo, antes: antes ?? "", depois: depois ?? "" }))
     .filter((m) => m.antes !== m.depois);
 
-/** Os textos com que uma edição descreve as pessoas, o pagador e as partes. */
 function textos(estado) {
   const nomes = (ids) =>
     listaEmFrase(estado.moradores.filter((m) => (ids ?? []).includes(m.id)).map((m) => nomeDe(estado, m.id))) || "ninguém";
@@ -51,7 +49,6 @@ function textos(estado) {
   return { nomes, pagador, partes };
 }
 
-/** O "apagar", no fim da edição de um registro ou de um lembrete. */
 function Apagar({ tipo, aoApagar }) {
   return (
     <button type="button" className="apagar-lancamento" onClick={aoApagar}>
@@ -62,10 +59,7 @@ function Apagar({ tipo, aoApagar }) {
 
 // ── despesa avulsa que não é "em reais" (faxina por uso, equipamento) ──────
 
-/**
- * O cartão do item, mexendo num rascunho: nada muda no conjunto até salvar.
- * As ações do cartão escrevem no rascunho.
- */
+/** Mexe num rascunho: nada muda no conjunto até salvar. */
 function EdicaoNoCartao({ app, item, aoSalvar }) {
   const { estado, resultado, indicePorId, modo } = app;
   const [r, setR] = useState(() => structuredClone(item));
@@ -178,9 +172,8 @@ function EdicaoDoLembrete({ app, lembrete, aoSalvar, rodape }) {
 }
 
 /**
- * Editar despesa (ou registro, ou lembrete): o mesmo formulário de lançar,
- * já com o que o lançamento tem. Salvar lança uma edição: quem editou,
- * quando e o que mudou, antes e depois. Quem lançou o original não muda.
+ * O mesmo formulário de lançar, já preenchido. Salvar lança uma edição (quem, quando e o
+ * que mudou); quem lançou o original não muda.
  */
 export default function EditarLancamento({ app, rota }) {
   const { estado, acoes, eu, voltar, voltarSem } = app;
@@ -219,7 +212,6 @@ export default function EditarLancamento({ app, rota }) {
 
   const { nomes, pagador, partes } = textos(estado);
 
-  /** Salva, ou avisa que nada mudou. */
   const salvar = (mudancas, gravar) => {
     if (mudancas.length === 0) return mostrarAviso("Nada mudou.");
     gravar(mudancas);

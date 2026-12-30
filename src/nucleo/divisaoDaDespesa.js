@@ -1,13 +1,5 @@
-// A divisão de uma despesa e os avisos que ela gera.
-//
-// Toda despesa (avulsa ou cíclica) tem a relação final de divisão do custo: a
-// parte de cada um, como o motor calculou. As transferências da despesa (quem
-// passa quanto para quem) só existem depois que alguém pagou: cada um que
-// divide passa a sua parte para quem pagou. Sem pagador, não há para quem
-// transferir.
-//
-// Os avisos de despesa são só estes: atraso, o dia do vencimento (ou os dias
-// antes dele), o dia agendado, e pagar ou receber no acerto.
+// A divisão de uma despesa e os avisos que ela gera. As transferências só existem depois
+// que alguém pagou: cada um que divide passa a sua parte para quem pagou.
 
 import { calcular } from "./adaptador.js";
 import { quemPagouAFatura } from "./ciclos.js";
@@ -35,7 +27,6 @@ export function divisaoDaDespesa(estado, resultado, tipo, id) {
     partes = (resultado?.moradores ?? []).map((m) => ({ moradorId: m.moradorId, valor: m.porCiclo?.[id] ?? 0 }));
   } else return null;
 
-  // Na ordem das pessoas do conjunto.
   const ordem = new Map((estado.moradores ?? []).map((m, i) => [m.id, i]));
   partes = partes.filter((p) => p.valor > CENTAVO).sort((a, b) => (ordem.get(a.moradorId) ?? 0) - (ordem.get(b.moradorId) ?? 0));
   const total = partes.reduce((s, p) => s + p.valor, 0);
@@ -111,7 +102,6 @@ export function avisosDasDespesas({ estado, resultado, resumo, eu, hoje, avisos 
     }
   }
 
-  // Pagar ou receber: as transferências do acerto que ainda não foram confirmadas.
   if (ligado("pagamento") && eu && resumo) {
     const pendentes = (resumo.transferencias ?? []).filter((t) => !t.confirmada);
     for (const t of pendentes.filter((x) => x.de === eu)) {

@@ -7,7 +7,6 @@ import { num, reais } from "./formato.js";
 import { simboloDe } from "./moedas.js";
 import { precosDe, unidadeDePreco } from "./precos.js";
 
-/** Os jeitos de medir um cíclico: o nome, o rótulo do gasto de cada conta e de onde vem o número. */
 export const MEDIDAS = {
   consumo: { nome: "total do mês", gasto: "Consumo no mês", ajuda: "Quanto o item gasta num mês inteiro." },
   porHora: {

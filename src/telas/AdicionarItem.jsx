@@ -14,7 +14,6 @@ import { precosDe, UNIDADES_DE_PRECO } from "../nucleo/precos.js";
 import { gruposDeItens } from "./EscolherItens.jsx";
 import { CampoDeValor } from "./LancarDespesa.jsx";
 
-/** Botões de catálogo em que se marca mais de um. */
 function Marcaveis({ rotulo, opcoes, aoAlternar }) {
   return (
     <div className="categorias" role="group" aria-label={rotulo}>
@@ -34,7 +33,6 @@ function Marcaveis({ rotulo, opcoes, aoAlternar }) {
   );
 }
 
-/** O que é de um item cíclico: de quais contas puxa (ativadas ou não), como se mede e o gasto em cada conta. */
 function CamposDoCiclico({ item, mudar, ciclos }) {
   const campo = campoDoConsumo(item);
   const tabela = item[campo] ?? {};
@@ -107,7 +105,6 @@ function CamposDoCiclico({ item, mudar, ciclos }) {
   );
 }
 
-/** O que é de um item avulso: em que unidades se cobra e o preço de cada uma. */
 function CamposDoAvulso({ item, mudar }) {
   const precos = precosDe(item);
   const ligadas = UNIDADES_DE_PRECO.filter((u) => u.chave in precos);
@@ -153,10 +150,7 @@ function CamposDoAvulso({ item, mudar }) {
 const CamposDoItem = ({ item, mudar, ciclos }) =>
   ehEquipamento(item) ? <CamposDoAvulso item={item} mudar={mudar} /> : <CamposDoCiclico item={item} mudar={mudar} ciclos={ciclos} />;
 
-/**
- * A ficha de um item que já existe, em Editar item: o nome e as
- * características, num rascunho. Nada muda no conjunto até salvar.
- */
+/** Edita um rascunho: nada muda no conjunto até salvar. */
 export function FormularioDeEditarItem({ app, item: original, aoSalvar }) {
   const [item, setItem] = useState(original);
   const mudar = (m) => setItem((x) => ({ ...x, ...m }));
@@ -176,14 +170,11 @@ export function FormularioDeEditarItem({ app, item: original, aoSalvar }) {
   );
 }
 
-/** O valor, na lista, do tipo que a pessoa criou pela busca. */
 const CRIADO = "__criado";
 
 /**
- * Adicionar item, no mesmo modal e com as mesmas peças de Lançar despesa: a
- * escolha Avulso | Cíclico (só onde há avulsos), o tipo, do catálogo, o nome e
- * o que ele gasta ou custa. O item só entra no conjunto ao confirmar, e não
- * precisa de conta de luz ou água ativada. `avulso` abre já no avulso.
+ * O item só entra no conjunto ao confirmar, e não precisa de conta ativada. `avulso` abre
+ * já no tabelado.
  */
 export default function AdicionarItem({ app, avulso = false, aoAdicionar, aoFechar }) {
   const { estado, modo, acoes } = app;
@@ -240,7 +231,7 @@ export default function AdicionarItem({ app, avulso = false, aoAdicionar, aoFech
     aoAdicionar(final);
   };
 
-  // O genérico dos aparelhos ("Outro aparelho") fecha a lista; o dos avulsos já está entre os modelos.
+  // O genérico dos aparelhos ("Outro aparelho") fecha a lista; o dos tabelados já está entre os modelos.
   const opcoes = [
     ...(criado ? [{ chave: CRIADO, emoji: generico.emoji, nome: criado }] : []),
     ...modelos,
@@ -253,8 +244,8 @@ export default function AdicionarItem({ app, avulso = false, aoAdicionar, aoFech
         {grupos.length > 1 && (
           <EscolhaComLapis
             opcoes={[
-              { valor: "avulso", rotulo: "Avulso" },
-              { valor: "ciclico", rotulo: "Cíclico" },
+              { valor: "avulso", rotulo: "Tabelado" },
+              { valor: "ciclico", rotulo: "Faturado" },
             ]}
             valor={tipo}
             aoMudar={trocarTipo}

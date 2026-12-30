@@ -1,9 +1,5 @@
 import { presetsDe } from "../nucleo/modos.js";
 
-/**
- * Os jeitos da República dividir o uso comum, como uma lista de rádio (em
- * UsoComum.jsx). Modo sem presets não desenha nada.
- */
 export default function EscolhaDePreset({ modo, valor, aoMudar }) {
   const presets = presetsDe(modo);
   if (presets.length === 0) return null;

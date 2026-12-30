@@ -82,13 +82,13 @@ describe("o quadro de fixados", () => {
     expect(alturaDoBilhete({ titulo: "x".repeat(50), detalhe: "02/11" })).toBe(ALTURA_MAXIMA_DO_BILHETE);
   });
 
-  it("fechado, mostra no máximo oito bilhetes, mesmo os curtos; aberto, todos", () => {
+  it("fechado, mostra no máximo três bilhetes, mesmo os curtos; aberto, todos", () => {
     const cheios = Array.from({ length: 9 }, (_, i) => bilhete("x".repeat(50), i));
-    expect(colunasDoQuadro(cheios.slice(0, 8)).escondidos).toBe(0);
-    expect(colunasDoQuadro(cheios).escondidos).toBe(1);
+    expect(colunasDoQuadro(cheios.slice(0, 3)).escondidos).toBe(0);
+    expect(colunasDoQuadro(cheios).escondidos).toBe(6);
     expect(colunasDoQuadro(cheios, true).colunas.flat()).toHaveLength(9);
     const curtos = Array.from({ length: 10 }, (_, i) => bilhete("Gás", i));
-    expect(colunasDoQuadro(curtos).escondidos).toBe(2);
+    expect(colunasDoQuadro(curtos).escondidos).toBe(7);
   });
 
   it("o registro fixado entra como nota azul: a data, o item e quem lançou", () => {

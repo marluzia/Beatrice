@@ -13,10 +13,6 @@ const COR_DA_CATEGORIA = {
   avulsas: "var(--vermelho)",
 };
 
-/**
- * Saldos: o que cada pessoa pagou menos a parte dela, com a parte desmontada
- * em aparelhos, uso comum, taxas e despesas avulsas.
- */
 export default function Saldos({ app }) {
   const { estado, resultado, modo, resumo, eu, ir } = app;
   const [aberta, setAberta] = useState(null);

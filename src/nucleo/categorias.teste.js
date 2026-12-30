@@ -84,7 +84,6 @@ describe("as categorias guardadas", () => {
     const r = { estado: sanear({ ...base, itens: [{ id: "i1", nome: "Show", categoria: "cat1", participantes: [] }], categorias: [{ chave: "cat1", nome: "Ingressos" }, { nome: "" }, null] }) };
     expect(r.estado.categorias).toEqual([{ chave: "cat1", nome: "Ingressos", emoji: "🏷️" }]);
     expect(r.estado.itens[0].categoria).toBe("cat1");
-    // Sem lista guardada, valem as do tipo.
     expect(sanear(base).categorias).toBeNull();
   });
 });

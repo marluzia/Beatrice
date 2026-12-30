@@ -34,7 +34,6 @@
 }
 
 @media (min-width: 640px) {
-
   .morador {
     grid-template-columns: 14px 1fr repeat(var(--colunas-de-dias, 2), 110px);
     padding-bottom: 0;

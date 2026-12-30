@@ -1,9 +1,8 @@
 import TecladoDeDivisao, { naOrdemDaCalculadora, regraDaDespesa, UNICO } from "../componentes/TecladoDeDivisao.jsx";
 import { useState } from "react";
-import Icone from "../componentes/Icone.jsx";
 import { Campo, CampoData, CampoPeriodo, Rotulo } from "../componentes/index.js";
 import ListaDePessoas, { ListaDeUma } from "../componentes/ListaDePessoas.jsx";
-import CalculadoraDoValor from "../componentes/CalculadoraDoValor.jsx";
+import BotaoDaCalculadora from "../componentes/BotaoDaCalculadora.jsx";
 import RodapeDeLancar from "../componentes/RodapeDeLancar.jsx";
 import AvisoDeSucesso from "../componentes/AvisoDeSucesso.jsx";
 import ModalQuemCede from "../componentes/ModalQuemCede.jsx";
@@ -23,7 +22,7 @@ import { num } from "../nucleo/formato.js";
 import { simboloDe } from "../nucleo/moedas.js";
 import { hojeISO, nomeDe } from "../nucleo/resumo.js";
 
-/** Como a cíclica divide e quem divide, no rascunho. Conta nova começa na calculadora. */
+/** Como a recorrente divide e quem divide, no rascunho. Conta nova começa na calculadora. */
 function comoDivide(ciclo) {
   const divisao = ciclo ? divisaoDoCiclo(ciclo) : "calculadora";
   return {
@@ -38,8 +37,6 @@ function comoDivide(ciclo) {
   };
 }
 
-
-/** O modelo do catálogo em que toda despesa avulsa nasce: "Outra despesa", em reais. */
 const modeloDaAvulsa = (modo) => catalogoDe(modo).flatMap((g) => g.itens).find((m) => m.chave === "outra");
 
 export const NOME_DA_REGRA_DO_CICLO = {
@@ -54,7 +51,6 @@ export const NOME_DA_REGRA_DO_CICLO = {
   comum: "pela régua do uso comum",
 };
 
-/** Em que campo do rascunho cada regra da calculadora guarda o número de cada um. */
 const TABELA_DA_REGRA = {
   porcentagem: "porcentagens",
   valor: "valores",
@@ -64,55 +60,26 @@ const TABELA_DA_REGRA = {
   uso: "usosPorPessoa",
 };
 
-/**
- * Um valor em dinheiro: o símbolo da moeda do conjunto dentro da caixa, antes
- * do número, e à direita a calculadora verde: tocar nela abre uma calculadora
- * simples para fazer a conta e pôr o resultado no campo.
- */
 export function CampoDeValor({ rotulo, valor, aoMudar }) {
-  const [calculando, setCalculando] = useState(false);
   return (
-    <>
-      <label className="campo campo--valor">
-        <Rotulo solto>{rotulo}</Rotulo>
-        <span className="caixa-com-moeda">
-          <span className="caixa-com-moeda__simbolo">{simboloDe()}</span>
-          <input
-            type="text"
-            inputMode="decimal"
-            value={valor}
-            placeholder="0,00"
-            onChange={(e) => aoMudar(e.target.value)}
-            aria-label={rotulo}
-          />
-          <button
-            type="button"
-            className="caixa-com-moeda__calculadora"
-            onClick={(e) => {
-              e.preventDefault();
-              setCalculando(true);
-            }}
-            aria-label={`Calcular ${rotulo.toLowerCase()}`}
-          >
-            <Icone nome="calculadora" tamanho={22} />
-          </button>
-        </span>
-      </label>
-      {calculando && (
-        <CalculadoraDoValor
-          valorInicial={valor}
-          aoCancelar={() => setCalculando(false)}
-          aoConfirmar={(v) => {
-            aoMudar(v);
-            setCalculando(false);
-          }}
+    <label className="campo campo--valor">
+      <Rotulo solto>{rotulo}</Rotulo>
+      <span className="caixa-com-moeda">
+        <span className="caixa-com-moeda__simbolo">{simboloDe()}</span>
+        <input
+          type="text"
+          inputMode="decimal"
+          value={valor}
+          placeholder="0,00"
+          onChange={(e) => aoMudar(e.target.value)}
+          aria-label={rotulo}
         />
-      )}
-    </>
+        <BotaoDaCalculadora rotulo={rotulo} valor={valor} aoMudar={aoMudar} />
+      </span>
+    </label>
   );
 }
 
-/** O aviso que fica depois de lançar (o modal continua aberto): "Ver despesa" leva à tela dela. */
 function Sucesso({ aoVer }) {
   return (
     <AvisoDeSucesso>
@@ -124,7 +91,6 @@ function Sucesso({ aoVer }) {
   );
 }
 
-/** As categorias, como botões de catálogo: uma escolhida por vez. */
 function Categorias({ opcoes, valor, aoMudar }) {
   return (
     <div className="grupo">
@@ -152,14 +118,13 @@ function Categorias({ opcoes, valor, aoMudar }) {
 function rascunhoDaAvulsa(modelo, ids, modo, eu, data = null) {
   const base = comRateioDoModo(criarItem(modelo, ids), modo);
   return {
-    // O nome começa vazio: a categoria não preenche o nome (sem nome, a despesa leva o da categoria ao lançar).
+    // Sem nome, a despesa leva o da categoria ao lançar.
     nome: "",
     valor: "",
     pagoPor: eu ?? null,
     rateio: base.rateio,
     participantes: [...ids],
-    // Data agendada e vencimento, os dois opcionais: sem data agendada, vale o
-    // dia do lançamento; sem vencimento, a despesa não vence.
+    // Sem data agendada, vale o dia do lançamento; sem vencimento, a despesa não vence.
     data: data ?? null,
     vencimento: null,
     porcentagens: {},
@@ -173,10 +138,7 @@ function rascunhoDaAvulsa(modelo, ids, modo, eu, data = null) {
 /** "55.90" guardado vira "55,90" no campo, como se escreve aqui. */
 const comVirgula = (v) => (/^-?\d+\.\d+$/.test(String(v ?? "")) ? String(v).replace(".", ",") : String(v ?? ""));
 
-/**
- * O rascunho de uma despesa avulsa que já existe: o que ela tem hoje. Sem
- * data agendada própria, o campo fica vazio (vale o dia do lançamento).
- */
+/** Sem data agendada própria, o campo fica vazio. */
 export function rascunhoDoItem(item) {
   return {
     nome: item.nome ?? "",
@@ -194,18 +156,13 @@ export function rascunhoDoItem(item) {
   };
 }
 
-/**
- * O formulário clássico da avulsa. Para lançar, começa em branco; para editar
- * (`edicao`), começa com a despesa como ela está e o botão salva a edição.
- */
+/** Com `edicao`, começa com a despesa como ela está, e o botão salva a edição. */
 export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
   const { estado, modo, indicePorId, acoes, eu } = app;
   const ids = estado.moradores.map((m) => m.id);
-  // As categorias do conjunto, em ordem alfabética; a despesa começa sem nenhuma (em Outras).
   const categorias = categoriasDoConjunto(estado);
   const [categoria, setCategoria] = useState(() => (edicao ? categoriaDoItem(estado, edicao.item)?.chave ?? null : null));
   const escolhida = categorias.find((c) => c.chave === categoria) ?? null;
-  // A editada mantém o modelo dela; a nova nasce do modelo da avulsa.
   const modelo = (edicao && modeloPorChave(edicao.item.modelo)) || modeloDaAvulsa(modo);
   const [r, setR] = useState(() => (edicao ? rascunhoDoItem(edicao.item) : rascunhoDaAvulsa(modelo, ids, modo, eu, data)));
   const mudar = (campo, valor) => setR((x) => ({ ...x, [campo]: valor }));
@@ -214,7 +171,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
   const comoItem = { ...criarItem(modelo, ids), especie: "reais", ...r };
   const regras = [...naOrdemDaCalculadora(rateiosDoItem(comoItem, modo)), UNICO];
   const custo = num(r.valor);
-  // Quem pagou é o único que divide: a tecla "único" acende sozinha.
   const { regra, guardada, mudar: mudancaDaRegra } = regraDaDespesa({ ...r, todos: ids });
   const escolherRegra = (v) => {
     const mudanca = mudancaDaRegra(v);
@@ -222,8 +178,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
     setR((x) => ({ ...x, ...mudanca }));
   };
 
-
-  // Uma categoria nova, criada pela busca da lista: entra no conjunto e já fica escolhida.
   const criarCategoria = (nome) => setCategoria(categoriaPeloNome(estado, nome)?.chave ?? acoes.adicionarCategoria(nome));
 
   const lancar = () => {
@@ -247,8 +201,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
       ajustes: r.ajustes,
       usosPorPessoa: r.usosPorPessoa,
     };
-    // Toda vez que a divisão não fecha (sobra ou falta centavo), alguém cede:
-    // ao lançar e ao editar.
     const base = edicao ? { ...edicao.item, ...campos } : { ...comRateioDoModo(criarItem(modelo, ids), modo), id: "__previa", ...campos };
     const semEla = edicao ? { ...estado, itens: (estado.itens ?? []).filter((i) => i.id !== edicao.item.id) } : estado;
     const { sobra, partes } = centavosQueSobram(semEla, base);
@@ -272,7 +224,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
   const naTabela = ["porcentagem", "valor", "cotas", "ajuste"].includes(regra);
   const porUso = regra === "uso" || regra === "horas";
 
-  // Obrigatórios: o valor e quem divide. Sem eles, o botão de lançar fica esmaecido.
   const pronto = custo > 0 && r.participantes.length > 0;
 
   return (
@@ -362,7 +313,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
         />
       </div>
 
-
       <RodapeDeLancar
         rotulo={edicao ? "Salvar edição" : `Lançar ${custo > 0 ? dinheiro(custo) : "despesa"}`}
         aoLancar={lancar}
@@ -383,14 +333,11 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
   );
 }
 
-// ── cíclica ────────────────────────────────────────────────────────────────
+// ── recorrente ──────────────────────────────────────────────────────────────
 
 const OUTRA = "__outra";
 
-/**
- * O rascunho de uma fatura nova. As datas começam em branco (dd/mm/aaaa): quem
- * lança as preenche, sem palpite nosso.
- */
+/** As datas começam em branco: quem lança as preenche. */
 function rascunhoDaCiclica(ciclo, eu) {
   return {
     linhas: {},
@@ -400,7 +347,6 @@ function rascunhoDaCiclica(ciclo, eu) {
     pagoPor: eu ?? null,
     pagoEm: null,
     ...comoDivide(ciclo),
-    // Só para uma conta nova.
     nome: "",
     recurso: "",
     total: "",
@@ -408,7 +354,6 @@ function rascunhoDaCiclica(ciclo, eu) {
   };
 }
 
-/** O rascunho de uma fatura que já existe: os valores, as datas e quem pagou. */
 export function rascunhoDaFatura(ciclo) {
   return {
     linhas: Object.fromEntries(
@@ -427,10 +372,7 @@ export function rascunhoDaFatura(ciclo) {
   };
 }
 
-/**
- * O formulário clássico da cíclica. Para editar (`edicao`), a conta já vem
- * escolhida (não se troca) e o formulário traz a fatura como ela está.
- */
+/** Com `edicao`, a conta já vem escolhida e o formulário traz a fatura como ela está. */
 export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null }) {
   const { estado, indicePorId, acoes, eu } = app;
   const ciclos = naOrdemDaTela(estado.ciclos);
@@ -451,7 +393,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
 
   const todos = estado.moradores.map((m) => m.id);
   const quemDivide = r.participantes ?? todos;
-  // Quem pagou é o único que divide: a tecla "único" acende sozinha.
   const { regra, guardada, mudar: mudancaDaRegra } = regraDaDespesa({ ...r, participantes: quemDivide, todos: null });
   const escolherRegra = (v) => {
     const mudanca = mudancaDaRegra(v);
@@ -487,7 +428,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
       // Quem divide: todos marcados é o mesmo que ninguém marcado (o conjunto inteiro).
       participantes: quemDivide.length === todos.length ? null : quemDivide,
       rateio: r.divisao === "calculadora" ? guardada : "comum",
-      // A tabela da regra escolhida (percentual, valor, cotas, ajuste, horas ou uso de cada um).
       ...(r.divisao === "calculadora" && TABELA_DA_REGRA[regra] ? { [TABELA_DA_REGRA[regra]]: r[TABELA_DA_REGRA[regra]] } : {}),
     };
     if (edicao) return edicao.aoSalvar(dados, r);
@@ -528,7 +468,7 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
           </>
         )}
 
-        {/* De, até e vencimento são obrigatórios. Pago em branco é despesa pendente. */}
+        {/* Pago em branco é despesa pendente. */}
         <div className="grupo">
           <Rotulo>Leitura do ciclo</Rotulo>
           <div className="linha-campos linha-campos--duas">
@@ -581,7 +521,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
           </div>
         )}
 
-        {/* Quem pagou vem logo antes de quem divide, como na avulsa. */}
         <QuemPagou
           pessoas={estado.moradores}
           indicePorId={indicePorId}
@@ -659,7 +598,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
         </div>
       </div>
 
-
       <RodapeDeLancar
         rotulo={edicao ? "Salvar edição" : `Lançar ${total > 0 ? dinheiro(total) : "fatura"}`}
         aoLancar={lancar}
@@ -675,16 +613,10 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
   );
 }
 
-/**
- * A tela de lançar à mão: o título, as categorias e o formulário clássico
- * (quem pagou, valor, como divide, quem paga, quando foi). Depois de lançar,
- * só o aviso de sucesso: o que foi lançado se confere em Ver despesas.
- */
 export default function LancarDespesa({ app, rota }) {
   const { modo, ir } = app;
   const ciclica = rota?.tipo === "ciclica" && modo.faturas !== false;
   const [lancadas, setLancadas] = useState(0);
-  // A última despesa lançada: o "Ver despesa" do aviso abre a tela dela.
   const [ultima, setUltima] = useState(null);
 
   const depoisDeLancar = (ref) => {
@@ -694,9 +626,9 @@ export default function LancarDespesa({ app, rota }) {
 
   return (
     <div className="tela tela--com-rodape">
-      <CabecalhoDaSecao app={app} secao="Lançar despesas" subsecao={ciclica ? "Cíclica" : "Avulsa"} />
+      <CabecalhoDaSecao app={app} secao="Lançar despesas" subsecao={ciclica ? "Recorrente" : "Avulsa"} />
 
-      {lancadas > 0 && <Sucesso key={lancadas} aoVer={() => (ultima ? ir("lancamento", ultima) : ir("ver", { simbolo: "despesas" }))} />}
+      {lancadas > 0 && <Sucesso key={lancadas} aoVer={() => (ultima ? ir("lancamento", ultima) : app.irAAbaDoPainel("despesas"))} />}
 
       {ciclica ? (
         <FormularioDaCiclica key={lancadas} app={app} aoLancar={depoisDeLancar} cicloInicial={rota?.ciclo} />

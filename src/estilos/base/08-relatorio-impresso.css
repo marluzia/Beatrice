@@ -1,7 +1,5 @@
 /* O relatório impresso (só ao imprimir um relatório). */
 
-/* Relatório impresso */
-
 .impresso {
   display: none;
 }
@@ -53,7 +51,6 @@
     font-size: 10pt;
   }
 
-  /* Que tipo de conjunto gerou este relatório. */
   .impresso-tipo {
     font-size: 9pt;
     color: #444;
@@ -164,7 +161,6 @@
     font-style: italic;
   }
 }
-
 
 /* O relatório de um período já fechado sai do texto dele, como está. */
 @media print {

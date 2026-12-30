@@ -1,21 +1,10 @@
-// Apoio de teste: o fechamento visto como ele era quando só existiam luz e água.
-//
-// Centenas de casos de teste foram escritos com duas faturas fixas (`luzKwh`,
-// `aguaM3`, `diasLuz`, `usosLuz`...). O motor agora recebe uma lista de ciclos.
-// Em vez de reescrever cada caso, este arquivo monta a lista a partir da forma
-// antiga e devolve o resultado com os nomes antigos ao lado dos novos.
-//
-// Isso não é compatibilidade do produto (o app migra o que está salvo): é a
-// prova de regressão. Se o motor genérico, recebendo luz e água, devolve
-// exatamente o que o motor de duas faturas devolvia, a generalização não
-// mudou nenhuma conta.
-//
-// Só os testes importam daqui.
+// Apoio de teste: o fechamento visto como era quando só existiam luz e água. Monta a
+// lista de ciclos a partir da forma antiga e devolve o resultado com os nomes antigos ao
+// lado dos novos: se os números batem, o motor genérico não mudou nenhuma conta.
 
 import { calcular as calcularNoMotor, cicloDe } from "../motor.ts";
 import type { Estado, MoradorId, Resultado, TotalMorador } from "../motor.ts";
 
-/** O resultado com os campos que existiam quando só havia luz e água. */
 export type ResultadoDeDuasFaturas = Omit<Resultado, "moradores"> & {
   diasNoPeriodoLuz: number;
   diasNoPeriodoAgua: number;
@@ -64,7 +53,6 @@ function rateioNovo(rateio: Qualquer) {
   return { ...resto, usosPorCiclo: semVazios({ luz: usosLuz, agua: usosAgua }) };
 }
 
-/** A forma antiga do Estado (duas faturas) vira a forma atual (lista de ciclos). */
 export function estadoDeDuasFaturas(antigo: Qualquer): Estado {
   if (Array.isArray(antigo.faturas)) return antigo;
 
@@ -103,7 +91,6 @@ export function estadoDeDuasFaturas(antigo: Qualquer): Estado {
   return { ...antigo, periodo, faturas, moradores, itens, ...(presencas ? { presencas } : {}) };
 }
 
-/** O resultado com os campos antigos (`tarifaLuz`, `sobraAgua`, `morador.luz`...) ao lado dos novos. */
 export function vistaDeDuasFaturas(r: Resultado): ResultadoDeDuasFaturas {
   const luz = cicloDe(r, "luz");
   const agua = cicloDe(r, "agua");
@@ -126,9 +113,7 @@ export function vistaDeDuasFaturas(r: Resultado): ResultadoDeDuasFaturas {
   };
 }
 
-/** O fechamento, recebendo e devolvendo a forma de duas faturas. */
 export const calcular = (antigo: Qualquer): ResultadoDeDuasFaturas =>
   vistaDeDuasFaturas(calcularNoMotor(estadoDeDuasFaturas(antigo)));
 
-/** Um item escrito na forma de duas faturas (`unidade`, `kwhPorUso`, `usosLuz`). */
 export type ItemDeDuasFaturas = Qualquer;

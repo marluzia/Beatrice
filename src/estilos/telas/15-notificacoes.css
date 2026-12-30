@@ -1,7 +1,5 @@
 /* Notificações. */
 
-/* ------------------------------------------------------------ notificações --- */
-
 .aviso {
   display: flex;
   align-items: flex-start;
@@ -21,7 +19,6 @@
   color: var(--cartao);
 }
 
-/* "Você vai ceder?": a pergunta, com Não e Sim embaixo. */
 .pergunta-de-ceder .aviso__textos {
   flex: 1;
 }
@@ -89,7 +86,6 @@
   background: var(--azul);
 }
 
-/* Pagar: o losango ouro do Pix; receber: o ponto verde. */
 .aviso__marca--pagar::before {
   border-radius: 2px;
   background: var(--ouro);

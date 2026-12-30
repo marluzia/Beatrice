@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { emBreve } from "./Interface.jsx";
 
-/** Onde o botão ficou da última vez que foi arrastado (neste navegador). */
 export const CHAVE_DA_POSICAO_DA_IA = "ceder:posicaoDaIA";
 
 /**
- * O atalho da .IA está na tela? "1" sim, "0" não (foi para a lixeira ou
- * desligado no Perfil). Sem nada guardado, o atalho ainda não surgiu (surge na
- * apresentação do Painel): só quem já conhecia a CEDER antes do
- * atalho existir (boas-vindas vistas) o tem desde já.
+ * "1" na tela, "0" fora dela (lixeira ou Perfil). Sem nada guardado, só tem o atalho quem
+ * já conhecia a CEDER antes de ele existir.
  */
 export const CHAVE_DO_ATALHO_DA_IA = "ceder:atalhoIA";
 
@@ -22,7 +19,6 @@ export function lerAtalhoDaIA() {
   }
 }
 
-/** O atalho já surgiu alguma vez (ou já foi decidido)? */
 export function atalhoDaIAJaDecidido() {
   try {
     return window.localStorage.getItem(CHAVE_DO_ATALHO_DA_IA) !== null;
@@ -55,11 +51,9 @@ const AMASSO = 0.14;
 /** Até onde do tempo vão os quiques; o resto é a nuvem se desamassando no chão. */
 const FIM_DOS_QUIQUES = 0.88;
 
-/** Os quadros do surgimento: subida (parábola de cada quique), escala e amasso no chão. */
 function quadrosDoSurgimento(passos = 120) {
   const tempos = Array.from({ length: QUIQUES }, (_, n) => RESTITUICAO ** n);
   const soma = tempos.reduce((a, b) => a + b, 0);
-  // Os instantes (de 0 a 1) em que a nuvem toca o chão, e quanto amassa em cada um.
   const toques = [];
   let acumulado = 0;
   tempos.forEach((d, n) => {
@@ -69,7 +63,6 @@ function quadrosDoSurgimento(passos = 120) {
   const quadros = [];
   for (let i = 0; i <= passos; i++) {
     const t = i / passos;
-    // Cresce depressa no começo e assenta devagar no fim.
     const escala = ESCALA_INICIAL + (1 - ESCALA_INICIAL) * (1 - (1 - t) ** 3);
     let resto = (t / FIM_DOS_QUIQUES) * soma;
     let altura = ALTURA_DO_QUIQUE;
@@ -92,10 +85,8 @@ function quadrosDoSurgimento(passos = 120) {
   return quadros;
 }
 
-/** A que distância do centro da lixeira o dedo conta como "em cima dela". */
 const PERTO_DA_LIXEIRA = 52;
 
-/** O centro da lixeira (o "+" virado lixeira, ou a lixeira solta), se ela está na tela. */
 function centroDaLixeira() {
   const el = document.querySelector("[data-lixeira-ia]");
   if (!el) return null;
@@ -104,10 +95,7 @@ function centroDaLixeira() {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
-
-/** O lado do botão, em px. */
 const TAMANHO = 68;
-/** A folga mínima das bordas e do menu de baixo. */
 const MARGEM = 12;
 /** A largura da coluna do app (a mesma de .app). */
 const COLUNA = 560;
@@ -151,10 +139,9 @@ function guardarPosicao(p) {
 }
 
 /**
- * Onde acaba a parte livre da tela: o topo do menu de baixo, que é a barra
- * de abas ou, nas telas de ação, o rodapé com os botões (Voltar, Continuar,
- * Criar…). Os rodapés de dentro dos modais não contam: o modal cobre o botão.
- * O da apresentação conta: ela mostra a nuvem.
+ * O topo do menu de baixo: a barra de abas ou, nas telas de ação, o rodapé. Os rodapés
+ * dos modais não contam (o modal cobre o botão); o da apresentação conta, porque ela
+ * mostra a nuvem.
  */
 function limiteDeBaixo() {
   let limite = window.innerHeight;
@@ -166,13 +153,11 @@ function limiteDeBaixo() {
   return limite;
 }
 
-/** A régua da tela agora: onde começa a coluna do app, a largura dela e o limite de baixo. */
 function medirTela() {
   const largura = Math.min(window.innerWidth, COLUNA);
   return { esquerda: (window.innerWidth - largura) / 2, largura, baixo: limiteDeBaixo() };
 }
 
-/** Mantém a posição dentro da coluna e acima do menu de baixo. */
 function dentro({ direita, acima }, tela) {
   const maxDireita = Math.max(MARGEM, tela.largura - TAMANHO - MARGEM);
   const maxAcima = Math.max(MARGEM, tela.baixo - TAMANHO - MARGEM);
@@ -183,16 +168,11 @@ function dentro({ direita, acima }, tela) {
 }
 
 /**
- * O atalho do chat com IA: uma nuvem lilás de 8 ondas, com ".IA" no meio,
- * flutuando no canto de baixo à direita. Dá para arrastar para qualquer lugar
- * da tela, menos por cima do menu de baixo: a posição conta a partir do topo
- * dele, então quando o menu muda (barra de abas, rodapé de botões) o botão
- * sobe ou desce junto e nunca o cobre.
+ * O atalho do chat com IA, arrastável. A posição conta a partir do topo do menu de baixo:
+ * quando o menu muda, o botão sobe ou desce junto e nunca o cobre.
  *
- * Surge (a cada `surgimento` novo) pequenina e se expande quicando até o
- * tamanho final; só então aparece o ".IA". Enquanto é arrastado, a lixeira aparece no lugar do "+" (`aoArrastar`: "arrastando",
- * "sobre" a lixeira, ou null ao soltar); solto em cima dela, sai da tela
- * (`aoDescartar`).
+ * Cada `surgimento` novo repete a animação de entrada. `aoArrastar` recebe "arrastando",
+ * "sobre" (a lixeira) ou null ao soltar; solto em cima dela, chama `aoDescartar`.
  */
 export default function BotaoIA({
   aoAbrir = () => emBreve("Chat com IA"),
@@ -203,9 +183,7 @@ export default function BotaoIA({
   const [posicao, setPosicao] = useState(lerPosicao);
   const [tela, setTela] = useState(() => (typeof window === "undefined" ? null : medirTela()));
   const arrasto = useRef(null);
-  // Em cima da lixeira: o centro dela, para o botão encaixar ali.
   const [naLixeira, setNaLixeira] = useState(null);
-  // A nuvem surgindo (a cada `surgimento` novo): cresce quicando, e o ".IA" aparece no fim.
   const corpo = useRef(null);
   const texto = useRef(null);
   const [surgindo, setSurgindo] = useState(surgimento > 0);
@@ -278,7 +256,6 @@ export default function BotaoIA({
     if (!a.moveu && Math.hypot(dx, dy) < TOQUE) return;
     if (!a.moveu) aoArrastar("arrastando");
     a.moveu = true;
-    // Perto da lixeira, o botão encaixa nela.
     const lixeira = centroDaLixeira();
     const perto = lixeira && Math.hypot(e.clientX - lixeira.x, e.clientY - lixeira.y) < PERTO_DA_LIXEIRA ? lixeira : null;
     if (Boolean(perto) !== Boolean(a.naLixeira)) aoArrastar(perto ? "sobre" : "arrastando");
@@ -306,7 +283,6 @@ export default function BotaoIA({
     setNaLixeira(null);
   };
   const tocar = () => {
-    // Depois de arrastar, soltar não abre o chat.
     const a = arrasto.current;
     arrasto.current = null;
     if (a?.moveu) return;

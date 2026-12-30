@@ -3,7 +3,6 @@
 /** Abaixo disto, uma diferença em reais é considerada zero. */
 export const TOLERANCIA = 0.005;
 
-/** Divisão que devolve zero em vez de infinito quando não há por onde dividir. */
 export const dividir = (a: number, b: number): number => (b > 0 ? a / b : 0);
 
 export const emCentavos = (valor: number): number => Math.round(valor * 100);

@@ -9,9 +9,8 @@ import * as C from "./agenda/datas.js";
 import { listaDeCiclos } from "./teste/conjuntoAntigo.js";
 import { comMascara, paraISO } from "../componentes/CampoData.jsx";
 
-// Estes casos foram escritos com as faturas como `{ luz, agua }`. As funções
-// da agenda recebem hoje a lista de ciclos; os nomes abaixo fazem a ponte
-// (ver teste/conjuntoAntigo.js) e chamam as funções reais.
+// As faturas dos casos, `{ luz, agua }`, viram a lista de ciclos que as funções da agenda
+// recebem.
 const emLista = (f) => (Array.isArray(f) ? f : listaDeCiclos(f ?? {}));
 const faltaNaFatura = (fatura, nome, hoje) =>
   C.faltaNaFatura(fatura && { ...fatura, id: nome === "água" || nome === "agua" ? "agua" : "luz" }, hoje);

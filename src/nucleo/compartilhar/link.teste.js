@@ -48,7 +48,6 @@ describe("o link leva cada item só com o que difere do catálogo", () => {
       const exportado = JSON.stringify({ ceder: "conjunto", versao: 12, nome: "X", estado });
       const link = await linkDoConjunto(exportado, "https://ceder.app/");
       const bruto = JSON.parse(await descompactar(dadosDoLink(link)));
-      // O pacote do link é mais magro: a dica do catálogo não viaja.
       expect(bruto.estado.itens.every((i) => !("dica" in i))).toBe(true);
       const volta = JSON.parse(await lerLink(dadosDoLink(link)));
       expect(sanear(volta.estado)).toEqual(sanear(estado));

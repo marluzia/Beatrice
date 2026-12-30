@@ -7,10 +7,10 @@ import { AbasDePasta, Avatar, dinheiro, mostrarAviso } from "../componentes/Inte
 import { acertoRapido, confirmarTransferencia, marcarComoPaga } from "../nucleo/acertoRapido.js";
 import { hojeISO, listaEmFrase, nomeDe, STATUS_DA_DESPESA } from "../nucleo/resumo.js";
 import { normal } from "../nucleo/meses.js";
-import { LinhaMarcavel, Rodape, useSelecao } from "./AcertarNoFinanceiro.jsx";
+import { LinhaMarcavel, Rodape, useSelecao } from "./Acertos.jsx";
 
 const TODAS = "Todas";
-const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "cíclica" };
+const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "recorrente" };
 const atrasoEmTexto = (dias) => (dias > 0 ? ` · ${dias} ${dias === 1 ? "dia" : "dias"} de atraso` : "");
 
 /** Os conjuntos que a caixa escolhe: o de nome igual, os que contêm o texto, ou todos. */
@@ -23,11 +23,7 @@ function conjuntosEscolhidos(panorama, texto) {
   return parecidos.length ? parecidos.map((p) => p.ficha.id) : [];
 }
 
-/**
- * Transferências: a pasta Pagar | Receber e, dentro dela, "Selecionar todas" e
- * a lista. Em Pagar, o botão confirma o pagamento (Pagar); em Receber, avisa
- * quem deve (Notificar).
- */
+/** Em Pagar, o botão confirma o pagamento; em Receber, avisa quem deve. */
 function Transferencias({ app, lista, aoFechar }) {
   const [lado, setLado] = useState("pagar");
   const pagar = lista.filter((t) => t.pago);
@@ -158,9 +154,8 @@ function Despesas({ app, lista, eus, aoFechar }) {
 }
 
 /**
- * Acerto rápido, do Início (uma tela): a caixa do conjunto (com busca; sem nada
- * escolhido, Todas) e o toggle Transferências | Despesas. Primeiro o que está
- * mais atrasado; depois, o lançado antes.
+ * Acerto rápido, do Início. Sem conjunto escolhido, vale Todas; primeiro vem o que está
+ * mais atrasado.
  */
 export default function AcertoRapido({ app, aoVoltar }) {
   const { panorama } = app;

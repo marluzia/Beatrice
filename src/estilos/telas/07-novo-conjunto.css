@@ -1,7 +1,5 @@
 /* Criar um conjunto: tipo, campos e o tubo das pessoas. */
 
-/* ------------------------------------------------------------ novo conjunto --- */
-
 .tipo-cartao {
   display: flex;
   align-items: flex-start;
@@ -202,7 +200,6 @@
   gap: 8px;
 }
 
-/* As teclas de adicionar pessoa, como as da calculadora: cartão com a sombra de tecla. */
 .opcao-pessoa {
   display: flex;
   flex-direction: column;
@@ -237,7 +234,6 @@
   box-shadow: 0 0 0 var(--ouro);
 }
 
-/* A foto de quem tem conta no app, no lugar da inicial. */
 .avatar--foto {
   overflow: hidden;
 }
@@ -250,7 +246,6 @@
 
 /* -- o tubo das pessoas, ao criar um conjunto -- */
 
-/* O tubo e o "+" dividem a mesma linha; o tubo tem a cor e o canto dos campos. */
 .tubo-pessoas__fila {
   display: flex;
   align-items: flex-start;
@@ -274,7 +269,6 @@
   padding: 6px 6px 6px 8px;
 }
 
-/* Os rostos, em fila e sobrepostos; se não couberem, a fila rola de lado. */
 .tubo-pessoas__rostos {
   display: flex;
   flex: 1;
@@ -300,7 +294,6 @@
   border-radius: 50%;
 }
 
-/* Os rostos se sobrepõem, cada um com um anel da cor do campo. */
 .tubo-pessoas__rostos .avatar {
   box-shadow: 0 0 0 2px var(--cartao);
 }
@@ -309,7 +302,6 @@
   margin-left: -10px;
 }
 
-/* Quem entra vem da direita e desliza até encostar no anterior. */
 .tubo-pessoas__rosto--novo {
   animation: rosto-entra 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }

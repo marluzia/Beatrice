@@ -36,7 +36,6 @@ export function totaisEmBranco(moradores: Morador[], diasContados: DiasContados)
   return totais;
 }
 
-/** Soma a parte de cada um num item ao total dele, e anota a linha. */
 export function lancarNosTotais(totais: Totais, nome: string, alocado: ItemAlocado): void {
   for (const parcela of alocado.parcelas) {
     const alvo = totais[parcela.moradorId];
@@ -85,11 +84,8 @@ export const ninguemEmCasa = (): Alerta => ({
 });
 
 /**
- * Só aparece quando as datas NÃO foram marcadas na agenda.
- *
- * Com as datas, a divisão por presença é uma conta direta, dia a dia, e nada é
- * suposto   por isso a mensagem diz o que fazer para ela sumir, em vez de
- * pedir que a casa confira uma estimativa que ela não tem como conferir.
+ * Só aparece quando as datas NÃO foram marcadas na agenda: com elas, a divisão por
+ * presença é exata.
  */
 export const presencaSuposta = (item: Item): Alerta => ({
   nivel: "aviso",
@@ -97,9 +93,8 @@ export const presencaSuposta = (item: Item): Alerta => ({
 });
 
 /**
- * Porcentagem que não soma 100. Os pesos são normalizados, então a divisão
- * acontece mesmo assim   30 e 30 viram metade para cada um. O aviso existe
- * porque isso quase nunca é o que a pessoa quis dizer ao escrever 30 e 30.
+ * Os pesos são normalizados, então 30 e 30 viram metade para cada um; o aviso existe
+ * porque isso quase nunca é o que a pessoa quis dizer.
  */
 export const porcentagemNaoFecha = (item: Pick<Item, "nome">, soma: number): Alerta => ({
   nivel: "aviso",
@@ -120,9 +115,8 @@ export const ajusteNaoFecha = (item: Pick<Item, "nome">, custo: number): Alerta 
 });
 
 /**
- * Valores em reais que não somam o custo do item. Aqui é erro, não aviso: a
- * pessoa escreveu quanto cada um paga, e esse número não fecha com o que o
- * item custa. Ajustar em silêncio seria inventar uma conta que ninguém pediu.
+ * Aqui é erro, não aviso: a pessoa escreveu quanto cada um paga, e a soma não fecha com o
+ * que o item custa.
  */
 export const valorNaoFecha = (item: Item, soma: number, custo: number): Alerta => {
   const diferenca = custo - soma;

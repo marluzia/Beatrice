@@ -30,12 +30,10 @@ export function usosTotaisDe(item: Item, mundo: Mundo = null): number {
     return item.participantes.reduce((s, id) => s + (usos[id] ?? 0), 0);
   }
 
-  // Quem divide de outro jeito informou só o total.
   const datado = mundo === null ? undefined : item.custo.usosTotaisPorCiclo?.[mundo];
   return datado ?? item.custo.usosTotais ?? 0;
 }
 
-/** Os usos deste item vieram com data, separados por ciclo? */
 export const usosSeparadosPorCiclo = (item: Item): boolean =>
   (item.rateio.tipo === "uso" || item.rateio.tipo === "horas") &&
   Object.keys(item.rateio.usosPorCiclo ?? {}).length > 0;

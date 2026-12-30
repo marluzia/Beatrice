@@ -7,10 +7,8 @@ import { curta, diasAte, hojeISO } from "../nucleo/resumo.js";
 import { somarDias } from "../nucleo/agenda/datas.js";
 
 /**
- * O aviso de acertar o conjunto. Aparece ao entrar no assistente e, com
- * `efetiva`, ao ir para as Transferências, que é onde o acerto passa a valer.
- * Diz o que não se altera mais depois, e o que continua em aberto. Se o
- * período ainda não tem 25 dias, barra ali mesmo e diz quando vai dar.
+ * Aparece ao entrar no assistente e, com `efetiva`, ao ir para as Transferências, onde o
+ * acerto passa a valer. Se o período ainda não tem 25 dias, barra e diz quando vai dar.
  */
 export default function AvisoDeAcertar({ estado, modo, efetiva = false, aoContinuar, aoFechar }) {
   const fim = encerra(modo);
@@ -18,7 +16,6 @@ export default function AvisoDeAcertar({ estado, modo, efetiva = false, aoContin
   const hoje = hojeISO();
   const desde = fim ? null : acertaDesde(estado, hoje);
   const ultimoDia = fim ? null : somarDias(janelaDoAcerto(estado, hoje).ate, -1);
-  // Antes dos 25 dias, o aviso barra: não há como continuar.
   if (desde) {
     const faltam = diasAte(hoje, desde);
     return createPortal(

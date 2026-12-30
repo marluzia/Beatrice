@@ -1,5 +1,3 @@
-// O que mais de uma tela nova precisa saber sobre os conjuntos salvos.
-
 import { atrasosDe, curta, diasAte, eventosDoDia, hojeISO, listaEmFrase, nomeDe, quandoNaLista } from "../nucleo/resumo.js";
 import { adminsDe } from "../nucleo/autoria.js";
 import { num } from "../nucleo/formato.js";
@@ -28,7 +26,6 @@ export function novidadesDe(p) {
   return (p.atividade ?? []).filter((a) => a.quando && String(a.quando) > visto).length;
 }
 
-/** Os conjuntos do panorama, da atividade mais recente para a mais antiga. */
 export const porAtividade = (panorama) =>
   [...panorama].sort((a, b) =>
     String(ultimaAtividade(b)?.quando ?? b.ficha.salvaEm ?? "").localeCompare(String(ultimaAtividade(a)?.quando ?? a.ficha.salvaEm ?? "")),
@@ -52,7 +49,6 @@ function envolve(e, eu, itemId, pagoPor) {
   return !item || (item.participantes ?? []).includes(eu);
 }
 
-/** O que conta como despesa no Hoje: atrasos, o que foi lançado hoje e o Pix que você deve fazer. */
 // Atrasos e vencimentos aparecem em Despesas mesmo (não há filtro só de vencimentos).
 export const EH_DESPESA_DE_HOJE = new Set(["atraso", "vencimento", "despesa", "transferencia"]);
 
@@ -68,7 +64,6 @@ export function hojeEmTudo(panorama, hoje = hojeISO()) {
     const eu = p.resumo?.eu ?? null;
     const doConjunto = { conjunto: p.ficha.id, nomeDoConjunto: p.ficha.nome, estado: e };
     const vistos = new Set();
-    // Atrasos: passou do vencimento e ninguém pagou. Vêm antes de tudo.
     for (const a of atrasosDe(e, hoje)) {
       lista.push({
         tipo: "atraso",
@@ -81,7 +76,6 @@ export function hojeEmTudo(panorama, hoje = hojeISO()) {
         ...doConjunto,
       });
     }
-    // Avulsas com vencimento que passou e ninguém pagou.
     for (const i of e.itens ?? []) {
       if (i.especie !== "reais" || !i.vencimento || i.vencimento >= hoje || i.pagoPor) continue;
       const dias = diasAte(i.vencimento, hoje);
@@ -96,7 +90,6 @@ export function hojeEmTudo(panorama, hoje = hojeISO()) {
         ...doConjunto,
       });
     }
-    // As transferências do acerto que envolvem você: pagar fulano ou receber de fulano.
     if (eu) {
       for (const t of p.resumo?.transferencias ?? []) {
         if (t.confirmada || (t.de !== eu && t.para !== eu)) continue;
@@ -117,11 +110,9 @@ export function hojeEmTudo(panorama, hoje = hojeISO()) {
       if (ev.tipo === "ausencia") continue;
       if (ev.item) vistos.add(ev.item);
       if (ev.tipo === "despesa" && !envolve(e, eu, ev.item, ev.pagoPor)) continue;
-      // O lembrete é de quem foi marcado nele (sem ninguém marcado, de todos).
       if (ev.tipo === "lembrete" && !lembreteParaMim(ev, eu)) continue;
       lista.push({ ...ev, ...doConjunto });
     }
-    // Despesas lançadas hoje, mesmo sem data marcada.
     for (const a of p.atividade ?? []) {
       if (a.tipo !== "despesa" || !String(a.quando).startsWith(hoje)) continue;
       const item = e.itens.find((i) => i.criadoEm === a.quando);
@@ -155,15 +146,12 @@ export function detalheDoEvento(ev) {
   return ev.nomeDoConjunto;
 }
 
-/** Para onde um evento do dia leva, dentro do conjunto dele. */
 export function destinoDoEvento(ev) {
-  // Cada evento do dia abre o lançamento dele, sozinho.
   if ((ev.tipo === "vencimento" || ev.tipo === "atraso") && ev.item) return { tela: "lancamento", tipo: "avulsa", id: ev.item };
   if (ev.tipo === "vencimento" || ev.tipo === "atraso") return { tela: "lancamento", tipo: "ciclica", id: ev.ciclo };
   if (ev.tipo === "registro") return { tela: "lancamento", tipo: "registro", item: ev.item, id: ev.registro };
   if (ev.tipo === "lembrete") return { tela: "lancamento", tipo: "lembrete", id: ev.lembrete };
-  // Pagar ou receber: no Financeiro, no toggle Pagar | Receber.
-  if (ev.tipo === "transferencia") return { tela: "analise", acertar: ev.recebe ? "receber" : "pagar" };
+  if (ev.tipo === "transferencia") return { tela: "hub", aba: "acertos", acertar: ev.recebe ? "receber" : "pagar" };
   if (ev.item) return { tela: "lancamento", tipo: "avulsa", id: ev.item };
   return { tela: "ver", simbolo: "despesas" };
 }

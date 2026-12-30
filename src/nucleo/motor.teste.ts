@@ -237,10 +237,6 @@ describe("divisões oferecidas", () => {
     ...(rateiosDoItem ? { rateiosDoItem } : {}),
   });
 
-  // A CEDER oferece as sete divisões em todo item, de propósito. A base da
-  // divisão é escolha da casa; restringir por tipo de custo era a calculadora
-  // decidindo no lugar dela. Dividir a faxina por dias em casa é estranho em
-  // quase toda república e é exatamente certo em alguma.
   const AS_SETE = ["igual", "porcentagem", "valor", "cotas", "ajuste", "dias", "horas", "presenca", "uso"];
 
   it("oferece as sete divisões, qualquer que seja o tipo de custo", () => {

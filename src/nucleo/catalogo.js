@@ -102,11 +102,8 @@ export const CATALOGO = [
 ];
 
 /**
- * Os equipamentos da Multi: coisas que não saem de fatura nenhuma, mas que
- * têm uso registrado   a lancha, o jet ski, o gerador. O custo é em reais,
- * por hora ou por uso (combustível, motor, manutenção), e cada registro diz
- * quem usou e quanto. Ficam em Catalogar → Itens, junto dos
- * aparelhos das faturas.
+ * Os equipamentos da Multi (a lancha, o jet ski, o gerador): não saem de fatura nenhuma e
+ * custam em reais, por hora ou por uso registrado.
  */
 export const CATALOGO_DOS_EQUIPAMENTOS = {
   grupo: "Equipamentos fora das faturas",
@@ -126,10 +123,6 @@ export const CATALOGO_DOS_EQUIPAMENTOS = {
   ],
 };
 
-/**
- * O catálogo do evento: as categorias de despesa de um rolê, uma viagem, um
- * churrasco, uma vaquinha. Tudo em reais, sem fatura.
- */
 export const CATALOGO_DO_EVENTO = [
   {
     grupo: "Despesas do evento",
@@ -147,11 +140,8 @@ export const TODOS_OS_ITENS = [...CATALOGO, CATALOGO_DOS_EQUIPAMENTOS].flatMap((
 const DO_EVENTO = CATALOGO_DO_EVENTO.flatMap((g) => g.itens);
 
 /**
- * O catálogo que este conjunto pode usar.
- *
- * Sem ciclos de fatura   um evento, por exemplo   o grupo que sai da
- * fatura não tem de onde tirar dinheiro: aqueles itens custariam zero e
- * ficariam na tela sem fazer nada. Num evento, toda despesa é em reais.
+ * O catálogo que este conjunto pode usar. Sem ciclos de fatura, o grupo que sai dela não
+ * aparece: os itens custariam zero.
  */
 export function catalogoDe(modo) {
   if (modo?.faturas === false) return CATALOGO_DO_EVENTO;
@@ -160,7 +150,6 @@ export function catalogoDe(modo) {
 
 const COM_EQUIPAMENTOS = [...CATALOGO, CATALOGO_DOS_EQUIPAMENTOS];
 
-/** Este modelo sai do bolso, em vez de sair de dentro de uma fatura? */
 export const ehEmReais = (modelo) =>
   modelo.especie === "reais" || (modelo.especie === "porUso" && modelo.origemUso === "reais");
 
@@ -168,15 +157,11 @@ export const GRUPO_DA_FATURA = "Sai do ciclo de faturas";
 export const GRUPO_INDEPENDENTE = "Independente do ciclo de faturas";
 export const GRUPO_DOS_EQUIPAMENTOS = CATALOGO_DOS_EQUIPAMENTOS.grupo;
 
-/** Um equipamento da Multi: em reais, com uso registrado, fora das faturas. */
 export const ehEquipamento = (item) => Boolean(item?.equipamento) && ehEmReais(item);
 
 /**
- * Em que categoria este item cai.
- *
- * Vem da natureza do item, não de uma chave guardada: trocar "cada uso sai da
- * fatura" para "sai do bolso" no cartão muda o item de grupo na hora, que é o
- * que a pessoa acabou de dizer que ele é.
+ * Vem da natureza do item, não de uma chave guardada: trocar "sai da fatura" por "sai do
+ * bolso" muda o item de grupo na hora.
  */
 export const grupoDoItem = (item) =>
   ehEquipamento(item) ? GRUPO_DOS_EQUIPAMENTOS : ehEmReais(item) ? GRUPO_INDEPENDENTE : GRUPO_DA_FATURA;
@@ -214,10 +199,8 @@ export function itensPorGrupo(itens, modo, comVazios = false) {
 export const modeloPorChave = (chave) =>
   TODOS_OS_ITENS.find((i) => i.chave === chave) ?? DO_EVENTO.find((i) => i.chave === chave);
 
-/** Os ciclos de partida de um modelo, como tabela "id → texto em branco". */
 const emBranco = (ids) => Object.fromEntries((ids ?? []).map((id) => [id, ""]));
 
-/** As espécies que um item sem lista própria oferece, pela espécie que ele tem. */
 export const especiesDe = (item) =>
   Array.isArray(item?.especies) && item.especies.length > 0
     ? item.especies
@@ -227,14 +210,11 @@ export const especiesDe = (item) =>
 
 export const criarItem = (modelo, participantes = []) => ({
   id: novoId("i"),
-  /** De qual modelo do catálogo o item nasceu. */
   modelo: modelo.chave ?? null,
-  /** A categoria da despesa (`nucleo/categorias.js`), pela chave. */
   categoria: modelo.categoria ?? null,
   nome: modelo.nome,
   especie: modelo.especie,
   especies: [...(modelo.especies ?? [modelo.especie])],
-  // De quais ciclos o aparelho puxa: fixo (geladeira = luz) ou escolhido.
   ciclosLivres: Boolean(modelo.livres),
   // Uma tabela "id do ciclo → texto" por jeito de medir: o total do mês, o
   // gasto por hora, o gasto por uso. Separadas para um total digitado nunca
@@ -250,19 +230,16 @@ export const criarItem = (modelo, participantes = []) => ({
   rateio: modelo.rateio,
   rateios: modelo.rateios ?? ["igual", "dias", "uso"],
   usosPorPessoa: {},
-  // Tabelas das regras em que cada um declara o próprio número.
   porcentagens: {},
   valores: {},
   cotas: {},
   ajustes: {},
-  // Quando a despesa aconteceu, quando ela tem quando. `data` sozinha é um dia
-  // só; com `ate`, é um período que começa em `data` e termina em `ate`.
-  // As duas são opcionais: sem data, o item vale para o fechamento inteiro.
+  // `data` sozinha é um dia só; com `ate`, um período. Sem data, o item vale para o
+  // fechamento inteiro.
   data: modelo.data ?? null,
   ate: modelo.ate ?? null,
   // Quem desembolsou. Só faz sentido no que sai do bolso, não no que sai da fatura.
   pagoPor: null,
-  // Os usos com data: um registro por lavagem, com quem participou.
   registrosDeUso: [],
   dica: modelo.dica,
   participantes: [...participantes],
@@ -272,7 +249,6 @@ export const criarItem = (modelo, participantes = []) => ({
   ...(modelo.equipamento ? { equipamento: true, medida: modelo.medida ?? "uso" } : {}),
 });
 
-/** O campo em que o item guarda o consumo por ciclo, conforme o jeito de medir. */
 export const campoDoConsumo = (item) =>
   item?.especie === "porHora"
     ? "porHoraPorCiclo"
@@ -282,7 +258,6 @@ export const campoDoConsumo = (item) =>
         ? "consumoPorCiclo"
         : null;
 
-/** Os ciclos de que o item puxa, pela tabela do jeito de medir atual. */
 export const ciclosDoItem = (item) => {
   const campo = campoDoConsumo(item);
   return campo ? Object.keys(item?.[campo] ?? {}) : [];

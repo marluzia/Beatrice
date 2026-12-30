@@ -1,7 +1,5 @@
 /* Os gráficos. */
 
-/* ------------------------------------------------------------ gráficos --- */
-
 .secao-grafico {
   display: flex;
   flex-direction: column;

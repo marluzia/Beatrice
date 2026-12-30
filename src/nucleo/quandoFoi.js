@@ -1,23 +1,11 @@
 // Quando a despesa aconteceu: sem data, num dia, ou num período.
 //
-// Isto mora fora da tela porque a primeira versão errou exatamente por não
-// morar: o formato era DEDUZIDO dos campos (`data` vazia → "sem data"), e aí
-// escolher "dia" num item ainda sem data não mudava campo nenhum, a dedução
-// continuava dando "sem data", e os campos nunca apareciam. A escolha da
-// pessoa não cabia nos dados que ela ainda não tinha preenchido.
-//
-// A correção é separar as duas coisas: o que a pessoa ESCOLHEU e o que o item
-// GUARDA. A escolha manda enquanto a tela está aberta; o item é só o ponto de
-// partida quando ela abre.
+// O formato que a pessoa ESCOLHEU e as datas que o item GUARDA são coisas separadas:
+// deduzir um do outro faria "dia", num item ainda sem data, continuar parecendo "sem
+// data". A escolha manda enquanto a tela está aberta; o item é só o ponto de partida.
 
 export const FORMATOS = ["sem", "dia", "periodo"];
 
-/**
- * Em que formato este item está, lido do que ele guarda.
- *
- * Serve para abrir a tela no estado certo   não para decidir o que mostrar
- * depois que a pessoa mexeu.
- */
 export function formatoDoItem(item) {
   if (!item?.data) return "sem";
   return item?.ate ? "periodo" : "dia";
@@ -49,17 +37,11 @@ export function telaDoQuando(item, escolha = null) {
 export function trocaDeFormato(item, novo) {
   if (novo === "sem") return { data: null, ate: null };
   if (novo === "dia") return { ate: null };
-  // Período: o fim começa vazio e a pessoa digita. Não o igualamos ao início,
-  // porque um período de um dia só é um dia, e seria um valor inventado.
+  // O fim começa vazio: igualá-lo ao início inventaria um valor.
   return { ate: item?.ate ?? null };
 }
 
-/**
- * O que muda ao digitar o início.
- *
- * Um começo depois do fim não é um período, é erro de digitação que viraria
- * conta errada três telas adiante   então o fim acompanha.
- */
+/** Um começo depois do fim leva o fim junto. */
 export function aoMudarInicio(item, valor) {
   const data = valor || null;
   if (!data) return { data, ate: null };

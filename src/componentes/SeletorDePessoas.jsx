@@ -2,13 +2,8 @@ import Pastilha from "./Pastilha.jsx";
 import { corDe, nomeOu } from "../nucleo/formato.js";
 
 /**
- * Escolher pessoas pelos botões: todas as seções de "quem" usam esta mesma
- * interface (quem paga, quem participou de um uso, quem pagou).
- *
- *  · várias   (padrão)  marca e desmarca cada um; "Todos" e "Ninguém" em cima
- *                        fazem a marcação rápida.
- *  · uma                 só uma pessoa por vez; tocar de novo desmarca. É o
- *                        "quem pagou": uma despesa tem no máximo um pagador.
+ * Por padrão marca várias pessoas, com "Todos" e "Ninguém" em cima; com `uma`, só uma por
+ * vez, e tocar de novo desmarca.
  */
 export default function SeletorDePessoas({
   pessoas,

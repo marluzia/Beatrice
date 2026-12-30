@@ -13,7 +13,6 @@ import type { DiasContados } from "./morador.ts";
 import { entreZeroEUm, somar } from "./numeros.ts";
 import { usosPorPessoa } from "./uso.ts";
 
-/** Tudo o que uma regra precisa saber para produzir pesos. */
 export interface ContextoDaRegra {
   item: Item;
   diasContados: DiasContados;
@@ -40,7 +39,6 @@ export interface RegraDeAlocacao {
    * uso comum, mas ainda não é oferecido item a item.
    */
   oferecida: boolean;
-  /** Faz sentido para um item cujo custo é por uso? */
   serveParaPorUso: boolean;
   /** O peso de cada participante. Não precisa somar 1. */
   pesos: (ctx: ContextoDaRegra) => Pesos;
@@ -55,11 +53,9 @@ const cadaUm = (item: Item, peso: (id: MoradorId) => number): Pesos =>
   Object.fromEntries(item.participantes.map((id) => [id, peso(id)]));
 
 /**
- * O que os participantes declararam, nas regras em que cada um escreve o
- * próprio número: a soma das porcentagens, ou a soma dos reais.
- *
- * Só conta quem participa do item. Um número deixado para trás por alguém que
- * saiu do grupo não deve fazer a conta parecer fechada.
+ * O que os participantes declararam: a soma das porcentagens ou dos reais. Só conta quem
+ * participa do item, para o número deixado por quem saiu não fazer a conta parecer
+ * fechada.
  */
 export function somaDeclarada(item: Item): number {
   const tabela =
@@ -73,7 +69,6 @@ export function somaDeclarada(item: Item): number {
   return somar(item.participantes.map((id) => Math.max(0, tabela[id] ?? 0)));
 }
 
-/** A regra deste item é das que a pessoa declara número a número? */
 export const regraDeclarada = (item: Item): boolean =>
   item.rateio.tipo === "porcentagem" || item.rateio.tipo === "valor";
 
@@ -84,7 +79,7 @@ export const regraDeclarada = (item: Item): boolean =>
 // Com as datas marcadas na agenda, isso é uma conta direta: percorre-se os
 // dias do ciclo, e cada dia é dividido entre quem estava. Nada é suposto.
 //
-// Sem as datas   a casa informou só "ficou 5 dias fora", sem dizer quais   não
+// Sem as datas (a casa informou só "ficou 5 dias fora", sem dizer quais), não
 // dá para saber se as viagens coincidiram. Aí a regra percorre todas as
 // combinações de quem está em casa, supondo que as ausências são independentes,
 // e o fechamento avisa que supôs.
@@ -126,7 +121,6 @@ export function fatiasPorPresencaExata(
 /** Acima disto, percorrer as combinações custa caro demais (2^n). */
 export const MAXIMO_PARA_PRESENCA = 12;
 
-/** Quantos participantes ficaram fora pelo menos um dia. */
 export function ausentesEntre(
   participantes: MoradorId[],
   diasContados: DiasContados,
@@ -181,7 +175,6 @@ export function fatiasPorPresenca(
     }
   }
 
-  // Dia sem ninguém em casa: o custo não some, volta para o grupo em partes iguais.
   if (ninguem > 0) {
     for (const id of participantes) fatias[id] += ninguem / quantos;
   }
@@ -195,11 +188,8 @@ const pelosDias = ({ item, diasContados }: ContextoDaRegra): Pesos =>
   cadaUm(item, (id) => diasContados[id] ?? 0);
 
 /**
- * Este contexto sabe quem estava em casa em cada dia?
- *
- * Exige um dia para cada dia do ciclo. Uma lista parcial dividiria o custo
- * inteiro entre os dias que ela cobre, cobrando a mais de quem aparece neles  
- * errado em silêncio, que é o pior jeito de errar.
+ * Exige uma entrada para cada dia do ciclo: uma lista parcial dividiria o custo inteiro
+ * só entre os dias que ela cobre.
  */
 export const temPresencaExata = (ctx: ContextoDaRegra): boolean =>
   Array.isArray(ctx.presentes) &&
@@ -227,9 +217,8 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     pesos: ({ item }) => cadaUm(item, () => 1),
   },
 
-  // Cada um declara a sua fatia. Como os pesos são normalizados pela soma,
-  // 30 e 70 dividem igual a 3 e 7   a porcentagem é uma proporção escrita de
-  // um jeito que a casa reconhece. Se não somar 100, o fechamento avisa.
+  // Os pesos são normalizados pela soma: 30 e 70 dividem igual a 3 e 7. Se não somar 100,
+  // o fechamento avisa.
   porcentagem: {
     chave: "porcentagem",
     oferecida: true,
@@ -241,10 +230,8 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     exata: ({ item }) => Math.abs(somaDeclarada(item) - 100) < 0.005,
   },
 
-  // A única regra em que o número digitado é o valor final, e não uma
-  // proporção. Ela só é exata quando a soma bate com o custo do item: é o
-  // fechamento que confere isso e reclama em vermelho, porque dinheiro
-  // declarado que não fecha é erro de quem lançou, não arredondamento.
+  // A única regra em que o número digitado é o valor final, e não uma proporção: só é
+  // exata quando a soma bate com o custo do item.
   valor: {
     chave: "valor",
     oferecida: true,
@@ -292,10 +279,8 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     pesos: pelosDias,
   },
 
-  // Horas é uso com outra unidade: três lavagens ou duas horas e meia de
-  // ar-condicionado produzem peso do mesmo jeito. Elas são regras separadas
-  // porque a tela pede coisas diferentes   inteiro de um lado, decimal do
-  // outro   e porque "R$ por hora de motor" é uma frase que a casa entende.
+  // O mesmo peso do uso, com outra unidade: a tela pede inteiro num caso e decimal no
+  // outro.
   horas: {
     chave: "horas",
     oferecida: true,
@@ -311,8 +296,7 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     oferecida: true,
     serveParaPorUso: false,
     pesos: (ctx) => {
-      // Com as datas em mãos, a conta é dia a dia e não custa nada: nem o teto
-      // de participantes se aplica, porque não há combinação para percorrer.
+      // Com as datas, a conta é dia a dia, e nem o teto de participantes se aplica.
       if (temPresencaExata(ctx)) {
         const fatias = fatiasPorPresencaExata(ctx.item.participantes, ctx.presentes!);
         return cadaUm(ctx.item, (id) => fatias[id]);
@@ -362,16 +346,9 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
 export const regraDe = (tipo: TipoDeRateio): RegraDeAlocacao => REGRAS[tipo] ?? REGRAS.igual;
 
 /**
- * As regras que a casa pode escolher para este item.
- *
- * São todas as oferecidas, para todo item. Antes o catálogo restringia a lista
- * por item   a geladeira só aceitava igual e dias, por exemplo   e isso ia
- * contra a tese da CEDER: a base da divisão é escolha da casa, não da
- * calculadora. Dividir a faxina por dias em casa é estranho em quase toda
- * república e é exatamente certo em alguma.
- *
- * `rateiosDoItem` continua existindo como SUGESTÃO: é o que a tela destaca
- * primeiro, não o que ela permite.
+ * As regras que a casa pode escolher: todas as oferecidas, para todo item, porque a base
+ * da divisão é escolha da casa. `rateiosDoItem` é só uma sugestão: o que a tela destaca
+ * primeiro.
  */
 export function rateiosPermitidos(_item: Item): TipoDeRateio[] {
   return Object.values(REGRAS)
@@ -379,7 +356,6 @@ export function rateiosPermitidos(_item: Item): TipoDeRateio[] {
     .map((r) => r.chave);
 }
 
-/** As regras que este item sugere, para a tela mostrar antes das outras. */
 export function rateiosSugeridos(item: Item): TipoDeRateio[] {
   const permitidas = rateiosPermitidos(item);
   const doItem = item.rateiosDoItem;
@@ -387,8 +363,8 @@ export function rateiosSugeridos(item: Item): TipoDeRateio[] {
 }
 
 /**
- * Os pesos de um item e a soma deles. Grupo sem peso nenhum   ninguém em casa,
- * nenhum uso lançado   divide por igual, senão o item sumiria da conta.
+ * Grupo sem peso nenhum (ninguém em casa, nenhum uso lançado) divide por igual, senão o
+ * item sumiria da conta.
  */
 export function pesosDe(ctx: ContextoDaRegra): { pesos: Pesos; soma: number } {
   const pesos = regraDe(ctx.item.rateio.tipo).pesos(ctx);
@@ -404,7 +380,6 @@ export function pesosDe(ctx: ContextoDaRegra): { pesos: Pesos; soma: number } {
   return { pesos, soma };
 }
 
-/** A regra deste item é exata neste contexto? */
 export function regraExata(ctx: ContextoDaRegra): boolean {
   const regra = regraDe(ctx.item.rateio.tipo);
   return regra.exata ? regra.exata(ctx) : true;

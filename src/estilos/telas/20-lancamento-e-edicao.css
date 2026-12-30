@@ -1,11 +1,5 @@
 /* Um lançamento sozinho, divisão, edição e itens. */
 
-/* Hoje, no Início: os cartões do dia dentro da pasta. */
-.pasta__conteudo > .pilha .cartao-evento {
-  background: var(--fundo);
-}
-
-/* Um lançamento sozinho: os selos, o valor e a ficha com quem lançou e quando. */
 .selos-do-lancamento {
   display: flex;
   flex-wrap: wrap;
@@ -58,7 +52,6 @@
   padding: 4px 0;
 }
 
-/* Ninguém pagou: o aviso de que as transferências dependem de quem assumir o total. */
 .aviso-da-despesa {
   margin: 0;
   padding: 12px 14px;
@@ -70,7 +63,6 @@
   color: var(--tinta);
 }
 
-/* Divisão e transferências: uma linha por pessoa (ou por transferência). */
 .lista-da-divisao {
   display: flex;
   flex-direction: column;
@@ -139,7 +131,6 @@
   line-height: 1.4;
 }
 
-/* A agenda do conjunto: cada lançamento do dia é uma linha que abre o lançamento. */
 .linha-do-dia {
   display: flex;
   align-items: center;
@@ -200,7 +191,6 @@
   pointer-events: none;
 }
 
-/* Só enquanto o componente mede: cada aba em negrito, como fica a escolhida. */
 .pasta__abas--medindo .pasta__aba {
   font-weight: 600;
 }
@@ -214,7 +204,6 @@
   background: var(--tinta-2);
 }
 
-/* Criar o conjunto, adicionar, entrar, sair: um anel, não um ponto cheio. */
 .ponto-atividade--conjunto {
   background: transparent;
   border: 2px solid var(--tinta);
@@ -225,7 +214,6 @@
   color: var(--tinta-2) !important;
 }
 
-/* Uma edição: cada campo com o antes riscado e o depois. */
 .mudanca {
   display: flex;
   flex-direction: column;
@@ -260,7 +248,6 @@
   color: var(--tinta);
 }
 
-/* Apagar, no fim de uma tela de editar: discreto e vermelho. */
 .apagar-lancamento {
   align-self: flex-start;
   margin-top: 8px;

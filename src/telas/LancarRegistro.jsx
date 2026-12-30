@@ -18,11 +18,8 @@ import { porHora } from "./VerRegistros.jsx";
 import { temPrecos, unidadeDePreco, unidadesDe } from "../nucleo/precos.js";
 
 /**
- * Lançar registros: o uso de um item ou aparelho (qual, que dia, quantas
- * vezes ou horas, quem usou). Como em Lançar lembretes, depois de lançar só
- * aparece o aviso de sucesso; o que foi lançado se confere em Ver registros.
- * O item incompleto aparece na lista, mas não se escolhe. Sem nenhum item
- * completo, no lugar do formulário vem o que fazer, e o botão de baixo leva a Itens.
+ * Só se registra em item completo; sem nenhum, no lugar do formulário vem o que fazer, e
+ * o botão de baixo leva a Itens.
  */
 const EXPLICACOES = {
   igual: "Quem paga divide este uso em partes iguais.",
@@ -37,10 +34,10 @@ export default function LancarRegistro({ app, rota }) {
   const falta = (i) => faltaParaRegistrar(i, estado);
   const completos = (t) => doTipo(t).filter((i) => !falta(i));
   const tipos = [
-    ...(modo.equipamentos ? [{ valor: "avulsos", rotulo: "Avulsos" }] : []),
-    { valor: "ciclicos", rotulo: "Cíclicos" },
+    ...(modo.equipamentos ? [{ valor: "avulsos", rotulo: "Tabelados" }] : []),
+    { valor: "ciclicos", rotulo: "Faturados" },
   ];
-  // Abre onde há item completo; empatado, nos avulsos, se houver algum.
+  // Abre onde há item completo; empatado, nos tabelados, se houver algum.
   const [tipo, setTipoCru] = useState(() => {
     if (rota?.tipo === "avulsos" || rota?.tipo === "ciclicos") return rota.tipo;
     if (!modo.equipamentos || doTipo("avulsos").length === 0) return "ciclicos";
@@ -56,13 +53,11 @@ export default function LancarRegistro({ app, rota }) {
   const [divisao, setDivisao] = useState("igual");
   const [pesos, setPesos] = useState({});
   const [pagoPor, setPagoPor] = useState(null);
-  // Fixado, o registro vira uma nota azul no quadro do painel (a data, o item e quem lançou).
   const [fixado, setFixado] = useState(false);
   const avulso = Boolean(escolhido && ehEquipamento(escolhido));
-  // No cíclico, quem pagou é quem pagou cada fatura de onde o item puxa.
+  // No faturado, quem pagou é quem pagou cada fatura de onde o item puxa.
   const contasDoItem = escolhido && !avulso ? ciclosDoRegistro(escolhido, estado) : [];
   const somaDosPercentuais = quem.reduce((s, id) => s + num(pesos[id]), 0);
-  // Num equipamento com vários preços (mês, dia, hora, uso), em qual unidade foi.
   const unidades = escolhido && temPrecos(escolhido) ? unidadesDe(escolhido) : [];
   const [unidadeEscolhida, setUnidade] = useState(null);
   const unidade = unidades.includes(unidadeEscolhida) ? unidadeEscolhida : unidades[0] ?? null;
@@ -77,7 +72,6 @@ export default function LancarRegistro({ app, rota }) {
     setQuem([...(registraveis.find((i) => i.id === id)?.participantes ?? [])]);
   };
 
-  // Trocar de aba escolhe o primeiro item completo dela.
   const setTipo = (t) => {
     setTipoCru(t);
     trocarItem(completos(t)[0]?.id ?? "");
@@ -85,10 +79,10 @@ export default function LancarRegistro({ app, rota }) {
 
   const avisarQueFalta = (id) => {
     const i = itens.find((x) => x.id === id);
-    if (i) mostrarAviso(`${i.nome} está incompleto: falta ${falta(i)}. Complete em Catalogar › Itens.`);
+    if (i) mostrarAviso(`${i.nome} está incompleto: falta ${falta(i)}. Complete em Configurar conjunto › Preferências › Itens.`);
   };
 
-  // Itens abre na mesma aba daqui; sem avulsos, em Todos.
+  // Itens abre na mesma aba daqui; sem tabelados, em Todos.
   const naAba = tipos.length > 1 ? tipo : "todos";
 
   const lancar = () => {
@@ -127,12 +121,11 @@ export default function LancarRegistro({ app, rota }) {
         </AvisoDeSucesso>
       )}
 
-      {/* Como em despesas e lembretes: a escolha riscada pelo lápis e o formulário logo embaixo. */}
       {tipos.length > 1 && <EscolhaComLapis opcoes={tipos} valor={tipo} aoMudar={setTipo} rotulo="Tipo de registro" />}
         {itens.length === 0 ? (
           <p className="vazio-suave">
             {tipo === "avulsos"
-              ? "Para lançar um registro, adicione primeiro um item avulso, como uma embarcação, com o preço dele."
+              ? "Para lançar um registro, adicione primeiro um item tabelado, como uma embarcação, com o preço dele."
               : "Para lançar um registro, adicione primeiro um item medido por uso (máquina de lavar) ou por hora (ar-condicionado)."}
           </p>
         ) : !escolhido ? (
@@ -165,12 +158,9 @@ export default function LancarRegistro({ app, rota }) {
               </div>
             )}
             <CampoData rotulo="Dia" valor={data || null} aoMudar={(v) => setData(v || "")} etiqueta="Dia do registro" />
-            <label className="campo-novo">
-              <span className="rotulo">{rotuloDaQuantidade}</span>
-              <input className="caixa caixa--texto" inputMode="decimal" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} />
-            </label>
-            {/* Quem pagou, como divide e quem paga são deste registro: o item é só
-                a caracterização (preço, consumo), em Itens. */}
+            <Campo rotulo={rotuloDaQuantidade} valor={quantidade} aoMudar={setQuantidade} rotuloSolto />
+            {/* Quem pagou, como divide e quem paga são do registro; o item é só a
+                caracterização. */}
             {avulso ? (
               <QuemPagou
                 pessoas={estado.moradores}

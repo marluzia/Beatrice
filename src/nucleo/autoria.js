@@ -1,10 +1,7 @@
-// Quem lançou o quê, e quando. Vale para os quatro tipos de lançamento:
-// despesa avulsa (item), despesa cíclica (a fatura de um ciclo), registro de
-// uso e lembrete. Cada um guarda `lancadoPor` (o id da pessoa) e `lancadoEm`
-// (ISO). O que foi lançado antes de existir autoria fica sem autor; os
-// lembretes antigos tinham `autor` e `criadoEm`, e os itens, `criadoEm`.
+// Quem lançou o quê, e quando: `lancadoPor` (o id da pessoa) e `lancadoEm` (ISO). O que
+// foi lançado antes de existir autoria fica sem autor; os lembretes antigos tinham
+// `autor` e `criadoEm`, e os itens, `criadoEm`.
 
-/** Quem lançou e quando, de qualquer lançamento (com os nomes antigos). */
 export function autoriaDe(lancamento) {
   return {
     por: lancamento?.lancadoPor ?? lancamento?.autor ?? null,
@@ -12,10 +9,9 @@ export function autoriaDe(lancamento) {
   };
 }
 
-/** O carimbo de um lançamento novo: quem é você neste conjunto, e agora. */
 export const carimbo = (eu) => ({ lancadoPor: eu ?? null, lancadoEm: new Date().toISOString() });
 
-/** Quem administra o conjunto: uma ou mais pessoas (antes era uma só, em `admin`). */
+/** Quem administra o conjunto: uma ou mais pessoas. */
 export const adminsDe = (estado) =>
   Array.isArray(estado?.admins) ? estado.admins : estado?.admin ? [estado.admin] : [];
 

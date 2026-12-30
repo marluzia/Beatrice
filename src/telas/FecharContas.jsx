@@ -19,11 +19,7 @@ import { secoesDaEtapa, vizinha } from "../passos/secoes.js";
 /** No Fechar, a seção das Transferências: dela em diante o acerto já vale. */
 const AS_TRANSFERENCIAS = secoesDaEtapa("rateio").findIndex((s) => s.chave === "transferencias");
 
-/**
- * Os passos: Pessoas, Itens, Despesas e Agenda são revisão (listas, e a agenda
- * para lançar o que falta); o Fechar é onde o acerto se decide. No evento, o
- * passo "itens" é o das despesas.
- */
+/** No evento, o passo "itens" é o das despesas. */
 const telaDoPasso = (chave, modo) =>
   ({
     moradores: RevisaoPessoas,
@@ -41,10 +37,6 @@ function aoTopo() {
   }
 }
 
-/**
- * Fechar contas: o assistente de sempre (pessoas, contas, itens, agenda,
- * rateio), uma seção por vez, com a linha de etapas no topo.
- */
 export default function FecharContas({ app, rota }) {
   const { estado, resultado, indicePorId, modo, acoes, nomeDoConjunto, voltar, lembrar, eu, perfil, ir } = app;
   const passos = passosDe(modo);
@@ -137,8 +129,7 @@ export default function FecharContas({ app, rota }) {
   };
 
   // Concluir só sai: o acerto já valeu ao chegar nas Transferências.
-  const concluir = () => (encerra(modo) ? app.irAoPainel() : app.irParaSecao("analise", { aba: "relatorios" }));
-  // O cabeçalho: o nome do conjunto e "Acertar Novembro/2026"; embaixo, os passos.
+  const concluir = () => (encerra(modo) ? app.irAoPainel() : app.irAAbaDoPainel("relatorios"));
   const titulo = temPeriodo(modo) ? `Acertar ${mesEAno(mesDoRelatorio(acertado?.estado ?? estado))}` : "Acertar";
 
   const comuns = {

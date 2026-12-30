@@ -1,4 +1,4 @@
-// Os preços de um item avulso (equipamento fora das faturas).
+// Os preços de um item tabelado (equipamento fora das faturas).
 //
 // Quem aluga um equipamento cobra de jeitos diferentes: a diária, a hora, o
 // mês, cada uso. O item guarda em `precos` só as unidades que a pessoa ligou,
@@ -21,7 +21,6 @@ export const UNIDADES_DE_PRECO = [
 
 export const unidadeDePreco = (chave) => UNIDADES_DE_PRECO.find((u) => u.chave === chave) ?? UNIDADES_DE_PRECO[3];
 
-/** Equipamento fora das faturas: em dinheiro, com uso registrado. */
 export const temPrecos = (item) =>
   Boolean(item?.equipamento) && item.especie === "porUso" && item.origemUso === "reais";
 
@@ -36,7 +35,6 @@ export function precosDe(item) {
   return { [item.medida === "hora" ? "hora" : "uso"]: item.valorPorUso ?? "" };
 }
 
-/** As chaves das unidades ligadas. */
 export const unidadesDe = (item) => Object.keys(precosDe(item));
 
 /** Em que unidade foi este registro: a dele, se ainda estiver ligada; senão a primeira. */
@@ -45,7 +43,6 @@ export function unidadeDoRegistro(item, registro) {
   return ligadas.includes(registro?.unidade) ? registro.unidade : ligadas[0] ?? "uso";
 }
 
-/** Quanto vale um registro de um item avulso: o preço da unidade vezes a quantidade. */
 export function valorDoRegistro(item, registro) {
   const quantidade = num(registro?.quantidade) > 0 ? num(registro.quantidade) : 1;
   return num(precosDe(item)[unidadeDoRegistro(item, registro)]) * quantidade;

@@ -11,13 +11,14 @@ import { modoDe, PADRAO, PRESETS_DA_REPUBLICA, presetValido } from "./modos.js";
 // para quem já importava deste arquivo.
 export { novaLinha };
 
+/** `marcacao`: na Multi, o que a pessoa marca na agenda, "presenca" (estadia) ou "ausencia" (dias fora); null = a do conjunto. */
 export function novaPessoa(nome = "", convidado = false) {
-  return { id: novoId("m"), nome, convidado, diasFora: "", ausencias: [], presencas: [] };
+  return { id: novoId("m"), nome, convidado, diasFora: "", ausencias: [], presencas: [], marcacao: null };
 }
 
 /**
- * Um lembrete: uma lista (mercado da semana) ou uma nota (a senha do wi-fi).
- * Como a tarefa, não tem dinheiro e não entra em cálculo nenhum.
+ * Um lembrete: uma lista (mercado da semana) ou uma nota (a senha do wi-fi). Não tem
+ * dinheiro.
  */
 export function novoLembrete(tipo = "nota", campos = {}) {
   return {
@@ -31,7 +32,6 @@ export function novoLembrete(tipo = "nota", campos = {}) {
     data: null,
     // Quem o lembrete marca: a notificação vai para elas (ninguém marcado, para todos).
     pessoas: [],
-    // Fixado no quadro de fixados do painel.
     fixado: false,
     criadoEm: new Date().toISOString(),
     ...campos,
@@ -47,27 +47,20 @@ export function comRateioDoModo(item, modo) {
 }
 
 /**
- * Uma tarefa é trabalho feito por quem mora: lavar louça, passar pano, tirar o
- * lixo. Fica registrada com data e com quem fez, e NÃO entra em nenhum
- * cálculo   nenhum valor muda por causa dela.
- *
- * Faxina paga é outra coisa, apesar do nome parecido: ali existe dinheiro
- * saindo, então é um item do catálogo (`faxina`, por uso, em reais), não uma
- * tarefa.
+ * Uma tarefa é trabalho de quem mora (lavar louça, tirar o lixo): tem data e quem fez, e
+ * NÃO entra em nenhum cálculo. Faxina paga é um item do catálogo, não uma tarefa.
  */
 export function novaTarefa(data = null) {
   return { id: novoId("t"), data, nome: "", responsaveis: [], observacao: "" };
 }
 
 /**
- * Com o que a tela abre. O modo decide quantas pessoas, quais itens, se as
- * faturas entram e como o uso comum divide; daqui para a frente é estado
- * comum, e o domínio não sabe de que modo ele veio.
+ * O modo decide com o que o conjunto abre; daqui para a frente é estado comum, e o
+ * domínio não sabe de que modo ele veio.
  */
 export function estadoInicial(chaveDoModo = PADRAO, quantasPessoas, chaveDoPreset) {
-  // A assinatura já foi `estadoInicial(quantosMoradores)`. Quem chamar do jeito
-  // antigo recebe o padrão com o número errado de pessoas e não descobre  
-  // então aqui é erro, não tolerância.
+  // A assinatura antiga era `estadoInicial(quantosMoradores)`: chamada assim, dá erro, em
+  // vez de um padrão com o número errado de pessoas.
   if (typeof chaveDoModo !== "string") {
     throw new TypeError(
       `estadoInicial espera a chave do modo primeiro, e veio ${typeof chaveDoModo}. ` +
@@ -95,19 +88,17 @@ export function estadoInicial(chaveDoModo = PADRAO, quantasPessoas, chaveDoPrese
     modo: modo.chave,
     preset,
     calibragem,
-    // Quem fica com o centavo que a divisão não fecha. Null = ninguém decidiu
-    // ainda, e o acerto usa um padrão declarado em vez de escolher calado.
+    // Quem fica com o centavo que a divisão não fecha. Null = ninguém decidiu ainda.
     quemCede: null,
     periodo: { mes: hoje.getMonth() + 1, ano: hoje.getFullYear() },
     // Luz e água vêm de fábrica, desligadas: o grupo liga as contas que tem.
     ciclos: ciclosDeFabrica(false),
-    // O dia do mês em que o período fecha. Null = ainda não escolhido: o
-    // período segue o primeiro ciclo ligado, como sempre seguiu a luz.
+    // Null = sem corte: o período segue o primeiro ciclo ligado.
     corte: null,
     // De antes da v12, quando a Temporada era um interruptor do evento.
     eventoLongo: false,
-    // Só a Multi escolhe: "presenca" (estadia) ou "ausencia" (dias fora).
-    // Null = a marcação do tipo.
+    // De quando a Multi escolhia pelo conjunto todo: vale para quem não escolheu a
+    // própria (`morador.marcacao`). Null = a marcação do tipo.
     marcacao: null,
     moradores,
     tarefas: [],
@@ -115,14 +106,11 @@ export function estadoInicial(chaveDoModo = PADRAO, quantasPessoas, chaveDoPrese
       .map((chave) => modeloPorChave(chave))
       .filter(Boolean)
       .map((modelo) => comRateioDoModo(criarItem(modelo, ids), modo)),
-    // Nada daqui entra no cálculo: quem é você neste conjunto, quem o
-    // administra, a descrição, desde quando ele existe, os lembretes, os Pix
-    // do acerto já confirmados e o que cada ciclo custou nos meses passados.
+    // Nada daqui entra no cálculo.
     voce: null,
     admins: [],
     descricao: "",
     desde: null,
-    // A moeda do conjunto: escolhida ao criar e fixa depois.
     moeda: MOEDA_PADRAO,
     lembretes: [],
     edicoes: [],
@@ -159,7 +147,7 @@ export function estadoDeCriacao({
       : base.periodo;
   // A temporada tem período próprio: do início ao fim que a tela pede. Ele
   // mora no corte (o mesmo campo que o período de corte das casas), e é nele
-  // que as estadias marcadas contam.
+  // que os dias marcados contam.
   const fim = typeof ate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(ate) ? ate : null;
   const corte = chaveDoModo === "temporada" && data && fim && fim >= data ? { de: data, ate: proximoDia(fim) } : base.corte;
   return {

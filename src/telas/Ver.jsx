@@ -11,7 +11,6 @@ import VerDespesas from "./VerDespesas.jsx";
 import VerLembretes from "./VerLembretes.jsx";
 import VerRegistros, { todosOsRegistros } from "./VerRegistros.jsx";
 
-/** O que se consulta neste conjunto. Registros só onde há registros de uso. */
 function simbolosDe(modo) {
   const comRegistros = modo.faturas !== false || Boolean(modo.equipamentos);
   return [
@@ -22,11 +21,10 @@ function simbolosDe(modo) {
 }
 
 /**
- * A barra de meses: Mês/Ano numa fileira que se arrasta de lado. O mês que
- * para no centro é o escolhido; tocar num mês o traz para o centro. Começa no
- * mês do período vigente.
+ * O que para no centro é o escolhido; tocar num o traz para o centro. Serve também para
+ * os anos (Relatórios).
  */
-export function BarraDeMeses({ meses, valor, aoMudar }) {
+export function BarraDeMeses({ meses, valor, aoMudar, rotulo = "Mês" }) {
   const trilho = useRef(null);
   const parado = useRef(null);
   const centralizar = (comportamento = "smooth") => {
@@ -49,7 +47,6 @@ export function BarraDeMeses({ meses, valor, aoMudar }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valor]);
 
-  // Quando a rolagem para, o mês mais perto do centro vira o escolhido.
   const aoRolar = () => {
     clearTimeout(parado.current);
     parado.current = setTimeout(() => {
@@ -95,7 +92,7 @@ export function BarraDeMeses({ meses, valor, aoMudar }) {
       <div
         className="barra-de-meses"
         role="group"
-        aria-label="Mês"
+        aria-label={rotulo}
         ref={trilho}
         onScroll={aoRolar}
         onPointerDown={aoApertar}
@@ -141,7 +138,6 @@ export function useMesesDoConjunto(app) {
 
   const meses = useMemo(() => {
     if (temporada) {
-      // Até 90 dias depois do início.
       const fim = somarDias(inicio, DIAS_DA_TEMPORADA);
       const ultimo = { mes: Number(fim.slice(5, 7)), ano: Number(fim.slice(0, 4)) };
       const lista = mesesParaVer([], atual, 0).slice(0, 1);
@@ -167,11 +163,6 @@ export function useMesesDoConjunto(app) {
   return { meses, escolhido, janela, setMes };
 }
 
-/**
- * Consultar: a tela do que se escolheu no modal Consultar (Despesas,
- * Lembretes ou Registros). A busca é só daquilo; os filtros são o período (a
- * barra de meses) e as abas da pastinha. A seta do cabeçalho volta ao modal.
- */
 export default function Ver({ app, rota }) {
   const simbolos = simbolosDe(app.modo);
   const { valor: simbolo, rotulo } = simbolos.find((s) => s.valor === rota?.simbolo) ?? simbolos[0];
@@ -181,7 +172,7 @@ export default function Ver({ app, rota }) {
 
   return (
     <div className="tela tela--ver">
-      <CabecalhoDaSecao app={app} secao="Consultar" subsecao={rotulo} />
+      <CabecalhoDaSecao app={app} secao={rotulo} />
 
       <label className="busca">
         <Icone nome="busca" tamanho={22} />

@@ -3,7 +3,6 @@ import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import MarcaR from "../componentes/MarcaR.jsx";
 
-/** Guarda que a pessoa já passou pelas boas-vindas (neste navegador). */
 export const CHAVE_DAS_BOAS_VINDAS = "ceder:boasVindas";
 
 export function jaViuAsBoasVindas() {
@@ -23,7 +22,6 @@ export function marcarBoasVindasVistas() {
   }
 }
 
-/** Os tipos de conjunto, no passo que os apresenta. */
 const TIPOS = [
   { tipo: "evento", nome: "Evento", exemplo: "um restaurante, um churrasco…" },
   { tipo: "temporada", nome: "Temporada", exemplo: "uma viagem, uma casa de praia…" },
@@ -32,11 +30,9 @@ const TIPOS = [
 ];
 
 /**
- * As boas-vindas de quem abre a CEDER pela primeira vez, para chegar ao
- * primeiro conjunto e à primeira despesa: o nome da pessoa (obrigatório, faz as
- * vezes de login), o que é a CEDER e o tipo do primeiro conjunto. Não há como
- * pular: Confirmar entrega o tipo (`aoConfirmar`) e a criação segue dali. Com
- * `tipoInicial` (quem voltou da criação), abre no último passo com ele marcado.
+ * As boas-vindas da primeira visita: o nome, o que é a CEDER e o tipo do primeiro
+ * conjunto. Não há como pular. Com `tipoInicial` (quem voltou da criação), abre no último
+ * passo com ele marcado.
  */
 export default function BoasVindas({ app, tipoInicial = null, aoConfirmar }) {
   const { perfil, acoes } = app;
@@ -45,7 +41,6 @@ export default function BoasVindas({ app, tipoInicial = null, aoConfirmar }) {
   const [tipo, setTipo] = useState(tipoInicial);
   const temNome = nome.trim() !== "";
 
-  // O nome é obrigatório: sem ele não se passa do primeiro passo.
   const comecar = () => {
     const limpo = nome.trim();
     if (!limpo) return;
@@ -84,7 +79,6 @@ export default function BoasVindas({ app, tipoInicial = null, aoConfirmar }) {
       avancar: comecar,
     },
     {
-      // A abertura fica no meio da tela, centralizada.
       classe: "boas-vindas__corpo--abertura",
       titulo: (
         <>
@@ -173,7 +167,6 @@ export default function BoasVindas({ app, tipoInicial = null, aoConfirmar }) {
 
       <div className={`boas-vindas__corpo ${passo.classe ?? ""}`}>{passo.corpo}</div>
 
-      {/* Começar; depois, Voltar e Continuar; no fim, Voltar e Confirmar. */}
       <div className={`rodape-fixo ${primeiro ? "" : "rodape-fixo--dois"}`}>
         {!primeiro && (
           <button type="button" className="botao botao--fantasma" onClick={() => setIndice((i) => i - 1)}>

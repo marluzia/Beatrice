@@ -1,36 +1,5 @@
 /* O painel do conjunto (hub). */
 
-/* ------------------------------------------------------------ hub --- */
-
-.aneis {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.cartao-anel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 10px 14px;
-  background: var(--cartao);
-  border: 1px solid var(--linha);
-  border-radius: 20px;
-}
-
-.cartao-anel__nota {
-  font-size: 13.5px;
-  line-height: 1.35;
-  color: var(--tinta-2);
-  text-align: center;
-}
-
-button.cartao-anel__nota {
-  background: none;
-  border: none;
-}
-
 .faixa-aviso {
   display: flex;
   align-items: center;
@@ -267,8 +236,4 @@ button.cartao-anel__nota {
 
 .menu-flutuante__perigo {
   color: var(--vermelho-texto) !important;
-}
-
-.link-sublinhado.cartao-anel__nota {
-  font-size: 13.5px;
 }

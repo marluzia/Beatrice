@@ -1,7 +1,6 @@
-// O total do conjunto desenhado com as pessoas dele: uma pessoa é uma pizza,
-// duas são um segmento de reta (um ponto para cada), e de três em diante um
-// polígono com um vértice por pessoa. O contorno se divide nas partes (pago,
-// aberto) como o anel; o miolo leva o que vier como filho.
+// O total desenhado com as pessoas: uma é uma pizza, duas são um segmento, e de três em
+// diante um polígono com um vértice por pessoa. O contorno se divide nas partes (pago,
+// aberto).
 
 const MEIO_PI = Math.PI / 2;
 
@@ -13,14 +12,25 @@ export function verticesDoPoligono(n, centro, raio) {
   });
 }
 
-/** As partes que aparecem, com a fração de cada uma no contorno. */
+/**
+ * O maior polígono de `n` lados que cabe num quadrado, encostado nas bordas e centralizado
+ * nele: `margem` é a sobra para o traço, e `desvio`, quanto o centro dele desceu.
+ */
+export function poligonoNoQuadrado(n, tamanho, margem) {
+  const unidade = verticesDoPoligono(n, 0, 1);
+  const [xs, ys] = [unidade.map(([x]) => x), unidade.map(([, y]) => y)];
+  const [alto, baixo] = [Math.min(...ys), Math.max(...ys)];
+  const raio = (tamanho - 2 * margem) / Math.max(Math.max(...xs) - Math.min(...xs), baixo - alto);
+  const desvio = (-raio * (alto + baixo)) / 2;
+  return { desvio, vertices: unidade.map(([x, y]) => [tamanho / 2 + raio * x, tamanho / 2 + desvio + raio * y]) };
+}
+
 function fracoes(partes) {
   const visiveis = partes.filter((p) => p.valor > 0);
   const total = visiveis.reduce((s, p) => s + p.valor, 0);
   return total > 0 ? visiveis.map((p) => ({ cor: p.cor, fracao: p.valor / total })) : [];
 }
 
-/** O mesmo contorno, uma vez por parte, cada uma num trecho (comprimento medido de 0 a 1). */
 function TrechosDoContorno({ partes, folga, espessura, fundo, children: forma }) {
   const lista = fracoes(partes);
   if (lista.length === 0) return forma({ stroke: fundo, strokeWidth: espessura });
@@ -61,10 +71,10 @@ export default function FiguraDoTotal({
   const n = Math.max(1, Math.floor(pessoas || 1));
   const c = tamanho / 2;
   const ponto = Math.max(3.5, espessura * 0.55);
-  const margem = espessura / 2 + ponto + 1;
   const forma = n === 1 ? "pizza" : n === 2 ? "segmento" : "poligono";
 
   let desenho;
+  let desvio = 0;
   if (forma === "pizza") {
     const lista = fracoes(partes);
     const r = c - 1;
@@ -80,7 +90,7 @@ export default function FiguraDoTotal({
         })
       );
   } else if (forma === "segmento") {
-    const [x1, x2] = [margem, tamanho - margem];
+    const [x1, x2] = [ponto, tamanho - ponto];
     desenho = (
       <>
         <TrechosDoContorno partes={partes} folga={folga} espessura={espessura} fundo={fundo}>
@@ -91,7 +101,9 @@ export default function FiguraDoTotal({
       </>
     );
   } else {
-    const vertices = verticesDoPoligono(n, c, c - margem);
+    const poligono = poligonoNoQuadrado(n, tamanho, ponto);
+    const { vertices } = poligono;
+    desvio = poligono.desvio;
     const d = `M${vertices.map(([x, y]) => `${x} ${y}`).join(" L")} Z`;
     desenho = (
       <>
@@ -110,7 +122,8 @@ export default function FiguraDoTotal({
       <svg width={tamanho} height={tamanho} viewBox={`0 0 ${tamanho} ${tamanho}`} aria-hidden="true">
         {desenho}
       </svg>
-      <div className="figura-total__miolo">{children}</div>
+      {/* O miolo acompanha o centro do polígono, que no de lados ímpares não é o do quadrado. */}
+      <div className="figura-total__miolo" style={desvio ? { transform: `translateY(${(100 * desvio) / tamanho}%)` } : undefined}>{children}</div>
     </div>
   );
 }

@@ -1,19 +1,15 @@
 import { useEffect, useMemo } from "react";
 import Icone from "./Icone.jsx";
+import { useSemBarra } from "./semBarra.js";
 import { NaFolha } from "./CabecalhoDoConjunto.jsx";
 
-/**
- * O modal de um lançamento (Lançar despesa, lembrete, item ou registro): sobe
- * de baixo como "O que vamos criar?", com o título e, logo embaixo, o
- * formulário de lançar à mão. Dentro dele, as telas de lançar não mostram o
- * cabeçalho do conjunto (o título é o da folha).
- */
 export default function FolhaDeLancamento({
   titulo,
   aoFechar,
   classe = "folha--lancamento",
   children,
 }) {
+  useSemBarra();
   const naFolha = useMemo(() => ({ aoFechar }), [aoFechar]);
   useEffect(() => {
     const tecla = (e) => e.key === "Escape" && aoFechar();

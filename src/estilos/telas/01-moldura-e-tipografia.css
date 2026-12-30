@@ -69,20 +69,12 @@
   letter-spacing: -0.025em;
 }
 
-/* Sem serifa, o fim dos títulos não tem mais itálico: é o mesmo texto. */
 .titulo-tela em,
 .titulo-secao__texto em,
 .agenda-titulo em {
   font-style: normal;
 }
 
-/*
- * O cabeçalho do conjunto, como o de um grupo de conversa: caixa creme com a
- * seta, o nome, os membros embaixo do nome e os três pontos à direita. Cada
- * círculo ocupa um lugar que encolhe quando não cabe: com pouca gente, eles
- * mal se tocam; com muita, sobra de cada um só a borda.
- */
-/* De ponta a ponta, encostado no topo, como a barra de baixo: sem cantos e com um fio embaixo. */
 .cabecalho-conjunto {
   display: flex;
   align-items: center;
@@ -120,7 +112,6 @@
   font-style: normal;
 }
 
-/* Nas seções, embaixo do nome: o nome da seção. */
 .cabecalho-conjunto__subtitulo {
   margin: 0;
   font-family: var(--mono);
@@ -141,7 +132,6 @@
   color: var(--tinta-3);
 }
 
-/* As ações da tela (editar, duplicar) à direita, no lugar dos três pontos. */
 .cabecalho-conjunto__acoes {
   display: flex;
   flex: none;
@@ -153,7 +143,6 @@
   width: 44px;
 }
 
-/* Tocar no nome abre Configurar conjunto: um botão por cima de tudo. */
 .cabecalho-conjunto__abrir {
   position: absolute;
   inset: -6px 0;
@@ -182,15 +171,14 @@
   margin: 0;
 }
 
-/* Só o nome: ele fica no meio da altura, que é a de antes (nome e membros). */
 .topo-do-conjunto .cabecalho-conjunto {
   min-height: calc(64px + env(safe-area-inset-top));
 }
 
-/* O menu de cima do conjunto: logo abaixo do cabeçalho, de ponta a ponta, sem ícones. */
 .menu-do-conjunto {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   margin: -14px -16px 0;
   background: var(--cartao);
   border-bottom: 1px solid var(--linha);
@@ -257,6 +245,26 @@
 
 .titulo-secao__texto--solto {
   margin-top: 14px;
+}
+
+.titulo-secao__com-acao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.titulo-secao__acao {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -8px 0;
+  padding: 0;
+  background: var(--areia);
+  border: none;
+  border-radius: 50%;
+  color: var(--tinta);
 }
 
 .titulo-secao__direita {

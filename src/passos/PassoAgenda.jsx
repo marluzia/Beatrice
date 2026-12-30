@@ -1,7 +1,7 @@
 import DiaDaAgenda from "./DiaDaAgenda.jsx";
 import { dataAgendada } from "../nucleo/lembretes.js";
 import { useState } from "react";
-import { Ficha, Segmentado, SimboloDoCiclo, Titulo } from "../componentes/index.js";
+import { Ficha, SimboloDoCiclo, Titulo } from "../componentes/index.js";
 import { ciclosLigados, naOrdemDaTela } from "../nucleo/ciclos.js";
 import {
   cicloValido,
@@ -18,7 +18,8 @@ import {
   ultimoDiaDaJanela,
 } from "../nucleo/agenda/datas.js";
 import { MESES } from "../nucleo/formato.js";
-import { agendaPorDia, ROTULO_DA_NATUREZA } from "../nucleo/agenda/marcacoes.js";
+import { polaridadesEmUso } from "../nucleo/modos.js";
+import { agendaPorDia, ROTULO_DA_NATUREZA, rotuloDaMarcacao } from "../nucleo/agenda/marcacoes.js";
 import { hojeISO } from "../nucleo/resumo.js";
 import { mostra } from "./secoes.js";
 
@@ -33,23 +34,15 @@ const CORES = {
   despesa: "var(--ouro)",
 };
 
-/** O que a legenda chama cada natureza. */
 const NOME_NA_LEGENDA = { uso: "Registro", despesa: "Despesa" };
 
-/** Tarefa não existe mais: a agenda só lança despesa, registro e lembrete. */
+/** As tarefas antigas não aparecem: a agenda só lança despesa, registro e lembrete. */
 const semTarefa = (lista) => lista.filter((e) => e.natureza !== "tarefa");
 
 /**
- * A agenda do conjunto: um mês, e o que aconteceu em cada dia.
- *
- * É o passo onde tudo que tem data é lançado   quem esteve (ou não esteve),
- * que aparelho rodou, que despesa caiu e que tarefa foi feita. O que a
- * agenda escreve são os mesmos campos que o motor já lia antes; ela é uma
- * porta de entrada, não um cálculo novo.
- *
- * Tocar num dia abre o modal dele (DiaDaAgenda). A lista embaixo é o
- * histórico: o mês em ordem, para a casa conferir o que foi lançado e enxergar
- * o que ficou sem marcação.
+ * A agenda do conjunto: um mês, e o que aconteceu em cada dia. Escreve nos mesmos campos
+ * que o motor lê. Tocar num dia abre o modal dele (DiaDaAgenda); a lista embaixo é o
+ * histórico do mês.
  */
 export default function PassoAgenda({
   estado,
@@ -75,8 +68,8 @@ export default function PassoAgenda({
       : null;
   const [comLegenda, setComLegenda] = useState(false);
 
-  // Solto (a tela Agenda), abre no mês do dia aberto   hoje   e anda livre
-  // pelos meses; dentro do Fechar contas, fica nos meses que as faturas cobrem.
+  // Solto (a tela Agenda), abre no mês do dia aberto e anda livre pelos meses; no Acertar
+  // conjunto, fica nos meses que as faturas cobrem.
   const inicio = solto && (diaAberto ?? diaInicial) ? partesDoDia(diaAberto ?? diaInicial) : limite?.de ? partesDoDia(limite.de) : null;
   const [visivel, setVisivel] = useState(
     inicio ? { mes: inicio.mes, ano: inicio.ano } : { mes: estado.periodo.mes, ano: estado.periodo.ano },
@@ -88,7 +81,6 @@ export default function PassoAgenda({
   const setAberto = aoAbrirDia ?? setAbertoAqui;
   const hoje = hojeISO();
   const lembretesDoDia = (dia) => (estado.lembretes ?? []).filter((l) => dataAgendada(l) === dia);
-  // As contas que vencem no dia: entram como despesa na marquinha e na lista do dia.
   const vencimentosDoDia = (dia) => ciclosLigados(estado).filter((c) => c.vencimento === dia);
 
   const porDia = agendaPorDia(estado);
@@ -100,9 +92,10 @@ export default function PassoAgenda({
 
   const polaridade = modo.presenca;
   const ligados = naOrdemDaTela(ciclosLigados(estado)).filter((c) => cicloValido(c.janela));
-  const rotuloPresenca = ROTULO_DA_NATUREZA.presenca[polaridade];
+  const rotuloPresenca = polaridadesEmUso(estado)
+    .map((p, i) => (i === 0 ? ROTULO_DA_NATUREZA.presenca[p] : ROTULO_DA_NATUREZA.presenca[p].toLowerCase()))
+    .join(" ou ");
 
-  // Um dia tocado no histórico abre na agenda, no mês dele.
   const abrirDoHistorico = (dia) => {
     const p = partesDoDia(dia);
     if (p) setVisivel({ mes: p.mes, ano: p.ano });
@@ -125,22 +118,6 @@ export default function PassoAgenda({
           >
             O mês do conjunto
           </Titulo>
-        )}
-
-        {/* Na Multi o conjunto escolhe o que marcar: a estadia ou a falta. Trocar não converte as marcas. */}
-        {modo.marcacaoEscolhida && acoes.definirMarcacao && (
-          <div className="marcacao-da-agenda">
-            <span className="rotulo">Marcar na agenda</span>
-            <Segmentado
-              rotuloDoGrupo="O que a agenda marca"
-              opcoes={[
-                { valor: "presenca", texto: "Estadia" },
-                { valor: "ausencia", texto: "Falta" },
-              ]}
-              valor={polaridade}
-              aoMudar={(v) => acoes.definirMarcacao(v)}
-            />
-          </div>
         )}
 
         <div className="agenda-topo">
@@ -187,7 +164,6 @@ export default function PassoAgenda({
             const cobre = (solto && !temporada) || !limite || dentroDaJanela(dia, limite);
             const numero = partesDoDia(dia).dia;
             const naturezas = [...new Set([...doDia.map((e) => e.natureza), ...(vencimentosDoDia(dia).length ? ["despesa"] : [])])];
-            // Os ciclos ligados que cobrem este dia: gota, raio ou círculo no topo.
             const doCiclo = ligados.filter((c) => dentroDaJanela(dia, c.janela));
 
             const classes = [
@@ -245,7 +221,6 @@ export default function PassoAgenda({
                 <span className="rotulo">Ciclos</span>
                 {ligados.map((c) => (
                   <span key={c.id} className="legenda-agenda__ciclo">
-                    {/* Só o ícone e o nome (gota água, raio luz). */}
                     <SimboloDoCiclo ciclo={c} tamanho={14} />
                     <span>{c.nome || "Conta"}</span>
                   </span>
@@ -263,7 +238,6 @@ export default function PassoAgenda({
                     <i className="marca marca--losango" style={{ background: CORES.presenca }} /> {rotuloPresenca}
                   </span>
                 )}
-                {/* Registro de uso só existe onde há faturas ou equipamentos: no evento, não. */}
                 {(modo.faturas !== false || modo.equipamentos) && (
                   <span>
                     <i className="marca marca--losango" style={{ background: CORES.uso }} /> {NOME_NA_LEGENDA.uso}
@@ -300,7 +274,6 @@ export default function PassoAgenda({
       {mostra(secao, "historico") && (
         <Historico
           porDia={Object.fromEntries(Object.entries(porDia).map(([d, l]) => [d, semTarefa(l)]).filter(([, l]) => l.length > 0))}
-          polaridade={polaridade}
           aoAbrir={abrirDoHistorico}
         />
       )}
@@ -308,12 +281,7 @@ export default function PassoAgenda({
   );
 }
 
-/**
- * O mês em ordem. Serve para conferir o que foi lançado e, principalmente,
- * para ver o que não foi: um ciclo inteiro sem marcação nenhuma é a causa
- * mais comum de um fechamento que a casa acha errado.
- */
-function Historico({ porDia, polaridade, aoAbrir }) {
+function Historico({ porDia, aoAbrir }) {
   const dias = Object.keys(porDia).sort();
 
   return (
@@ -342,9 +310,7 @@ function Historico({ porDia, polaridade, aoAbrir }) {
                   <li key={e.id}>
                     <i className="marca" style={{ background: CORES[e.natureza] }} />
                     <span className="historico__rotulo">
-                      {e.natureza === "presenca"
-                        ? ROTULO_DA_NATUREZA.presenca[polaridade]
-                        : ROTULO_DA_NATUREZA[e.natureza]}
+                      {rotuloDaMarcacao(e)}
                     </span>
                     <strong>{e.titulo}</strong>   {e.detalhe}
                   </li>

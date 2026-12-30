@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { contaNoCampo, resolverConta } from "../nucleo/conta.js";
+import { CASAS_DA_QUANTIDADE, CASAS_DO_DINHEIRO, contaNoCampo, quantidadeNoCampo, resolverConta } from "../nucleo/conta.js";
 import { dinheiro } from "./Interface.jsx";
 
 /**
@@ -15,27 +15,35 @@ const TECLAS = ["÷", "×", "−", "+", "7", "8", "9", "C", "4", "5", "6", "⌫"
 const OPERACOES = new Set(["+", "−", "×", "÷"]);
 const ROTULOS = { "⌫": "Apagar", C: "Limpar", "−": "Menos", "+": "Mais", "×": "Vezes", "÷": "Dividido", "=": "Igual", ",": "Vírgula", "×10ⁿ": "Vezes dez elevado a" };
 
-
 /**
- * A calculadora simples do campo de valor: para quem está fazendo uma conta
- * (o total menos o que já foi pago, a parte de cada um). O visor mostra a
- * conta e o resultado; Confirmar põe o resultado no campo, Cancelar deixa o
- * campo como estava.
+ * Sem `unidade`, o número é dinheiro. Confirmar põe o resultado no campo; Cancelar o
+ * deixa como estava.
  */
-export default function CalculadoraDoValor({ valorInicial = "", aoConfirmar, aoCancelar }) {
-  const [conta, setConta] = useState(() => (/^\d+(,\d*)?$/.test(String(valorInicial).trim()) ? String(valorInicial).trim() : ""));
-  const resultado = resolverConta(conta);
+export default function CalculadoraDoValor({ valorInicial = "", unidade, aceitaNegativo = false, aoConfirmar, aoCancelar }) {
+  const emDinheiro = unidade === undefined;
+  const noCampo = emDinheiro ? contaNoCampo : quantidadeNoCampo;
+  const [conta, setConta] = useState(() => {
+    const inicial = String(valorInicial ?? "").trim().replace(/^-/, "−");
+    return /^−?\d+(,\d*)?$/.test(inicial) ? inicial : "";
+  });
+  const resultado = resolverConta(conta, emDinheiro ? CASAS_DO_DINHEIRO : CASAS_DA_QUANTIDADE);
+  const escrito = emDinheiro ? dinheiro(resultado ?? 0) : `${quantidadeNoCampo(resultado).replace("-", "−")} ${unidade}`.trim();
 
   useEffect(() => {
-    const tecla = (e) => e.key === "Escape" && aoCancelar();
-    document.addEventListener("keydown", tecla);
-    return () => document.removeEventListener("keydown", tecla);
+    // Na captura: o Esc fecha só a calculadora, não o modal de lançar embaixo dela.
+    const tecla = (e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      aoCancelar();
+    };
+    document.addEventListener("keydown", tecla, true);
+    return () => document.removeEventListener("keydown", tecla, true);
   }, [aoCancelar]);
 
   const apertar = (t) => {
     if (t === "C") return setConta("");
     if (t === "⌫") return setConta((c) => c.slice(0, -1));
-    if (t === "=") return setConta(resultado === null ? conta : contaNoCampo(resultado).replace(/,00$/, ""));
+    if (t === "=") return setConta(resultado === null ? conta : noCampo(resultado).replace(/,00$/, "").replace("-", "−"));
     setConta((c) => {
       const ultima = c.slice(-1);
       // ×10ⁿ: o número vezes dez elevado ao que vier depois (o expoente).
@@ -49,7 +57,6 @@ export default function CalculadoraDoValor({ valorInicial = "", aoConfirmar, aoC
       // Duas operações seguidas: a nova troca a anterior (menos o − de sinal no começo).
       if (OPERACOES.has(t) && OPERACOES.has(ultima)) return c.slice(0, -1) + t;
       if (OPERACOES.has(t) && c === "" && t !== "−") return c;
-      // Uma vírgula só por número.
       if (t === ",") {
         const numero = c.split(/[+−×÷]/).pop();
         if (numero.includes(",")) return c;
@@ -60,11 +67,17 @@ export default function CalculadoraDoValor({ valorInicial = "", aoConfirmar, aoC
   };
 
   return createPortal(
-    <div className="calculadora-valor__fundo" onClick={aoCancelar}>
+    <div
+      className="calculadora-valor__fundo"
+      onClick={(e) => {
+        e.stopPropagation();
+        aoCancelar();
+      }}
+    >
       <section className="calculadora-valor" role="dialog" aria-modal="true" aria-label="Calculadora do valor" onClick={(e) => e.stopPropagation()}>
         <div className="calculadora-valor__visor" aria-live="polite">
           <span className="calculadora-valor__conta">{conta || "0"}</span>
-          <strong className="calculadora-valor__resultado">{resultado === null ? "—" : dinheiro(resultado)}</strong>
+          <strong className="calculadora-valor__resultado">{resultado === null ? "—" : escrito}</strong>
         </div>
         <div className="calculadora-valor__teclas">
           {TECLAS.map((t) => (
@@ -90,7 +103,7 @@ export default function CalculadoraDoValor({ valorInicial = "", aoConfirmar, aoC
           <button type="button" className="botao botao--fantasma" onClick={aoCancelar}>
             Cancelar
           </button>
-          <button type="button" className="botao" disabled={resultado === null || resultado < 0} onClick={() => aoConfirmar(contaNoCampo(resultado))}>
+          <button type="button" className="botao" disabled={resultado === null || (resultado < 0 && !aceitaNegativo)} onClick={() => aoConfirmar(noCampo(resultado))}>
             Confirmar
           </button>
         </div>

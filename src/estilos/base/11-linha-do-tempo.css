@@ -59,7 +59,6 @@
   text-align: right;
 }
 
-/* No celular a escala precisa de largura: o nome encolhe. */
 @media (max-width: 639px) {
   .linha-do-tempo__linha {
     grid-template-columns: 58px 1fr auto;
@@ -87,7 +86,6 @@
 .simbolo-ciclo--luz { color: #d9a400; }
 .simbolo-ciclo--outro { color: var(--tinta-fraca); }
 
-/* Os símbolos no topo da célula do dia: quais ciclos cobrem aquele dia. */
 .agenda-ciclos {
   display: flex;
   justify-content: center;

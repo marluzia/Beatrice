@@ -15,7 +15,6 @@ import { janelaDoFechamento } from "./agenda/datas.js";
 import { periodosFechados, transportar } from "./periodos.js";
 import { chaveDaTransferencia, nomeDe } from "./resumo.js";
 
-/** Os períodos fechados que ainda esperam alguém ceder. */
 export const cessoesEmAberto = (estado) => periodosFechados(estado).filter((p) => p.cessao && !p.cessao.quem);
 
 /** Quem responde: as pessoas do período que continuam no conjunto. */
@@ -24,7 +23,6 @@ export function quemResponde(estado, periodo) {
   return (periodo.cessao?.saldos ?? []).map((s) => s.moradorId).filter((id) => vivos.has(id));
 }
 
-/** Os períodos em que esta pessoa ainda não respondeu se cede. */
 export const perguntasPara = (estado, id) =>
   id ? cessoesEmAberto(estado).filter((p) => quemResponde(estado, p).includes(id) && p.cessao.respostas?.[id] === undefined) : [];
 

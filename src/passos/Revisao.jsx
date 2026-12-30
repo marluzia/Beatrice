@@ -10,12 +10,10 @@ import PassoAgenda from "./PassoAgenda.jsx";
 import { AntesDoPeriodo } from "../telas/Periodo.jsx";
 
 /**
- * Os passos de revisão do Acertar conjunto: o que entra no fechamento, para
- * conferir antes de fechar. Pessoas, Itens e Despesas são listas; a Agenda é
- * a do conjunto, onde ainda dá para lançar o que falta.
+ * Os passos de revisão do Acertar conjunto: Pessoas, Itens e Despesas são listas; na
+ * Agenda ainda dá para lançar o que falta.
  */
 
-/** Pessoas: só o nome de cada um e, à direita, os dias (onde o conjunto conta dias). */
 export function RevisaoPessoas({ estado, resultado, indicePorId = {}, eu = null }) {
   const moradores = estado.moradores ?? [];
   const contaDias = polaridadeDoConjunto(estado) !== "nenhuma";
@@ -45,7 +43,6 @@ export function RevisaoPessoas({ estado, resultado, indicePorId = {}, eu = null 
   );
 }
 
-/** Itens: a mesma pasta de Catalogar › Itens, só para ver: sem editar, duplicar nem excluir. */
 export function RevisaoItens({ estado, modo, ir }) {
   const [aba, setAba] = useState("todos");
   return (
@@ -61,14 +58,13 @@ export function RevisaoItens({ estado, modo, ir }) {
   );
 }
 
-/** Despesas: as do período, na pasta Avulsas | Cíclicas | Registradas. */
 export function RevisaoDespesas({ estado, resultado, modo, acoes }) {
   const comFaturas = modo?.faturas !== false;
   const [aba, setAba] = useState("avulsa");
   const todas = todasAsDespesas(estado, resultado).filter((d) => d.naConta !== false);
   const lista = todas.filter((d) => d.tipo === aba);
   const faltas = comFaturas ? faltasDoFechamento(estado.ciclos ?? []) : [];
-  const vazio = { ciclica: "Nenhuma despesa cíclica no período.", avulsa: "Nenhuma despesa avulsa no período.", registrada: "Nenhum uso registrado no período." };
+  const vazio = { ciclica: "Nenhuma despesa recorrente no período.", avulsa: "Nenhuma despesa avulsa no período.", registrada: "Nenhum uso registrado no período." };
   return (
     <section className="revisao" aria-label="Despesas">
       {faltas.length > 0 && (
@@ -81,12 +77,11 @@ export function RevisaoDespesas({ estado, resultado, modo, acoes }) {
           </ul>
         </Alerta>
       )}
-      {/* As despesas em aberto de antes do período: entram na conta deste fechamento ou não. */}
       {acoes && <AntesDoPeriodo estado={estado} acoes={acoes} hoje={hojeISO()} />}
       <AbasDePasta
         opcoes={[
           { valor: "avulsa", rotulo: "Avulsas" },
-          ...(comFaturas ? [{ valor: "ciclica", rotulo: "Cíclicas" }] : []),
+          ...(comFaturas ? [{ valor: "ciclica", rotulo: "Recorrentes" }] : []),
           ...(comFaturas ? [{ valor: "registrada", rotulo: "Registradas" }] : []),
         ]}
         valor={aba}
@@ -107,11 +102,7 @@ export function RevisaoDespesas({ estado, resultado, modo, acoes }) {
   );
 }
 
-/**
- * Agenda: a do conjunto, com o mês e o dia tocado, num modal. É a chance de lançar
- * o que falta: os botões do dia abrem o modal de lançar, sem sair do acerto.
- * Ver um lançamento e voltar cai aqui, no mês do dia tocado (`dia`).
- */
+/** `dia` é o dia tocado: ver um lançamento e voltar cai aqui, no mês dele. */
 export function RevisaoAgenda({ app, dia: tocado = null }) {
   const { estado, acoes, modo } = app;
   const [dia, setDia] = useState(null);

@@ -1,7 +1,5 @@
 /* "O que vamos criar?". */
 
-/* ------------------------------------------------------------ folha de criar --- */
-
 .folha-fundo {
   position: fixed;
   inset: 0;
@@ -26,7 +24,6 @@
   transform: translateX(-50%);
 }
 
-/* O título de todo modal fica preso no alto ao rolar o que tem dentro. */
 .folha > .folha__topo,
 .folha > .titulo-tela {
   position: sticky;
@@ -37,7 +34,6 @@
   background: var(--fundo);
 }
 
-/* A alça vem por cima do título, presa com ele. */
 .folha > .folha__alca {
   position: sticky;
   top: -6px;
@@ -60,7 +56,6 @@
   }
 }
 
-/* Os cartões de "O que vamos criar?": todos iguais, com a sombra de tecla de calculadora. */
 .criar-cartao {
   display: flex;
   flex-direction: column;
@@ -88,7 +83,6 @@ button.criar-cartao {
   width: 100%;
 }
 
-/* O ícone de lançar, como em Lançar no conjunto, do tamanho das figuras dos conjuntos. */
 .criar-cartao__icone {
   display: grid;
   flex: none;
@@ -100,7 +94,6 @@ button.criar-cartao {
   border-radius: 11px;
 }
 
-/* Em "O que vamos criar?", o fundo de cada tipo, como em Hoje. */
 .criar-cartao__icone.evento-icone--vermelho {
   background: var(--vermelho-fundo);
   border-color: transparent;

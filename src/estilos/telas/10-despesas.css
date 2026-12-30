@@ -77,13 +77,11 @@
   color: var(--tinta-2);
 }
 
-/* O emoji do item, no rol de Catalogar › Itens. */
 .linha-despesa .linha-despesa__emoji {
   margin-right: 8px;
   font-size: 17px;
 }
 
-/* No mesmo rol, os atalhos do item ao lado dele: editar, duplicar e excluir. */
 .linha-do-item {
   display: flex;
   align-items: center;

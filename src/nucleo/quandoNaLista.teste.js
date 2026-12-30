@@ -41,7 +41,6 @@ describe("os movimentos do conjunto", () => {
     e = comMovimento(e, { tipo: "adicionou", quem: ana, alvo: bia, quando: "2026-11-21T10:00:00" });
     e = comMovimento(e, { tipo: "entrou", quem: bia, alvo: bia, quando: "2026-11-22T10:00:00" });
     expect(e.movimentos.map(textoDoMovimento)).toEqual(["Bia entrou no conjunto"]);
-    // Entrar de novo não repete.
     expect(comMovimento(e, { tipo: "entrou", quem: bia, alvo: bia }).movimentos).toHaveLength(1);
   });
 

@@ -9,7 +9,6 @@ import { hojeISO } from "../nucleo/resumo.js";
 import { somarDias } from "../nucleo/agenda/datas.js";
 import { LISTA_DE_MOEDAS, MOEDA_PADRAO } from "../nucleo/moedas.js";
 
-/** Um nome de exemplo por tipo, para o campo não nascer vazio de ideia. */
 const EXEMPLO_DE_NOME = {
   evento: "Churrasco do sábado",
   temporada: "Viagem a Paraty",
@@ -24,17 +23,14 @@ const EXEMPLO_DE_NOME = {
  */
 const TIPOS_NA_CRIACAO = ["evento", "temporada", "moradia", "multipro"].map((chave) => MODOS[chave]);
 
-/** As categorias da moradia: cada uma cria o conjunto do tipo dela. */
 const CATEGORIAS_DA_MORADIA = [
   { chave: "compartilhada", nome: "Compartilhada", exemplos: "república, coliving, flat dividido", modo: "moradia" },
   { chave: "familiar", nome: "Familiar", exemplos: "amig@s, casal, família", modo: "familia" },
 ];
 
 /**
- * As opções de "Adicionar pessoa", como teclas de calculadora: Link, QR code,
- * Contato e Convidado. Embaixo, o nome e Adicionar. Contato é quem tem conta
- * no app (pelo @); convidado entra na divisão sem conta. Link e QR code ainda
- * não funcionam.
+ * Contato é quem tem conta no app (pelo @); convidado entra na divisão sem conta. Link e
+ * QR code ainda não funcionam.
  */
 export function OpcoesDeAdicionar({ aoConvidar }) {
   const [forma, setForma] = useState("convidado");
@@ -42,7 +38,6 @@ export function OpcoesDeAdicionar({ aoConvidar }) {
   const campo = useRef(null);
   const contato = forma === "contato";
 
-  // Adicionado, o campo esvazia e continua com o foco, pronto para o próximo nome.
   const confirmar = () => {
     const limpo = nome.trim().replace(/^@+/, "").trim();
     if (!limpo) return;
@@ -94,16 +89,9 @@ export function OpcoesDeAdicionar({ aoConvidar }) {
   );
 }
 
-/**
- * O tubo das pessoas: um campo com o rosto de cada uma (a inicial, ou a foto
- * de quem entrou como contato e tem foto no app) e, no canto direito, a seta
- * que abre a lista, com o x de tirar cada uma. Ao lado do tubo, na mesma
- * linha, o "+" redondo de adicionar.
- */
 function TuboDePessoas({ eu, pessoas, aoAdicionar, aoTirar, cheio }) {
   const [adicionando, setAdicionando] = useState(false);
   const [aberta, setAberta] = useState(false);
-  // Quem acaba de entrar desliza da direita para a esquerda: a fila rola até o fim para mostrar.
   const rostos = useRef(null);
   useEffect(() => {
     const fila = rostos.current;
@@ -169,21 +157,18 @@ function TuboDePessoas({ eu, pessoas, aoAdicionar, aoTirar, cheio }) {
         </button>
       </div>
 
-      {/* As teclas e o campo ficam abertos para adicionar várias pessoas seguidas; o "+" os fecha. */}
       {adicionando && <OpcoesDeAdicionar aoConvidar={aoAdicionar} />}
     </>
   );
 }
 
 /**
- * Criar um conjunto: que tipo (o evento vem marcado) e, depois, as etapas da
- * linha de bolinhas. Aqui ficam as duas primeiras: Conjunto (na moradia, a
- * categoria; o nome, obrigatório; a moeda) e Pessoas. O Continuar de Pessoas
- * cria o conjunto (`aoCriar` recebe o pedido e o rascunho), e Itens, Despesas e
- * Período seguem em PrimeirosPassos.
- * Com `rascunho` (quem voltou de lá), abre na `etapaInicial` com tudo como
- * estava. Com `tipoInicial` (escolhido nas boas-vindas), abre em Conjunto; e,
- * com `aoVoltarAoTipo`, é lá que o tipo se troca, não na primeira tela daqui.
+ * As duas primeiras etapas da criação, Conjunto e Pessoas. O Continuar de Pessoas cria o
+ * conjunto (`aoCriar` recebe o pedido e o rascunho), e as outras seguem em
+ * PrimeirosPassos.
+ *
+ * `rascunho` e `etapaInicial` reabrem a criação como estava. Com `tipoInicial` (das boas-
+ * vindas), abre em Conjunto; com `aoVoltarAoTipo`, é lá que o tipo se troca.
  */
 export default function NovoConjunto({
   app,
@@ -208,10 +193,8 @@ export default function NovoConjunto({
   const [meuNome, setMeuNome] = useState(rascunho?.meuNome ?? perfil?.nome ?? "");
   const [convidados, setConvidados] = useState(rascunho?.convidados ?? []);
 
-  // O tipo que o conjunto vai ter de fato: na moradia, o da categoria escolhida.
   const tipoFinal = tipo === "moradia" ? CATEGORIAS_DA_MORADIA.find((c) => c.chave === categoria).modo : tipo;
   const modo = modoDe(tipoFinal);
-  // A moradia compartilhada nasce com o jeito padrão de dividir o uso comum (dá para trocar depois).
   const presetAtual = presetValido(tipoFinal, undefined);
 
   if (passo === "tipo") {
@@ -268,14 +251,13 @@ export default function NovoConjunto({
     );
   }
 
-  // O nome é obrigatório: sem ele não se passa de Conjunto.
   const temNome = nome.trim() !== "";
   const criar = () => {
     if (!temNome) return;
     const eu = meuNome.trim();
     if (eu && eu !== perfil?.nome) acoes.definirNomeDoPerfil(eu);
     // A data do conjunto é a de hoje: ele nasce agora, e isso não se edita.
-    // A temporada começa hoje com uma semana; o período se ajusta em Financeiro.
+    // A temporada começa hoje com uma semana; o período se ajusta no painel.
     const hoje = hojeISO();
     aoCriar({
       nome: nome.trim(),
@@ -345,7 +327,6 @@ export default function NovoConjunto({
       <TopoDaCriacao modo={modo} etapa={passo} aoVoltar={voltarAoTipo} aoEscolher={irPara} />
 
       <div className="formulario">
-        {/* Na moradia, a categoria decide o tipo do conjunto: familiar ou compartilhada. */}
         {tipo === "moradia" && (
           <div className="campo-novo">
             <span className="rotulo">Categoria da moradia</span>

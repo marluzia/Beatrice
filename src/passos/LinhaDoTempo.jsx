@@ -13,15 +13,9 @@ import { ciclosLigados, naOrdemDaTela } from "../nucleo/ciclos.js";
 
 const curto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-
 /**
- * A figura dos ciclos ao longo do período: uma barra por conta ligada, na
- * mesma escala de dias, e embaixo a barra do período. Duas linhas tracejadas
- * pretas descem pelas barras nas bordas do período, para se ver de relance o
- * que fica dentro e o que fica fora dele.
- *
- * A barra do período tem duas bolinhas: arrastar qualquer uma muda o início
- * ou o fim do corte, e as datas acompanham.
+ * Uma barra por conta ligada e a do período, na mesma escala de dias. Arrastar uma das
+ * bolinhas do período muda o início ou o fim do corte.
  */
 export default function LinhaDoTempo({ estado, comCorte = false, aoMudarCorte, semDica = false }) {
   const ciclos = naOrdemDaTela(ciclosLigados(estado)).filter((c) => cicloValido(c.janela));
@@ -54,7 +48,6 @@ export default function LinhaDoTempo({ estado, comCorte = false, aoMudarCorte, s
   const inicio = distanciaEmDias(de, periodo.de);
   const fim = distanciaEmDias(de, periodo.ate);
 
-  /** Move uma das bolinhas, sem deixar o período virar do avesso nem passar do limite. */
   const mover = (qual, valor) => {
     let a = qual === "inicio" ? Number(valor) : inicio;
     let b = qual === "fim" ? Number(valor) : fim;
@@ -94,9 +87,7 @@ export default function LinhaDoTempo({ estado, comCorte = false, aoMudarCorte, s
         </div>
       ))}
 
-      {/* As bolinhas moram na própria barra do período: arrastar uma muda o
-          início ou o fim, e as datas acompanham. Sem corte, arrastar liga o
-          período de corte a partir do período que estava valendo. */}
+      {/* Sem corte, arrastar liga o período de corte a partir do que estava valendo. */}
       <div className="linha-do-tempo__linha linha-do-tempo__linha--periodo">
         <span className="linha-do-tempo__nome">{comCorte ? "Corte" : "Período"}</span>
         <span className="linha-do-tempo__trilho linha-do-tempo__trilho--periodo">

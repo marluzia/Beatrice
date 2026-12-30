@@ -5,9 +5,8 @@ import { CabecalhoDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
 import { AVISOS } from "../nucleo/perfil.js";
 import { abrirArquivoDeConjunto } from "./FolhaDeEntrar.jsx";
 
-/** Perfil: o seu nome, os avisos e os dados deste navegador. */
 export default function Perfil({ app }) {
-  const { perfil, acoes, panorama, abrir, escolherAba } = app;
+  const { perfil, acoes, panorama, abrir } = app;
   const arquivo = useRef(null);
 
   const escolherArquivo = (evento) => {
@@ -24,7 +23,7 @@ export default function Perfil({ app }) {
 
   return (
     <div className="tela">
-      <CabecalhoDaAba titulo="Perfil" aoVoltar={() => escolherAba("inicio")} />
+      <CabecalhoDaAba titulo="Perfil" aoVoltar={app.voltarDaAba} />
 
       <section className="cartao cartao--perfil">
         <Avatar nome={perfil.nome || "?"} indice={0} tamanho={64} />

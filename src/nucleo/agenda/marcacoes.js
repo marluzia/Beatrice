@@ -1,25 +1,13 @@
 // Agenda: tudo o que aconteceu no conjunto, em ordem de data.
 //
-// O estado guarda as coisas datadas em quatro lugares diferentes, porque cada
-// uma pertence a uma entidade diferente:
-//
-//   morador.ausencias[] / .presencas[]   os dias de quem mora
-//   item.registrosDeUso[]                os usos com data (uma lavagem)
-//   item.data                            a despesa avulsa, lançada num dia
-//   estado.tarefas[]                     o trabalho feito por quem mora
-//
-// Este arquivo é o único lugar que junta os quatro numa lista só. Cada entrada
-// dela é uma MARCAÇÃO: algo que aconteceu num dia. ("Evento" é só o tipo de
-// conjunto.) A agenda usa a lista para marcar os dias, e o histórico para
-// contar o mês em ordem.
-//
-// Nada aqui calcula dinheiro. A agenda é uma leitura do estado; quem divide é
-// o motor, e ele continua recebendo o estado do mesmo jeito de antes.
+// O que tem data mora em quatro lugares do estado (os dias de cada morador, os registros
+// de uso, as despesas avulsas e as tarefas), e só este arquivo os junta numa lista. Cada
+// entrada é uma MARCAÇÃO. Nada aqui calcula dinheiro: a agenda é uma leitura do estado.
 
 import { simboloDe } from "../moedas.js";
 import { MESES, nomeOu, num, reais } from "../formato.js";
 import { partesDoDia } from "./datas.js";
-import { modoDoConjunto, polaridadeDoConjuntoNoModo as polaridadeDe } from "../modos.js";
+import { modoDoConjunto, polaridadeDaPessoa } from "../modos.js";
 
 /** As quatro naturezas de marcação, na ordem em que aparecem num dia. */
 export const NATUREZAS = ["presenca", "uso", "despesa", "tarefa"];
@@ -31,13 +19,14 @@ export const ROTULO_DA_NATUREZA = {
   tarefa: "Tarefa",
 };
 
+export const rotuloDaMarcacao = (e) => (e.natureza === "presenca" ? ROTULO_DA_NATUREZA.presenca[e.polaridade] : ROTULO_DA_NATUREZA[e.natureza]);
+
 const listar = (nomes) => {
   if (nomes.length === 0) return "ninguém";
   if (nomes.length === 1) return nomes[0];
   return `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
 };
 
-/** Os nomes de um punhado de ids, na ordem em que os moradores aparecem. */
 export function nomesDe(estado, ids) {
   const lista = ids ?? [];
   return estado.moradores
@@ -46,52 +35,45 @@ export function nomesDe(estado, ids) {
 }
 
 /**
- * Uma despesa datada é qualquer item com dia marcado   não só as em reais.
- * Um aparelho que só rodou numa semana do ciclo também tem quando.
+ * Qualquer item com dia marcado, não só os em reais: um aparelho que só rodou numa semana
+ * também tem quando.
  */
 export const ehDespesaDatada = (item) =>
   typeof item.data === "string" && Boolean(partesDoDia(item.data));
 
-/** O fim do período de um item, quando ele é um período e não um dia só. */
 export const fimDoItem = (item) =>
   typeof item.ate === "string" && partesDoDia(item.ate) && item.ate > item.data
     ? item.ate
     : null;
 
 /**
- * Tudo o que tem data, numa lista só, ordenada por dia.
- *
- * Cada entrada traz o que a tela precisa para desenhar e para editar: a
- * natureza, o dia, um texto pronto, e as referências de volta à entidade de
- * origem (`moradorId`, `itemId`, `tarefaId`).
+ * Tudo o que tem data, ordenado por dia. Cada entrada traz a natureza, o dia, um texto
+ * pronto e as referências à entidade de origem (`moradorId`, `itemId`, `tarefaId`).
  */
 export function agendaDe(estado) {
   const marcacoes = [];
-  const polaridade = polaridadeDe(estado);
   const lugar = modoDoConjunto(estado).palavras.noLugar ?? "no espaço";
-  const campo = polaridade === "presenca" ? "presencas" : "ausencias";
 
-  // 1. Os dias de cada morador.
-  if (polaridade !== "nenhuma") {
-    estado.moradores.forEach((m, i) => {
-      const quem = nomeOu(m.nome, i);
-      for (const dia of m[campo] ?? []) {
-        if (!partesDoDia(dia)) continue;
-        marcacoes.push({
-          id: `p-${m.id}-${dia}`,
-          natureza: "presenca",
-          dia,
-          moradorId: m.id,
-          indice: i,
-          titulo: quem,
-          detalhe: polaridade === "presenca" ? `esteve ${lugar}` : lugar === "em casa" ? "não dormiu em casa" : `faltou ${lugar}`,
-        });
-      }
-    });
-  }
+  estado.moradores.forEach((m, i) => {
+    const polaridade = polaridadeDaPessoa(estado, m);
+    if (polaridade === "nenhuma") return;
+    const quem = nomeOu(m.nome, i);
+    for (const dia of m[polaridade === "presenca" ? "presencas" : "ausencias"] ?? []) {
+      if (!partesDoDia(dia)) continue;
+      marcacoes.push({
+        id: `p-${m.id}-${dia}`,
+        natureza: "presenca",
+        polaridade,
+        dia,
+        moradorId: m.id,
+        indice: i,
+        titulo: quem,
+        detalhe: polaridade === "presenca" ? `esteve ${lugar}` : lugar === "em casa" ? "não dormiu em casa" : `faltou ${lugar}`,
+      });
+    }
+  });
 
   for (const item of estado.itens ?? []) {
-    // 2. Os usos com data.
     for (const uso of item.registrosDeUso ?? []) {
       if (!partesDoDia(uso.data)) continue;
       const quantos = num(uso.quantidade) || 1;
@@ -108,9 +90,7 @@ export function agendaDe(estado) {
       });
     }
 
-    // 3. As despesas avulsas. Um período entra uma vez só, no dia em que
-    //    começa, dizendo até quando vai   espalhar a mesma despesa por trinta
-    //    dias da agenda encheria o mês de repetição sem acrescentar nada.
+    // Um período entra uma vez só, no dia em que começa, dizendo até quando vai.
     if (ehDespesaDatada(item)) {
       const valor = num(item.valor);
       const ate = fimDoItem(item);
@@ -132,7 +112,6 @@ export function agendaDe(estado) {
     }
   }
 
-  // 4. As tarefas.
   for (const tarefa of estado.tarefas ?? []) {
     if (!partesDoDia(tarefa.data)) continue;
     marcacoes.push({
@@ -162,20 +141,11 @@ const diaLongo = (iso) => {
 };
 
 /**
- * O histórico em texto, para entrar no relatório.
- *
- * É a mesma lista da agenda, escrita em linhas. Serve para a casa conferir
- * o que foi lançado sem precisar abrir o app   e é onde um desencontro
- * aparece ("ninguém marcou nada no dia 20").
+ * O histórico em texto, para o relatório: as mesmas marcações da agenda, uma por linha.
  */
 export function historicoEmTexto(estado) {
   const agenda = agendaDe(estado);
   if (agenda.length === 0) return [];
-
-  const rotulo = (e) =>
-    e.natureza === "presenca"
-      ? ROTULO_DA_NATUREZA.presenca[polaridadeDe(estado)]
-      : ROTULO_DA_NATUREZA[e.natureza];
 
   const linhas = [];
   let ultimoDia = null;
@@ -185,7 +155,7 @@ export function historicoEmTexto(estado) {
       linhas.push(`  ${diaLongo(e.dia)}`);
       ultimoDia = e.dia;
     }
-    linhas.push(`    ${rotulo(e).padEnd(10)} ${e.titulo}   ${e.detalhe}`);
+    linhas.push(`    ${rotuloDaMarcacao(e).padEnd(10)} ${e.titulo}   ${e.detalhe}`);
   }
 
   return linhas;

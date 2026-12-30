@@ -46,7 +46,6 @@ const LUZ: Fatura = { id: "luz", nome: "Luz", recurso: "kwh", quantidade: 0, val
 const AGUA: Fatura = { id: "agua", nome: "Água", recurso: "m3", quantidade: 0, valor: 0 };
 const faturasVazias: Fatura[] = [LUZ, AGUA];
 
-/** Luz e água com o que o caso precisa; o resto zerado. */
 const faturas = (luz: Partial<Fatura> = {}, agua: Partial<Fatura> = {}): Fatura[] => [
   { ...LUZ, ...luz },
   { ...AGUA, ...agua },

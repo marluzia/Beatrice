@@ -9,7 +9,6 @@ import { tituloDoRelatorio } from "../nucleo/relatorio.js";
 import { periodoDetalhado } from "../nucleo/retrato.js";
 import { curta, hojeISO } from "../nucleo/resumo.js";
 
-/** O relatório de uma pessoa: de onde veio o valor, a participação em cada item e os dias contados. */
 function RelatorioIndividual({ pessoa }) {
   const r = pessoa.individual;
   if (!r) {
@@ -91,12 +90,6 @@ const VISTAS = [
   { valor: "transferencias", texto: "Transferências" },
 ];
 
-/**
- * O relatório de um conjunto num período: a consolidação dele. O título é o
- * Mês/Ano e o nome do conjunto, com o exportar ao lado; embaixo, o toggle
- * Dados (intervalo, total e pessoas) | Divisão (tocar no nome abre o relatório
- * individual) | Transferências.
- */
 function Relatorio({ app, periodo = "aberto" }) {
   const { estado, resultado, nomeDoConjunto, eu, modo } = app;
   const [vista, setVista] = useState("dados");
@@ -126,7 +119,6 @@ function Relatorio({ app, periodo = "aberto" }) {
       {vista === "dados" && (
       <section className="detalhe-do-periodo__secao" aria-label="Dados">
         <div className="cartao-lista">
-          {/* O evento não tem período: só a situação dele. */}
           <div className="linha-despesa linha-despesa--estatica">
             <span>
               <strong>{temPeriodo(modo) ? "Intervalo" : "Situação"}</strong>
@@ -229,11 +221,10 @@ function Relatorio({ app, periodo = "aberto" }) {
   );
 }
 
-/** A tela de um relatório, aberta pela lista de Relatórios do Financeiro ou de Consultar. */
 export default function DetalheDoPeriodo({ app, rota }) {
   return (
     <div className="tela">
-      <CabecalhoDaSecao app={app} secao={rota?.secao ?? "Financeiro"} subsecao="Relatório" />
+      <CabecalhoDaSecao app={app} secao="Painel" subsecao="Relatório" />
       <Relatorio app={app} periodo={rota?.periodo ?? "aberto"} />
     </div>
   );

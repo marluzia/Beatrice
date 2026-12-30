@@ -1,8 +1,5 @@
 /* A agenda do conjunto. */
 
-/* ------------------------------------------------------------ agenda --- */
-
-/* Na agenda, cada quadro respira: folga igual nas bordas e entre as partes. */
 .embutido--agenda .ficha {
   gap: 12px;
   padding: 18px 18px 20px;
@@ -61,16 +58,6 @@
   border: 1px solid var(--linha);
   border-radius: 3px;
   background: linear-gradient(225deg, var(--ouro) 0 30%, transparent 30%);
-}
-
-/* O mês da agenda (agenda do conjunto e passo Agenda). */
-.marcacao-da-agenda {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--linha);
 }
 
 .agenda-topo {
@@ -193,8 +180,6 @@
   text-underline-offset: 4px;
 }
 
-/* Duas colunas gerais: os ciclos e as ações. Dentro das ações, os itens se
-   espalham em duas colunas para a legenda ocupar menos altura. */
 .legenda-agenda {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -269,7 +254,6 @@
   border-radius: 50%;
 }
 
-/* O modal de um dia: os botões de lançar, com o símbolo colorido em cima do nome. */
 .lancar-no-dia {
   display: grid;
   grid-auto-flow: column;
@@ -305,7 +289,6 @@
   gap: 8px;
 }
 
-/* O dia da semana e a data cabem numa linha ("Segunda, 21 de dezembro"). */
 .folha--dia .titulo-tela {
   font-size: 23px;
 }

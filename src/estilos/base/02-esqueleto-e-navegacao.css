@@ -36,14 +36,10 @@
 
 /* ------------------------------------------------------------- navegação --- */
 
-/* As etapas: uma linha com nós. O nome fica em cima do nó, e a linha que
-   liga os nós fica escura até a etapa atual. */
-
 .etapas {
   margin: 0;
 }
 
-/* As macrosseções da etapa atual, embaixo da linha de nós. */
 .subetapas {
   display: flex;
   justify-content: safe center;
@@ -118,7 +114,6 @@
   min-width: 0;
 }
 
-/* O trecho de linha que liga este nó ao anterior. */
 .etapa + .etapa::before {
   content: "";
   position: absolute;

@@ -1,7 +1,3 @@
-/**
- * Os ícones de traço do app, desenhados num quadro de 24×24 com a cor do
- * texto. Um nome, um desenho: `<Icone nome="sino" />`.
- */
 const DESENHOS = {
   casa: <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" />,
   conjuntos: (
@@ -11,7 +7,6 @@ const DESENHOS = {
       <circle cx="12" cy="14.5" r="4.6" />
     </>
   ),
-  // Os círculos concêntricos: o que aconteceu em volta de você.
   atividade: (
     <>
       <circle cx="12" cy="12" r="8.5" />
@@ -78,9 +73,6 @@ const DESENHOS = {
     </>
   ),
   raio: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />,
-  // A despesa: a moeda e, um pouco sobre o lado direito dela, a seta para cima,
-  // centrada na altura da moeda (o dinheiro que sai). O contorno da moeda se
-  // abre em volta da seta, sem encostar nela.
   despesa: (
     <>
       <path d="M13.5 18.06A7 7 0 1 1 13.5 5.94" />
@@ -88,7 +80,6 @@ const DESENHOS = {
       <path d="M16.5 17V7M14.3 9.2 16.5 7l2.2 2.2" />
     </>
   ),
-  // Acertar: a mão estendida e, acima, meia seta para cima e meia para baixo.
   acertar: (
     <>
       <path d="M2.5 14v7" />
@@ -97,7 +88,6 @@ const DESENHOS = {
       <path d="M9.5 11V2.8L6.8 5.5M14.5 2.8V11l2.7-2.7" />
     </>
   ),
-  // A pasta de arquivo: ver o que foi lançado.
   pasta: (
     <>
       <path d="M3.5 7V18a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-6.3l-2-3H5.5a2 2 0 0 0-2 2z" />
@@ -110,7 +100,6 @@ const DESENHOS = {
       <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
     </>
   ),
-  // O lápis no papel: editar um lançamento.
   editar: (
     <>
       <path d="M13 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12" />
@@ -123,7 +112,6 @@ const DESENHOS = {
       <path d="M14 3.5V8h4M9 12h6M9 15.5h6" />
     </>
   ),
-  // O registro: o medidor, só o arco da meia-lua e o ponteiro.
   registro: (
     <>
       <path d="M3.5 16a8.5 8.5 0 0 1 17 0" />
@@ -136,7 +124,6 @@ const DESENHOS = {
       <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
     </>
   ),
-  // Contato: o boneco e, ao lado, o @ de quem tem conta no app.
   contato: (
     <>
       <circle cx="9" cy="8.5" r="3.5" />
@@ -145,7 +132,6 @@ const DESENHOS = {
       <path d="M19.7 9.2v1.7a1.1 1.1 0 0 0 2.2 0v-.7a3.6 3.6 0 1 0-1.5 2.9" />
     </>
   ),
-  // Convidado: o boneco de contorno tracejado (entra sem conta no app).
   convidado: (
     <>
       <circle cx="12" cy="8.5" r="3.5" strokeDasharray="2.2 1.9" />
@@ -172,28 +158,24 @@ const DESENHOS = {
       <path d="M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" />
     </>
   ),
-  // Catalogar: o rótulo (a etiqueta com o furo).
   rotulo: (
     <>
       <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h6.2a2 2 0 0 1 1.4.6l6.8 6.8a2 2 0 0 1 0 2.8l-5.7 5.7a2 2 0 0 1-2.8 0L4.6 13.1a2 2 0 0 1-.6-1.4Z" />
       <circle cx="8.3" cy="8.3" r="1.3" />
     </>
   ),
-  // Exportar: a seta sai da caixa, para cima.
   exportar: (
     <>
       <path d="M12 15V3.5M8 7.5l4-4 4 4" />
       <path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5" />
     </>
   ),
-  // A calculadora do campo de valor: o visor e as teclas.
   calculadora: (
     <>
       <rect x="5" y="3" width="14" height="18" rx="2.5" />
       <path d="M8 7h8M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01M15.5 18h.01" />
     </>
   ),
-  // O alfinete de fixar no quadro.
   pin: <path d="M9 3.5h6M10 3.5v6L6.5 13.5h11L14 9.5v-6M12 13.5V21" />,
   pontos: (
     <>
@@ -202,7 +184,6 @@ const DESENHOS = {
       <circle cx="12" cy="18.5" r="1.1" />
     </>
   ),
-  // Os três pontos deitados: "tem mais".
   reticencias: (
     <>
       <circle cx="5.5" cy="12" r="1.1" />
@@ -242,7 +223,6 @@ const DESENHOS = {
       <path d="M15.2 5.4a3.4 3.4 0 0 1 0 6.3M17.4 13.6a6.2 6.2 0 0 1 3.8 5.9" />
     </>
   ),
-  // A pizza com a fatia destacada: para onde foi o dinheiro.
   analise: (
     <>
       <path d="M11 4.2A8 8 0 1 0 19.8 13H11z" />
@@ -255,7 +235,7 @@ const DESENHOS = {
       <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
     </>
   ),
-  // O boneco no lugar do monograma, com o ponto da marca ao lado.
+  circulo: <circle cx="12" cy="12" r="8" />,
   perfil: (
     <>
       <circle cx="10" cy="8.3" r="3.8" />

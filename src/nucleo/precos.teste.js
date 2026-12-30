@@ -20,7 +20,7 @@ const embarcacao = (precos, registros = []) => ({
   registrosDeUso: registros,
 });
 
-describe("os preços de um item avulso", () => {
+describe("os preços de um item tabelado", () => {
   it("a embarcação nasce cobrada por hora, ainda sem valor", () => {
     const item = criarItem(modeloPorChave("embarcacao"), ["a"]);
     expect(precosDe(item)).toEqual({ hora: "" });
@@ -88,7 +88,7 @@ describe("os preços de um item avulso", () => {
     expect(parteNoRegistro({ quantidade: "4", participantes: ["a", "b"] }, "b")).toBe(2);
   });
 
-  it("no acerto, cada uso do avulso é pago por quem o registro diz", () => {
+  it("no acerto, cada uso do tabelado é pago por quem o registro diz", () => {
     const e = estadoDeCriacao({ modo: "multipro", voce: "Ana", convidados: ["Bia"] });
     const [ana, bia] = e.moradores.map((m) => m.id);
     const dia = janelaDoFechamento(e.ciclos, e.periodo, e.corte).de;

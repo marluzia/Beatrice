@@ -10,7 +10,6 @@ const normal = (s) =>
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 
-/** Ver despesas: todas, com busca e filtro por tipo, da mais recente para a mais antiga. */
 export default function VerDespesas({ app, rota, busca, janela }) {
   const { estado, resultado, modo, ir } = app;
   const [tipo, setTipo] = useState(rota?.tipo ?? "todas");
@@ -21,7 +20,7 @@ export default function VerDespesas({ app, rota, busca, janela }) {
     { valor: "todas", rotulo: "Todas" },
     ...[
       { valor: "avulsa", rotulo: "Avulsas" },
-      { valor: "ciclica", rotulo: "Cíclicas" },
+      { valor: "ciclica", rotulo: "Recorrentes" },
       { valor: "registrada", rotulo: "Registradas" },
     ].filter((f) => !semFaturas || f.valor === "avulsa"),
     { valor: "aberta", rotulo: "Pendentes" },
@@ -30,7 +29,7 @@ export default function VerDespesas({ app, rota, busca, janela }) {
   ];
 
   /**
-   * Pelo tipo (avulsa, cíclica, registrada) ou pela situação do pagamento.
+   * Pelo tipo (avulsa, recorrente, registrada) ou pela situação do pagamento.
    * Aberta é o que ninguém pagou e ainda não venceu (a vencer entra aqui);
    * registro de uso não tem pagamento próprio, então não entra nessas três.
    */
@@ -48,6 +47,11 @@ export default function VerDespesas({ app, rota, busca, janela }) {
 
   return (
     <AbasDePasta opcoes={filtros} valor={tipo} aoMudar={setTipo} rotulo="Filtrar despesas">
+      {tipo === "registrada" && (
+        <button type="button" className="link-sublinhado ver__registros" onClick={() => ir("ver", { simbolo: "registros" })}>
+          Ver registros por item
+        </button>
+      )}
       {lista.length === 0 ? (
         <p className="vazio-suave vazio-suave--na-pasta">
           {todas.length === 0

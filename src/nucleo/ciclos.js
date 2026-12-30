@@ -23,10 +23,6 @@ import { novoId, porNome } from "./formato.js";
 
 export const MAXIMO_DE_CICLOS = 8;
 
-/**
- * As regras da calculadora de uma cíclica, na ordem do teclado: igual, cotas,
- * percentual, valor, ajuste, dias, horas e uso.
- */
 export const REGRAS_DA_CALCULADORA = ["igual", "cotas", "porcentagem", "valor", "ajuste", "dias", "horas", "uso"];
 
 /**
@@ -36,7 +32,7 @@ export const REGRAS_DA_CALCULADORA = ["igual", "cotas", "porcentagem", "valor", 
 export const REGRAS_DO_CICLO = [...REGRAS_DA_CALCULADORA, "comum"];
 
 /**
- * Como uma despesa cíclica se divide:
+ * Como uma despesa recorrente se divide:
  *
  *  · calculadora           a fatura inteira por uma regra clássica (igual, por
  *                          dias, porcentagem), entre quem divide. Nenhum item
@@ -58,7 +54,6 @@ export function divisaoDoCiclo(ciclo) {
   return !ciclo?.rateio || ciclo.rateio === "comum" ? "registros" : "calculadora";
 }
 
-/** Só uma conta medida dividida por registros + régua aceita itens vinculados a ela. */
 export const aceitaItens = (ciclo) => ehMedido(ciclo) && divisaoDoCiclo(ciclo) === "registros";
 
 export const RECURSOS = {
@@ -66,17 +61,14 @@ export const RECURSOS = {
   m3: { chave: "m3", unidade: "m³", nome: "volume, em m³" },
 };
 
-/** A unidade que a tela escreve: "kWh", "m³", ou nada num ciclo só monetário. */
 export const unidadeDoRecurso = (recurso) => RECURSOS[recurso]?.unidade ?? "";
 
-/** O ciclo mede alguma grandeza física? */
 export const ehMedido = (ciclo) => Boolean(RECURSOS[ciclo?.recurso]);
 
 export function novaLinha(nome = "", comportamento = "consumo") {
   return { id: novoId("l"), nome, quantidade: "", valor: "", comportamento };
 }
 
-/** Os dois ciclos de fábrica. */
 const DE_FABRICA = {
   luz: {
     nome: "Luz",
@@ -101,7 +93,6 @@ const base = (id, nome, recurso, ativa, linhas) => ({
   linhas,
 });
 
-/** Luz ou água, como o conjunto as recebe ao nascer. */
 export function cicloDeFabrica(id, ativa = true) {
   const modelo = DE_FABRICA[id];
   return base(id, modelo.nome, modelo.recurso, ativa, modelo.linhas());
@@ -124,25 +115,22 @@ export const quemPagouAFatura = (ciclo) => (ciclo?.pagoEm === null || ciclo?.pag
 export const naOrdemDaTela = (ciclos) => [...(ciclos ?? [])].sort(porNome);
 
 /**
- * Um ciclo criado pela casa. Medido, ele abre com uma linha de consumo; só
- * monetário, com uma linha que vira uso comum   que é o caso do aluguel.
+ * Medido, abre com uma linha de consumo; só monetário (o aluguel), com uma que vira uso
+ * comum.
  */
 export function novoCiclo(nome = "", recurso = null) {
   const limpo = String(nome ?? "").trim() || "Nova conta";
   const medido = Boolean(RECURSOS[recurso]);
   return {
     ...base(novoId("c"), limpo, medido ? recurso : null, true, [novaLinha(limpo, "consumo")]),
-    // Só de valor: o valor e como divide. Medido: linhas, como luz e água.
     ...(medido ? {} : { rateio: "igual", porcentagens: {} }),
   };
 }
 
-/** A lista de ciclos de um conjunto, sempre uma lista. */
 export const ciclosDe = (estado) => (Array.isArray(estado?.ciclos) ? estado.ciclos : []);
 
 export const cicloPorId = (estado, id) => ciclosDe(estado).find((c) => c.id === id) ?? null;
 
-/** Os ciclos ligados, na ordem do conjunto. */
 export const ciclosLigados = (estado) => ciclosDe(estado).filter((c) => c.ativa !== false);
 
 /**

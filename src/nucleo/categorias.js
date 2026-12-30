@@ -1,13 +1,10 @@
 import { novoId } from "./formato.js";
 
 /**
- * As categorias das despesas: cada tipo de conjunto nasce com as suas, e o
- * grupo cria, renomeia e apaga dentro do próprio conjunto. Enquanto ninguém
- * mexe, valem as do tipo; na primeira mudança, o conjunto passa a guardar a
- * lista inteira (`estado.categorias`). A despesa guarda só a chave
- * (`item.categoria`); sem categoria, ou com uma que foi apagada, ela fica em
- * Outras. Mais adiante, a Atividade usa as categorias para os relatórios
- * individuais.
+ * As categorias das despesas. Enquanto ninguém mexe, valem as do tipo de conjunto; na
+ * primeira mudança, o conjunto passa a guardar a lista inteira (`estado.categorias`). A
+ * despesa guarda só a chave (`item.categoria`); sem categoria, ou com uma que foi
+ * apagada, ela fica em Outras.
  */
 export const CATEGORIAS = {
   agua: { nome: "Água", emoji: "💧" },
@@ -42,7 +39,6 @@ export const CATEGORIAS = {
   transporte: { nome: "Transporte", emoji: "🚗" },
 };
 
-/** O emoji de uma categoria criada pelo grupo. */
 export const EMOJI_DA_CATEGORIA_NOVA = "🏷️";
 
 const DO_EVENTO = [
@@ -54,7 +50,6 @@ const DA_MORADIA = [
   "agua", "luz", "agua_mineral", ...DO_EVENTO, "faxina", "gas", "internet", "streaming", "aluguel",
 ];
 
-/** As categorias com que cada tipo de conjunto nasce. O Familiar é uma moradia. */
 export const CATEGORIAS_DO_TIPO = {
   evento: DO_EVENTO,
   temporada: ["hospedagem", "transporte", "compras", "alimentacao", "lazer"],
@@ -102,7 +97,6 @@ export function categoriasDoConjunto(estado) {
   return emOrdemAlfabetica(lista);
 }
 
-/** A categoria pela chave, se ela ainda existe no conjunto. */
 export const categoriaPorChave = (estado, chave) =>
   (chave && categoriasDoConjunto(estado).find((c) => c.chave === chave)) || null;
 
@@ -110,7 +104,6 @@ export const categoriaPorChave = (estado, chave) =>
 export const categoriaDoItem = (estado, item) =>
   categoriaPorChave(estado, item?.categoria ?? DO_MODELO_ANTIGO[item?.modelo] ?? null) ?? OUTRAS;
 
-/** "🍽️ Alimentação". */
 export const rotuloDaCategoria = (c) => `${(c ?? OUTRAS).emoji} ${(c ?? OUTRAS).nome}`;
 
 /** A categoria do conjunto com este nome, sem contar acento nem maiúscula. */
@@ -139,7 +132,6 @@ export function comCategoriaRenomeada(estado, chave, nome) {
   return { ...estado, categorias: categoriasDoConjunto(estado).map((c) => (c.chave === chave ? { ...c, nome: limpo } : c)) };
 }
 
-/** Quantas despesas estão nesta categoria. */
 export const despesasNaCategoria = (estado, chave) =>
   (estado?.itens ?? []).filter((i) => categoriaDoItem(estado, i).chave === chave).length;
 

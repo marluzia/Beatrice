@@ -4,10 +4,8 @@ import Icone from "./Icone.jsx";
 import { mostrarAviso } from "./Interface.jsx";
 
 /**
- * Exportar um relatório (de um conjunto) ou um recibo (de uma despesa): sempre
- * as mesmas três opções, em PDF, em JPG e
- * Compartilhar. O PDF sai pela impressão do navegador ("Salvar como PDF");
- * o JPG é o relatório em texto desenhado numa imagem, baixada na hora.
+ * Exportar um relatório (de um conjunto) ou um recibo (de uma despesa). O PDF sai pela
+ * impressão do navegador; o JPG é o texto desenhado numa imagem.
  */
 
 /** Imprime só o relatório: a classe no body esconde o resto da tela durante a impressão. */
@@ -39,7 +37,6 @@ export function imprimirRelatorio(texto = null) {
 /** A altura máxima de cada imagem: acima disso, o relatório sai em mais de um JPG. */
 const ALTURA_MAXIMA = 12000;
 
-/** Quebra uma linha para caber na largura, palavra a palavra (ou caractere a caractere, se preciso). */
 function quebrar(ctx, linha, largura) {
   if (ctx.measureText(linha).width <= largura) return [linha];
   const saida = [];
@@ -72,7 +69,6 @@ function baixarBlob(blob, nome) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** O relatório em JPG: o título no alto e o texto em fonte mono, em fundo claro. */
 export function relatorioEmJPG(texto, { titulo, arquivo, oque = "relatório" }) {
   const LARGURA = 1240;
   const MARGEM = 72;
@@ -88,7 +84,6 @@ export function relatorioEmJPG(texto, { titulo, arquivo, oque = "relatório" }) 
     .split("\n")
     .flatMap((l) => (l.trim() === "" ? [""] : quebrar(medidor, l, LARGURA - 2 * MARGEM)));
 
-  // Em partes, para nenhuma imagem passar do que os navegadores aceitam.
   const porParte = Math.max(1, Math.floor((ALTURA_MAXIMA - TOPO - MARGEM) / LINHA));
   const partes = [];
   for (let i = 0; i < linhas.length; i += porParte) partes.push(linhas.slice(i, i + porParte));
@@ -147,7 +142,6 @@ function Opcao({ rotulo, icone, subtitulo, aoClicar }) {
   );
 }
 
-/** As três opções de exportar um relatório ou um recibo (`oque`): PDF, JPG e Compartilhar. */
 export default function OpcoesDeExportar({ aoPDF, aoJPG, aoCompartilhar, sobreCompartilhar = "o resumo, para o grupo", oque = "relatório" }) {
   return (
     <div className="cartao-lista">
@@ -158,10 +152,7 @@ export default function OpcoesDeExportar({ aoPDF, aoJPG, aoCompartilhar, sobreCo
   );
 }
 
-/**
- * O modal de exportar: "Exportar relatório" (o de um conjunto) ou "Exportar
- * recibo" (o de uma despesa). `texto` é uma função: só se monta ao escolher.
- */
+/** `texto` é uma função: só se monta ao escolher. */
 export function FolhaDeExportar({ oque, titulo, texto, arquivo, aoFechar }) {
   const depois = (fazer) => () => {
     aoFechar();

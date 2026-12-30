@@ -10,10 +10,8 @@ import { GRUPOS_DOS_ITENS } from "../passos/secoes.js";
 const GENERICOS = ["livre", "equipamento"];
 
 /**
- * Os grupos de itens do conjunto (na Multi, Avulsos e Cíclicos), cada um com
- * os modelos do catálogo que viram botão, o genérico de que nasce um item
- * criado com nome próprio e os itens que o conjunto já tem, com o emoji.
- * "Outro aparelho" não vira botão: no lugar dele, cria-se o item com o nome.
+ * Os grupos de itens do conjunto, cada um com os modelos que viram botão, o genérico de
+ * que nasce um item com nome próprio e os itens que o conjunto já tem.
  */
 export function gruposDeItens(estado, modo) {
   return itensPorGrupo(estado.itens, modo, true)
@@ -22,21 +20,18 @@ export function gruposDeItens(estado, modo) {
       const generico = modelos.find((m) => GENERICOS.includes(m.chave));
       return {
         grupo,
-        rotulo: grupo === GRUPO_DOS_EQUIPAMENTOS ? "Avulsos, fora das faturas" : "Cíclicos, saem das faturas",
+        rotulo: grupo === GRUPO_DOS_EQUIPAMENTOS ? "Tabelados, fora das contas" : "Faturados, saem das contas",
         generico,
         modelos: modelos.filter((m) => m.chave !== "livre"),
         itens: itens.map((i) => ({ ...i, nome: i.nome?.trim() || "Item", emoji: modeloPorChave(i.modelo)?.emoji ?? generico.emoji })),
       };
     })
-    .sort((a, b) => a.rotulo.localeCompare(b.rotulo, "pt-BR"));
+    .sort((a, b) => (b.grupo === GRUPO_DOS_EQUIPAMENTOS) - (a.grupo === GRUPO_DOS_EQUIPAMENTOS));
 }
 
 /**
- * A etapa Itens da criação: cada item é um botão com emoji, que se marca (e
- * entra no conjunto) ou desmarca (e sai). A busca filtra os botões, e o que
- * foi escrito e não existe vira um item novo ("+ Criar …"), como nas
- * categorias. Na Multi são dois grupos: Avulsos (os equipamentos) e
- * Cíclicos (os das faturas), em ordem alfabética.
+ * A etapa Itens da criação: marcar um botão põe o item no conjunto; desmarcar tira. O que
+ * foi escrito na busca e não existe vira um item novo.
  */
 export default function EscolherItens({ app }) {
   const { estado, modo, acoes } = app;
@@ -59,7 +54,6 @@ export default function EscolherItens({ app }) {
 
   const podeCriar = novo !== "" && !grupos.some((g) => g.opcoes.some((o) => normal(o.nome) === busca));
 
-  // Marcado ou criado, a busca esvazia e todos os botões voltam.
   const alternar = (o) => {
     if (o.item) acoes.removerItem(o.item.id);
     else acoes.adicionarItem(o.modelo);

@@ -8,13 +8,13 @@ import { unidadeDoRecurso } from "../nucleo/ciclos.js";
 import { num, reais, porNome } from "../nucleo/formato.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "../nucleo/precos.js";
 import { curta, diasAte, hojeISO, listaEmFrase, medeHoras, nomeDe } from "../nucleo/resumo.js";
+import { ATE_VER_MAIS } from "../nucleo/limites.js";
 import { naJanela } from "../nucleo/meses.js";
 
 const UNIDADE_NA_TELA = { kWh: "kWh", "m³": "m³", kwh: "kWh", m3: "m³" };
 
 export const porHora = (item) => medeHoras(item);
 
-/** Um equipamento da Multi (a lancha): o registro vale em reais, não em kWh ou m³. */
 export const emReais = (item) => Boolean(item.equipamento) && item.especie === "porUso" && item.origemUso === "reais";
 
 /** "1 lavagem", "2 lavagens", "5 horas", "3 usos". */
@@ -28,7 +28,6 @@ function quantas(item, n) {
   return `${reais(q).replace(",00", "")} ${q === 1 ? um : varios}`;
 }
 
-/** Quanto um registro puxa de um ciclo: as vezes (ou horas) vezes o gasto de cada uma. */
 const gastoPorVez = (item, ciclo) =>
   num((item.especie === "porHora" ? item.porHoraPorCiclo : item.porUsoPorCiclo)?.[ciclo]);
 
@@ -38,7 +37,6 @@ const normal = (s) =>
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 
-/** Todos os registros de uso do conjunto, do mais novo para o mais velho. */
 export function todosOsRegistros(estado) {
   return estado.itens
     .filter((i) => registravel(i, estado))
@@ -59,7 +57,6 @@ function LinhaDeRegistro({ app, item, r, mostrarDia }) {
   }));
   const valorEmReais = emReais(item) ? valorDoRegistro(item, r) : 0;
   const noPeriodo = dentroDaJanela(r.data, doFechamento);
-  // O vínculo é do registro: a nota a que ele aponta.
   const lembrete = notaDoRegistro(estado, r);
 
   return (
@@ -114,16 +111,11 @@ function LinhaDeRegistro({ app, item, r, mostrarDia }) {
   );
 }
 
-/**
- * Ver registros: os usos lançados, com busca e a pasta Todos | um item por
- * aba, agrupados por quando (hoje, marcados para depois, esta semana, antes).
- */
 export default function VerRegistros({ app, busca, janela }) {
   const { estado } = app;
   const [filtro, setFiltro] = useState("todos");
   const [tudoDeAntes, setTudoDeAntes] = useState(false);
   const hoje = hojeISO();
-  const ANTES_VISIVEIS = 6;
 
   const comUso = estado.itens.filter((i) => registravel(i, estado)).sort(porNome);
   const filtros = [{ valor: "todos", rotulo: "Todos" }, ...comUso.map((i) => ({ valor: i.id, rotulo: i.nome }))];
@@ -158,12 +150,12 @@ export default function VerRegistros({ app, busca, janela }) {
           <div key={g.chave} className="grupo-na-pasta">
             <p className="rotulo-secao rotulo-secao--na-pasta">{g.titulo}</p>
             <div className="cartao-lista">
-              {(g.chave === "antes" && !tudoDeAntes ? g.lista.slice(0, ANTES_VISIVEIS) : g.lista).map(({ item, r }) => (
+              {(g.chave === "antes" && !tudoDeAntes ? g.lista.slice(0, ATE_VER_MAIS) : g.lista).map(({ item, r }) => (
                 <LinhaDeRegistro key={`${item.id}-${r.id}`} app={app} item={item} r={r} mostrarDia={g.chave !== "hoje"} />
               ))}
-              {g.chave === "antes" && g.lista.length > ANTES_VISIVEIS && (
+              {g.chave === "antes" && g.lista.length > ATE_VER_MAIS && (
                 <button type="button" className="linha-despesa linha-despesa--mais" onClick={() => setTudoDeAntes((v) => !v)}>
-                  <strong>{tudoDeAntes ? "Mostrar menos" : `Ver os outros ${g.lista.length - ANTES_VISIVEIS} registros`}</strong>
+                  <strong>{tudoDeAntes ? "Mostrar menos" : `Ver mais ${g.lista.length - ATE_VER_MAIS}`}</strong>
                   <Icone nome={tudoDeAntes ? "baixo" : "seta"} tamanho={18} />
                 </button>
               )}

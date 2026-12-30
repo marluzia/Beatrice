@@ -47,8 +47,6 @@
   pointer-events: none;
 }
 
-/* --animacao*/
-
 .botao-ia__corpo {
   position: absolute;
   inset: 0;
@@ -61,7 +59,6 @@
   will-change: transform;
 }
 
-/* Em cima da lixeira, a nuvem encolhe: soltar ali tira o atalho da tela. */
 .botao-ia--na-lixeira {
   transform: scale(0.7);
   opacity: 0.85;

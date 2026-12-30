@@ -11,11 +11,7 @@ export const etapasDaCriacao = (modo) => [
   ...(temPeriodo(modo) ? ["Período"] : []),
 ];
 
-/**
- * O topo de toda etapa da criação: "Criar moradia" e, embaixo, a linha de
- * bolinhas do Acertar. Tocar numa etapa já feita volta a ela; para a frente,
- * só pelo Continuar.
- */
+/** Tocar numa etapa já feita volta a ela; para a frente, só pelo Continuar. */
 export default function TopoDaCriacao({ modo, etapa, aoVoltar, aoEscolher }) {
   // O Familiar é uma categoria da moradia: quem cria, cria uma moradia.
   const tipo = modoDe(modo.chave === "familia" ? "moradia" : modo.chave).nome.toLowerCase();

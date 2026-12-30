@@ -4,10 +4,6 @@ import Icone from "../componentes/Icone.jsx";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import { dadosDoLink } from "../nucleo/compartilhar/link.js";
 
-/**
- * Lê um arquivo .ceder.json escolhido pela pessoa e abre o conjunto que veio
- * nele. Usado em Entrar (no Início) e em Perfil → Trazer de um arquivo.
- */
 export function abrirArquivoDeConjunto(arquivo, { acoes, abrir }) {
   if (!arquivo) return;
   const leitor = new FileReader();
@@ -23,18 +19,13 @@ export function abrirArquivoDeConjunto(arquivo, { acoes, abrir }) {
   leitor.readAsText(arquivo);
 }
 
-/**
- * Entrar num conjunto que já existe: pelo link que alguém mandou (colado
- * aqui) ou por um arquivo .ceder.json. O conjunto chega como uma cópia neste
- * navegador e abre na hora.
- */
+/** O conjunto entra como uma cópia neste navegador. */
 export default function FolhaDeEntrar({ app, aoFechar }) {
   const [link, setLink] = useState("");
   const [abrindo, setAbrindo] = useState(false);
   const arquivo = useRef(null);
   const valido = Boolean(dadosDoLink(link.trim()));
 
-  // Com a folha aberta, a barra de baixo sai: Cancelar e Entrar ficam no lugar dela.
   const { esconderBarra } = app;
   useEffect(() => {
     esconderBarra?.(true);

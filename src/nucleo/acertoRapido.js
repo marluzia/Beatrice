@@ -23,7 +23,6 @@ export function porAtraso(lista, hoje = hojeISO()) {
   );
 }
 
-/** As despesas em aberto de um conjunto: na conta, sem pagador, já com o atraso. */
 export function despesasEmAberto(estado, resultado, hoje = hojeISO()) {
   return porAtraso(
     todasAsDespesas(estado, resultado, hoje)
@@ -33,7 +32,6 @@ export function despesasEmAberto(estado, resultado, hoje = hojeISO()) {
   );
 }
 
-/** Marca uma despesa (avulsa ou cíclica) como paga por alguém. */
 export function marcarComoPaga(estado, tipo, id, quem, agora = new Date().toISOString()) {
   if (tipo === "ciclica") {
     return {
@@ -44,7 +42,6 @@ export function marcarComoPaga(estado, tipo, id, quem, agora = new Date().toISOS
   return { ...estado, itens: (estado.itens ?? []).map((i) => (i.id === id ? { ...i, pagoPor: quem } : i)) };
 }
 
-/** Confirma (ou desfaz) uma transferência do acerto. */
 export function confirmarTransferencia(estado, chave, feito = true, agora = new Date().toISOString()) {
   const pagamentos = { ...(estado.pagamentos ?? {}) };
   if (feito) pagamentos[chave] = { em: agora };
@@ -53,9 +50,8 @@ export function confirmarTransferencia(estado, chave, feito = true, agora = new 
 }
 
 /**
- * O que entra no acerto rápido, dos conjuntos escolhidos (`ids` vazio é
- * todos). Despesas: as em aberto. Transferências: as pendentes que envolvem
- * você. Cada linha sabe de qual conjunto veio.
+ * O que entra no acerto rápido dos conjuntos escolhidos (`ids` vazio é todos): as
+ * despesas em aberto e as transferências pendentes que envolvem você.
  */
 export function acertoRapido(panorama, ids = [], hoje = hojeISO()) {
   const escolhidos = ids.length ? panorama.filter((p) => ids.includes(p.ficha.id)) : panorama;

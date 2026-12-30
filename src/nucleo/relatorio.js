@@ -3,6 +3,7 @@ import {
   consumoDaFatura,
   datasMarcadas,
   diasContadosNaFatura,
+  polaridadeDaPessoa,
   polaridadeDoConjunto,
   janelaDaFatura,
   itemParaMotor,
@@ -12,7 +13,7 @@ import {
   valorDoConsumo,
 } from "./adaptador.js";
 import { consumoDe } from "./motor.ts";
-import { modoDe, presetDe } from "./modos.js";
+import { modoDe, polaridadesEmUso, presetDe } from "./modos.js";
 import { diasDaJanela, faturaAtiva, janelaValida } from "./agenda/datas.js";
 import { ciclosDe, ciclosLigados, ehMedido, nomeNaFrase, unidadeDoRecurso } from "./ciclos.js";
 import { historicoEmTexto } from "./agenda/marcacoes.js";
@@ -22,9 +23,8 @@ import { MESES, nomeOu, reais } from "./formato.js";
 
 const diaCurto = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : " ");
 
-/** Numa república marcam-se os dias fora; numa temporada, os dias de estadia. */
-const rotuloDasDatas = (estado) =>
-  polaridadeDoConjunto(estado) === "presenca" ? "dias de estadia marcados" : "faltas marcadas";
+/** O que as datas de uma pessoa são: os dias em que saiu ou, para quem marca a estadia, os em que esteve. */
+const rotuloDasDatas = (estadia) => (estadia ? "dias de estadia marcados" : "faltas marcadas");
 
 const diaLongo = (iso) =>
   iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : " ";
@@ -68,9 +68,8 @@ export function dadosDoRelatorio(estado, resultado) {
     };
   });
 
-  // O consumo físico de cada item, antes de virar dinheiro. É o que permite
-  // conferir o relatório contra a etiqueta do aparelho e contra a fatura: sem
-  // os kWh, "Ar-condicionado R$ 180" é um número que a casa só pode aceitar.
+  // O consumo físico de cada item, para a casa conferir com a etiqueta do aparelho e com
+  // a fatura.
   const janelas = Object.fromEntries(
     ciclosLigados(estado).map((c) => [c.id, janelaDaFatura(c, estado.periodo)]),
   );
@@ -102,13 +101,14 @@ export function dadosDoRelatorio(estado, resultado) {
 
   const pessoas = resultado.moradores.map((calculado, indice) => {
     const morador = estado.moradores.find((m) => m.id === calculado.moradorId) ?? {};
-    const ausencias = datasMarcadas(morador, polaridadeDoConjunto(estado));
+    const polaridade = polaridadeDaPessoa(estado, morador);
+    const datas = datasMarcadas(morador, polaridade);
 
     const presenca = ciclosLigados(estado)
       .map((fatura) => {
         return {
           conta: nomeNaFrase(fatura),
-          contados: diasContadosNaFatura(morador, fatura, estado.periodo, polaridadeDoConjunto(estado)),
+          contados: diasContadosNaFatura(morador, fatura, estado.periodo, polaridade),
           de: diasDaJanela(janelaDaFatura(fatura, estado.periodo), estado.periodo),
         };
       });
@@ -150,9 +150,9 @@ export function dadosDoRelatorio(estado, resultado) {
       nome: nomeOu(morador.nome, indice),
       total: calculado.total,
       presenca,
-      ausencias,
+      datas,
+      estadia: polaridade === "presenca",
       linhas: calculado.linhas,
-      /** Quanto a pessoa deve de cada ciclo ligado, na ordem do conjunto. */
       porCiclo: ciclosLigados(estado).map((c) => ({
         nome: c.nome || "Conta",
         valor: calculado.porCiclo?.[c.id] ?? 0,
@@ -168,11 +168,7 @@ export function dadosDoRelatorio(estado, resultado) {
   const residuo = resultado.residuoDeCentavos;
   const quantos = Math.abs(residuo);
 
-  // ── o registro do dinheiro ───────────────────────────────────────────────
-  //
-  // Quanto cada um deve é só metade do fechamento. A outra metade é quem
-  // desembolsou e quem transfere para quem   e era justamente a parte que não
-  // ficava registrada em lugar nenhum do relatório.
+  // ── o registro do dinheiro ────────────────────────────────────────────────
   const acerto = acertoDe(estado, resultado);
 
   const nomeDoMorador = (id) => {
@@ -194,10 +190,6 @@ export function dadosDoRelatorio(estado, resultado) {
   // basta um deles pendurado para as transferências não fecharem.
   const emAberto = acerto.precisaCeder || cessaoDe(estado, resultado).precisaEscolher;
 
-  // Qual conjunto é este. O mesmo relatório sai para uma república e para uma
-  // multipropriedade, e as duas leem os mesmos números de maneiras diferentes:
-  // "30 dias contados" é o normal numa e é quase o mês inteiro de estadia na
-  // outra. Quem recebe o PDF precisa saber de qual se trata.
   const modo = modoDe(estado.modo);
 
   return {
@@ -207,9 +199,9 @@ export function dadosDoRelatorio(estado, resultado) {
       nome: modo.nome,
       exemplo: modo.exemplo,
       // Numa república marcam-se os dias fora; numa temporada, os de estadia.
-      presenca: polaridadeDoConjunto(estado) === "presenca" ? "estadia" : "ausência",
+      // Na Multi, cada pessoa escolhe: pode haver as duas.
+      presenca: polaridadesEmUso(estado).map((p) => (p === "presenca" ? "estadia" : "ausência")).join(" ou "),
     },
-    /** O evento não conta dias: o relatório dele não fala de presença. */
     contaDias: polaridadeDoConjunto(estado) !== "nenhuma",
     calibragem,
     /** O preset da República, quando há um: diz que a régua foi decidida de antemão. */
@@ -220,7 +212,6 @@ export function dadosDoRelatorio(estado, resultado) {
     /** Quem desembolsou cada despesa. `quemPagou` nulo = cada um pagou a sua parte. */
     pagamentos,
 
-    /** De quem para quem, e quanto. É o que vira Pix. */
     acerto: {
       saldos: acerto.saldos.map((s) => ({
         nome: s.nome,
@@ -233,8 +224,7 @@ export function dadosDoRelatorio(estado, resultado) {
         para: t.paraNome,
         valor: t.centavos / 100,
       })),
-      // Ninguém centralizou nada: não há dívida entre o grupo, e isso é um
-      // resultado, não uma falta de dado.
+      // Ninguém centralizou nada: não há dívida entre o grupo.
       semCentralizacao: acerto.totalCentralizado === 0,
       emAberto,
       diretas: acerto.diretas.map((d) => ({ nome: d.nome, valor: d.centavos / 100 })),
@@ -244,10 +234,6 @@ export function dadosDoRelatorio(estado, resultado) {
       somaDevida: resultado.somaDevida,
       somaCobrada: resultado.somaCobrada,
       diferenca: resultado.diferenca,
-      // A linha dos valores arredondados saiu daqui. Ela existia quando não
-      // havia quem cede: mostrava a soma torta e deixava a casa com ela. Hoje
-      // ou alguém assumiu o centavo, e a soma fecha exata, ou ninguém assumiu,
-      // e o que falta dizer é isso   não repetir o número torto.
       centavos:
         residuo === 0
           ? null
@@ -319,16 +305,11 @@ export function montarRelatorio(estado, resultado, titulo = null) {
     );
   }
 
-  // O mês em ordem: serve para a casa conferir o que foi lançado e ver o que
-  // ficou sem marcação. Tarefa aparece aqui e em nenhum cálculo.
   const historico = historicoEmTexto(estado);
   if (historico.length > 0) {
     linhas.push("", regua("O QUE ACONTECEU, EM ORDEM"), "", ...historico);
   }
 
-  // Quem desembolsou cada despesa. Sem isto o relatório dizia quanto cada um
-  // deve e nunca dizia quem já tinha posto dinheiro   e é a diferença entre as
-  // duas coisas que gera o acerto.
   if (d.pagamentos.length > 0) {
     linhas.push("", regua("QUEM PAGOU"), "");
     for (const p of d.pagamentos) {
@@ -339,7 +320,6 @@ export function montarRelatorio(estado, resultado, titulo = null) {
     }
   }
 
-  // O acerto fecha o relatório: é a parte que vira dinheiro.
   const acerto = acertoDe(estado, resultado);
   linhas.push("", regua("QUANTO CADA UM PAGA"), "");
 
@@ -400,8 +380,8 @@ export function montarRelatorio(estado, resultado, titulo = null) {
         linhas.push(`    dias contados na ${pr.conta}: ${pr.contados} de ${pr.de}`);
       }
       linhas.push(
-        `    ${rotuloDasDatas(estado)}: ${p.ausencias.length}` +
-          (p.ausencias.length ? ` (${p.ausencias.map(diaCurto).join(", ")})` : ""),
+        `    ${rotuloDasDatas(p.estadia)}: ${p.datas.length}` +
+          (p.datas.length ? ` (${p.datas.map(diaCurto).join(", ")})` : ""),
         "",
       );
     }

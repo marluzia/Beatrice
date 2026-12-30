@@ -1,7 +1,5 @@
 /* Ciclos de leitura, a agenda do mês e o dia do uso. */
 
-/* Ciclos de leitura, agenda e ausências ------------------------------ */
-
 .ciclos {
   display: flex;
   flex-direction: column;
@@ -21,7 +19,6 @@
   gap: 4px;
 }
 
-/* O campo com o símbolo da agenda à direita: tocar em qualquer parte dele abre a agenda. */
 .campo-data__caixa {
   position: relative;
   display: block;
@@ -47,7 +44,7 @@
   background: var(--alerta-fundo);
 }
 
-/* Calendário de um mês, dentro da linha do morador. */
+/* Agenda de um mês, dentro da linha do morador. */
 
 .agenda {
   width: 100%;
@@ -118,7 +115,6 @@
   color: var(--papel);
 }
 
-/* Dia que nenhuma fatura cobre: visível para dar noção do mês, mas apagado. */
 .agenda-dia--fora {
   background: transparent;
   border-color: transparent;
@@ -259,7 +255,6 @@
   outline: none;
 }
 
-/* O título da agenda tem a letra do nome do campo que o abriu. */
 .folha-da-agenda__titulo {
   margin: 0;
   font-family: var(--sans);

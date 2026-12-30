@@ -1,19 +1,14 @@
-import { createPortal } from "react-dom";
-import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import EscolhaDePreset from "./EscolhaDePreset.jsx";
-import { modoDoConjunto, presetDe, reguaVisivel } from "../nucleo/modos.js";
+import { polaridadesEmUso, presetDe, reguaVisivel } from "../nucleo/modos.js";
 
 /** Este conjunto tem uso comum para dividir? (O evento e a temporada não têm faturas.) */
 export const temUsoComum = (estado) => Boolean(presetDe(estado)) || reguaVisivel(estado);
 
-/**
- * Como dividir o uso comum: os jeitos da República e a régua (por dias ↔ por
- * igual). Muda-se em Configurar conjunto e nos três pontinhos do painel.
- */
 export default function UsoComum({ estado, acoes }) {
   const preset = presetDe(estado);
   const emIgual = Math.round((Number(estado.calibragem) || 0) * 100);
-  const estadia = modoDoConjunto(estado).presenca === "presenca";
+  // Só fala de estadia quando todos marcam a estadia.
+  const estadia = polaridadesEmUso(estado).every((p) => p === "presenca");
   if (!temUsoComum(estado)) return null;
 
   return (
@@ -50,17 +45,5 @@ export default function UsoComum({ estado, acoes }) {
         </>
       )}
     </section>
-  );
-}
-
-/** A régua num modal, pelos três pontinhos do painel. */
-export function ModalDoUsoComum({ app, aoFechar }) {
-  return createPortal(
-    <FolhaDeLancamento titulo="Régua do uso comum" aoFechar={aoFechar}>
-      <div className="tela">
-        <UsoComum estado={app.estado} acoes={app.acoes} />
-      </div>
-    </FolhaDeLancamento>,
-    document.body,
   );
 }

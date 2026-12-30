@@ -15,8 +15,6 @@ const item = (extra = {}) => ({
 
 beforeEach(() => window.localStorage.clear());
 
-// Num evento ninguém mora em lugar nenhum: não há ciclo nem dia contado, e as
-// divisões por tempo não teriam de onde tirar peso.
 describe("evento não oferece divisão por tempo", () => {
   it("por dias e por presença não aparecem", () => {
     const oferecidas = rateiosDoItem(item(), EVENTO);
@@ -41,7 +39,6 @@ describe("evento não oferece divisão por tempo", () => {
     expect(rateiosDoItem(item())).toContain("dias");
   });
 
-  // Esconder a regra em vigor deixaria a barra sem nada marcado.
   it("item antigo já dividido por dias ainda mostra a regra dele", () => {
     const oferecidas = rateiosDoItem(item({ rateio: "dias" }), EVENTO);
     expect(oferecidas[0]).toBe("dias");

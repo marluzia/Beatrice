@@ -128,12 +128,7 @@ export function AntesDoPeriodo({ estado, acoes, hoje }) {
   );
 }
 
-/**
- * Configurar período, no modal: "01/11 a 30/11 · 30 dias", Início e Fim, os
- * intervalos (os ciclos e o período), o corte e Cancelar | Confirmar. Mudar
- * já mostra o resultado; Cancelar (ou fechar) volta como estava.
- * O período tem de 25 a 40 dias (a temporada, de 2 a 90).
- */
+/** Mudar já mostra o resultado; Cancelar (ou fechar) volta como estava. */
 export function ModalDoPeriodo({ app, aoFechar }) {
   const { estado, acoes, modo } = app;
   const [antes] = useState(() => ({ corte: estado.corte, periodo: estado.periodo, ciclos: estado.ciclos }));

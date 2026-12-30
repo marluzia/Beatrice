@@ -1,10 +1,12 @@
+import { ATE_VER_MAIS } from "../nucleo/limites.js";
 import { useState } from "react";
+import FiltroSublinhado from "../componentes/FiltroSublinhado.jsx";
 import Icone from "../componentes/Icone.jsx";
+import LinhaDoSaldo, { letraDoTotal } from "../componentes/LinhaDoSaldo.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import {
   Anel,
   centavosEmDinheiro,
-  AbasDePasta,
   BotaoSino,
   dinheiro,
   emBreve,
@@ -17,22 +19,13 @@ import { diaCurtoPorExtenso, hojeISO } from "../nucleo/resumo.js";
 import FolhaDeEntrar from "./FolhaDeEntrar.jsx";
 import { detalheDoEvento, destinoDoEvento, EH_DESPESA_DE_HOJE, hojeEmTudo } from "./comum.js";
 
-/**
- * As abas do Hoje. Com algo dentro, a aba ganha a cor do que guarda
- * (despesas vermelha, registros azul, lembretes amarela); escolhida, fica
- * branca como as outras.
- */
 const FILTROS = [
   { valor: "tudo", rotulo: "Tudo" },
-  { valor: "despesa", rotulo: "Despesas", tom: "vermelho" },
-  { valor: "registro", rotulo: "Registros", tom: "azul" },
-  { valor: "lembrete", rotulo: "Lembretes", tom: "amarelo" },
+  { valor: "despesa", rotulo: "Despesas" },
+  { valor: "registro", rotulo: "Registros" },
+  { valor: "lembrete", rotulo: "Lembretes" },
 ];
 
-/** Em Despesas, até sete; o resto fica na Atividade. */
-const LIMITE_DE_DESPESAS = 7;
-
-/** O que cada filtro do Hoje deixa passar. */
 const passaNoFiltro = (filtro, ev) =>
   filtro === "tudo" || (filtro === "despesa" ? EH_DESPESA_DE_HOJE.has(ev.tipo) : ev.tipo === filtro);
 
@@ -55,7 +48,6 @@ function moedasEmUso(panorama) {
 
 const CHAVE_DA_MOEDA = "ceder:moedaDoInicio";
 
-/** A moeda que a pessoa escolheu da última vez, se ainda houver conjunto nela. */
 function moedaGuardada(moedas) {
   try {
     const guardada = window.localStorage.getItem(CHAVE_DA_MOEDA);
@@ -74,9 +66,8 @@ function guardarMoeda(codigo) {
   }
 }
 
-/** O Início: o saldo (na moeda escolhida), as três teclas (Acertar, Lançar, Escanear) e o que acontece hoje. */
 export default function Inicio({ app }) {
-  const { panorama, abrir, escolherAba, comecarACriar, abrirBusca, acoes, perfil } = app;
+  const { panorama, abrir, irParaAba, comecarACriar, abrirBusca, acoes, perfil } = app;
   const primeiroNome = (perfil?.nome ?? "").trim().split(/\s+/)[0];
   const [filtro, setFiltro] = useState("tudo");
   const [tudoDeHoje, setTudoDeHoje] = useState(false);
@@ -92,6 +83,7 @@ export default function Inicio({ app }) {
   const aReceber = daMoeda.reduce((s, p) => s + (p.resumo?.aReceber ?? 0), 0);
   const saldo = aReceber - aPagar;
   const tom = tomDoSaldo(saldo / 100);
+  const total = centavosEmDinheiro(saldo, { sinal: true, moeda });
   const escolherMoeda = (codigo) => {
     setMoeda(codigo);
     guardarMoeda(codigo);
@@ -99,27 +91,13 @@ export default function Inicio({ app }) {
 
   const deHoje = hojeEmTudo(panorama, hoje);
   const atrasos = deHoje.filter((e) => e.tipo === "atraso").length;
-  const filtros = FILTROS.map((f) => {
-    // Sem nada dentro, a aba fica na cor de sempre.
-    const comAlgo = f.tom && deHoje.some((e) => passaNoFiltro(f.valor, e));
-    const comCor = { ...f, tom: comAlgo ? f.tom : undefined };
-    return f.valor === "despesa" && atrasos > 0
-      ? {
-          ...comCor,
-          rotulo: (
-            <>
-              Despesas
-              <i className="pasta__ponto" aria-label={`${atrasos} ${atrasos === 1 ? "atrasada" : "atrasadas"}`} />
-            </>
-          ),
-        }
-      : comCor;
-  });
+  const filtros = FILTROS.map((f) =>
+    f.valor === "despesa" && atrasos > 0 ? { ...f, aviso: `${atrasos} ${atrasos === 1 ? "atrasada" : "atrasadas"}` } : f,
+  );
   const eventos = deHoje.filter((e) => passaNoFiltro(filtro, e));
   const emDespesas = filtro === "despesa";
-  const limite = emDespesas ? LIMITE_DE_DESPESAS : 3;
-  const visiveis = tudoDeHoje && !emDespesas ? eventos : eventos.slice(0, limite);
-  const sobra = eventos.length - limite;
+  const visiveis = tudoDeHoje && !emDespesas ? eventos : eventos.slice(0, ATE_VER_MAIS);
+  const sobra = eventos.length - ATE_VER_MAIS;
 
   return (
     <div className="tela tela--inicio">
@@ -144,7 +122,6 @@ export default function Inicio({ app }) {
         </div>
       </header>
 
-      {/* Sem conjunto nenhum: o convite vem antes de tudo, com Entrar e Criar. */}
       {panorama.length === 0 && (
         <section className="cartao-vazio cartao-vazio--conjunto" aria-label="Nenhum conjunto">
           <IconeDoTipo tipo="novoConjunto" tamanho={56} />
@@ -165,43 +142,38 @@ export default function Inicio({ app }) {
       {entrando && <FolhaDeEntrar app={app} aoFechar={() => setEntrando(false)} />}
 
       <section className="cartao-saldo" aria-label="Saldo">
-        <div className="cartao-saldo__topo">
-          <label className="seletor-moeda">
-            <span className="sr-only">Moeda do saldo</span>
-            <select value={moeda} onChange={(e) => escolherMoeda(e.target.value)} aria-label="Moeda do saldo">
-              {moedas.map((codigo) => (
-                <option key={codigo} value={codigo}>
-                  {MOEDAS[codigo].simbolo} · {MOEDAS[codigo].bandeira} {MOEDAS[codigo].nome}
-                </option>
-              ))}
-            </select>
-            <Icone nome="baixo" tamanho={20} />
-          </label>
-          <button type="button" className="link-mono" onClick={() => escolherAba("atividade")}>
-            Atividade ›
-          </button>
-        </div>
-
-        <div className="cartao-saldo__anel">
+        <div className="quadro-do-saldo">
           <Anel
-            tamanho={184}
+            tamanho={148}
             partes={[
               { valor: aPagar, cor: "var(--vermelho)" },
               { valor: aReceber, cor: "var(--verde)" },
             ]}
           >
-            <strong className={`valor-grande valor--${tom}`}>{centavosEmDinheiro(saldo, { sinal: true, moeda })}</strong>
+            <h2 className="rotulo quadro-do-saldo__titulo">Meu saldo</h2>
           </Anel>
-        </div>
-
-        <div className="cartao-saldo__base">
-          <div>
-            <span className="rotulo-ponto rotulo-ponto--pagar">A pagar</span>
-            <strong className="valor-medio valor--pagar">{centavosEmDinheiro(aPagar, { moeda })}</strong>
-          </div>
-          <div className="direita">
-            <span className="rotulo-ponto rotulo-ponto--receber">A receber</span>
-            <strong className="valor-medio valor--receber">{centavosEmDinheiro(aReceber, { moeda })}</strong>
+          <div className="quadro-do-saldo__dados">
+            <label className="seletor-moeda">
+              <span className="sr-only">Moeda do saldo</span>
+              <select value={moeda} onChange={(e) => escolherMoeda(e.target.value)} aria-label="Moeda do saldo">
+                {moedas.map((codigo) => (
+                  <option key={codigo} value={codigo}>
+                    {MOEDAS[codigo].simbolo} · {MOEDAS[codigo].bandeira} {MOEDAS[codigo].nome}
+                  </option>
+                ))}
+              </select>
+              <Icone nome="baixo" tamanho={20} />
+            </label>
+            <div className="quadro-do-saldo__total">
+              <span className="quadro-do-saldo__nome">Total</span>
+              <strong className={`valor-anel valor--${tom}`} style={{ fontSize: letraDoTotal(total) }}>
+                {total}
+              </strong>
+            </div>
+            <ul className="quadro-do-saldo__partes">
+              <LinhaDoSaldo titulo="Pagar" valor={aPagar / 100} cor="var(--vermelho)" />
+              <LinhaDoSaldo titulo="Receber" valor={aReceber / 100} cor="var(--verde)" />
+            </ul>
           </div>
         </div>
       </section>
@@ -211,10 +183,6 @@ export default function Inicio({ app }) {
           <Icone nome="acertar" tamanho={30} />
           <strong>Acertar</strong>
         </button>
-        <button type="button" className="acao-rapida" onClick={() => app.abrirFolhaDeCriar()}>
-          <Icone nome="importar" tamanho={28} />
-          <strong>Lançar</strong>
-        </button>
         <button type="button" className="acao-rapida" onClick={() => emBreve("Escanear")}>
           <Icone nome="escanear" tamanho={28} />
           <strong>Escanear</strong>
@@ -222,10 +190,9 @@ export default function Inicio({ app }) {
       </div>
 
       <TituloDeSecao direita={diaCurtoPorExtenso(hoje)}>Hoje</TituloDeSecao>
-      <div className="pasta--compacta pasta--hoje">
-      <AbasDePasta opcoes={filtros} valor={filtro} aoMudar={setFiltro} rotulo="Filtrar o que é de hoje">
+      <FiltroSublinhado opcoes={filtros} valor={filtro} aoMudar={setFiltro} rotulo="Filtrar o que é de hoje" />
       {visiveis.length === 0 ? (
-        <p className="vazio-suave vazio-suave--na-pasta">
+        <p className="vazio-suave">
           {panorama.length === 0
             ? "Quando houver conjuntos, o que vence e o que for lançado hoje aparece aqui."
             : emDespesas
@@ -265,7 +232,7 @@ export default function Inicio({ app }) {
 
       {sobra > 0 &&
         (emDespesas ? (
-          <button type="button" className="link-mono link-mono--centro" onClick={() => escolherAba("atividade")}>
+          <button type="button" className="link-mono link-mono--centro" onClick={() => irParaAba("atividade")}>
             {`+ ${sobra} ${sobra === 1 ? "despesa" : "despesas"} na Atividade ›`}
           </button>
         ) : (
@@ -273,8 +240,6 @@ export default function Inicio({ app }) {
             {tudoDeHoje ? "mostrar menos" : `+ ${sobra} lançamentos de hoje`}
           </button>
         ))}
-      </AbasDePasta>
-      </div>
     </div>
   );
 }

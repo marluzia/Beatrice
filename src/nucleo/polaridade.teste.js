@@ -1,10 +1,5 @@
-// A mesma casa, perguntada de dois jeitos.
-//
-// Numa república e numa temporada marcam-se as FALTAS; numa multipropriedade,
-// os dias de ESTADIA. O domínio recebe a mesma coisa nos dois casos   quantos
-// dias a pessoa ficou fora   e o teste existe para garantir que a inversão mora
-// só na tradução, e que o padrão de cada modo é o certo: república e temporada
-// vazias querem dizer "todo mundo ficou", multipropriedade vazia, "ninguém foi".
+// Numa república e numa temporada marcam-se as FALTAS; numa multipropriedade, os dias de
+// ESTADIA. O domínio recebe sempre os dias fora: a inversão mora só na tradução.
 
 import { describe, expect, it } from "vitest";
 import { comContasLigadas } from "./teste/conjuntoAntigo.js";
@@ -14,7 +9,6 @@ import { calcular, diasContadosNaFatura, polaridadeDoConjunto } from "./adaptado
 import { conferir, conferirEmCentavos } from "./motor.ts";
 
 const CICLO = { de: "2026-09-01", ate: "2026-10-01" };
-
 
  // 30 dias
 
@@ -101,7 +95,6 @@ describe("multipropriedade: marcam-se os dias de estadia", () => {
   });
 
   it("uma república e uma multipropriedade com a mesma resposta dão o mesmo número", () => {
-    // 10 dias na casa, dito dos dois jeitos.
     const republica = casa("moradia");
     republica.moradores[0].ausencias = corrido("2026-09-11", 20);
 

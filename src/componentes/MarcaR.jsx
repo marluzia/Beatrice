@@ -1,14 +1,7 @@
 /**
- * A marca da CEDER: o monograma minimalista (o "r" que se enlaça num "e", com
- * a ponta chanfrada e o ponto), vetorizado a partir de
- * `src/marca/monograma.png`.
- *
- * O ponto é a moeda, e isso carrega sentido: sem o ponto (`simples`, ou
- * `comPonto={false}`) é a marca sem moeda nenhuma em jogo. No `QuemCede`
- * isso vira interface: quando sobra ou falta centavo, o monograma aparece sem
- * o ponto, e o ponto acende quando a casa escolhe quem fica com a moeda. A
- * caixa do desenho não muda quando o ponto some, para a marca ficar no mesmo
- * lugar e o ponto aparecer no lugar dele, sem empurrar nada.
+ * O monograma da CEDER, vetorizado de `src/marca/monograma.png`. O ponto é a moeda: sem
+ * ele (`simples` ou `comPonto={false}`), é a marca sem moeda em jogo. A caixa do desenho
+ * não muda quando o ponto some, para ele acender no lugar sem empurrar nada.
  */
 
 const MONOGRAMA = {
@@ -31,7 +24,6 @@ export default function MarcaR({
   cor = "currentColor",
   className = "marca-r",
 }) {
-  // A marca simples não tem ponto para acender: é a marca sem moeda.
   const marca = MONOGRAMA;
   const mostraPonto = !simples && comPonto;
 

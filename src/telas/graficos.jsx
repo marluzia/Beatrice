@@ -3,12 +3,10 @@ import { TituloDeSecao } from "../componentes/Interface.jsx";
 import { ciclosLigados } from "../nucleo/ciclos.js";
 import { reais } from "../nucleo/formato.js";
 
-/** A cor de cada ciclo nos gráficos: luz mostarda, água azul, os outros na ordem. */
 const DEMAIS = ["#b4432f", "#23633f", "#6b5b95", "#8c6a3d", "#1f7a7a", "#a34f76"];
 export const CORES_DO_CICLO = (ciclo, i) =>
   ciclo.id === "luz" ? "#c9962a" : ciclo.id === "agua" ? "#3f7fae" : DEMAIS[i % DEMAIS.length];
 
-/** "Os ciclos": quanto cada conta custou nos últimos fechamentos. */
 export function GraficoDosCiclos({ estado, historico, cores }) {
   const ciclos = ciclosLigados(estado);
   if (ciclos.length === 0) return null;

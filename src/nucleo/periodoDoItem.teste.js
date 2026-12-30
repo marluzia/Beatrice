@@ -45,8 +45,6 @@ describe("a data do item pode ser um dia ou um período", () => {
     const i = item({ data: "2026-06-02", ate: "2026-06-09" });
     expect(fimDoItem(i)).toBe("2026-06-09");
 
-    // Espalhar a mesma despesa por oito dias encheria a agenda de
-    // repetição sem acrescentar informação nenhuma.
     const agenda = agendaDe(casa([i]));
     expect(agenda).toHaveLength(1);
     expect(agenda[0].dia).toBe("2026-06-02");
@@ -66,8 +64,6 @@ describe("a data do item pode ser um dia ou um período", () => {
 });
 
 describe("conjunto antigo sobe para a versão 9", () => {
-  // Item da v8 não conhecia `ate`. Null é a verdade sobre ele: dia único,
-  // não período de um dia só.
   it("item sem `ate` recebe null ao ser lido", () => {
     window.localStorage.clear();
 

@@ -2,13 +2,9 @@ import { useContext } from "react";
 import { NaFolha } from "./CabecalhoDoConjunto.jsx";
 
 /**
- * O rodapé de um formulário de lançar: o botão de lançar, esmaecido enquanto
- * falta algo obrigatório (tocar nele assim diz o que falta). No modal de um
- * lançamento, à esquerda dele vem Cancelar, que fecha o modal.
- *
- * Quem abre o formulário pode trocar o nome da esquerda: na etapa
- * Despesas de criar um conjunto, ele é Continuar ou Concluir. Lá também há Voltar (`aoVoltar`):
- * os três ficam lado a lado, Voltar, Lançar e Continuar.
+ * O botão de lançar fica esmaecido enquanto falta algo obrigatório (tocar nele diz o que
+ * falta). Na criação de um conjunto há também Voltar (`aoVoltar`) e, no lugar de
+ * Cancelar, Continuar ou Concluir.
  */
 export default function RodapeDeLancar({ rotulo, aoLancar, pronto = true }) {
   const folha = useContext(NaFolha);

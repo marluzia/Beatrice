@@ -8,9 +8,9 @@ import { quemPagouAFatura } from "../nucleo/ciclos.js";
 import { MESES, nomeOu, reais } from "../nucleo/formato.js";
 import { dataAgendada } from "../nucleo/lembretes.js";
 import { diaPorExtenso } from "../nucleo/resumo.js";
+import { polaridadeDaPessoa, polaridadesEmUso } from "../nucleo/modos.js";
 import { totalDaFatura } from "../nucleo/traducao/fatura.js";
 
-/** Um lançamento do dia como linha só de ver: tocar abre o lançamento sozinho. */
 function LinhaDoDia({ selo, titulo, detalhe, valor, cor, aoAbrir, postIt = false }) {
   return (
     <button type="button" className={`linha-do-dia ${postIt ? "post-it post-it--na-linha" : ""}`} onClick={aoAbrir}>
@@ -28,27 +28,28 @@ function LinhaDoDia({ selo, titulo, detalhe, valor, cor, aoAbrir, postIt = false
   );
 }
 
-/** "Quem não dormiu em casa nesta noite", ou quem esteve (ou faltou), conforme o tipo do conjunto. */
-function perguntaDaPresenca(modo) {
+function perguntaDaPresenca(modo, polaridade) {
   const lugar = modo.palavras.noLugar;
-  if (modo.presenca === "presenca") return `Quem esteve ${lugar ?? "no espaço"} neste dia`;
+  if (polaridade === "presenca") return `Quem esteve ${lugar ?? "no espaço"} neste dia`;
   return (lugar ?? "em casa") === "em casa" ? "Quem não dormiu em casa nesta noite" : `Quem faltou ${lugar} neste dia`;
 }
 
 /**
- * O dia tocado na agenda, num modal: o título é o dia da semana e a data;
- * embaixo, quem não dormiu em casa nesta noite, os botões de lançar com o
- * símbolo colorido (os mesmos do "+": despesa vermelha, registro azul, lembrete
- * amarelo) e o que já foi lançado nele.
- *
- * `marcacoes` são os usos e as despesas do dia; `vencimentos`, as contas que
- * vencem nele; `limite`, o período da temporada (fora dele a estadia não conta).
+ * `marcacoes` são os usos e as despesas do dia; `vencimentos`, as contas que vencem nele;
+ * `limite`, o período da temporada (fora dele a estadia não conta).
  */
 export default function DiaDaAgenda({ dia, estado, acoes, modo, marcacoes, vencimentos, limite = null, cores, aoLancar, aoAbrirLancamento, aoFechar }) {
   const { semana, resto } = diaPorExtenso(dia);
-  const estadia = modo.presenca === "presenca";
-  const campo = estadia ? "presencas" : "ausencias";
-  const marcados = estado.moradores.filter((m) => (m[campo] ?? []).includes(dia)).map((m) => m.id);
+  // Na Multi cada um marca do seu jeito: quem marca a estadia numa lista, quem marca a falta noutra.
+  const grupos = polaridadesEmUso(estado)
+    .filter((p) => p !== "nenhuma")
+    .map((polaridade) => {
+      const pessoas = estado.moradores
+        .map((m, i) => ({ ...m, nome: nomeOu(m.nome, i) }))
+        .filter((m) => polaridadeDaPessoa(estado, m) === polaridade);
+      const campo = polaridade === "presenca" ? "presencas" : "ausencias";
+      return { polaridade, pessoas, marcados: pessoas.filter((m) => (m[campo] ?? []).includes(dia)).map((m) => m.id) };
+    });
   const foraDaTemporada = Boolean(limite) && !dentroDaJanela(dia, limite);
   const lembretes = (estado.lembretes ?? []).filter((l) => dataAgendada(l) === dia);
   const nomeDaPessoa = (id) => {
@@ -67,17 +68,18 @@ export default function DiaDaAgenda({ dia, estado, acoes, modo, marcacoes, venci
     <FolhaDeLancamento titulo={`${semana}, ${resto}`} aoFechar={aoFechar} classe="folha--lancamento folha--dia">
       {foraDaTemporada && <p className="dica">Fora do período da temporada: estadias marcadas aqui não contam.</p>}
 
-      {modo.presenca !== "nenhuma" && estado.moradores.length > 0 && !foraDaTemporada && (
-        <div className="grupo">
-          <span className="rotulo">{perguntaDaPresenca(modo)}</span>
-          <ListaDePessoas
-            rotulo={estadia ? "Estadia no dia" : "Falta no dia"}
-            pessoas={estado.moradores}
-            selecionados={marcados}
-            aoMudar={(depois) => porDiferenca(marcados, depois, (id) => acoes.alternarDiaDaPessoa(id, dia))}
-          />
-        </div>
-      )}
+      {!foraDaTemporada &&
+        grupos.map(({ polaridade, pessoas, marcados }) => (
+          <div key={polaridade} className="grupo">
+            <span className="rotulo">{perguntaDaPresenca(modo, polaridade)}</span>
+            <ListaDePessoas
+              rotulo={polaridade === "presenca" ? "Estadia no dia" : "Falta no dia"}
+              pessoas={pessoas}
+              selecionados={marcados}
+              aoMudar={(depois) => porDiferenca(marcados, depois, (id) => acoes.alternarDiaDaPessoa(id, dia))}
+            />
+          </div>
+        ))}
 
       {!estado.encerrado && (
         <div className="lancar-no-dia" role="group" aria-label="Lançar neste dia">
@@ -97,7 +99,7 @@ export default function DiaDaAgenda({ dia, estado, acoes, modo, marcacoes, venci
           {vencimentos.map((c) => (
             <LinhaDoDia
               key={c.id}
-              selo="despesa cíclica"
+              selo="despesa recorrente"
               titulo={`${c.nome || "Conta"} de ${MESES[estado.periodo.mes - 1]} vence`}
               detalhe={quemPagouAFatura(c) ? `paga por ${nomeDaPessoa(c.pagoPor)}` : "ninguém pagou ainda"}
               valor={reais(totalDaFatura(c))}

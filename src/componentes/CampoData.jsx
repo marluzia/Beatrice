@@ -94,12 +94,11 @@ export function paraISO(texto) {
 const paraBR = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 
 /**
- * Um campo de data dd/mm/aaaa: tocar abre a agenda (o teclado do celular
- * não sobe), e quem está num teclado de verdade também pode digitar; Enter ou
- * seta para baixo abrem a agenda. `podeLimpar` deixa ficar sem data.
- * `aoAbrir` troca a agenda de um dia por outro (o do CampoPeriodo).
+ * Um campo de data dd/mm/aaaa: tocar abre a agenda, sem subir o teclado do celular; num
+ * teclado de verdade também dá para digitar.
  *
- * `min` e `max` (ISO, incluídos) recusam o que cair fora: o campo fica vermelho, diz o limite e não manda a data adiante.
+ * `aoAbrir` troca a agenda de um dia por outra (a do CampoPeriodo). Fora de `min` e `max`
+ * (ISO, incluídos), o campo avisa e não manda a data adiante.
  */
 export default function CampoData({
   valor,

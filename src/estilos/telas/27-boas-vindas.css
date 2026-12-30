@@ -2,7 +2,6 @@
 
 /* ------------------------------------------- Início sem conjunto, Entrar --- */
 
-/* O convite do Início, quando não há conjunto: Entrar e Criar lado a lado. */
 .cartao-vazio--conjunto .dupla-botoes {
   align-self: stretch;
 }
@@ -15,7 +14,6 @@
 
 /* --------------------------------------------- as boas-vindas (1ª visita) --- */
 
-/* O título e o progresso ficam presos no alto; os botões, embaixo. */
 .boas-vindas__topo {
   padding-top: calc(env(safe-area-inset-top) + 18px);
 }
@@ -66,7 +64,6 @@
   color: var(--tinta);
 }
 
-/* Os símbolos dos quatro conjuntos, numa fileira, no meio da abertura. */
 .boas-vindas__tipos {
   display: flex;
   justify-content: center;
@@ -78,14 +75,11 @@
   text-align: center;
 }
 
-/* A tela inteira, para a abertura poder ficar no meio, entre o título e os botões. */
 .boas-vindas {
   min-height: 100dvh;
   box-sizing: border-box;
 }
 
-/* A abertura (2º passo): tudo no meio da tela, centralizado, com mais ar entre
-   os ícones e o texto, e antes do "Juntos dividimos justo". */
 .boas-vindas__corpo--abertura {
   flex: 1;
   justify-content: center;
@@ -105,12 +99,10 @@
   margin-top: 18px;
 }
 
-/* Os cartões dos tipos: baixos, para os quatro caberem na tela. */
 .boas-vindas__cartao {
   align-items: center;
 }
 
-/* No onboarding: Voltar em branco; Começar, Continuar e Confirmar em preto. */
 .boas-vindas .rodape-fixo .botao--fantasma {
   background: #ffffff;
   color: var(--tinta);

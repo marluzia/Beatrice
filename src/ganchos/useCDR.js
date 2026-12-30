@@ -28,7 +28,7 @@ import {
 import { calcular } from "../nucleo/adaptador.js";
 import { criarItem, duplicarItem } from "../nucleo/catalogo.js";
 import { comCategoriaNova, comCategoriaRenomeada, semCategoria } from "../nucleo/categorias.js";
-import { calibragemFixa, modoDoConjunto, PADRAO, presetValido } from "../nucleo/modos.js";
+import { calibragemFixa, modoDoConjunto, PADRAO, polaridadeDaPessoa, presetValido } from "../nucleo/modos.js";
 import { novoId } from "../nucleo/formato.js";
 import { MAXIMO_DE_CICLOS, novoCiclo, RECURSOS } from "../nucleo/ciclos.js";
 import {
@@ -59,24 +59,19 @@ const noDia = (estado, hoje) => {
 };
 
 export function useCDR() {
-  // Qual conjunto está aberto. `null` é o painel de conjuntos. O programa
-  // sempre abre no painel: quem administra escolhe o conjunto a cada entrada,
-  // em vez de cair no último que ficou aberto.
+  // O conjunto aberto; `null` é o painel, onde o programa sempre abre.
   const [idDoConjunto, setIdDoConjunto] = useState(null);
   const [estado, definir] = useState(null);
 
-  // O índice do painel. Um número que muda obriga a reler a lista de conjuntos
-  // depois de criar, renomear ou apagar.
+  // Um número que muda obriga a reler a lista de conjuntos.
   const [revisao, revisar] = useState(0);
   const conjuntos = useMemo(() => listarConjuntos(), [revisao]);
 
-  // Quem usa este navegador: o nome que acha "você" nos conjuntos.
   const [perfil, definirPerfilBruto] = useState(() => lerPerfil());
   // As ações leem o perfil na hora de lançar (para carimbar quem lançou).
   const perfilAgora = useRef(perfil);
   perfilAgora.current = perfil;
   const autorDe = (e) => quemSouEu(e, perfilAgora.current);
-  /** O conjunto recém-criado, com o "fulano criou o conjunto" e a hora. */
   const criado = (e) => {
     const quem = autorDe(e) ?? adminsDe(e)[0] ?? null;
     return comMovimento(e, { tipo: "criou", quem, nomeDeQuem: quem ? nomeDe(e, quem) : perfilAgora.current?.nome?.trim() || "" });
@@ -89,8 +84,7 @@ export function useCDR() {
     });
   }, []);
 
-  // Todos os conjuntos de uma vez, com o saldo de você em cada um: é o que o
-  // Início e a lista de Conjuntos mostram. Relido a cada gravação.
+  // Todos os conjuntos com o saldo de você em cada um, relidos a cada gravação.
   const panorama = useMemo(
     () =>
       conjuntos
@@ -108,7 +102,6 @@ export function useCDR() {
     [conjuntos, perfil],
   );
 
-  // O modo como este conjunto o usa: um evento longo conta dias.
   const modo = modoDoConjunto(estado ?? { modo: PADRAO });
 
   // Salva sozinho meio segundo depois da última tecla.
@@ -127,12 +120,10 @@ export function useCDR() {
 
   const resultado = useMemo(() => (estado ? calcular(estado) : null), [estado]);
 
-  // Passou da data final, o período fecha sozinho e o próximo começa no fim
-  // dele, com os mesmos dias. Só nas casas: o evento não tem período, e a
-  // temporada tem um só, que espera acertar e encerrar. Confere todos os
-  // conjuntos ao abrir o app e quando o dia vira com ele aberto (é o que faz a
-  // pergunta de quem cede chegar em Notificações), e um conjunto ao abri-lo.
-  // Mexer no período depois, para trás, não fecha nada na hora.
+  // Passou da data final, o período fecha sozinho e o próximo começa. Só nas casas: o
+  // evento não tem período, e a temporada espera acertar e encerrar. Confere todos os
+  // conjuntos ao abrir o app e quando o dia vira, para a pergunta de quem cede chegar em
+  // Notificações.
   const idAberto = useRef(null);
   idAberto.current = idDoConjunto;
   const diaConferido = useRef(null);
@@ -197,13 +188,10 @@ export function useCDR() {
     return id;
   }, []);
 
-  /**
-   * O conjunto como a tela de criação pede: com nome, descrição, data e as
-   * pessoas pelo nome (a primeira é você).
-   */
+  /** `pedido` é o da tela de criação; a primeira pessoa é você. */
   const criarConjuntoNovo = useCallback(({ nome, ...pedido }) => {
-    // Criado pela tela, o conjunto nasce sem despesa nenhuma (nem os itens do
-    // tipo): logo depois de criar vêm os Primeiros Passos.
+    // Nasce sem despesa nenhuma, nem os itens do tipo: eles vêm nas etapas seguintes da
+    // criação.
     const inicial = criado({ ...estadoDeCriacao(pedido), itens: [] });
     const id = criarConjunto(nome, inicial);
     setIdDoConjunto(id);
@@ -213,7 +201,6 @@ export function useCDR() {
   }, []);
 
   const fecharConjunto = useCallback(() => {
-    // Grava o que ainda estiver pendente antes de sair para o painel.
     clearTimeout(agendado.current);
     if (idDoConjunto && estado) salvarConjunto(idDoConjunto, estado);
 
@@ -236,10 +223,6 @@ export function useCDR() {
     [idDoConjunto],
   );
 
-  /**
-   * Apaga todos os dados do app neste navegador (conjuntos, perfil,
-   * preferências) e volta ao começo, como na primeira visita. Não tem volta.
-   */
   const apagarTudo = useCallback(() => {
     // Nada pendente pode gravar o conjunto aberto de novo depois de apagar.
     clearTimeout(agendado.current);
@@ -250,7 +233,6 @@ export function useCDR() {
     revisar((n) => n + 1);
   }, []);
 
-  /** Relê todos os conjuntos do navegador (o botão de atualizar do Início). */
   const recarregar = useCallback(() => revisar((n) => n + 1), []);
 
   /**
@@ -275,7 +257,6 @@ export function useCDR() {
 
   const exportar = useCallback(
     (id) => {
-      // Garante que o que está na tela já foi para o depósito antes de exportar.
       if (id === idDoConjunto && estado) salvarConjunto(id, estado);
       return exportarConjunto(id);
     },
@@ -288,17 +269,14 @@ export function useCDR() {
     return id;
   }, []);
 
-  // ── dentro de um conjunto ───────────────────────────────────────────────────
-
   // ── ciclos ───────────────────────────────────────────────────────────────
 
-  /** Troca um ciclo pelo id, deixando os outros como estão. */
   const mexerNoCiclo = (e, id, mudar) => ({
     ...e,
     ciclos: (e.ciclos ?? []).map((c) => (c.id === id ? mudar(c) : c)),
   });
 
-  /** Um ciclo novo, criado pela casa: gás, aluguel, condomínio. Até oito no total. Devolve o id. */
+  /** Um ciclo criado pela casa, até oito no total. Devolve o id. */
   const adicionarCiclo = useCallback((nome, recurso) => {
     const novo = novoCiclo(nome, recurso);
     definir((e) => {
@@ -308,12 +286,6 @@ export function useCDR() {
     return novo.id;
   }, []);
 
-  /**
-   * Lança uma despesa cíclica pelo formulário: liga a conta e escreve de uma
-   * vez as linhas (valor e consumo), o período de consumo, o vencimento,
-   * quem pagou e, numa conta só de valor, como divide.
-   */
-  /** A fatura de um ciclo com os dados de Lançar (ou de Editar) despesa cíclica. */
   const comFatura = (e, id, dados, marca = {}) => {
     const novo = mexerNoCiclo(e, id, (c) => ({
       ...c,
@@ -343,7 +315,6 @@ export function useCDR() {
       ...(dados.divisao ? { divisao: dados.divisao } : {}),
       ...(dados.participantes !== undefined ? { participantes: dados.participantes } : {}),
       ...(dados.rateio && (dados.divisao === "calculadora" || !RECURSOS[c.recurso]) ? { rateio: dados.rateio } : {}),
-      // As tabelas da calculadora (percentual, valor, cotas, ajuste, horas e uso de cada um).
       ...Object.fromEntries(
         ["porcentagens", "valores", "cotas", "ajustes", "usosPorPessoa"].filter((k) => dados[k]).map((k) => [k, dados[k]]),
       ),
@@ -381,7 +352,6 @@ export function useCDR() {
         }
       : e;
 
-  /** Uma despesa avulsa: os campos do formulário de lançar. */
   const salvarEdicaoDaAvulsa = useCallback((id, campos, mudancas) => {
     definir((e) => {
       const antes = e.itens.find((i) => i.id === id);
@@ -391,10 +361,7 @@ export function useCDR() {
     });
   }, []);
 
-  /**
-   * Um item inteiro: ficam o id, os registros e quem lançou. `tipo` diz o que
-   * se editou: uma despesa avulsa ou um item do catálogo ("item").
-   */
+  /** `tipo` diz o que se editou: uma despesa avulsa ou um item do catálogo ("item"). */
   const salvarEdicaoDoItem = useCallback((id, item, mudancas, tipo = "avulsa") => {
     definir((e) => {
       const antes = e.itens.find((i) => i.id === id);
@@ -411,7 +378,6 @@ export function useCDR() {
     });
   }, []);
 
-  /** A fatura de uma despesa cíclica. Quem lançou continua o mesmo. */
   const salvarEdicaoDaCiclica = useCallback((id, dados, mudancas) => {
     definir((e) => {
       const antes = (e.ciclos ?? []).find((c) => c.id === id);
@@ -447,15 +413,11 @@ export function useCDR() {
   }, []);
 
   /**
-   * O período de corte escolhido pelo grupo: início e fim (o fim é o último
-   * dia contado; guardado como `ate`, o dia seguinte). O mês em que cai a
-   * maior parte dele vira o mês do fechamento. Vale também para as bolinhas
-   * da barra do período, que mandam a janela pronta.
+   * O período de corte escolhido pelo grupo; o fim é guardado como `ate`, o dia seguinte
+   * ao último. O mês em que cai a maior parte dele vira o mês do fechamento.
    *
-   * `minimo` (logo depois de criar) solta o limite de baixo: o início pode ir
-   * até esse dia, mesmo antes dos 40 dias e da folga dos ciclos. A folga então
-   * conta do mês de hoje, não do período escolhido: escolher o mês passado não
-   * impede de voltar ao atual.
+   * `minimo` (logo depois de criar) solta o limite de baixo: o início pode ir até esse
+   * dia, e a folga conta do mês de hoje, para dar para voltar ao atual.
    */
   const definirJanelaDeCorte = useCallback((pedida, { minimo = null } = {}) => {
     let janela = pedida;
@@ -470,7 +432,6 @@ export function useCDR() {
       const dosCiclos = corteNosLimites(janela, limitesDoCorte(e.ciclos, minimo ? partesDoDia(hojeISO()) : e.periodo));
       let nosLimites = dosCiclos && janelaNosLimitesDeHoje(dosCiclos, hojeISO());
       if (minimo && nosLimites && !travado && janela.de >= minimo && janela.de < nosLimites.de) nosLimites = { ...nosLimites, de: janela.de };
-      // O início travado não se move nem pelos limites.
       const nosLimitesTravado = nosLimites && travado ? { ...nosLimites, de: travado } : nosLimites;
       // E tem de 25 a 40 dias: mexe no lado que não foi mudado (com o início travado, no fim).
       const atual = janelaDoFechamento(e.ciclos, e.periodo, e.corte);
@@ -484,18 +445,14 @@ export function useCDR() {
     });
   }, []);
 
-  /** Desliga o corte (null) ou liga com o período que já estava valendo. */
   /**
-   * O período da temporada: do início ao fim, sem os limites do corte das
-   * casas (que não passam de 30 dias dos ciclos   a temporada não tem ciclo).
-   * `fim` é o último dia, incluído.
+   * O período da temporada, sem os limites do corte das casas (ela não tem ciclo). `fim`
+   * é o último dia, incluído.
    */
   const definirPeriodoDaTemporada = useCallback((inicio, fim) => {
     if (!inicio || !fim || fim < inicio) return;
-    // Do dia 1 do mês passado até um ano depois de hoje.
     const limites = limitesDaTemporada(hojeISO());
     definir((e) => {
-      // Depois de um fechamento, o início fica travado no fim do anterior.
       const travado = inicioTravado(e);
       if (travado) {
         const pedido = [somarDias(fim, 1), somarDias(limites.max, 1)].sort()[0];
@@ -506,7 +463,6 @@ export function useCDR() {
       }
       const atual = janelaDoFechamento(e.ciclos, e.periodo, e.corte);
       const pedido = corteNosLimites({ de: inicio, ate: somarDias(fim, 1) }, { de: limites.min, ate: somarDias(limites.max, 1) });
-      // A temporada vai de 2 a 90 dias.
       let corte = pedido && noTamanhoDoPeriodo(pedido, atual, DIAS_DA_TEMPORADA, DIAS_MINIMOS_DA_TEMPORADA);
       // Esticado até o mínimo, o fim não passa do último dia permitido: quem recua é o início.
       const teto = somarDias(limites.max, 1);
@@ -529,9 +485,8 @@ export function useCDR() {
   }, []);
 
   /**
-   * Evento e temporada: acertar o conjunto é fechar as contas e encerrar. O
-   * conjunto encerrado só se vê (histórico, arquivos, transferências e
-   * despesas pendentes); só o administrador reativa.
+   * Acertar um evento ou uma temporada é fechar as contas e encerrar; só o administrador
+   * reativa.
    */
   const encerrarConjunto = useCallback(() => {
     definir((e) => ({ ...e, encerrado: { em: new Date().toISOString(), por: autorDe(e) ?? null } }));
@@ -557,16 +512,13 @@ export function useCDR() {
     );
   }, []);
 
-  /** Quem fica com o centavo que a divisão não fecha. */
   const definirQuemCede = useCallback((id) => {
     definir((e) => ({ ...e, quemCede: id || null }));
   }, []);
 
   /**
-   * A régua do uso comum muda quanto cada um deve, e com isso muda o resíduo:
-   * o centavo que faltava pode passar a sobrar, ou sumir. Uma escolha de quem
-   * cede feita sobre o valor anterior deixa de valer   ela foi tomada sobre
-   * outra conta. Então mexer na régua desfaz a escolha, e a casa decide de novo.
+   * Mexer na régua muda o resíduo (o centavo que faltava pode sobrar, ou sumir) e, com
+   * isso, desfaz a escolha de quem cede: a casa decide de novo.
    */
   const definirCalibragem = useCallback((valor) => {
     definir((e) => {
@@ -578,10 +530,8 @@ export function useCDR() {
   }, []);
 
   /**
-   * Troca o preset da República. Preset fechado leva a régua para o ponto dele;
-   * a Livre herda a calibragem que estava valendo, para a troca não mexer em
-   * nenhum número. Se a calibragem mudou, quem cede volta a ficar em aberto  
-   * pelo mesmo motivo de `definirCalibragem`.
+   * Um preset fechado leva a régua para o ponto dele; a Livre herda a calibragem que
+   * valia. Se ela mudou, quem cede volta a ficar em aberto.
    */
   const definirPreset = useCallback((chave) => {
     definir((e) => {
@@ -647,7 +597,6 @@ export function useCDR() {
     }));
   }, []);
 
-  /** Marca todo mundo, ou ninguém, num item: a marcação rápida de "quem paga". */
   const definirParticipantes = useCallback((idDoItem, ids) => {
     definir((e) => ({
       ...e,
@@ -655,9 +604,10 @@ export function useCDR() {
     }));
   }, []);
 
-  /** Uma cópia do item logo abaixo dele, com id novo. */
-  /** Duplica uma despesa. A cópia é um lançamento novo, de quem duplicou, com a hora de agora. Devolve o id.
-   *  Com `semRegistros`, copia só as características: os usos já lançados não contam duas vezes. */
+  /**
+   * A cópia é um lançamento novo, de quem duplicou. Com `semRegistros`, copia só as
+   * características: os usos já lançados não contam duas vezes. Devolve o id.
+   */
   const duplicarUmItem = useCallback((idDoItem, { semRegistros = false } = {}) => {
     const id = novoId("i");
     definir((e) => {
@@ -692,21 +642,15 @@ export function useCDR() {
     }));
   }, []);
 
-  // ── o que acontece num dia ───────────────────────────────────────────────
-  //
-  // Tudo aqui é lançado pela agenda. Nenhuma destas ações fala com o
-  // motor: elas mexem no mesmo estado de sempre, nos campos que o motor já
-  // sabia ler. Tarefa é a única entidade nova, e ela não tem dinheiro.
+  // ── o que acontece num dia ────────────────────────────────────────────────
 
-  /** Liga ou desliga um dia na ausência (ou na estadia) de uma pessoa. */
   const alternarDiaDaPessoa = useCallback((idDoMorador, dia) => {
     definir((e) => {
-      const campo = modoDoConjunto(e).presenca === "presenca" ? "presencas" : "ausencias";
-
       return {
         ...e,
         moradores: e.moradores.map((m) => {
           if (m.id !== idDoMorador) return m;
+          const campo = polaridadeDaPessoa(e, m) === "presenca" ? "presencas" : "ausencias";
           const dias = Array.isArray(m[campo]) ? m[campo] : [];
           return {
             ...m,
@@ -719,7 +663,7 @@ export function useCDR() {
     });
   }, []);
 
-  /** Duplica um registro com a data de hoje. A cópia é de quem duplicou. Devolve o id. */
+  /** A cópia leva a data de hoje e é de quem duplicou. Devolve o id. */
   const duplicarRegistro = useCallback((idDoItem, idDoUso, hoje) => {
     const id = novoId("ev");
     definir((e) => ({
@@ -748,9 +692,9 @@ export function useCDR() {
   }, []);
 
   /**
-   * Quem desembolsou uma despesa. Vale para as faturas e para os itens que
-   * saem do bolso; o que sai de dentro da fatura não tem pagador próprio,
-   * porque o dinheiro dele já está no valor da conta.
+   * Quem desembolsou uma despesa: as faturas e os itens que saem do bolso. O que sai de
+   * dentro da fatura não tem pagador próprio, porque o dinheiro já está no valor da
+   * conta.
    */
   const definirPagador = useCallback((alvo, id, quemPagou) => {
     definir((e) =>
@@ -773,15 +717,11 @@ export function useCDR() {
     definir((e) => acertarHoje(e, hoje));
   }, []);
 
-  /** A resposta de uma pessoa a "Você vai ceder?", de um período que fechou sozinho. */
   const responderCessao = useCallback((id, idDoPeriodo, quem, cede) => mexerNoConjunto(id, (e) => comResposta(e, idDoPeriodo, quem, cede)), [mexerNoConjunto]);
 
   // ── pessoas pelo nome ────────────────────────────────────────────────────
 
-  /**
-   * Uma pessoa nova, pelo nome. Entra como convidada (sem conta no app) e em
-   * todas as despesas, como quem soma pelo contador.
-   */
+  /** Entra como convidada (sem conta no app) e em todas as despesas. */
   const adicionarPessoa = useCallback((nome, { convidado = true } = {}) => {
     definir((e) => {
       const teto = modoDoConjunto(e).maximoDeMoradores;
@@ -830,14 +770,13 @@ export function useCDR() {
   }, []);
 
   /**
-   * Na Multi: a agenda marca a estadia ("presenca") ou os dias fora
-   * ("ausencia"). As marcas de cada um são convertidas, sem mudar os dias.
+   * Na Multi, cada pessoa marca a própria estadia ("presenca") ou os próprios dias fora
+   * ("ausencia"). Nada é convertido.
    */
-  const definirMarcacao = useCallback((nova) => {
-    definir((e) => comMarcacao(e, nova));
+  const definirMarcacao = useCallback((idDaPessoa, nova) => {
+    definir((e) => comMarcacao(e, idDaPessoa, nova));
   }, []);
 
-  /** Quem é você neste conjunto. */
   const definirVoce = useCallback((id) => {
     // Dizer "sou eu" é entrar no conjunto: o "fulano adicionou" dá lugar ao "entrou".
     definir((e) => {
@@ -852,7 +791,6 @@ export function useCDR() {
     definir((e) => ({ ...e, [campo]: valor }));
   }, []);
 
-  /** Torna alguém admin do conjunto, ou deixa de ser. Pode haver mais de um. */
   const definirAdmin = useCallback((id, sim) => {
     definir((e) => comAdmin(e, id, sim));
   }, []);
@@ -911,7 +849,6 @@ export function useCDR() {
 
   // ── acerto ───────────────────────────────────────────────────────────────
 
-  /** Marca (ou desmarca) uma transferência do acerto como feita. */
   const confirmarPagamento = useCallback((chave, feito = true) => {
     definir((e) => {
       const pagamentos = { ...(e.pagamentos ?? {}) };
@@ -921,7 +858,6 @@ export function useCDR() {
     });
   }, []);
 
-  /** Um uso com data, já com quantidade e quem usou: a tela Registros. */
   const lancarRegistro = useCallback((idDoItem, { data, quantidade = "1", participantes, unidade, divisao, pagoPor, nota, fixado } = {}) => {
     definir((e) => ({
       ...e,
@@ -939,15 +875,12 @@ export function useCDR() {
                   id: novoId("ev"),
                   data,
                   quantidade: String(quantidade ?? "1"),
-                  // Num equipamento com vários preços: mês, dia, hora ou uso.
                   ...(unidade ? { unidade } : {}),
-                  // Como divide entre quem paga: igual, percentual ou cotas.
                   ...(divisao && divisao.tipo !== "igual" ? { divisao } : {}),
-                  // Só no avulso: quem pagou este uso (no cíclico, é quem pagou a fatura).
+                  // Só no tabelado: quem pagou este uso (no faturado, é quem pagou a fatura).
                   ...(pagoPor !== undefined ? { pagoPor } : {}),
                   // A nota a que este registro se vincula (o vínculo mora no registro).
                   ...(nota ? { nota } : {}),
-                  // Fixado: aparece no quadro do painel como uma nota azul.
                   ...(fixado ? { fixado: true } : {}),
                   participantes: participantes?.length ? [...participantes] : [...i.participantes],
                   ...carimbo(autorDe(e)),
@@ -966,15 +899,15 @@ export function useCDR() {
     [mudarPerfil],
   );
 
-  /** Zera este conjunto, mantendo o modo e o nome dele. */
   const recomecar = useCallback(() => {
     definir((e) => {
       // Zera os números e mantém quem é quem: as mesmas pessoas, você, a descrição.
       const novo = estadoInicial(e?.modo ?? PADRAO, e?.moradores?.length, e?.preset ?? undefined);
-      const moradores = (e?.moradores ?? []).map((m) => ({ ...novaPessoa(m.nome, m.convidado), id: m.id }));
+      const moradores = (e?.moradores ?? []).map((m) => ({ ...novaPessoa(m.nome, m.convidado), id: m.id, marcacao: m.marcacao ?? null }));
       const ids = moradores.map((m) => m.id);
       return {
         ...novo,
+        marcacao: e?.marcacao ?? null,
         moradores,
         itens: novo.itens.map((i) => ({ ...i, participantes: ids })),
         voce: e?.voce ?? null,

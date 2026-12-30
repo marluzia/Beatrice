@@ -1,7 +1,7 @@
 // CRC: Fatura
 //
 // Responsabilidade: transformar a conta de um ciclo no que o resto do domínio
-// precisa dela   quanto custa cada unidade consumida, quanto é taxa fixa e
+// precisa dela: quanto custa cada unidade consumida, quanto é taxa fixa e
 // quanto é consumo.
 // Colabora com: Custo (que usa a tarifa), Fechamento (que precisa do valor
 // total e das taxas para publicar).
@@ -13,16 +13,12 @@
 import type { CicloId, Fatura, Recurso, TaxaFixa } from "./tipos.ts";
 import { dividir, somar } from "./numeros.ts";
 
-/** O que o domínio sabe de uma fatura depois de lê-la. */
 export interface FaturaMedida {
   id: CicloId;
   nome: string;
   recurso: Recurso;
-  /** O total da conta. */
   valor: number;
-  /** Quanto foi consumido, em kWh ou m³. */
   quantidade: number;
-  /** As taxas fixas, uma a uma, como vieram. */
   taxas: TaxaFixa[];
   /** Quanto das taxas entra na conta: a soma delas, com teto no valor da fatura na forma antiga. */
   taxasCobradas: number;
@@ -69,7 +65,6 @@ export function recortarTaxas(lista: TaxaFixa[], valorDaFatura: number, veioDeLi
   return veioDeLista ? soma : Math.max(0, Math.min(valorDaFatura, soma));
 }
 
-/** Lê uma fatura: separa taxa de consumo e acha a tarifa. */
 export function medirFatura(fatura: Fatura): FaturaMedida {
   const valor = fatura.valor;
   // Ciclo sem recurso não tem o que medir, mesmo que alguém tenha escrito um número.

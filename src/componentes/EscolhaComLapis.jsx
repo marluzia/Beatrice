@@ -1,9 +1,5 @@
 import Icone from "./Icone.jsx";
 
-/**
- * O quadradinho que o lápis risca: marcado, um lápis passa e escreve o ✓
- * (o traço se desenha enquanto o lápis anda por ele).
- */
 export function CaixaRiscada({ marcada }) {
   return (
     <span className={`escolha-lapis__caixa ${marcada ? "escolha-lapis__caixa--marcada" : ""}`} aria-hidden="true">
@@ -19,11 +15,6 @@ export function CaixaRiscada({ marcada }) {
   );
 }
 
-/**
- * Uma escolha entre poucas opções (Avulsa | Cíclica, Lista | Nota) como
- * botões lado a lado, cada um com o quadradinho: o escolhido é riscado pelo
- * lápis.
- */
 export default function EscolhaComLapis({ opcoes, valor, aoMudar, rotulo }) {
   return (
     <div className="escolha-lapis" role="radiogroup" aria-label={rotulo}>
@@ -47,7 +38,6 @@ export default function EscolhaComLapis({ opcoes, valor, aoMudar, rotulo }) {
   );
 }
 
-/** Um sim ou não (fixar no quadro) com o mesmo quadradinho riscado pelo lápis. */
 export function MarcaComLapis({ marcada, aoMudar, children }) {
   return (
     <button

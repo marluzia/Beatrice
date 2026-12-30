@@ -143,7 +143,6 @@ describe("persistência", () => {
 
     act(() => vi.advanceTimersByTime(600));
 
-    // Montar de novo abre o painel; o conjunto salvo está nele, inteiro.
     const id = primeira.result.current.idDoConjunto;
     const segunda = abrirPainel();
     expect(segunda.result.current.estado).toBeNull();
@@ -182,7 +181,6 @@ describe("persistência", () => {
     const segunda = abrirPainel();
     act(() => segunda.result.current.acoes.abrirConjunto(id));
     const e = segunda.result.current.estado;
-    // As pessoas ficam, com nome e id; as contas voltam desligadas e em branco.
     expect(e.moradores).toHaveLength(6);
     expect(e.moradores[0]).toMatchObject({ id: ana.id, nome: "Ana" });
     expect(e.ciclos.every((c) => c.ativa === false)).toBe(true);
@@ -250,16 +248,13 @@ describe("pessoas pelo nome, lembretes e acerto", () => {
       }),
     );
     expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -5), ate: somarDias(hoje, 5) });
-    // A temporada tem no máximo 90 dias: o fim vem para 90 dias depois do início.
     act(() => result.current.acoes.definirPeriodoDaTemporada(somarDias(hoje, -10), somarDias(hoje, 100)));
     expect(result.current.estado.corte).toEqual({ de: somarDias(hoje, -10), ate: somarDias(hoje, 80) });
     expect(result.current.estado.itens).toHaveLength(0);
 
-    // Início no máximo no dia 1 do mês passado; e o período, no máximo 90 dias.
     const { min, max } = limitesDaTemporada(hoje);
     act(() => result.current.acoes.definirPeriodoDaTemporada(somarDias(hoje, -100), somarDias(hoje, 3000)));
     expect(result.current.estado.corte).toEqual({ de: min, ate: somarDias(min, 90) });
-    // São pelo menos dois dias; e o fim vai até um ano depois de hoje.
     act(() => result.current.acoes.definirPeriodoDaTemporada(hoje, hoje));
     expect(result.current.estado.corte).toEqual({ de: hoje, ate: somarDias(hoje, 2) });
     act(() => result.current.acoes.definirPeriodoDaTemporada(max, max));

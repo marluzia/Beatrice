@@ -12,19 +12,14 @@ import { emDinheiroPorRegistro } from "../precos.js";
 import { consumoDaFatura, valorDoConsumo } from "./fatura.js";
 import { quantidadeNaJanela, registrosDe, temUsoDatado, usosDe, usosPorJanela } from "./uso.js";
 
-/** Uma tabela "id do ciclo → texto" vira "id do ciclo → número". */
 const emNumeros = (t) => Object.fromEntries(Object.entries(t ?? {}).map(([c, v]) => [c, num(v)]));
 
-/** Os ids dos ciclos de que o item puxa, pelo jeito de medir atual. */
 export const ciclosDoAparelho = (item) => ciclosDoItem(item);
 
 /**
- * O que falta nas faturas para este item conseguir custar alguma coisa.
- *
- * Aparelho de ciclos fixos (a geladeira é luz) reclama de qualquer ciclo dele
- * que não esteja pronto. Aparelho de ciclos livres só reclama dos ciclos
- * ligados que escolheu: um ciclo desligado aparece no cartão para ser tirado
- * com o x, e não trava o cartão   senão a pessoa não teria como tirá-lo.
+ * O que falta nas faturas para este item ter custo. Aparelho de ciclos fixos reclama de
+ * qualquer ciclo dele que não esteja pronto; o de ciclos livres, só dos ligados que
+ * escolheu: um desligado aparece no cartão para ser tirado com o x, sem travá-lo.
  */
 export function faltaParaItem(item, estado) {
   const ids = ciclosDoItem(item);
@@ -57,9 +52,8 @@ function custoDoItem(item, janelas, doFechamento) {
     return { tipo: "consumo", porCiclo: emNumeros(item.consumoPorCiclo) };
   }
 
-  // Aparelho por hora com registros: as horas vêm dos registros, e cada ciclo
-  // conta só as que caíram dentro dele   como a lavagem que cai fora do ciclo
-  // da água não gasta água nesta fatura. Para o domínio vira consumo pronto.
+  // As horas vêm dos registros, e cada ciclo conta só as que caíram dentro dele. Para o
+  // domínio vira consumo pronto.
   if (item.especie === "porHora" && temUsoDatado(item) && janelas) {
     const porCiclo = {};
     for (const [ciclo, porHora] of Object.entries(emNumeros(item.porHoraPorCiclo))) {
@@ -90,14 +84,12 @@ function custoDoItem(item, janelas, doFechamento) {
   return { tipo: "reais", valor: num(item.valor) };
 }
 
-/** Uma tabela "id do morador → número", lida do que a tela guardou em texto. */
 const tabelaDe = (item, campo) =>
   Object.fromEntries(
     (item.participantes ?? []).map((id) => [id, num(item[campo]?.[id])]),
   );
 
 function rateioDoItem(item, janelas, doFechamento) {
-  // Porcentagem e valor são tabelas que a pessoa preenche nome a nome.
   if (item.rateio === "porcentagem") {
     return { tipo: "porcentagem", porcentagens: tabelaDe(item, "porcentagens") };
   }
@@ -124,8 +116,6 @@ function rateioDoItem(item, janelas, doFechamento) {
     return { tipo: "ajuste", ajustes: tabelaDe(item, "ajustes") };
   }
 
-  // Uso e horas compartilham o mesmo campo: a diferença está na tela, que pede
-  // inteiro num caso e decimal no outro.
   if (item.rateio !== "uso" && item.rateio !== "horas") return { tipo: item.rateio };
 
   // Em reais, com registros: vale o que cada um registrou dentro do período.
@@ -171,21 +161,15 @@ export function itemParaMotor(itemDaTela, janelas, doFechamento = null) {
     participantes: item.participantes ?? [],
     rateio: rateioDoItem(item, janelas, doFechamento),
     rateiosDoItem: item.rateios,
-    // Quem fica com o centavo que a divisão desta despesa não fecha (escolhido ao lançar).
     ...(typeof item.quemCede === "string" && item.quemCede ? { cede: item.quemCede } : {}),
   };
 }
 
-/** Divisões que precisam de contagem de tempo para existir. */
 const PELO_TEMPO = ["dias", "presenca"];
 
 /**
- * As divisões que este item oferece, neste conjunto.
- *
- * Num evento ninguém mora em lugar nenhum: não há ciclo, não há dia contado,
- * e a tela nem pergunta quem esteve quando. "Por dias" e "por presença" não
- * teriam de onde tirar peso   dividiriam tudo por igual calado, parecendo uma
- * escolha que não é. Então nesse modo elas não aparecem.
+ * As divisões que este item oferece neste conjunto. Num evento não há dia contado: "por
+ * dias" e "por presença" dividiriam tudo por igual sem avisar, então não aparecem.
  */
 export const rateiosDoItem = (item, modo) => {
   const todas = rateiosPermitidos(itemParaMotor(item));
@@ -193,9 +177,7 @@ export const rateiosDoItem = (item, modo) => {
 
   const oferecidas = todas.filter((r) => !PELO_TEMPO.includes(r));
 
-  // Conjunto antigo pode ter um item já dividido por dias. Esconder a regra em
-  // vigor deixaria a barra sem nada marcado, e a pessoa sem saber como aquilo
-  // está sendo dividido   pior do que mostrar a opção.
+  // Um item antigo já dividido por dias continua mostrando a regra em vigor.
   return oferecidas.includes(item.rateio) ? oferecidas : [item.rateio, ...oferecidas];
 };
 

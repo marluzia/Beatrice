@@ -72,8 +72,8 @@ export async function descompactar(dados) {
 }
 
 /**
- * O pacote exportado, mais enxuto para caber num link: sem espaços e sem o
- * "quem é você" de quem compartilhou   quem abre escolhe quem é.
+ * O pacote exportado sem espaços e sem o "quem é você" de quem compartilhou: quem abre
+ * escolhe quem é.
  */
 export function pacoteParaLink(textoExportado) {
   const pacote = JSON.parse(textoExportado);
@@ -85,7 +85,6 @@ export function pacoteParaLink(textoExportado) {
   return JSON.stringify(pacote);
 }
 
-/** O contrário de pacoteParaLink: o pacote pronto para importar. */
 export function pacoteDoLink(texto) {
   const pacote = JSON.parse(texto);
   if (pacote?.enxuto && pacote.estado) {
@@ -95,12 +94,10 @@ export function pacoteDoLink(texto) {
   return JSON.stringify(pacote);
 }
 
-/** Os dados de um link → o texto que importarConjunto entende. */
 export async function lerLink(dados) {
   return pacoteDoLink(await descompactar(dados));
 }
 
-/** O endereço completo do link de um conjunto exportado. */
 export async function linkDoConjunto(textoExportado, base = enderecoBase()) {
   return `${base}${PREFIXO_DO_LINK}${await compactar(pacoteParaLink(textoExportado))}`;
 }

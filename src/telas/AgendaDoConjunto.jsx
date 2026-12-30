@@ -5,7 +5,6 @@ import PassoAgenda from "../passos/PassoAgenda.jsx";
 import { hojeISO } from "../nucleo/resumo.js";
 import { dentroDaJanela, janelaDoFechamento } from "../nucleo/agenda/datas.js";
 
-/** A agenda do conjunto, fora do Fechar contas: o mês e o dia tocado, que abre num modal (o lápis abre o de hoje). */
 export default function AgendaDoConjunto({ app }) {
   const { estado, acoes, modo, ir } = app;
   // Abre no mês de hoje, sem dia escolhido. Na temporada, no período dela

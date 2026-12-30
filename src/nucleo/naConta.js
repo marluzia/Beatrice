@@ -12,10 +12,8 @@ import { ciclosForaDoCorte, corteValido, janelaDoFechamento } from "./agenda/dat
 import { quemPagouAFatura } from "./ciclos.js";
 import { temPrecos } from "./precos.js";
 
-/** Sai do bolso (não de dentro de uma fatura)? O mesmo critério do acerto. */
 const avulsa = (item) => item.especie === "reais" || (item.especie === "porUso" && item.origemUso === "reais");
 
-/** O último dia de uma despesa datada: o fim do período dela, ou o dia. */
 const ultimoDia = (item) => (typeof item.ate === "string" && item.ate > (item.data ?? "") ? item.ate : item.data);
 
 /** As despesas de antes do período: avulsas datadas e faturas que terminam antes. */

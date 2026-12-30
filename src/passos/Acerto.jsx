@@ -12,24 +12,14 @@ const emReais = (centavos) => reais(centavos / 100);
 const POR_EXTENSO = ["Nenhum", "Um", "Dois", "Três", "Quatro", "Cinco", "Seis", "Sete", "Oito", "Nove", "Dez"];
 
 /**
- * Quem transfere para quem.
- *
- * A seção anterior diz quanto cada pessoa DEVE do fechamento. Esta diz quanto
- * ela precisa transferir, que é outra coisa e a diferença entre as duas é
- * justamente quem adiantou dinheiro por quem.
- *
- * Só entram aqui as despesas que alguém centralizou. Quando cada um pagou a
- * própria parte direto   todo mundo passando o próprio cartão  , aquela
- * despesa não gera dívida nenhuma entre o grupo, e ela aparece à parte para a
- * casa saber que não foi esquecida.
+ * Quem transfere para quem. Só entram as despesas que alguém centralizou; as que cada um
+ * pagou direto não geram dívida e aparecem à parte.
  */
 export default function Acerto({ estado, resultado, indicePorId = {}, modo, travado, eu = null }) {
   const acerto = acertoDe(estado, resultado);
   const mes = MESES[(estado.periodo?.mes ?? 1) - 1];
 
-  // Travado enquanto houver centavo a ceder e ninguém tiver assumido. Mostrar
-  // transferências por cima de uma conta que não fecha seria pedir um Pix de
-  // um valor que ainda vai mudar.
+  // Enquanto ninguém assume o centavo, o valor das transferências ainda pode mudar.
   if (travado || acerto.precisaCeder) {
     return (
       <Ficha>
@@ -70,7 +60,6 @@ export default function Acerto({ estado, resultado, indicePorId = {}, modo, trav
             : `${POR_EXTENSO[n] ?? n} ${n === 1 ? "transferência zera" : "transferências zeram"} os saldos${modo.faturas === false ? "" : ` de ${mes}`}. Ninguém paga duas vezes.`}
       </p>
 
-      {/* Só a relação: o diagrama e a frase. Confirmar cada pagamento é em Financeiro › Acertar › Transferências. */}
       {n > 0 && (
         <div className="cartao lista-da-divisao">
           {vocePrimeiro(acerto.transferencias, eu, (t) => t.de === eu || t.para === eu).map((t) => {
@@ -93,7 +82,7 @@ export default function Acerto({ estado, resultado, indicePorId = {}, modo, trav
           })}
         </div>
       )}
-      {n > 0 && <p className="nota">Os pagamentos pendentes se confirmam em Financeiro › Acertar › Transferências.</p>}
+      {n > 0 && <p className="nota">Os pagamentos pendentes se confirmam em Painel › Acertos › Transferências.</p>}
 
       {(acerto.sobraDevendo !== 0 || acerto.sobraRecebendo !== 0) && (
         <Alerta nivel="erro">

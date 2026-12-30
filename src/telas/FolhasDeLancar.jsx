@@ -6,20 +6,14 @@ import LancarDespesa from "./LancarDespesa.jsx";
 import LancarLembrete from "./LancarLembrete.jsx";
 import LancarRegistro from "./LancarRegistro.jsx";
 
-/** O título de cada modal de lançamento. */
 export const TITULO_DA_FOLHA = {
   despesa: "Lançar despesa",
   lembrete: "Lançar lembrete",
   registro: "Lançar registro",
 };
 
-/**
- * Lançar despesa, no modal: no topo, importar arquivo e foto (teclas
- * pequenas, de calculadora); embaixo, a escolha Avulsa | Cíclica, que já vem
- * na avulsa, e o formulário dela logo abaixo. Sem faturas, só há a avulsa.
- */
 export function DespesaNaFolha({ app, params, comCiclica = app.modo.faturas !== false, aoMudarTipo = null }) {
-  // No "+", a cíclica aparece se algum conjunto da pessoa tem faturas (`comCiclica`).
+  // No "+", a recorrente aparece se algum conjunto da pessoa tem faturas (`comCiclica`).
   const semFaturas = !comCiclica;
   const [tipo, setTipoCru] = useState(!semFaturas && params?.tipo === "ciclica" ? "ciclica" : "avulsa");
   const setTipo = (t) => {
@@ -42,7 +36,7 @@ export function DespesaNaFolha({ app, params, comCiclica = app.modo.faturas !== 
         <EscolhaComLapis
           opcoes={[
             { valor: "avulsa", rotulo: "Avulsa" },
-            { valor: "ciclica", rotulo: "Cíclica" },
+            { valor: "ciclica", rotulo: "Recorrente" },
           ]}
           valor={tipo}
           aoMudar={setTipo}
@@ -54,7 +48,6 @@ export function DespesaNaFolha({ app, params, comCiclica = app.modo.faturas !== 
   );
 }
 
-/** O que vai dentro de cada modal de lançamento. */
 export default function ConteudoDaFolha({ app, oque, params = {} }) {
   if (oque === "despesa") return <DespesaNaFolha app={app} params={params} />;
   if (oque === "lembrete") return <LancarLembrete app={app} rota={params} />;

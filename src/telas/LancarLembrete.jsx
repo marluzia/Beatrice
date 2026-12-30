@@ -13,7 +13,6 @@ import { MAXIMO_DO_LEMBRETE } from "../nucleo/lembretes.js";
 const listaEmBranco = (data = null, fixado = false) => ({ titulo: "", novo: "", itens: [], data, pessoas: [], fixado });
 const notaEmBranco = (data = null, fixado = false) => ({ texto: "", data, pessoas: [], fixado });
 
-/** O rascunho de um lembrete que já existe (para editar). */
 export const rascunhoDoLembrete = (l) => ({
   ...(l.tipo === "lista"
     ? { titulo: l.titulo ?? "", novo: "", itens: (l.itens ?? []).map((x) => ({ ...x })) }
@@ -24,9 +23,7 @@ export const rascunhoDoLembrete = (l) => ({
 });
 
 /**
- * O que todo lembrete tem além do conteúdo: a data agendada (a da agenda e da
- * notificação; sem ela, vale o dia do lançamento), as pessoas marcadas e se
- * ele vai fixado no quadro do painel (sem fixar, é só a notificação).
+ * Sem data agendada, vale o dia do lançamento; sem fixar, o lembrete é só a notificação.
  */
 export function CamposDoLembrete({ rascunho, setRascunho, estado, indicePorId }) {
   return (
@@ -63,7 +60,6 @@ export const itensDaLista = (lista) => [
   ...(lista.novo.trim() ? [{ id: novoId("li"), texto: lista.novo.trim(), feito: false }] : []),
 ];
 
-/** Nome e itens de uma lista, a data agendada e as pessoas marcadas. */
 export function CamposDaLista({ lista, setLista, estado, indicePorId }) {
   const somarItem = () => {
     const texto = lista.novo.trim();
@@ -109,7 +105,6 @@ export function CamposDaLista({ lista, setLista, estado, indicePorId }) {
   );
 }
 
-/** O texto da nota, a data agendada e as pessoas marcadas. (Quem se vincula a uma nota é o registro.) */
 export function CamposDaNota({ nota, setNota, estado, indicePorId }) {
   return (
     <div className="formulario formulario--classico">
@@ -129,15 +124,8 @@ export function CamposDaNota({ nota, setNota, estado, indicePorId }) {
   );
 }
 
-/**
- * Lançar lembretes: a escolha Lista | Nota (riscada pelo lápis) e o
- * formulário de cada uma. Como em
- * Lançar despesas, depois de lançar só aparece o aviso de sucesso; o que foi
- * lançado se confere em Ver lembretes.
- */
 export default function LancarLembrete({ app, rota }) {
   const { estado, acoes, ir, indicePorId } = app;
-  // A nota vem marcada; a lista só quando pedida.
   const [tipo, setTipo] = useState(rota?.tipo === "lista" ? "lista" : "nota");
   const fixar = rota?.fixado === true;
   const [lista, setLista] = useState(() => listaEmBranco(rota?.data ?? null, fixar));

@@ -2,7 +2,6 @@
 
 /* ------------------------------------------------------- contas (faturas) --- */
 
-/* Um campo de consumo de aparelho com o x que tira a conta dele. */
 .campo-com-x {
   display: inline-flex;
   align-items: flex-end;
@@ -100,10 +99,6 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   cursor: grab;
 }
-
-/* ----------------------------------------------------- fichário de contas --- */
-
-/* Linhas da fatura no celular: nome em cima, o resto quebra embaixo. */
 
 /* Cabeçalho do item no celular: o nome numa linha inteira em cima, e o valor
    e os controles (ajustar, duplicar, remover) numa linha embaixo. */

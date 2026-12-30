@@ -119,7 +119,6 @@ export function calcular(estado: Estado): Resultado {
 
   validos.forEach((item, i) => processar(item, custos[i], false));
 
-  // Cada regra tem o seu jeito de não fechar, e cada um merece a sua mensagem.
   validos.forEach((item, i) => {
     if (item.rateio.tipo === "presenca") {
       const exata = regraExata({
@@ -153,7 +152,6 @@ export function calcular(estado: Estado): Resultado {
     }
   });
 
-  // Um ciclo dividido por porcentagem avisa como um item, se não somar 100.
   for (const f of faturas) {
     if (f.rateio?.tipo !== "porcentagem") continue;
     const soma = somar(moradores.map((m) => (f.rateio as { porcentagens: Record<string, number> }).porcentagens[m.id] ?? 0));

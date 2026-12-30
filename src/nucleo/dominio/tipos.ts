@@ -17,7 +17,6 @@ export type CicloId = string;
 export interface Morador {
   id: MoradorId;
   nome: string;
-  /** Dias fora no período do fechamento. */
   diasFora: number;
   /** Dias fora dentro do ciclo de cada fatura, quando ele não coincide com o período. */
   diasForaPorCiclo?: Record<CicloId, number>;
@@ -25,12 +24,11 @@ export interface Morador {
 
 // ── Recurso ────────────────────────────────────────────────────────────────
 
-/** A unidade física em que cada recurso medido é cobrado. */
 export type Unidade = "kwh" | "m3";
 
 /**
- * O recurso que um ciclo mede. `null` é um ciclo só monetário   aluguel,
- * condomínio, internet: tem linhas e valor, mas nenhuma grandeza física.
+ * `null` é um ciclo só monetário (aluguel, condomínio, internet): tem linhas e valor, mas
+ * nenhuma grandeza física.
  */
 export type Recurso = Unidade | null;
 
@@ -63,11 +61,9 @@ export type Custo =
   | { tipo: "porHora"; horas: number; porCiclo: Record<CicloId, number> }
   | { tipo: "reais"; valor: number };
 
-/** Um custo já em reais, separado pela conta de onde ele sai. */
 export interface CustoBruto {
   /** Quanto sai de cada ciclo. Um ciclo que o item não toca não aparece. */
   porCiclo: Record<CicloId, number>;
-  /** Quanto sai do bolso, sem passar por fatura. */
   reais: number;
 }
 
@@ -81,10 +77,8 @@ export type Rateio =
   /** Cada um declara a sua fatia em porcentagem. Deveria somar 100. */
   | { tipo: "porcentagem"; porcentagens: Record<MoradorId, number> }
   /**
-   * Cada um declara quanto paga, em reais. Diferente de todas as outras, esta
-   * regra não é uma proporção: são valores exatos, e por isso a soma precisa
-   * bater com o custo do item. Quando não bate, o fechamento reclama em
-   * vermelho em vez de ajustar por baixo do pano.
+   * Cada um declara quanto paga, em reais. Não é proporção: a soma precisa bater com o
+   * custo do item, e o fechamento reclama quando não bate.
    */
   | { tipo: "valor"; valores: Record<MoradorId, number> }
   /**
@@ -100,9 +94,8 @@ export type Rateio =
   | { tipo: "ajuste"; ajustes: Record<MoradorId, number> }
   | {
       /**
-       * `uso` conta vezes (inteiros: três lavagens); `horas` conta tempo
-       * (decimais: 2,5 horas de ar-condicionado). Para o motor são a mesma
-       * coisa   uma quantidade por pessoa   e o que muda é o que a tela pede.
+       * `uso` conta vezes (inteiros); `horas` conta tempo (decimais). Para o motor são a
+       * mesma coisa; muda o que a tela pede.
        */
       tipo: "uso" | "horas";
       usos: Record<MoradorId, number>;
@@ -142,13 +135,10 @@ export interface TaxaFixa {
  */
 export interface Fatura {
   id: CicloId;
-  /** Como a casa chama este ciclo: "Luz", "Água", "Gás", "Aluguel". */
   nome: string;
-  /** O que ele mede. `null` = só dinheiro. */
   recurso: Recurso;
   /** Quanto foi consumido, na unidade do recurso. Zero num ciclo sem recurso. */
   quantidade: number;
-  /** O total da conta. */
   valor: number;
   /** Forma atual: as taxas linha a linha. */
   taxas?: TaxaFixa[];
@@ -157,9 +147,8 @@ export interface Fatura {
   /** Tamanho do ciclo em dias, quando ele não coincide com o período. */
   dias?: number;
   /**
-   * Como o que sobra deste ciclo se divide. Sem regra, vai pela régua do uso
-   * comum (`calibragem`). Uma conta só de valor   aluguel   costuma ter regra
-   * própria: igual, por dias, por porcentagem.
+   * Como se divide o que sobra deste ciclo. Sem regra, vai pela régua do uso comum
+   * (`calibragem`).
    */
   rateio?: Rateio;
   /** Quem divide o que sobra da fatura (e as taxas). Sem a lista, todos os moradores. */
@@ -178,22 +167,14 @@ export interface Periodo {
 // ── Presença: quem estava em casa, dia a dia ───────────────────────────────
 
 /**
- * Para cada dia de um ciclo, quem estava em casa naquele dia.
- *
- * O domínio recebe isto já resolvido, como listas de ids   nenhuma data entra
- * aqui, porque o motor não sabe de agenda. É a tradução que converte as
- * ausências e as estadias marcadas na tela nestas listas.
- *
- * Quando existe, a divisão por presença é exata: dá para saber se duas viagens
- * coincidiram. Quando não existe   porque a casa só informou "ficou 5 dias
- * fora", sem dizer quais   a regra volta a estimar e o fechamento avisa.
+ * Para cada dia de um ciclo, quem estava em casa. O domínio não sabe de datas: a tradução
+ * converte as ausências e as estadias nestas listas. Sem elas, a divisão por presença
+ * volta a estimar e o fechamento avisa.
  */
 export type PresencaPorDia = MoradorId[][];
 
 export interface Presencas {
-  /** O período do fechamento. */
   mes?: PresencaPorDia;
-  /** Cada ciclo de fatura, pelo id. */
   porCiclo?: Record<CicloId, PresencaPorDia | undefined>;
 }
 
@@ -207,7 +188,6 @@ export interface Estado {
   faturas: Fatura[];
   moradores: Morador[];
   itens: Item[];
-  /** Quem estava em casa em cada dia, quando a casa marcou as datas. */
   presencas?: Presencas;
 }
 
@@ -237,11 +217,9 @@ export interface TotalMorador {
   moradorId: MoradorId;
   nome: string;
   diasContados: number;
-  /** Quanto cada um deve de cada ciclo. */
   porCiclo: Record<CicloId, number>;
   reais: number;
   total: number;
-  /** O total desmontado item a item. */
   linhas: { nome: string; valor: number }[];
 }
 
@@ -252,18 +230,14 @@ export interface Alerta {
 
 // ── Fechamento ─────────────────────────────────────────────────────────────
 
-/** O que o fechamento mediu de cada ciclo. */
 export interface CicloCalculado {
   id: CicloId;
   nome: string;
   recurso: Recurso;
-  /** Dias do ciclo. */
   dias: number;
-  /** Dias de cada um dentro dele. */
   diasContados: Record<MoradorId, number>;
   /** Reais por unidade consumida. Zero num ciclo sem recurso. */
   tarifa: number;
-  /** O total da fatura. */
   valor: number;
   /** O que nenhum item explicou e virou uso comum. */
   sobra: number;

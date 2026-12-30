@@ -1,16 +1,9 @@
-// Apoio de teste: conjuntos escritos na forma de antes dos ciclos (v9).
-//
-// Muitos casos de teste montam o estado com `faturas: { luz, agua }`, que é
-// como o app guardava tudo até a v9. Em vez de reescrever cada caso, eles
-// passam pela MESMA migração que um conjunto salvo passa ao ser aberto. Assim
-// o teste continua dizendo o que dizia, e de brinde prova que a migração não
-// muda nenhum número.
-//
-// Só os testes importam daqui.
+// Apoio de teste: conjuntos escritos na forma de antes dos ciclos (v9), com `faturas: {
+// luz, agua }`. Eles passam pela mesma migração de um conjunto salvo, o que de brinde
+// prova que ela não muda nenhum número.
 
 import { migrarEstado, sanear } from "../persistencia.js";
 
-/** Um estado da v9 (faturas luz/água, item.unidade, item.eventos) na forma atual. */
 export const deDuasFaturas = (estado) => sanear(migrarEstado(estado, 9));
 
 /**

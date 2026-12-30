@@ -7,7 +7,6 @@ import { num } from "./formato.js";
 import { modoDoConjunto } from "./modos.js";
 import { precosDe } from "./precos.js";
 
-/** Um item medido por uso ou por hora em que ninguém disse ainda de qual conta ele puxa. */
 const semConta = (item) => {
   const tabela = tabelaDoRegistro(item);
   return Boolean(tabela) && Object.keys(tabela).length === 0;
@@ -18,7 +17,7 @@ export const registraveisDe = (estado) => (estado?.itens ?? []).filter((i) => re
 
 /**
  * O que falta preencher no item para se lançar registro nele, ou null: no
- * avulso, o preço de cada unidade; no cíclico, a conta de onde puxa e o gasto.
+ * tabelado, o preço de cada unidade; no faturado, a conta de onde puxa e o gasto.
  * Basta o gasto das contas ativadas (e pelo menos um).
  */
 export function faltaParaRegistrar(item, estado) {

@@ -18,9 +18,6 @@ describe("em que formato o item está", () => {
   it("item sem os campos não quebra", () => expect(formatoDoItem({})).toBe("sem"));
 });
 
-// O bug que esta seção existe para não deixar voltar: a tela deduzia o formato
-// dos campos do item, então escolher "dia" num item ainda sem data não mudava
-// nada, e os campos para digitar a data nunca apareciam.
 describe("escolher um formato mostra os campos daquele formato", () => {
   it("escolher dia num item SEM data já mostra o campo de data", () => {
     const t = telaDoQuando(semData, "dia");
@@ -71,8 +68,6 @@ describe("trocar de formato mexe só no que precisa", () => {
   });
 
   it("para período, o fim nasce vazio em vez de copiar o começo", () => {
-    // Um período de um dia só é um dia. Igualar os dois seria inventar um
-    // valor que a pessoa não digitou.
     expect(trocaDeFormato(comDia, "periodo")).toEqual({ ate: null });
   });
 

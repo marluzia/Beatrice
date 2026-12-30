@@ -1,14 +1,9 @@
 import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import { SetaComBarra } from "../componentes/Interface.jsx";
+import { temItens } from "../nucleo/modos.js";
 import { aceitaOTipo } from "../nucleo/lancarEm.js";
 
-/**
- * Um cartão de lançar (despesa, registro, lembrete): tocar leva à escolha do
- * conjunto, e nele abre o formulário. O ícone é o mesmo de Lançar no conjunto,
- * no fundo da cor de cada tipo, como em Hoje: despesa vermelha, registro azul
- * e lembrete amarelo.
- */
 function CartaoDeLancar({ icone, cor, nome, texto, falta, aoAbrir }) {
   return (
     <button type="button" className="criar-cartao" disabled={Boolean(falta)} onClick={aoAbrir}>
@@ -24,17 +19,16 @@ function CartaoDeLancar({ icone, cor, nome, texto, falta, aoAbrir }) {
   );
 }
 
-/**
- * "O que vamos criar?": a folha que sobe do botão "+". Conjunto, despesa,
- * registro, lembrete. Despesa, registro e lembrete são atalhos: primeiro se
- * escolhe o conjunto, e nele abre o formulário de sempre. Todos os cartões
- * iguais, com a sombra de tecla de calculadora.
- */
 export default function FolhaDeCriar({ app, aoFechar }) {
   const { panorama, comecarACriar } = app;
+  const aberto = app.estado && !app.estado.encerrado ? app.estado : null;
   const ativos = panorama.filter((p) => !p.estado.encerrado);
-  const semConjunto = ativos.length === 0 ? "Crie um conjunto primeiro." : null;
-  const semItens = ativos.some((p) => aceitaOTipo(p.estado, "registro"))
+  const semConjunto = !aberto && ativos.length === 0 ? "Crie um conjunto primeiro." : null;
+  const semItens = aberto
+    ? temItens(app.modo)
+      ? null
+      : "Este tipo de conjunto não tem registros."
+    : ativos.some((p) => aceitaOTipo(p.estado, "registro"))
     ? null
     : semConjunto ?? "Registros precisam de um item lançado.";
 
@@ -63,7 +57,7 @@ export default function FolhaDeCriar({ app, aoFechar }) {
           icone="despesa"
           cor="vermelho"
           nome="Despesa"
-          texto="Avulsa ou cíclica, por arquivo, foto ou à mão"
+          texto="Avulsa ou recorrente, por arquivo, foto ou à mão"
           falta={semConjunto}
           aoAbrir={() => app.lancarEm("despesa")}
         />

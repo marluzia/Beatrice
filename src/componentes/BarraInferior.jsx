@@ -9,9 +9,8 @@ const ABAS = [
 ];
 
 /**
- * A barra de baixo: quatro abas e, no meio, o botão de criar (o "+" preto com
- * a sombra mostarda). Com a folha de criar aberta, o "+" vira "×"; enquanto a
- * .IA é arrastada (`lixeira`: "arrastando" ou "sobre" ela), vira a lixeira.
+ * Com a folha de criar aberta, o "+" vira "×"; enquanto a .IA é arrastada (`lixeira`:
+ * "arrastando" ou "sobre" ela), vira a lixeira.
  */
 export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = false, lixeira = null }) {
   return (

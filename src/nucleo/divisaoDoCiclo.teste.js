@@ -16,7 +16,7 @@ function moradia() {
 }
 const totalDe = (r, id) => r.moradores.find((m) => m.moradorId === id)?.total ?? 0;
 
-describe("como uma cíclica divide", () => {
+describe("como uma recorrente divide", () => {
   it("conta antiga: medida ou na régua é registros + régua; só de valor com regra própria, calculadora", () => {
     expect(divisaoDoCiclo({ recurso: "kwh" })).toBe("registros");
     expect(divisaoDoCiclo({ recurso: null, rateio: "comum" })).toBe("registros");
@@ -48,7 +48,7 @@ describe("como uma cíclica divide", () => {
   });
 });
 
-describe("a calculadora da cíclica", () => {
+describe("a calculadora da recorrente", () => {
   it("as teclas, na ordem: igual, cotas, percentual, valor, ajuste, dias, horas, uso", async () => {
     const { REGRAS_DA_CALCULADORA } = await import("./ciclos.js");
     expect(REGRAS_DA_CALCULADORA).toEqual(["igual", "cotas", "porcentagem", "valor", "ajuste", "dias", "horas", "uso"]);

@@ -103,7 +103,6 @@ describe("escrever no próprio campo", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(campo().value).toBe("Ana");
     fireEvent.click(campo());
-    // Ninguém, Ana, Bia.
     for (let i = 0; i < 3; i++) fireEvent.keyDown(campo(), { key: "ArrowDown" });
     fireEvent.keyDown(campo(), { key: "Enter" });
     expect(marcados()).toBe("b");

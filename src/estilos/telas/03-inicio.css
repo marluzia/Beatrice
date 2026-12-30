@@ -1,70 +1,11 @@
 /* O Início. */
 
-/* ------------------------------------------------------------ início --- */
-
 .cartao-saldo {
-  padding: 18px 18px 16px;
+  padding: 14px;
   background: var(--cartao);
-  border: 1.5px solid var(--tinta);
-  border-radius: 22px;
-}
-
-.cartao-saldo__topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.cartao-saldo__topo h2 {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.cartao-saldo__anel {
-  display: grid;
-  place-items: center;
-  padding: 10px 0 14px;
-}
-
-.cartao-saldo__base {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--linha);
-}
-
-.direita {
-  text-align: right;
-}
-
-.rotulo-ponto {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--tinta-2);
-}
-
-.rotulo-ponto::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.rotulo-ponto--pagar::before {
-  background: var(--vermelho);
-}
-
-.rotulo-ponto--receber::before {
-  background: var(--verde);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  box-shadow: var(--sombra-bege);
 }
 
 .anel {
@@ -87,7 +28,6 @@
   text-align: center;
 }
 
-/* O total desenhado com as pessoas: pizza, segmento ou polígono. */
 .figura-total {
   position: relative;
   flex: none;
@@ -98,7 +38,6 @@
   overflow: visible;
 }
 
-/* Os pontos (um por pessoa) ficam meio apagados: marcam as pessoas sem pesar mais que o contorno. */
 .figura-total__ponto {
   fill: var(--tinta);
   opacity: 0.1;
@@ -119,14 +58,12 @@
   letter-spacing: 0.2em;
 }
 
-/* Duas pessoas: "Total" fica logo acima do segmento. */
 .figura-total--segmento .figura-total__miolo {
   bottom: 50%;
   justify-content: flex-end;
   padding-bottom: 10px;
 }
 
-/* Uma pessoa: "Total" dentro da pizza colorida. */
 .figura-total--pizza .figura-total__miolo .rotulo {
   font-weight: 700;
   color: var(--tinta);
@@ -139,36 +76,22 @@
 
 .acoes-rapidas {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-/* Três teclas numa fileira, baixas: o nome um pouco menor. */
-.acoes-rapidas .acao-rapida {
-  aspect-ratio: auto;
-  min-height: 92px;
-}
-
-.acoes-rapidas .acao-rapida strong {
-  font-size: 12.5px;
-}
-
-/* Teclas de calculadora: quadradas, creme, com a sombra creme-escura logo embaixo. */
 .acao-rapida {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 10px;
-  aspect-ratio: 1;
-  min-height: 0;
-  padding: 10px 8px;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 16px;
   background: var(--areia);
   border: none;
   border-radius: 16px;
   box-shadow: 0 5px 0 var(--creme-escuro);
   color: var(--tinta);
-  text-align: center;
+  text-align: left;
   transition:
     transform 90ms ease,
     box-shadow 90ms ease;
@@ -267,8 +190,8 @@
 
 .cartao-evento__valor {
   flex: none;
-  font-family: var(--mono);
-  font-size: 13.5px;
+  font-size: 14.5px;
+  font-weight: 600;
   color: var(--tinta);
 }
 

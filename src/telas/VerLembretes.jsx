@@ -13,7 +13,6 @@ const normal = (s) =>
 
 const tituloDe = (l) => (l.tipo === "lista" ? l.titulo || "Lista sem nome" : l.texto || "Nota em branco");
 
-/** Ver lembretes: as listas e as notas, com busca e a pasta Todos | Listas | Notas, numa lista como a de Ver despesas. */
 export default function VerLembretes({ app, busca, janela }) {
   const { estado, ir } = app;
   const [tipo, setTipo] = useState("todos");
@@ -28,7 +27,6 @@ export default function VerLembretes({ app, busca, janela }) {
       (!termo || [l.titulo, l.texto, ...(l.itens ?? []).map((x) => x.texto)].some((t) => normal(t).includes(termo))),
   );
 
-  // A segunda linha: quantos itens feitos (na lista) e quem lançou.
   const detalhe = (l) => {
     const { por } = autoriaDe(l);
     const feitos = (l.itens ?? []).filter((x) => x.feito).length;
@@ -57,7 +55,6 @@ export default function VerLembretes({ app, busca, janela }) {
           <p className="rotulo-secao rotulo-secao--na-pasta">
             {lista.length} {lista.length === 1 ? "lembrete" : "lembretes"}
           </p>
-          {/* Como em Ver despesas: uma linha por lembrete; tocar abre a tela dele. */}
           <div className="cartao-lista">
             {lista.map((l) => (
               <button key={l.id} type="button" className="linha-despesa linha-lembrete" onClick={() => ir("lancamento", { tipo: "lembrete", id: l.id })}>

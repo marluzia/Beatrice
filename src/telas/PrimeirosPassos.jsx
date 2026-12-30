@@ -6,18 +6,12 @@ import EscolherItens from "./EscolherItens.jsx";
 import { EscolhaDePeriodo, mensagemDoPeriodo } from "../componentes/EscolhaDeDatas.jsx";
 import { escolhaDoPeriodo } from "./Periodo.jsx";
 
-/** A linha que diz o que fazer em cada etapa. */
 const TEXTOS = {
   Itens: "Toque nos aparelhos e equipamentos que o conjunto divide pelo uso. Quanto cada um gasta se configura depois, em Itens.",
   Despesas: "Lance as despesas que o conjunto já tem. Dá para lançar uma atrás da outra.",
   Período: "O intervalo em que as despesas se somam e se dividem. Dá para mudar depois, no lápis do Painel.",
 };
 
-/**
- * A etapa Período: a agenda já aberta, com o período de agora marcado (o
- * mês de hoje; na temporada, uma semana). Escolhido só o início, Concluir
- * espera o fim. O texto de cima diz o que falta escolher.
- */
 function EscolherPeriodo({ app, aoVoltar, aoConcluir }) {
   const { aoMudar, ...escolha } = escolhaDoPeriodo(app, { criando: true });
   const [pelaMetade, setPelaMetade] = useState(null);
@@ -48,10 +42,8 @@ function EscolherPeriodo({ app, aoVoltar, aoConcluir }) {
 }
 
 /**
- * As últimas etapas de criar um conjunto, já com ele criado: os itens (menos
- * no evento e na temporada), as despesas e o período (menos no evento). Concluir leva ao painel. Voltar da
- * primeira delas, ou tocar em Conjunto ou Pessoas, reabre a criação
- * (NovoConjunto) naquela etapa.
+ * As últimas etapas da criação, já com o conjunto criado. Voltar da primeira, ou tocar em
+ * Conjunto ou Pessoas, reabre a criação (NovoConjunto) naquela etapa.
  */
 export default function PrimeirosPassos({ app }) {
   const { modo, irAoPainel, voltarParaACriacao, aoTopo } = app;
@@ -66,7 +58,6 @@ export default function PrimeirosPassos({ app }) {
   };
   const voltar = () => irPara(etapas[indice - 1]);
   const avancar = () => irPara(etapas[indice + 1]);
-  // Em Despesas, o rodapé de lançar tem Voltar, Lançar e Continuar (Concluir, se é a última).
   const ultima = indice === etapas.length - 1;
   const naFolha = { aoFechar: ultima ? irAoPainel : avancar, rotuloDoFechar: ultima ? "Concluir" : "Continuar", aoVoltar: voltar };
 

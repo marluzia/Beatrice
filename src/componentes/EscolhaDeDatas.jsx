@@ -19,7 +19,6 @@ const curta = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)
 /** Quantos dias tem o período, contando o primeiro e o último. */
 const duracao = (de, ate) => distanciaEmDias(de, ate) + 1;
 
-/** O mês com as setas e a grade dos dias. Quem usa diz o que cada dia pode e como aparece. */
 function Mes({ inicial, min, max, pode, classeDo, sobre = () => "", aoTocar }) {
   const hoje = hojeISO();
   const [visivel, setVisivel] = useState(() => {
@@ -92,16 +91,12 @@ export function mensagemDoPeriodo({ de, ate, minimoDeDias = 1, maximoDeDias = nu
 }
 
 /**
- * Início e fim numa agenda só, como numa reserva de hospedagem: o primeiro
- * toque marca o início, o segundo o fim, e o intervalo fica pintado. Tocar em
- * Início ou Fim, no alto, diz qual dos dois o próximo toque muda.
+ * Início e fim numa agenda só: o primeiro toque marca o início, o segundo, o fim.
+ * `aoMudar({ de, ate })` vem a cada toque; `ate` é o último dia, incluído, e fica null
+ * enquanto falta o fim.
  *
- * `aoMudar({ de, ate })` vem a cada toque; `ate` é o último dia, incluído, e
- * fica null enquanto falta o fim. Os dias que não dão um período do tamanho
- * permitido (`minimoDeDias`, `maximoDeDias`) ficam apagados e, escolhido o início,
- * também os anteriores a ele: para trocá-lo, toca-se em Início. Com o início
- * `travado`, só o fim se escolhe. O que fazer agora se diz fora daqui, no texto
- * de cima (`mensagemDoPeriodo`).
+ * Os dias que não dão um período do tamanho permitido (`minimoDeDias`, `maximoDeDias`)
+ * ficam apagados. Com o início `travado`, só o fim se escolhe.
  */
 export function EscolhaDePeriodo({
   de,
@@ -153,7 +148,6 @@ export function EscolhaDePeriodo({
             aria-pressed={lado === p.chave}
             disabled={p.chave === "de" ? travado : !de}
             onClick={() => {
-              // Trocar o início com o fim por escolher: começa de novo.
               if (p.chave === "de" && de && !ate) aoMudar({ de: null, ate: null });
               setLado(p.chave);
             }}
@@ -168,7 +162,6 @@ export function EscolhaDePeriodo({
   );
 }
 
-/** A folha que sobe com a agenda, por cima de tudo (até do modal de lançar). */
 function FolhaDaAgenda({ titulo, comFoco, aoFechar, children }) {
   const folha = useRef(null);
   useEffect(() => {
@@ -210,7 +203,6 @@ function FolhaDaAgenda({ titulo, comFoco, aoFechar, children }) {
   );
 }
 
-/** Um dia só: tocar nele já escolhe e fecha. Com `aoLimpar`, dá para ficar sem data. */
 export function FolhaDeUmDia({ titulo, valor, min, max, comFoco = false, aoEscolher, aoLimpar = null, aoFechar }) {
   const dentro = (dia) => (!min || dia >= min) && (!max || dia <= max);
   return (
@@ -237,7 +229,6 @@ export function FolhaDeUmDia({ titulo, valor, min, max, comFoco = false, aoEscol
   );
 }
 
-/** Um período: nada muda até Confirmar, que espera o início e o fim. */
 export function FolhaDePeriodo({ titulo, de, ate, comFoco = false, aoConfirmar, aoLimpar = null, aoFechar, ...regras }) {
   const [r, setR] = useState({ de: de ?? null, ate: ate ?? null });
   return (

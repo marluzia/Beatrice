@@ -23,7 +23,6 @@ describe("Quem cede, no Fechar contas", () => {
     expect(lista.getAttribute("aria-multiselectable")).toBe("false");
     fireEvent.click(within(lista).getByRole("option", { name: /Bia/ }));
     expect(definirQuemCede).toHaveBeenCalledWith("b");
-    // Sem ninguém escolhido, o monograma sem ponto fica centralizado embaixo da escolha.
     expect(document.querySelector(".cessao-r")).toBeTruthy();
     expect(document.querySelector(".cessao-r--escolhido")).toBeNull();
   });

@@ -1,9 +1,5 @@
-// As três divisões novas: porcentagem, valor em reais e horas.
-//
-// Duas delas são proporções como todas as outras. A terceira, valor, é a
-// única regra do motor em que o número digitado é o valor final   e por isso
-// é a única que pode "não fechar". O teste existe principalmente para provar
-// que quando ela não fecha o motor reclama, em vez de ajustar em silêncio.
+// `valor` é a única regra em que o número digitado é o valor final, e por isso a única
+// que pode não fechar: quando não fecha, o motor reclama em vez de ajustar em silêncio.
 
 import { describe, expect, it } from "vitest";
 import { conferir, conferirEmCentavos, pesosDe, rateiosPermitidos, somaDeclarada } from "./motor.ts";
@@ -124,9 +120,8 @@ describe("divisão por valor em reais", () => {
   });
 
   it("mesmo com erro, a soma cobrada continua fechando com a devida", () => {
-    // O alerta é para a pessoa consertar o lançamento. Enquanto ela não
-    // conserta, o motor não pode inventar nem perder dinheiro: ele divide na
-    // proporção do que foi escrito e o invariante continua de pé.
+    // Enquanto a pessoa não conserta o lançamento, o motor divide na proporção do que foi
+    // escrito, sem inventar nem perder dinheiro.
     const r = calcular(
       casa([emReais(100, { tipo: "valor", valores: { m0: 50, m1: 30, m2: 0 } })]),
     );

@@ -1,9 +1,8 @@
 /* Tokens: cores, tipos, cantos e o reset básico. */
 
 :root {
-  /* A paleta do Figma (App CEDER): papel creme, tinta quase preta e quatro
-     cores de apoio   vermelho (a pagar), verde (a receber), mostarda
-     (destaque, ação) e azul (água, registros). */
+  /* Papel creme, tinta quase preta e quatro cores de apoio: vermelho (a pagar), verde
+     (a receber), mostarda (destaque, ação) e azul (água, registros). */
   --fundo: #f1ebdd;
   --cartao: #faf6ec;
   --areia: #e6dcc6;
@@ -29,6 +28,7 @@
   --azul-fundo: #d5e3ec;
   --laranja: #d9772b;
   --cinza-azul: #dce4e5;
+  --sombra-bege: 0 0 14px 3px rgba(203, 189, 159, 0.6);
 
   /* Os nomes antigos continuam valendo: as telas de edição usam estes. */
   --tinta-fraca: var(--tinta-2);
@@ -97,7 +97,6 @@ button {
     animation: none !important;
   }
 }
-
 
 /* O verde-água das despesas pagas (o anel do total e o status "paga"). */
 :root {

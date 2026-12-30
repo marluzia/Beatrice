@@ -1,7 +1,7 @@
 // CRC: Alocação
 //
 // Responsabilidade: aplicar uma regra a um custo e produzir a parcela de cada
-// participante   o resultado, que é outra coisa que a regra.
+// participante, o resultado, que é outra coisa que a regra.
 // Colabora com: RegraDeAlocação (os pesos), Custo (o que dividir), Explicação
 // (que junta as parcelas por pessoa).
 //
@@ -30,7 +30,6 @@ import { mesmaContagem } from "./morador.ts";
 export interface Janela {
   dias: number;
   contados: DiasContados;
-  /** Quem estava em casa em cada dia, quando a casa marcou as datas. */
   presentes?: PresencaPorDia;
 }
 
@@ -54,7 +53,6 @@ export function medirJanelas(
   return { mes, porCiclo, segueOMes };
 }
 
-/** A parte de uma pessoa num item, separada pela conta de onde sai. */
 export interface Parcela {
   moradorId: MoradorId;
   porCiclo: Record<CicloId, number>;
@@ -77,9 +75,8 @@ export function alocar(
   // própria divisão, mesmo que os ciclos coincidam.
   const separado = usosSeparadosPorCiclo(item);
 
-  // Por presença, dois ciclos com a mesma contagem de dias ainda podem ter
-  // dias diferentes   e aí a divisão exata dá outro resultado em cada um.
-  // Reaproveitar a do mês nesse caso cobraria a luz pelos dias da água.
+  // Por presença, dois ciclos com a mesma contagem podem ter dias diferentes:
+  // reaproveitar a divisão do mês cobraria a luz pelos dias da água.
   const porPresenca = item.rateio.tipo === "presenca";
   const custoTotal = totalDoBruto(bruto);
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 import Icone from "../componentes/Icone.jsx";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
@@ -10,9 +10,8 @@ import { encerra } from "../nucleo/modos.js";
 import { acertaDesde } from "../nucleo/periodos.js";
 import AvisoDeAcertar from "./AvisoDeAcertar.jsx";
 
-const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "cíclica" };
+const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "recorrente" };
 
-/** Uma linha marcável: o conteúdo à esquerda e o quadradinho riscado à direita, dentro dela. */
 export function LinhaMarcavel({ marcada, aoMudar, rotulo, children, desabilitada = false }) {
   return (
     <button
@@ -30,7 +29,6 @@ export function LinhaMarcavel({ marcada, aoMudar, rotulo, children, desabilitada
   );
 }
 
-/** A seleção de uma lista: o conjunto das chaves marcadas, e o "Selecionar todas". */
 export function useSelecao(chaves) {
   const [marcadas, setMarcadas] = useState(() => new Set());
   const validas = new Set(chaves);
@@ -52,9 +50,7 @@ export function useSelecao(chaves) {
   };
 }
 
-/** O rodapé dos modais de acertar: dois botões lado a lado. */
 export function Rodape({ esquerda, direita, fixo = false }) {
-  // Numa tela (o acerto rápido), os botões ficam presos na base da tela, fora da lista.
   if (fixo) {
     return createPortal(
       <div className="rodape-fixo rodape-fixo--dois">
@@ -81,13 +77,11 @@ export function Rodape({ esquerda, direita, fixo = false }) {
 }
 
 /**
- * Despesas em aberto: as que estão na conta e ninguém pagou. No topo,
- * "Selecionar todas"; em cada despesa, a marca à direita; embaixo, Cancelar e
- * Pago (marca as escolhidas como pagas por você).
+ * As despesas que estão na conta e ninguém pagou. Pago marca as escolhidas como pagas por
+ * você.
  */
 export function AcertarDespesas({ app, aoFechar }) {
   const { estado, resultado, acoes, eu } = app;
-  // Primeiro as mais atrasadas (do vencimento ou do dia agendado); depois, as lançadas antes.
   const abertas = despesasEmAberto(estado, resultado);
   const chave = (d) => `${d.tipo}:${d.id}`;
   const selecao = useSelecao(abertas.map(chave));
@@ -139,11 +133,6 @@ export function AcertarDespesas({ app, aoFechar }) {
   );
 }
 
-/**
- * Transferências: Pagar (vermelho) | Receber (verde), as que envolvem você,
- * no mesmo jeito das despesas: "Selecionar todas", a marca em cada uma e,
- * embaixo, Notificar e Pago.
- */
 export function AcertarTransferencias({ app, inicial = "pagar" }) {
   const { estado, resumo, acoes, eu, indicePorId = {} } = app;
   const [lado, setLado] = useState(inicial === "receber" ? "receber" : "pagar");
@@ -177,7 +166,7 @@ export function AcertarTransferencias({ app, inicial = "pagar" }) {
     const desde = encerra(app.modo) ? null : acertaDesde(estado, hojeISO());
     return (
       <p className="vazio-suave">
-        Falta decidir quem cede o centavo que não fecha: em Acertar › Conjunto, na seção Quem cede{desde ? `, a partir de ${curta(desde)}` : ""}.
+        Falta decidir quem cede o centavo que não fecha: em Acertos › Conjunto, na seção Quem cede{desde ? `, a partir de ${curta(desde)}` : ""}.
       </p>
     );
   }
@@ -247,25 +236,18 @@ export function AcertarTransferencias({ app, inicial = "pagar" }) {
   );
 }
 
-/**
- * Acertar, no Financeiro: três caminhos, um por linha. Despesas e
- * Transferências abrem um modal; Conjunto avisa o que muda e leva ao fechamento.
- */
 export default function SecaoAcertar({ app, rota }) {
-  const { ir, esconderBarra } = app;
+  const { ir, lembrar } = app;
   const pedido = rota?.acertar === "pagar" || rota?.acertar === "receber" ? rota.acertar : null;
   const [aberto, setAberto] = useState(pedido ? "transferencias" : null);
-  const fechar = useCallback(() => setAberto(null), []);
-  // Com um modal aberto, a barra de baixo some.
-  useEffect(() => {
-    esconderBarra?.(Boolean(aberto));
-  }, [aberto, esconderBarra]);
-  useEffect(() => () => esconderBarra?.(false), [esconderBarra]);
-
+  const fechar = useCallback(() => {
+    setAberto(null);
+    // Fechado, o modal pedido por um aviso não reabre quando se voltar ao painel.
+    if (pedido) lembrar({ aba: "acertos", acertar: undefined });
+  }, [pedido, lembrar]);
   const opcoes = [
     { chave: "despesas", nome: "Despesas", icone: "despesa", subtitulo: "marcar as pendentes como pagas" },
     { chave: "transferencias", nome: "Transferências", icone: "trocar", subtitulo: "o que você paga ou recebe" },
-    // Encerrado, o conjunto não fecha de novo (só se vê o que ficou).
     ...(app.estado.encerrado
       ? []
       : [
@@ -280,7 +262,7 @@ export default function SecaoAcertar({ app, rota }) {
   const titulo = { despesas: "Despesas", transferencias: "Transferências" }[aberto];
 
   return (
-    <section className="secao-acertar" aria-label="Acertar">
+    <section className="secao-acertar" aria-label="Acertos">
       <div className="cartao-lista secao-acertar__opcoes">
         {opcoes.map((o) => (
           <button

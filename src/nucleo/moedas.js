@@ -1,15 +1,9 @@
-// A moeda de um conjunto: escolhida ao criar, fixa depois.
+// A moeda de um conjunto: escolhida ao criar, fixa depois. O cálculo não muda com ela (o
+// motor arredonda em duas casas em todas, também no iene); muda o símbolo.
 //
-// O cálculo não muda com a moeda   o motor trabalha em centavos de qualquer
-// coisa. Muda o símbolo que as telas, o relatório e as mensagens escrevem.
-// O motor arredonda em duas casas decimais em todas, também no iene, que no dia a
-// dia não tem centavos.
-//
-// Dentro de um conjunto, a tela escreve na moeda dele (`definirMoedaAtual`,
-// chamado pelo App ao abrir o conjunto). Fora dele (o Início, a busca), quem
-// escreve diz a moeda de cada valor.
+// Dentro de um conjunto, a tela escreve na moeda dele (`definirMoedaAtual`, chamado pelo
+// App ao abri-lo). Fora, quem escreve diz a moeda de cada valor.
 
-// A bandeira vem antes do nome em toda lista de moedas (o euro, a da União Europeia).
 export const MOEDAS = {
   BRL: { codigo: "BRL", bandeira: "🇧🇷", nome: "Real", simbolo: "R$" },
   USD: { codigo: "USD", bandeira: "🇺🇸", nome: "Dólar americano", simbolo: "US$" },
@@ -33,7 +27,6 @@ export const MOEDA_PADRAO = "BRL";
 
 export const LISTA_DE_MOEDAS = Object.values(MOEDAS);
 
-/** Um código de moeda que existe, ou o real. */
 export const moedaValida = (codigo) => (MOEDAS[codigo] ? codigo : MOEDA_PADRAO);
 
 let atual = MOEDA_PADRAO;
@@ -42,7 +35,6 @@ export function definirMoedaAtual(codigo) {
   atual = moedaValida(codigo);
 }
 
-/** "R$", "US$", "€"… */
 export const simboloDe = (codigo = atual) => MOEDAS[moedaValida(codigo)].simbolo;
 
 /** "🇺🇸 Dólar americano (US$)": a bandeira do país (ou do bloco), o nome e o símbolo. */

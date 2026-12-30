@@ -36,7 +36,6 @@ describe("modos", () => {
   it("o evento longo conta os dias marcados de cada pessoa", () => {
     expect(modoDoConjunto({ modo: "evento" }).presenca).toBe("nenhuma");
     expect(modoDoConjunto({ modo: "evento", eventoLongo: true }).presenca).toBe("ausencia");
-    // Fora do evento o interruptor não faz nada.
     expect(modoDoConjunto({ modo: "moradia", eventoLongo: true }).presenca).toBe("ausencia");
   });
 
@@ -47,11 +46,9 @@ describe("modos", () => {
   });
 
   it("os passos falam a língua do modo", () => {
-    // Moradores, cotistas e participantes são todos "pessoas" na tela.
     expect(passosDe("multipro")[0].titulo).toBe("Pessoas");
     expect(passosDe("temporada")[0].titulo).toBe("Pessoas");
     expect(passosDe("moradia")[0].titulo).toBe("Pessoas");
-    // A ordem do Fechar contas, como no Figma.
     expect(passosDe("moradia").map((p) => p.chave)).toEqual(["moradores", "itens", "contas", "agenda", "rateio"]);
     expect(passosDe("moradia").map((p) => p.titulo)).toEqual(["Pessoas", "Itens", "Despesas", "Agenda", "Fechar"]);
     expect(passosDe("evento")[0].titulo).toBe("Pessoas");
@@ -76,13 +73,10 @@ describe("estado inicial por modo", () => {
     expect(estado.modo).toBe(chave);
     expect(estado.moradores).toHaveLength(modo.moradores);
     expect(estado.itens).toHaveLength(modo.itens.length);
-    // Num modo com presets (a República), quem decide a régua de partida é o
-    // preset padrão; nos outros, o próprio modo.
     const partida = modo.presets
       ? PRESETS_DA_REPUBLICA[modo.presetPadrao].calibragem
       : modo.calibragem;
     expect(estado.calibragem).toBe(partida);
-    // As contas nascem desligadas em todo modo: o grupo liga as que tem.
     expect(cicloPorId(estado, "luz").ativa).toBe(false);
     expect(cicloPorId(estado, "agua").ativa).toBe(false);
   });
@@ -108,7 +102,7 @@ describe("estado inicial por modo", () => {
 });
 
 describe("os cinco tipos de conjunto", () => {
-  it("evento: sem agenda, sem despesa cíclica, sem dias, sem régua", async () => {
+  it("evento: sem agenda, sem despesa recorrente, sem dias, sem régua", async () => {
     const { reguaVisivel } = await import("./modos.js");
     const m = MODOS.evento;
     expect(m.faturas).toBe(false);
@@ -117,20 +111,18 @@ describe("os cinco tipos de conjunto", () => {
     expect(reguaVisivel(estadoInicial("evento"))).toBe(false);
   });
 
-  it("temporada: agenda e dias, sem despesa cíclica e sem régua", async () => {
+  it("temporada: agenda e dias, sem despesa recorrente e sem régua", async () => {
     const { reguaVisivel } = await import("./modos.js");
     const m = MODOS.temporada;
     expect(m.faturas).toBe(false);
-    // Com o período definido, todos estão lá: marca-se a falta.
     expect(m.presenca).toBe("ausencia");
     expect(m.passos).toContain("agenda");
     expect(m.passos).not.toContain("contas");
     expect(reguaVisivel(estadoInicial("temporada"))).toBe(false);
-    // As despesas nascem divididas por dias.
     expect(estadoInicial("temporada").itens.every((i) => i.rateio === "dias")).toBe(true);
   });
 
-  it("familiar: agenda, despesa cíclica e uso comum por igual de partida", () => {
+  it("familiar: agenda, despesa recorrente e uso comum por igual de partida", () => {
     const e = estadoInicial("familia");
     expect(MODOS.familia.nome).toBe("Familiar");
     expect(MODOS.familia.faturas).toBe(true);
@@ -148,7 +140,6 @@ describe("os cinco tipos de conjunto", () => {
     ]);
     expect(reguaVisivel(estadoInicial("moradia"))).toBe(false);
     expect(reguaVisivel(estadoInicial("moradia", 3, "livre"))).toBe(true);
-    // A marcação não é escolha na república: pedir estadia não muda nada.
     expect(modoDoConjunto({ modo: "moradia", marcacao: "presenca" }).presenca).toBe("ausencia");
   });
 

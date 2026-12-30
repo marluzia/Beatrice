@@ -33,9 +33,6 @@ const dados = (e) => dadosDoRelatorio(e, calcular(e));
 
 beforeEach(() => window.localStorage.clear());
 
-// Quanto cada um deve é só metade do fechamento. A outra metade   quem
-// desembolsou e quem transfere para quem   não ficava registrada em lugar
-// nenhum do relatório.
 describe("o relatório registra quem pagou cada despesa", () => {
   it("lista cada despesa com quem desembolsou", () => {
     const { pagamentos } = dados(casa({ quemCede: 1 }));

@@ -185,8 +185,7 @@
   text-align: left;
 }
 
-/* A lista que se abre (select): a mesma seta para baixo das listas de pessoas
-   (o "baixo" de 20px, na cor do texto de apoio), no lugar da seta do sistema. */
+/* A mesma seta das listas de pessoas, no lugar da do sistema. */
 select.caixa {
   -webkit-appearance: none;
   appearance: none;

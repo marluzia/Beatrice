@@ -4,10 +4,6 @@ import { atividadeDe, hojeISO, quandoFoi } from "../nucleo/resumo.js";
 import { naJanela } from "../nucleo/meses.js";
 import { BarraDeMeses, useMesesDoConjunto } from "./Ver.jsx";
 
-/**
- * Histórico do conjunto: as ações, do mais recente ao mais antigo, com só o
- * filtro de meses de Arquivos.
- */
 export default function Historico({ app }) {
   const { estado, resultado, ir } = app;
   const hoje = hojeISO();

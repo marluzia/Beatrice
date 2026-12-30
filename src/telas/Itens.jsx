@@ -29,10 +29,6 @@ function detalheDoItem(item, estado) {
   return [COMO_MEDE[item.especie], contas.join(" e "), faltaParaRegistrar(item, estado) && "incompleto"].filter(Boolean).join(" · ");
 }
 
-/**
- * Um item no rol, como uma despesa em Consultar: o nome e, embaixo, a etiqueta avulso ou cíclico
- * e o detalhe; tocar abre os dados dele. À direita, os atalhos: o lápis, duplicar e a lixeira.
- */
 function LinhaDoItem({ item, estado, atalhos, aoClicar }) {
   const avulso = ehEquipamento(item);
   const registros = registrosDe(item).length;
@@ -47,7 +43,7 @@ function LinhaDoItem({ item, estado, atalhos, aoClicar }) {
             {item.nome}
           </strong>
           <span>
-            <span className={`tipo-despesa tipo-despesa--${avulso ? "avulsa" : "ciclica"}`}>{avulso ? "avulso" : "cíclico"}</span>{" "}
+            <span className={`tipo-despesa tipo-despesa--${avulso ? "avulsa" : "ciclica"}`}>{avulso ? "tabelado" : "faturado"}</span>{" "}
             {[detalheDoItem(item, estado), registros > 0 && (registros === 1 ? "1 registro" : `${registros} registros`)]
               .filter(Boolean)
               .join(" · ")}
@@ -66,20 +62,18 @@ function LinhaDoItem({ item, estado, atalhos, aoClicar }) {
 const aceitaAvulsos = (grupos) => grupos.some((g) => g.grupo === GRUPO_DOS_EQUIPAMENTOS);
 
 /**
- * A pasta com o rol dos itens do conjunto: Todos, Avulsos (onde existem) e
- * Cíclicos. É a de Catalogar › Itens, com os atalhos de cada linha
- * (`atalhosDe`), e a do passo Itens do Acertar conjunto, sem eles.
+ * Usada na tela Itens, com os atalhos de cada linha (`atalhosDe`), e no passo Itens do
+ * Acertar conjunto, sem eles.
  */
 export function PastaDeItens({ estado, modo, aba, aoMudarAba, atalhosDe = () => [], aoAbrir }) {
   const grupos = gruposDeItens(estado, modo);
   const doConjunto = grupos.flatMap((g) => g.itens).sort(porNome);
 
-  // Avulsos, só no conjunto que os aceita (a Multi).
   const temAvulsos = aceitaAvulsos(grupos);
   const abas = [
     { valor: "todos", rotulo: "Todos", vazio: "Nenhum item ainda." },
-    ...(temAvulsos ? [{ valor: "avulsos", rotulo: "Avulsos", vazio: "Nenhum item avulso ainda." }] : []),
-    { valor: "ciclicos", rotulo: "Cíclicos", vazio: "Nenhum item cíclico ainda." },
+    ...(temAvulsos ? [{ valor: "avulsos", rotulo: "Tabelados", vazio: "Nenhum item tabelado ainda." }] : []),
+    { valor: "ciclicos", rotulo: "Faturados", vazio: "Nenhum item faturado ainda." },
   ];
   const daAba = doConjunto.filter((i) => aba === "todos" || ehEquipamento(i) === (aba === "avulsos"));
 
@@ -111,11 +105,8 @@ export function PastaDeItens({ estado, modo, aba, aoMudarAba, atalhosDe = () => 
 }
 
 /**
- * Catalogar › Itens: o que é um item cíclico e um avulso e, numa pasta de
- * arquivo, o rol dos itens do conjunto (Todos, Avulsos, onde existem, e
- * Cíclicos); tocar num abre os dados dele (`Lancamento.jsx`). O botão Adicionar item, no pé
- * da tela, abre a ficha (`AdicionarItem.jsx`) num modal, como Lançar despesa.
- * `rota.adicionar` abre a tela já com a ficha, e `rota.aba`, na aba pedida.
+ * `rota.adicionar` abre a tela já com a ficha de Adicionar item, e `rota.aba`, na aba
+ * pedida.
  */
 export default function Itens({ app, rota }) {
   const { estado, modo, acoes, eu, ir } = app;
@@ -127,7 +118,6 @@ export default function Itens({ app, rota }) {
   const fechar = () => setAdicionando(false);
   const adicionado = (nome) => {
     fechar();
-    // Em Todos o item novo aparece, seja de que tipo for.
     setAba("todos");
     mostrarAviso(`${nome} adicionado.`);
   };
@@ -142,7 +132,6 @@ export default function Itens({ app, rota }) {
     acoes.duplicarItem(item.id, { semRegistros: true });
     mostrarAviso("Item duplicado, sem os registros.");
   };
-  /** Os mesmos dos três pontos do item: editar e excluir, só para quem adicionou e os administradores. */
   const atalhosDe = (item) => {
     if (estado.encerrado) return [];
     const pode = podeEditar(estado, item, eu);
@@ -153,17 +142,16 @@ export default function Itens({ app, rota }) {
     ];
   };
 
-  // Encerrado, o conjunto só se vê: não há o que adicionar.
   return (
     <div className={`tela ${estado.encerrado ? "" : "tela--com-rodape"}`}>
       <CabecalhoDaSecao app={app} secao="Itens" />
       <p className="texto-apoio">
-        <strong>Cíclico</strong> é o item que consome um recurso já faturado, como um eletrodoméstico: o gasto dele sai da conta
+        <strong>Faturado</strong> é o item que consome algo que chega em conta, como um eletrodoméstico: o gasto dele sai da fatura
         de luz ou de água.
         {temAvulsos && (
           <>
             {" "}
-            <strong>Avulso</strong> é o que não sai de fatura nenhuma, como uma embarcação: tem preço próprio, por mês, dia, hora
+            <strong>Tabelado</strong> é o que não sai de fatura nenhuma, como uma embarcação: tem preço próprio, por mês, dia, hora
             ou uso.
           </>
         )}

@@ -1,7 +1,5 @@
 /* A barra de baixo e o botão de criar. */
 
-/* ------------------------------------------------------------ barra de baixo --- */
-
 .barra-inferior {
   position: fixed;
   left: 50%;
@@ -47,7 +45,6 @@
   text-transform: uppercase;
 }
 
-/* Telas estreitas: o nome inteiro cabe tirando um pouco do espaço entre as letras. */
 @media (max-width: 380px) {
   .barra-inferior {
     padding-inline: 2px;
@@ -89,7 +86,6 @@
   transform: translateX(-50%);
 }
 
-/* Redondo, preto, com a sombra mostarda logo embaixo, como uma tecla. */
 .botao-criar__sombra {
   position: absolute;
   inset: 0;

@@ -1,8 +1,3 @@
-/**
- * As figuras de cada tipo de conjunto (e das ações de criar): formas
- * geométricas chapadas em azul, vermelho, mostarda, verde e preto, num
- * azulejo arredondado. Cada tipo tem a sua, para a lista bater o olho.
- */
 const AZUL = "#3f7fae";
 const VERMELHO = "#b4432f";
 const OURO = "#c9962a";
@@ -17,7 +12,6 @@ const arco = (x0, x1, topo, base) => {
 };
 
 const FIGURAS = {
-  // Um cone de cabeça para baixo com confete saindo: a festa (um pouco menor, para caber com folga no azulejo).
   evento: {
     fundo: "#e6dcc6",
     desenho: (
@@ -29,7 +23,6 @@ const FIGURAS = {
       </g>
     ),
   },
-  // A montanha e o morro, sem o sol.
   temporada: {
     fundo: "#e6dcc6",
     desenho: (

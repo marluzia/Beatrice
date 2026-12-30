@@ -7,7 +7,6 @@ import { categoriaPeloNome, categoriasDoConjunto, despesasNaCategoria, OUTRAS } 
 
 const despesas = (n) => (n === 1 ? "1 despesa" : `${n} despesas`);
 
-/** Uma categoria na lista: o emoji, o nome e quantas despesas; o lápis renomeia ali mesmo e o lixo apaga. */
 function LinhaDaCategoria({ categoria, quantas, aoRenomear, aoApagar }) {
   const [editando, setEditando] = useState(false);
   const [nome, setNome] = useState(categoria.nome);
@@ -59,9 +58,8 @@ function LinhaDaCategoria({ categoria, quantas, aoRenomear, aoApagar }) {
 }
 
 /**
- * A tela Categorias, aberta em Configurar › Ações e em Catalogar: em ordem alfabética, cada uma com
- * renomear e apagar. Em cima, a busca, que filtra a lista e também cria. Outras fica por último e
- * não se mexe: é onde cai a despesa sem categoria ou com uma que foi apagada.
+ * Outras fica por último e não se mexe: é onde cai a despesa sem categoria ou com uma que
+ * foi apagada.
  */
 export default function CategoriasDoConjunto({ app }) {
   const { estado, acoes } = app;
@@ -72,7 +70,6 @@ export default function CategoriasDoConjunto({ app }) {
   const visiveis = todas.filter((c) => normal(c.nome).includes(busca));
   const podeCriar = nova !== "" && !todas.some((c) => normal(c.nome) === busca);
 
-  // Criada, a busca esvazia e a lista volta inteira, com ela no lugar.
   const criar = () => {
     if (!podeCriar) return;
     acoes.adicionarCategoria(nova);
