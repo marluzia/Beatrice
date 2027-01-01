@@ -38,7 +38,6 @@ const linha = (nome, quantidade, valor, comportamento = "consumo") => ({
   comportamento,
 });
 
-/** Uma república de três, com luz e água lançadas e o mês de agosto. */
 function republica() {
   const e = comContasLigadas(estadoInicial("moradia", 3));
   e.periodo = { mes: 8, ano: 2026 };
@@ -125,7 +124,6 @@ describe("um terceiro ciclo no fechamento", () => {
     const comum = r.itens.find((i) => i.id === `__${aluguel.id}`);
     expect(comum.nome).toBe("Aluguel");
     const ana = comum.fatias.find((f) => f.moradorId === e.moradores[0].id);
-    // Agosto, sem datas de leitura: 31 dias. Ana 21, Bia 31, Cau 31.
     expect(ana.total).toBeCloseTo(3000 * (21 / 83), 6);
     const seguro = r.itens.find((i) => i.id === `__taxa_${aluguel.id}_0`);
     expect(seguro.fatias.every((f) => Math.abs(f.total - 30) < 1e-9)).toBe(true);
@@ -225,7 +223,6 @@ describe("o dia de corte", () => {
     const e = republica();
     cicloPorId(e, "luz").janela = { de: "2026-07-25", ate: "2026-08-21" };
     cicloPorId(e, "agua").janela = { de: "2026-07-14", ate: "2026-08-12" };
-    // A água começa primeiro (14/07); a luz termina por último (20/08).
     const limites = limitesDoCorte(e.ciclos, e.periodo);
     expect(limites).toEqual({ de: "2026-06-14", ate: "2026-09-20" });
 
@@ -327,7 +324,6 @@ describe("migração da v9 até a atual", () => {
     const e = sanear(migrarEstado(v9(), 9));
     const r = calcular(e);
     expect(r.somaDevida).toBeCloseTo(270, 10);
-    // Geladeira 30 kWh a R$ 0,90; a máquina, 1 uso de 0,5 kWh dentro do ciclo.
     expect(cicloDe(r, "luz").sobra).toBeCloseTo(270 - 27 - 0.45, 10);
   });
 });
@@ -412,7 +408,6 @@ describe("migração da v10 para a v11", () => {
 
   it("os números não mudam", () => {
     const r = calcular(sanear(migrarEstado(v10(), 10)));
-    // Geladeira 30 kWh + ar 12 kWh a R$ 0,90; o aluguel inteiro no uso comum.
     expect(cicloDe(r, "luz").sobra).toBeCloseTo(90 - 27 - 10.8, 10);
     expect(r.somaDevida).toBeCloseTo(1090, 10);
   });
@@ -424,8 +419,6 @@ describe("evento longo", () => {
     e.periodo = { mes: 1, ano: 2027 };
     e.eventoLongo = true;
     const [ana, bia] = e.moradores;
-    // O evento longo é uma temporada: marcam-se as faltas (janeiro tem 31 dias).
-    // Ana esteve 30 dias e Bia, 10: 3 para 1.
     ana.ausencias = ["2027-01-31"];
     bia.ausencias = Array.from({ length: 20 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`).concat(["2027-01-31"]);
     e.itens = [{ ...criarItem(modeloPorChave("comida"), [ana.id, bia.id]), valor: "400", rateio: "dias" }];

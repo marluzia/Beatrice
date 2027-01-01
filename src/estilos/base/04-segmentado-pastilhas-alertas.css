@@ -1,16 +1,8 @@
-/* Barra segmentada, pastilhas e alertas. */
-
-/* --------------------------------------------------------- segmentado --- */
-
-/* Grade que quebra linha, para nenhuma opção ser cortada no celular. Os traços entre
-   os botões são o `gap` deixando o fundo aparecer: com quebra de linha, uma borda
-   lateral sobraria no fim de cada linha. */
 .segmentado {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
   gap: 1px;
   width: 100%;
-  /* O fundo dos botões, para a sobra da última linha ficar invisível. */
   background: var(--areia);
   border: 1px solid var(--areia);
   border-radius: var(--canto-pequeno);
@@ -20,7 +12,6 @@
 }
 
 .segmentado button {
-  /* Sem isto a coluna não encolhe abaixo da largura do texto. */
   min-width: 0;
   min-height: var(--toque);
   display: flex;
@@ -58,8 +49,6 @@
   }
 }
 
-/* ---------------------------------------------------------- pastilhas --- */
-
 .pastilhas {
   display: flex;
   flex-wrap: wrap;
@@ -94,8 +83,6 @@
   background: var(--regua);
   flex-shrink: 0;
 }
-
-/* ------------------------------------------------------------- alertas --- */
 
 .alerta {
   padding: 14px 16px;

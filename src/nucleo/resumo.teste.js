@@ -23,10 +23,6 @@ import {
 
 beforeEach(() => window.localStorage.clear());
 
-/**
- * A República Girassol do Figma, em miniatura: quatro pessoas, luz com
- * geladeira e uso comum, uma faxina que a Bia pagou e a luz que a Bia pagou.
- */
 function girassol() {
   const e = comContasLigadas(
     estadoDeCriacao({ modo: "moradia", preset: "moderada", voce: "Duda", convidados: ["Bia", "Caio", "Léo"] }),
@@ -50,7 +46,6 @@ function girassol() {
   if (faxina.especie === "porUso") Object.assign(faxina, { origemUso: "reais", valorPorUso: "45", usos: "4" });
   const geladeira = e.itens.find((i) => i.modelo === "geladeira");
   geladeira.consumoPorCiclo = { luz: "36" };
-  // Quem fica com o centavo que não fecha: sem isso o acerto não sai.
   e.quemCede = duda;
   return { e: sanear(e), duda, bia, caio, leo };
 }

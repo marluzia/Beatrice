@@ -17,10 +17,6 @@ import { hojeISO, nomeDe } from "../nucleo/resumo.js";
 import { porHora } from "./VerRegistros.jsx";
 import { temPrecos, unidadeDePreco, unidadesDe } from "../nucleo/precos.js";
 
-/**
- * Só se registra em item completo; sem nenhum, no lugar do formulário vem o que fazer, e
- * o botão de baixo leva a Itens.
- */
 const EXPLICACOES = {
   igual: "Quem paga divide este uso em partes iguais.",
   porcentagem: "Cada um paga a própria fatia deste uso. Deve somar 100%.",
@@ -37,7 +33,6 @@ export default function LancarRegistro({ app, rota }) {
     ...(modo.equipamentos ? [{ valor: "avulsos", rotulo: "Tabelados" }] : []),
     { valor: "ciclicos", rotulo: "Faturados" },
   ];
-  // Abre onde há item completo; empatado, nos tabelados, se houver algum.
   const [tipo, setTipoCru] = useState(() => {
     if (rota?.tipo === "avulsos" || rota?.tipo === "ciclicos") return rota.tipo;
     if (!modo.equipamentos || doTipo("avulsos").length === 0) return "ciclicos";
@@ -55,7 +50,6 @@ export default function LancarRegistro({ app, rota }) {
   const [pagoPor, setPagoPor] = useState(null);
   const [fixado, setFixado] = useState(false);
   const avulso = Boolean(escolhido && ehEquipamento(escolhido));
-  // No faturado, quem pagou é quem pagou cada fatura de onde o item puxa.
   const contasDoItem = escolhido && !avulso ? ciclosDoRegistro(escolhido, estado) : [];
   const somaDosPercentuais = quem.reduce((s, id) => s + num(pesos[id]), 0);
   const unidades = escolhido && temPrecos(escolhido) ? unidadesDe(escolhido) : [];
@@ -82,7 +76,6 @@ export default function LancarRegistro({ app, rota }) {
     if (i) mostrarAviso(`${i.nome} está incompleto: falta ${falta(i)}. Complete em Configurar conjunto › Preferências › Itens.`);
   };
 
-  // Itens abre na mesma aba daqui; sem tabelados, em Todos.
   const naAba = tipos.length > 1 ? tipo : "todos";
 
   const lancar = () => {
@@ -159,8 +152,6 @@ export default function LancarRegistro({ app, rota }) {
             )}
             <CampoData rotulo="Dia" valor={data || null} aoMudar={(v) => setData(v || "")} etiqueta="Dia do registro" />
             <Campo rotulo={rotuloDaQuantidade} valor={quantidade} aoMudar={setQuantidade} rotuloSolto />
-            {/* Quem pagou, como divide e quem paga são do registro; o item é só a
-                caracterização. */}
             {avulso ? (
               <QuemPagou
                 pessoas={estado.moradores}

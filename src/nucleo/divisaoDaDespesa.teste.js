@@ -5,7 +5,6 @@ import { estadoDeCriacao } from "./estadoInicial.js";
 import { resumoDoConjunto } from "./resumo.js";
 import { avisosDasDespesas, centavosQueSobram, divisaoDaDespesa } from "./divisaoDaDespesa.js";
 
-/** Um evento de Ana, Bia e Caio com uma pizza de 90 dividida por igual. */
 function pizza({ pagoPor = null, vencimento = null, data = null, criadoEm = "2026-11-01T10:00:00.000Z" } = {}) {
   const e = estadoDeCriacao({ modo: "evento", voce: "Ana", convidados: ["Bia", "Caio"] });
   const ids = e.moradores.map((m) => m.id);

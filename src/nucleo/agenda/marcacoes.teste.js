@@ -1,6 +1,3 @@
-// As marcações vêm de quatro lugares do estado; esquecer um deles não quebra nada, só faz
-// o dia sumir da agenda em silêncio.
-
 import { describe, expect, it } from "vitest";
 import { cicloPorId } from "../ciclos.js";
 import { estadoInicial, novaTarefa } from "../estadoInicial.js";
@@ -36,7 +33,7 @@ describe("as quatro origens entram na agenda", () => {
   it("na temporada a marcação de presença é a falta, não a estadia", () => {
     const e = conjunto("temporada");
     e.moradores[0].ausencias = ["2026-09-10"];
-    e.moradores[0].presencas = ["2026-09-20"]; // campo da outra polaridade: ignorado
+    e.moradores[0].presencas = ["2026-09-20"];
 
     const agenda = agendaDe(e);
     expect(agenda).toHaveLength(1);

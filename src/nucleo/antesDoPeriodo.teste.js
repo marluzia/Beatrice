@@ -7,7 +7,6 @@ import { estadoDeCriacao } from "./estadoInicial.js";
 import { antesDoPeriodo, estadoDaConta } from "./naConta.js";
 import { balancoDasDespesas, statusDaDespesa, todasAsDespesas } from "./resumo.js";
 
-/** Temporada de 01 a 10/07, Ana e Bia, uma casa paga por Ana e um sinal de antes. */
 function ilha() {
   const e = estadoDeCriacao({ modo: "temporada", voce: "Ana", convidados: ["Bia"], desde: "2026-07-01", ate: "2026-07-10" });
   const ids = e.moradores.map((m) => m.id);

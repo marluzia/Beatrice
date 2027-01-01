@@ -23,7 +23,6 @@ import { MESES, nomeOu, reais } from "./formato.js";
 
 const diaCurto = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : " ");
 
-/** O que as datas de uma pessoa são: os dias em que saiu ou, para quem marca a estadia, os em que esteve. */
 const rotuloDasDatas = (estadia) => (estadia ? "dias de estadia marcados" : "faltas marcadas");
 
 const diaLongo = (iso) =>
@@ -68,8 +67,6 @@ export function dadosDoRelatorio(estado, resultado) {
     };
   });
 
-  // O consumo físico de cada item, para a casa conferir com a etiqueta do aparelho e com
-  // a fatura.
   const janelas = Object.fromEntries(
     ciclosLigados(estado).map((c) => [c.id, janelaDaFatura(c, estado.periodo)]),
   );
@@ -168,7 +165,6 @@ export function dadosDoRelatorio(estado, resultado) {
   const residuo = resultado.residuoDeCentavos;
   const quantos = Math.abs(residuo);
 
-  // ── o registro do dinheiro ────────────────────────────────────────────────
   const acerto = acertoDe(estado, resultado);
 
   const nomeDoMorador = (id) => {
@@ -184,10 +180,6 @@ export function dadosDoRelatorio(estado, resultado) {
 
   const quemCedeu = nomeDoMorador(estado.quemCede);
 
-  // O acerto fica em aberto se falta ceder em qualquer um dos dois resíduos: o
-  // do fechamento inteiro (que a tela usa para travar) ou o do próprio acerto,
-  // que olha só o que alguém centralizou. Os dois números são diferentes, e
-  // basta um deles pendurado para as transferências não fecharem.
   const emAberto = acerto.precisaCeder || cessaoDe(estado, resultado).precisaEscolher;
 
   const modo = modoDe(estado.modo);
@@ -198,18 +190,14 @@ export function dadosDoRelatorio(estado, resultado) {
     tipo: {
       nome: modo.nome,
       exemplo: modo.exemplo,
-      // Numa república marcam-se os dias fora; numa temporada, os de estadia.
-      // Na Multi, cada pessoa escolhe: pode haver as duas.
       presenca: polaridadesEmUso(estado).map((p) => (p === "presenca" ? "estadia" : "ausência")).join(" ou "),
     },
     contaDias: polaridadeDoConjunto(estado) !== "nenhuma",
     calibragem,
-    /** O preset da República, quando há um: diz que a régua foi decidida de antemão. */
     preset: presetDe(estado)?.nome ?? null,
     faturas,
     itens,
     pessoas,
-    /** Quem desembolsou cada despesa. `quemPagou` nulo = cada um pagou a sua parte. */
     pagamentos,
 
     acerto: {
@@ -224,7 +212,6 @@ export function dadosDoRelatorio(estado, resultado) {
         para: t.paraNome,
         valor: t.centavos / 100,
       })),
-      // Ninguém centralizou nada: não há dívida entre o grupo.
       semCentralizacao: acerto.totalCentralizado === 0,
       emAberto,
       diretas: acerto.diretas.map((d) => ({ nome: d.nome, valor: d.centavos / 100 })),
@@ -249,7 +236,6 @@ export function dadosDoRelatorio(estado, resultado) {
   };
 }
 
-/** O título de todo relatório: "Dezembro/2026 · Casa". */
 export const tituloDoRelatorio = (mesEAno, nomeDoConjunto = "") => [mesEAno, nomeDoConjunto].filter(Boolean).join(" · ");
 
 export function montarRelatorio(estado, resultado, titulo = null) {

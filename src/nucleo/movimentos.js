@@ -1,12 +1,3 @@
-// O que acontece com o conjunto em si, fora o dinheiro: quem o criou, quem
-// adicionou quem, quem entrou, saiu ou foi tirado. Cada movimento guarda os
-// nomes do momento (quem sai do conjunto deixa de ter nome nele) e a data.
-//
-//   movimentos: [{ tipo: "adicionou", quem, nomeDeQuem, alvo, nomeDoAlvo, quando }]
-//
-// Entrar sobrepõe ter sido adicionado: quando a pessoa entra, o "Ana
-// adicionou Bia" dá lugar ao "Bia entrou no conjunto".
-
 import { nomeOu } from "./formato.js";
 
 function nomeDe(estado, id) {
@@ -35,13 +26,11 @@ export function comMovimento(estado, { tipo, quem = null, alvo = null, nomeDeQue
   return { ...estado, movimentos: [...antes, novo] };
 }
 
-/** Só os movimentos bem formados (o que vier de um arquivo pode vir torto). */
 export const movimentosLimpos = (lista) =>
   Array.isArray(lista)
     ? lista.filter((m) => m && TIPOS_DE_MOVIMENTO.includes(m.tipo) && typeof m.quando === "string")
     : [];
 
-/** "Ana criou o conjunto", "Ana adicionou Bia", "Bia entrou no conjunto"… */
 export function textoDoMovimento(m) {
   const quem = m.nomeDeQuem || "Alguém";
   const alvo = m.nomeDoAlvo || "uma pessoa";
@@ -59,14 +48,9 @@ export function textoDoMovimento(m) {
   }
 }
 
-/** Quem fez o movimento: quem entra ou sai é a própria pessoa. */
 export const autorDoMovimento = (m) =>
   (m.tipo === "entrou" || m.tipo === "saiu" ? m.nomeDoAlvo || m.nomeDeQuem : m.nomeDeQuem) || "Alguém";
 
-/**
- * Quando a pessoa entrou no conjunto: o dia em que foi adicionada (ou entrou
- * pelo link). Quem estava desde o começo entrou quando o conjunto foi criado.
- */
 export function entradaNoConjunto(estado, idDaPessoa) {
   const movimentos = Array.isArray(estado?.movimentos) ? estado.movimentos : [];
   const propria = movimentos.find((m) => (m.tipo === "adicionou" || m.tipo === "entrou") && m.alvo === idDaPessoa);

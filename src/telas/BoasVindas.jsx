@@ -9,7 +9,6 @@ export function jaViuAsBoasVindas() {
   try {
     return window.localStorage.getItem(CHAVE_DAS_BOAS_VINDAS) === "1";
   } catch {
-    // Sem armazenamento, não dá para lembrar: melhor não mostrar sempre.
     return true;
   }
 }
@@ -18,7 +17,6 @@ export function marcarBoasVindasVistas() {
   try {
     window.localStorage.setItem(CHAVE_DAS_BOAS_VINDAS, "1");
   } catch {
-    /* sem armazenamento: aparece de novo na próxima visita */
   }
 }
 
@@ -29,11 +27,6 @@ const TIPOS = [
   { tipo: "multipro", nome: "Multi", exemplo: "uma multipropriedade, uma locação de equipamentos…" },
 ];
 
-/**
- * As boas-vindas da primeira visita: o nome, o que é a CEDER e o tipo do primeiro
- * conjunto. Não há como pular. Com `tipoInicial` (quem voltou da criação), abre no último
- * passo com ele marcado.
- */
 export default function BoasVindas({ app, tipoInicial = null, aoConfirmar }) {
   const { perfil, acoes } = app;
   const [indice, setIndice] = useState(tipoInicial ? 2 : 0);

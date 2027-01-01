@@ -46,12 +46,9 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
 
   const alternar = (id) => setAbertos((s) => ({ ...s, [id]: !s[id] }));
 
-  // Em centavos, com o resíduo já em quem cedeu: o total do motor tem casas decimais que
-  // ninguém consegue pagar.
   const cessao = cessaoDe(estado, resultado);
   const deveDe = (id) => (cessao.porMorador[id] ?? 0) / 100;
 
-  // O texto do resíduo aparece dentro de "Quem cede".
   const alertasGerais = resultado.alertas.filter((a) => !a.texto.includes("sistema monetário"));
 
   const orfas = lavagensForaDoCiclo(estado);
@@ -152,7 +149,6 @@ export default function PassoRateio({ estado, resultado, indicePorId, acoes, mod
 
           <details className="conferencia-do-fechamento">
             <summary className="titulo-tela titulo-tela--secao">Conferência</summary>
-            {/* Numa caixa: o espaço entre as partes não vale direto no <details>. */}
             <div className="conferencia-do-fechamento__corpo">
               <p className="texto-apoio">
                 {modo?.faturas === false

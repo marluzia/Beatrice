@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { useSemBarra } from "../componentes/semBarra.js";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import Icone from "../componentes/Icone.jsx";
 import { SetaComBarra } from "../componentes/Interface.jsx";
@@ -34,13 +35,20 @@ function perguntaDaPresenca(modo, polaridade) {
   return (lugar ?? "em casa") === "em casa" ? "Quem não dormiu em casa nesta noite" : `Quem faltou ${lugar} neste dia`;
 }
 
-/**
- * `marcacoes` são os usos e as despesas do dia; `vencimentos`, as contas que vencem nele;
- * `limite`, o período da temporada (fora dele a estadia não conta).
- */
-export default function DiaDaAgenda({ dia, estado, acoes, modo, marcacoes, vencimentos, limite = null, cores, aoLancar, aoAbrirLancamento, aoFechar }) {
+function NovoLancamento({ aoClicar }) {
+  useSemBarra();
+  return createPortal(
+    <div className="rodape-fixo">
+      <button type="button" className="botao botao--largo botao--novo-lancamento" onClick={aoClicar}>
+        Novo lançamento
+      </button>
+    </div>,
+    document.body,
+  );
+}
+
+export default function DiaDaAgenda({ dia, estado, acoes, modo, marcacoes, vencimentos, limite = null, cores, aoLancar, aoAbrirLancamento, aoFechar, folhaAberta = false, aoAbrirFolha = null, lancando = false }) {
   const { semana, resto } = diaPorExtenso(dia);
-  // Na Multi cada um marca do seu jeito: quem marca a estadia numa lista, quem marca a falta noutra.
   const grupos = polaridadesEmUso(estado)
     .filter((p) => p !== "nenhuma")
     .map((polaridade) => {
@@ -58,14 +66,15 @@ export default function DiaDaAgenda({ dia, estado, acoes, modo, marcacoes, venci
   };
   const botoes = [
     { oque: "despesa", nome: "Despesa", icone: "despesa", cor: "vermelho" },
-    // Registro de uso só existe onde há faturas ou equipamentos.
     ...(modo.faturas !== false || modo.equipamentos ? [{ oque: "registro", nome: "Registro", icone: "registro", cor: "azul" }] : []),
     { oque: "lembrete", nome: "Lembrete", icone: "nota", cor: "ouro" },
   ];
   const temLancamentos = vencimentos.length + marcacoes.length + lembretes.length > 0;
 
-  return createPortal(
-    <FolhaDeLancamento titulo={`${semana}, ${resto}`} aoFechar={aoFechar} classe="folha--lancamento folha--dia">
+  const titulo = `${semana}, ${resto}`;
+
+  const presencas = (
+    <>
       {foraDaTemporada && <p className="dica">Fora do período da temporada: estadias marcadas aqui não contam.</p>}
 
       {!foraDaTemporada &&
@@ -80,59 +89,87 @@ export default function DiaDaAgenda({ dia, estado, acoes, modo, marcacoes, venci
             />
           </div>
         ))}
+    </>
+  );
 
-      {!estado.encerrado && (
-        <div className="lancar-no-dia" role="group" aria-label="Lançar neste dia">
-          {botoes.map((b) => (
-            <button key={b.oque} type="button" className="lancar-no-dia__botao" onClick={() => aoLancar(b.oque, dia)}>
-              <span className={`criar-cartao__icone evento-icone--${b.cor}`} aria-hidden="true">
-                <Icone nome={b.icone} tamanho={24} />
-              </span>
-              {b.nome}
-            </button>
-          ))}
-        </div>
-      )}
+  const teclas = !estado.encerrado && (
+    <div className="lancar-no-dia" role="group" aria-label="Lançar neste dia">
+      {botoes.map((b) => (
+        <button key={b.oque} type="button" className="lancar-no-dia__botao" onClick={() => aoLancar(b.oque, dia)}>
+          <span className={`criar-cartao__icone evento-icone--${b.cor}`} aria-hidden="true">
+            <Icone nome={b.icone} tamanho={24} />
+          </span>
+          {b.nome}
+        </button>
+      ))}
+    </div>
+  );
 
-      {temLancamentos && (
-        <section className="lancados-no-dia" aria-label="Lançado neste dia">
-          {vencimentos.map((c) => (
-            <LinhaDoDia
-              key={c.id}
-              selo="despesa recorrente"
-              titulo={`${c.nome || "Conta"} de ${MESES[estado.periodo.mes - 1]} vence`}
-              detalhe={quemPagouAFatura(c) ? `paga por ${nomeDaPessoa(c.pagoPor)}` : "ninguém pagou ainda"}
-              valor={reais(totalDaFatura(c))}
-              cor={cores.despesa}
-              aoAbrir={() => aoAbrirLancamento({ tipo: "ciclica", id: c.id })}
-            />
-          ))}
-          {lembretes.map((l) => (
-            <LinhaDoDia
-              key={l.id}
-              selo={l.tipo === "lista" ? "lista" : "nota"}
-              titulo={(l.tipo === "lista" ? l.titulo : l.texto) || "Lembrete"}
-              cor="var(--azul)"
-              postIt
-              aoAbrir={() => aoAbrirLancamento({ tipo: "lembrete", id: l.id })}
-            />
-          ))}
-          {marcacoes.map((e) => {
-            const uso = e.natureza === "uso";
-            return (
-              <LinhaDoDia
-                key={e.id}
-                selo={uso ? "registro" : "despesa avulsa"}
-                titulo={e.titulo || (uso ? "Uso" : "Despesa")}
-                detalhe={e.detalhe}
-                cor={uso ? cores.uso : cores.despesa}
-                aoAbrir={() => aoAbrirLancamento(uso ? { tipo: "registro", item: e.itemId, id: e.usoId } : { tipo: "avulsa", id: e.itemId })}
-              />
-            );
-          })}
-        </section>
-      )}
-    </FolhaDeLancamento>,
-    document.body,
+  const lancados = temLancamentos && (
+    <section className="lancados-no-dia" aria-label="Lançado neste dia">
+      {vencimentos.map((c) => (
+        <LinhaDoDia
+          key={c.id}
+          selo="despesa recorrente"
+          titulo={`${c.nome || "Conta"} de ${MESES[estado.periodo.mes - 1]} vence`}
+          detalhe={quemPagouAFatura(c) ? `paga por ${nomeDaPessoa(c.pagoPor)}` : "ninguém pagou ainda"}
+          valor={reais(totalDaFatura(c))}
+          cor={cores.despesa}
+          aoAbrir={() => aoAbrirLancamento({ tipo: "ciclica", id: c.id })}
+        />
+      ))}
+      {lembretes.map((l) => (
+        <LinhaDoDia
+          key={l.id}
+          selo={l.tipo === "lista" ? "lista" : "nota"}
+          titulo={(l.tipo === "lista" ? l.titulo : l.texto) || "Lembrete"}
+          cor="var(--azul)"
+          postIt
+          aoAbrir={() => aoAbrirLancamento({ tipo: "lembrete", id: l.id })}
+        />
+      ))}
+      {marcacoes.map((e) => {
+        const uso = e.natureza === "uso";
+        return (
+          <LinhaDoDia
+            key={e.id}
+            selo={uso ? "registro" : "despesa avulsa"}
+            titulo={e.titulo || (uso ? "Uso" : "Despesa")}
+            detalhe={e.detalhe}
+            cor={uso ? cores.uso : cores.despesa}
+            aoAbrir={() => aoAbrirLancamento(uso ? { tipo: "registro", item: e.itemId, id: e.usoId } : { tipo: "avulsa", id: e.itemId })}
+          />
+        );
+      })}
+    </section>
+  );
+
+  if (!aoAbrirFolha) {
+    return createPortal(
+      <FolhaDeLancamento titulo={titulo} aoFechar={aoFechar} classe="folha--lancamento folha--dia">
+        {presencas}
+        {teclas}
+        {lancados}
+      </FolhaDeLancamento>,
+      document.body,
+    );
+  }
+
+  return (
+    <section className="dia-escolhido" aria-label={titulo}>
+      <h2 className="titulo-tela">{titulo}</h2>
+      {presencas}
+      {lancados || <p className="vazio-suave">Nada lançado neste dia.</p>}
+      {!estado.encerrado && <NovoLancamento aoClicar={() => aoAbrirFolha(true)} />}
+      {folhaAberta &&
+        !lancando &&
+        teclas &&
+        createPortal(
+          <FolhaDeLancamento titulo={titulo} aoFechar={() => aoAbrirFolha(false)} classe="folha--lancamento folha--dia">
+            {teclas}
+          </FolhaDeLancamento>,
+          document.body,
+        )}
+    </section>
   );
 }

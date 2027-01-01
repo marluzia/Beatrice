@@ -1,10 +1,3 @@
-/*
- * Todos os estilos, na ordem da cascata: primeiro a base (tokens, campos,
- * botões, os passos do Fechar contas), depois as telas. A ordem importa:
- * um módulo de baixo pode sobrepor um de cima. Para uma regra nova, use o
- * módulo da tela (ou crie um novo e importe-o aqui, no lugar certo).
- */
-
 @import "./base/01-tokens.css";
 @import "./base/02-esqueleto-e-navegacao.css";
 @import "./base/03-campos-e-botoes.css";
@@ -46,3 +39,4 @@
 @import "./telas/26-atalho-ia.css";
 @import "./telas/27-boas-vindas.css";
 @import "./telas/28-categorias.css";
+@import "./telas/29-entrada-de-despesa.css";

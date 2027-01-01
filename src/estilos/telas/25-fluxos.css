@@ -1,7 +1,3 @@
-/* Lançar em (+), Primeiros Passos e a apresentação das seções. */
-
-/* ------------------------------------------------------ Lançar em (+) --- */
-
 .lancar-em {
   display: flex;
   flex-direction: column;
@@ -26,13 +22,9 @@
   cursor: not-allowed;
 }
 
-/* ------------------------------------------- as etapas Itens e Despesas da criação --- */
-
 .primeiros-passos .texto-apoio {
   margin-top: -4px;
 }
-
-/* -------------------------------------------------- a apresentação --- */
 
 .apresentacao {
   position: fixed;
@@ -46,7 +38,6 @@
   background: rgb(20 18 14 / 0.62);
 }
 
-/* O recorte aceso: a sombra enorme escurece tudo em volta. */
 .apresentacao__foco {
   position: fixed;
   padding: 0;

@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ausentesEntre, conferir } from "./motor.ts";
-// Casos escritos com duas faturas (luz e água): ver teste/duasFaturas.ts.
 import { calcular } from "./teste/duasFaturas.ts";
 import type { Morador } from "./motor.ts";
 import type { ItemDeDuasFaturas as Item } from "./teste/duasFaturas.ts";
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Estado = any;
 
 const moradores = (fora: number[]): Morador[] =>
@@ -146,7 +144,6 @@ describe("casos extremos", () => {
 describe("com as datas marcadas: presença é exata, não estimada", () => {
   const trio = ["m0", "m1", "m2"];
 
-  /** 30 dias; `fora` lista, por pessoa, os índices de dia em que ela não estava. */
   const comDatas = (fora: number[][]): Estado => {
     const presentes = Array.from({ length: 30 }, (_, dia) =>
       trio.filter((_id, pessoa) => !fora[pessoa].includes(dia)),
@@ -165,7 +162,6 @@ describe("com as datas marcadas: presença é exata, não estimada", () => {
     Array.from({ length: ate - de + 1 }, (_, i) => de + i);
 
   it("ausências que coincidem cobram os dias sozinha de quem ficou", () => {
-    // m0 e m1 fora nos MESMOS 5 dias: m2 fica sozinha 5 dias e paga por eles.
     const estado = comDatas([diasDe(0, 4), diasDe(0, 4), []]);
 
     expect(fatiaDe(estado, "m2")).toBeCloseTo(300 * ((5 + 25 / 3) / 30), 6);
@@ -174,10 +170,8 @@ describe("com as datas marcadas: presença é exata, não estimada", () => {
   });
 
   it("ausências que não coincidem dão outro número, e esse é o ponto", () => {
-    // Mesmos 5 dias fora para cada um, em semanas diferentes.
     const estado = comDatas([diasDe(0, 4), diasDe(5, 9), []]);
 
-    // 10 dias com duas pessoas (2,5 cada), 20 dias com três (6,667 cada).
     expect(fatiaDe(estado, "m0")).toBeCloseTo(300 * ((2.5 + 20 / 3) / 30), 6);
     expect(fatiaDe(estado, "m2")).toBeCloseTo(300 * ((5 + 20 / 3) / 30), 6);
   });
@@ -212,8 +206,6 @@ describe("com as datas marcadas: presença é exata, não estimada", () => {
 
   it("lista de dias incompleta não passa por exata: volta a estimar e avisa", () => {
     const estado = quarto([15, 15, 0], { tipo: "presenca" }, trio);
-    // Só 10 dias de um ciclo de 30: aceitar isso cobraria o custo inteiro
-    // dentro desses dez.
     const parcial = Array.from({ length: 10 }, () => trio);
 
     const r = calcular({ ...estado, presencas: { mes: parcial, luz: parcial, agua: parcial } });

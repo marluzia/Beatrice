@@ -18,7 +18,6 @@ import { CamposDaLista, CamposDaNota, itensDaLista, rascunhoDoLembrete } from ".
 import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
 
 const PALAVRA = { avulsa: "despesa", ciclica: "despesa", registro: "registro", lembrete: "lembrete", item: "item" };
-/** Só o registro e o lembrete se apagam aqui; a despesa e o item, nos três pontos da tela deles. */
 const APAGAR = { registro: "Apagar este registro", lembrete: "Apagar este lembrete" };
 
 const soOQueMudou = (campos) =>
@@ -57,9 +56,6 @@ function Apagar({ tipo, aoApagar }) {
   );
 }
 
-// ── despesa avulsa que não é "em reais" (faxina por uso, equipamento) ──────
-
-/** Mexe num rascunho: nada muda no conjunto até salvar. */
 function EdicaoNoCartao({ app, item, aoSalvar }) {
   const { estado, resultado, indicePorId, modo } = app;
   const [r, setR] = useState(() => structuredClone(item));
@@ -98,8 +94,6 @@ function EdicaoNoCartao({ app, item, aoSalvar }) {
     </>
   );
 }
-
-// ── registro ───────────────────────────────────────────────────────────────
 
 function EdicaoDoRegistro({ app, item, registro, aoSalvar, rodape }) {
   const { estado, indicePorId } = app;
@@ -150,8 +144,6 @@ function EdicaoDoRegistro({ app, item, registro, aoSalvar, rodape }) {
   );
 }
 
-// ── lembrete ───────────────────────────────────────────────────────────────
-
 function EdicaoDoLembrete({ app, lembrete, aoSalvar, rodape }) {
   const [r, setR] = useState(() => rascunhoDoLembrete(lembrete));
   return (
@@ -171,10 +163,6 @@ function EdicaoDoLembrete({ app, lembrete, aoSalvar, rodape }) {
   );
 }
 
-/**
- * O mesmo formulário de lançar, já preenchido. Salvar lança uma edição (quem, quando e o
- * que mudou); quem lançou o original não muda.
- */
 export default function EditarLancamento({ app, rota }) {
   const { estado, acoes, eu, voltar, voltarSem } = app;
   const lancamento = rota ? acharLancamento(app, rota) : null;
@@ -238,7 +226,6 @@ export default function EditarLancamento({ app, rota }) {
           item: original,
           aoSalvar: (preenchidos) => {
             const antes = { ...rascunhoDoItem(original), categoria: categoriaDoItem(app.estado, original)?.chave ?? null };
-            // Uma despesa sem data própria continua sem, se ninguém mexeu no dia.
             const { data, ...resto } = preenchidos;
             const campos = !original.data && data === antes.data ? resto : preenchidos;
             const depois = { ...antes, ...preenchidos };

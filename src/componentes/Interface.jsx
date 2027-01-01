@@ -3,14 +3,10 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import Icone from "./Icone.jsx";
 import { reais } from "../nucleo/formato.js";
 
-// ── dinheiro ───────────────────────────────────────────────────────────────
-
 const MENOS = "−";
 
-/** "R$ 179,44" (ou "US$…", na moeda do conjunto); com `sinal`, "−R$ 179,44" ou "+R$ 83,00". */
 export function dinheiro(valor, { sinal = false, simbolo = true, moeda } = {}) {
   const v = Math.abs(valor) < 0.005 ? 0 : valor;
-  // Sem moeda dita, a do conjunto aberto.
   const corpo = `${simbolo ? `${simboloDe(moeda)} ` : ""}${reais(Math.abs(v))}`;
   if (!sinal || v === 0) return v < 0 && !sinal ? `${MENOS}${corpo}` : corpo;
   return `${v < 0 ? MENOS : "+"}${corpo}`;
@@ -19,8 +15,6 @@ export function dinheiro(valor, { sinal = false, simbolo = true, moeda } = {}) {
 export const centavosEmDinheiro = (c, opcoes) => dinheiro((c ?? 0) / 100, opcoes);
 
 export const tomDoSaldo = (v) => (v < -0.004 ? "pagar" : v > 0.004 ? "receber" : "zero");
-
-// ── avatar ─────────────────────────────────────────────────────────────────
 
 export const CORES_DAS_PESSOAS = ["#b4432f", "#2f6a95", "#c9962a", "#23633f", "#6b5b95", "#1f7a7a", "#8c6a3d", "#a34f76", "#4a7c2f", "#8a4b7d"];
 export const corDaPessoa = (i) => CORES_DAS_PESSOAS[(i ?? 0) % CORES_DAS_PESSOAS.length];
@@ -39,12 +33,6 @@ export function Avatar({ nome, indice, tamanho = 44, foto = null }) {
   );
 }
 
-// ── anel ───────────────────────────────────────────────────────────────────
-
-/**
- * Um anel de partes: `partes = [{ valor, cor }]`. Com uma parte só, é o anel
- * cheio. O miolo recebe o que vier como filho.
- */
 export function Anel({ partes, tamanho = 200, espessura = 9, folga = 0, children, fundo = "var(--areia)" }) {
   const r = (tamanho - espessura) / 2;
   const c = tamanho / 2;
@@ -89,9 +77,6 @@ export function Anel({ partes, tamanho = 200, espessura = 9, folga = 0, children
   );
 }
 
-// ── topo e títulos ─────────────────────────────────────────────────────────
-
-/** O sino de toda tela: o App diz o que ele abre e se há aviso pendente. */
 export const SinoContexto = createContext(null);
 
 export function BotaoSino() {
@@ -107,10 +92,6 @@ export function BotaoSino() {
 
 const LIGACOES = new Set(["de", "do", "da", "dos", "das", "e", "a", "o", "em", "no", "na"]);
 
-/**
- * O nome com o fim marcado em <em>: "República *Girassol*". Nome de uma palavra só fica
- * reto.
- */
 export function NomeComItalico({ texto, italico }) {
   const t = String(texto ?? "").trim();
   if (italico !== undefined) {
@@ -131,7 +112,6 @@ export function NomeComItalico({ texto, italico }) {
   );
 }
 
-/** O título de uma seção; `acao` é um botão redondo à esquerda dele, e `direita`, um texto ou link na outra ponta. */
 export function TituloDeSecao({ children, acao, direita, aoClicarDireita }) {
   return (
     <div className="titulo-secao">
@@ -155,8 +135,6 @@ export function TituloDeSecao({ children, acao, direita, aoClicarDireita }) {
   );
 }
 
-// ── abas, chips, linhas ────────────────────────────────────────────────────
-
 export function LinhaDeMenu({ icone, iconeEscuro = false, titulo, subtitulo, selo, aoClicar, desabilitado }) {
   return (
     <button type="button" className="linha-menu" onClick={aoClicar} disabled={desabilitado}>
@@ -173,7 +151,6 @@ export function LinhaDeMenu({ icone, iconeEscuro = false, titulo, subtitulo, sel
   );
 }
 
-/** Espaço entre duas abas na mesma fileira (o `column-gap` de `.pasta__fileira`). */
 const VAO_ENTRE_ABAS = 3;
 
 const semMovimento = () =>
@@ -198,17 +175,10 @@ function emFileiras(opcoes, larguras, espaco) {
   return fileiras;
 }
 
-/**
- * Abas de pasta de arquivo. Quando não cabem numa linha, dividem-se em fileiras, e a da
- * aba escolhida vem sempre para a frente. Ao trocar de fileira, as abas deslizam até o
- * lugar novo (FLIP), a não ser com movimento reduzido.
- */
 export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
   const abas = useRef(null);
   const botoes = useRef(new Map());
   const antes = useRef(null);
-  // A largura de cada aba (no tamanho do nome, em negrito como fica a
-  // escolhida) e a da caixa: daí sai quantas cabem em cada fileira.
   const [medida, setMedida] = useState(null);
   const chave = opcoes.map((o) => `${o.valor}:${typeof o.rotulo === "string" ? o.rotulo : ""}`).join("|");
 
@@ -240,7 +210,6 @@ export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
       vivo = false;
       observador?.disconnect();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
 
   const fileiras = emFileiras(opcoes, medida?.larguras, medida?.espaco);
@@ -267,7 +236,6 @@ export function AbasDePasta({ opcoes, valor, aoMudar, rotulo, children }) {
     antes.current = null;
     const caixa = abas.current;
     if (!anterior || !caixa) return;
-    // Mover a fileira no DOM tira o foco da aba clicada; devolve.
     if (anterior.comFoco) botoes.current.get(valor)?.focus({ preventScroll: true });
     const animacoes = [];
     botoes.current.forEach((el, k) => {
@@ -336,8 +304,6 @@ export function SetaComBarra({ tamanho = 18 }) {
 export function SeloPilula({ tom = "ouro", children }) {
   return <span className={`selo-pilula selo-pilula--${tom}`}>{children}</span>;
 }
-
-// ── aviso que some ─────────────────────────────────────────────────────────
 
 let avisar = () => {};
 

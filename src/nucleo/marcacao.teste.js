@@ -7,7 +7,6 @@ import { agendaDe, rotuloDaMarcacao } from "./agenda/marcacoes.js";
 import { paraMotor } from "./traducao/conjunto.js";
 import { calcular, diasContadosNaFatura, polaridadeDaPessoa } from "./adaptador.js";
 
-/** Uma Multi de três pessoas, luz de 01/06 a 30/06. */
 function multi() {
   const e = comContasLigadas(estadoInicial("multipro", 3));
   e.periodo = { mes: 6, ano: 2026 };
@@ -50,10 +49,8 @@ describe("na Multi, trocar estadia por falta", () => {
     b.presencas = dias("05", 6);
     const misto = comMarcacao(e, a.id, "ausencia");
     expect(misto.moradores.map((m) => polaridadeDaPessoa(misto, m))).toEqual(["ausencia", "presenca", "presenca"]);
-    // A saiu 3 dias dos 30; B esteve 6; C não marcou nenhuma estadia.
     const motor = paraMotor(misto);
     expect(motor.moradores.map((m) => m.diasForaPorCiclo.luz)).toEqual([3, 24, 30]);
-    // Dia 5: A (não faltou) e B (esteve). Dia 10: só B. Dia 20: só A.
     const noDia = (n) => motor.presencas.porCiclo.luz[n - 1];
     expect([noDia(5), noDia(10), noDia(20)]).toEqual([[a.id, b.id], [b.id], [a.id]]);
     expect(agendaDe(misto).filter((x) => x.moradorId !== c.id).map(rotuloDaMarcacao).filter((r) => r === "Falta")).toHaveLength(3);

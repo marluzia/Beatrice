@@ -1,16 +1,8 @@
-/**
- * O monograma da CEDER, vetorizado de `src/marca/monograma.png`. O ponto é a moeda: sem
- * ele (`simples` ou `comPonto={false}`), é a marca sem moeda em jogo. A caixa do desenho
- * não muda quando o ponto some, para ele acender no lugar sem empurrar nada.
- */
-
 const MONOGRAMA = {
-  // A caixa do desenho, no sistema de coordenadas do PNG original (1254 × 1254).
   x: 280,
   y: 306,
   largura: 696,
   altura: 600,
-  // O "r" e o "e" numa peça só; o olho do "e" é um furo (evenodd).
   corpo:
     "M289 549 L535 549 C570 430 650 318 752 318 C822 318 868 354 868 420 C868 505 760 611 595 611 C590 730 640 840 740 838 L818 828 L765 895 C590 912 520 780 520 611 L362 611 L362 891 L289 891 Z M605 549 C625 470 700 377 765 377 C790 377 800 400 793 430 C775 500 700 549 605 549 Z",
   ponto: { cx: 909, cy: 840, r: 56 },

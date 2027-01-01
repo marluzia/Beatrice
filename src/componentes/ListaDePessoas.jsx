@@ -1,14 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Icone from "./Icone.jsx";
 import { Avatar } from "./Interface.jsx";
-import { nomeOu } from "../nucleo/formato.js";
-
-const normal = (s) =>
-  String(s ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
+import { nomeOu, normal } from "../nucleo/formato.js";
 
 function Marca({ ligada, redonda = false }) {
   return (
@@ -21,18 +14,6 @@ function Marca({ ligada, redonda = false }) {
   );
 }
 
-/**
- * O campo que é lista e busca ao mesmo tempo: fechado, mostra o que está
- * escolhido; tocar nele abre as opções, e o que se escreve ali mesmo filtra a
- * lista. As setas andam pelas opções, o Enter escolhe e o Esc fecha só a lista.
- *
- *  · texto         o escolhido, como aparece no campo fechado
- *  · convite       o que o campo diz quando está vazio
- *  · linhasDe      (termo) → as linhas: { chave, conteudo, ligada, aoEscolher },
- *                  com `topo` (fica fora da janela que rola), `criar` ou
- *                  `impedida` (esmaecida: tocar só chama `aoEscolher`, que avisa)
- *  · varias        escolher não fecha a lista: marca e desmarca
- */
 function CampoComLista({ rotulo, texto, convite, antes = null, linhasDe, semNada, varias = false }) {
   const [aberta, setAberta] = useState(false);
   const [termo, setTermo] = useState("");
@@ -51,7 +32,6 @@ function CampoComLista({ rotulo, texto, convite, antes = null, linhasDe, semNada
     setAberta(false);
     setTermo("");
     setAtual(-1);
-    // Sem o foco, o teclado do celular desce, e tocar de novo reabre a lista.
     campo.current?.blur();
   };
 
@@ -91,7 +71,6 @@ function CampoComLista({ rotulo, texto, convite, antes = null, linhasDe, semNada
       const linha = linhas[atual] ?? (termo.trim() ? linhas[0] : null);
       if (linha) escolher(linha);
     } else if (e.key === "Escape" && aberta) {
-      // Fecha só a lista, não o modal em que ela está.
       e.nativeEvent.stopPropagation();
       fechar();
     } else if (e.key === "Tab" && aberta) {
@@ -152,7 +131,6 @@ function CampoComLista({ rotulo, texto, convite, antes = null, linhasDe, semNada
           className="lista-de-pessoas__seta"
           tabIndex={-1}
           aria-hidden="true"
-          // Sem mexer no foco: o toque na seta só abre ou fecha.
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             e.stopPropagation();
@@ -171,7 +149,6 @@ function CampoComLista({ rotulo, texto, convite, antes = null, linhasDe, semNada
           role="listbox"
           aria-label={rotulo}
           aria-multiselectable={varias}
-          // O foco continua no campo ao tocar numa opção.
           onMouseDown={(e) => e.preventDefault()}
         >
           {topo.map(linhaDaLista)}
@@ -185,18 +162,6 @@ function CampoComLista({ rotulo, texto, convite, antes = null, linhasDe, semNada
   );
 }
 
-/**
- * "Quem pagou" e "Quem divide" como um campo que abre a lista das pessoas;
- * escrever nele acha a pessoa pelo nome.
- *
- *  · várias (padrão)  marca e desmarca cada um. No topo, "Selecionar todos":
- *                     ligar marca todo mundo; desligar em seguida desmarca
- *                     todo mundo. A lista fica aberta até tocar fora dela.
- *  · uma              só uma pessoa (quem pagou). No topo, "Ninguém". Escolher
- *                     alguém fecha a lista.
- *
- * As pessoas rolam numa janela do tamanho de três.
- */
 export default function ListaDePessoas({ pessoas, indicePorId = {}, selecionados = [], aoMudar, uma = false, rotulo = "Pessoas" }) {
   const marcados = new Set(selecionados.filter(Boolean));
   const todos = pessoas.length > 0 && pessoas.every((m) => marcados.has(m.id));
@@ -266,23 +231,12 @@ export default function ListaDePessoas({ pessoas, indicePorId = {}, selecionados
   );
 }
 
-/**
- * Para quem só sabe alternar uma pessoa de cada vez (o dia fora, a estadia):
- * chama `alternar` para cada uma que entrou ou saiu da lista.
- */
 export function porDiferenca(antes, depois, alternar) {
   const a = new Set(antes);
   const d = new Set(depois);
   for (const id of new Set([...a, ...d])) if (a.has(id) !== d.has(id)) alternar(id);
 }
 
-/**
- * O mesmo campo, para escolher uma coisa só que não é gente (a categoria de
- * uma despesa, o tipo de um item). Com `aoCriar`, o que foi escrito e não
- * existe vira uma opção nova ("+ Criar …"). A opção com `impedida` (um texto
- * curto, "incompleto") aparece esmaecida e não se escolhe: tocar nela chama
- * `aoImpedir` com o valor.
- */
 export function ListaDeUma({ opcoes, valor, aoMudar, rotulo, aoCriar = null, aoImpedir = null, convite = aoCriar ? "Busque ou crie uma nova" : "Escolher" }) {
   const escolhida = opcoes.find((o) => o.valor === valor) ?? null;
 

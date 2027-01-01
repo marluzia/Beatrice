@@ -13,7 +13,6 @@ const diaCurto = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : " ")
 const diaLongo = (iso) =>
   iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : " ";
 
-/** "2 faltas (03/06, 04/06)" ou, para quem marca a estadia, "2 dias de estadia (…)". */
 function datasDaPessoa({ datas, estadia }) {
   if (datas.length === 0) return estadia ? "nenhum dia de estadia" : "nenhuma falta";
   const nome = estadia ? (datas.length === 1 ? "dia de estadia" : "dias de estadia") : datas.length === 1 ? "falta" : "faltas";

@@ -1,15 +1,3 @@
-// "Você vai ceder?": o período que fechou sozinho com um centavo sem dono.
-//
-// Fechando na data, ninguém está ali para escolher quem cede. O período fecha
-// assim mesmo e a pergunta vai para cada pessoa do conjunto. Quem responde sim
-// primeiro cede. Se todos responderem não antes do último, o último cede.
-//
-//   periodo.cessao: { residuo, residuoDoAcerto, saldos, pagamentos, respostas: { [id]: bool }, quem, em, porUltimo }
-//
-// Enquanto ninguém cede, as transferências daquele período não existem (seriam
-// de um valor que ainda vai mudar). Decidido, elas saem e as que não estavam
-// confirmadas entram na conta do período que estiver aberto.
-
 import { transferenciasDe } from "./acerto.js";
 import { janelaDoFechamento } from "./agenda/datas.js";
 import { periodosFechados, transportar } from "./periodos.js";
@@ -17,7 +5,6 @@ import { chaveDaTransferencia, nomeDe } from "./resumo.js";
 
 export const cessoesEmAberto = (estado) => periodosFechados(estado).filter((p) => p.cessao && !p.cessao.quem);
 
-/** Quem responde: as pessoas do período que continuam no conjunto. */
 export function quemResponde(estado, periodo) {
   const vivos = new Set((estado.moradores ?? []).map((m) => m.id));
   return (periodo.cessao?.saldos ?? []).map((s) => s.moradorId).filter((id) => vivos.has(id));
@@ -26,7 +13,6 @@ export function quemResponde(estado, periodo) {
 export const perguntasPara = (estado, id) =>
   id ? cessoesEmAberto(estado).filter((p) => quemResponde(estado, p).includes(id) && p.cessao.respostas?.[id] === undefined) : [];
 
-/** A pessoa cede: a parte dela muda, as transferências saem e as não confirmadas entram no período aberto. */
 function ceder(estado, periodo, quem, porUltimo, agora) {
   const { residuo, residuoDoAcerto, saldos, pagamentos = {} } = periodo.cessao;
   const daPessoa = (s) => (s.moradorId === quem ? { ...s, saldo: s.saldo - residuoDoAcerto } : s);
@@ -58,7 +44,6 @@ function ceder(estado, periodo, quem, porUltimo, agora) {
   };
 }
 
-/** Só falta uma pessoa e todas as outras disseram não (ou só ela ficou no conjunto)? É ela quem cede. */
 export function conferirCessoes(estado, agora = new Date().toISOString()) {
   return cessoesEmAberto(estado).reduce((e, p) => {
     const grupo = quemResponde(e, p);
@@ -68,7 +53,6 @@ export function conferirCessoes(estado, agora = new Date().toISOString()) {
   }, estado);
 }
 
-/** A resposta de uma pessoa a "Você vai ceder?". Depois de decidido, não muda mais nada. */
 export function responderCessao(estado, idDoPeriodo, quem, cede, agora = new Date().toISOString()) {
   const p = perguntasPara(estado, quem).find((x) => x.id === idDoPeriodo);
   if (!p) return estado;

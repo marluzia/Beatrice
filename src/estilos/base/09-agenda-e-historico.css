@@ -1,7 +1,3 @@
-/* Escolha de modo, agenda do mês, lançamentos do dia e histórico. */
-
-/* ------------------------------------------------- agenda do mês --- */
-
 .agenda-grade--agenda .agenda-dia {
   position: relative;
   min-height: 42px;
@@ -10,11 +6,6 @@
 
 .agenda-dia--agenda {
   align-items: flex-start;
-}
-
-.agenda-dia--aberto {
-  border-color: var(--tinta);
-  box-shadow: inset 0 0 0 1px var(--tinta);
 }
 
 .marcas {
@@ -60,8 +51,6 @@
 .lancamento .nota {
   margin: 8px 0 0;
 }
-
-/* histórico ----------------------------------------------------------- */
 
 .historico {
   margin: 12px 0 0;

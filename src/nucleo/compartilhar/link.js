@@ -1,19 +1,6 @@
-/**
- * O link de um conjunto: uma cópia do conjunto, compactada, dentro do próprio
- * endereço (depois do #, que não vai para servidor nenhum). Quem abre o link
- * recebe a cópia no aparelho dele. Não há sincronização: é um retrato do
- * conjunto no momento em que o link foi gerado.
- */
-
 import { criarItem, modeloPorChave } from "../catalogo.js";
 
 export const PREFIXO_DO_LINK = "#conjunto=";
-
-// ── itens enxutos ─────────────────────────────────────────────────────────
-// Um item carrega muito do que veio do catálogo (a dica, as tabelas em
-// branco). No link, cada item leva só o que difere do item recém-criado do
-// mesmo modelo; quem abre recria o resto do catálogo, que é o mesmo dos dois
-// lados. Assim um conjunto cheio ainda cabe num QR Code.
 
 const SEMPRE = new Set(["id", "modelo", "nome", "especie", "rateio", "participantes"]);
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -55,14 +42,12 @@ async function passarPor(bytes, transformacao) {
 
 const comCompressao = () => typeof CompressionStream !== "undefined" && typeof DecompressionStream !== "undefined";
 
-/** Texto → "z…" (deflate) ou "j…" (sem compressão, em navegador sem CompressionStream). */
 export async function compactar(texto) {
   const bytes = new TextEncoder().encode(texto);
   if (!comCompressao()) return `j${paraBase64Url(bytes)}`;
   return `z${paraBase64Url(await passarPor(bytes, new CompressionStream("deflate-raw")))}`;
 }
 
-/** O contrário de compactar. Lança erro se o texto não for de um link da CEDER. */
 export async function descompactar(dados) {
   const tipo = dados[0];
   const bytes = deBase64Url(dados.slice(1));
@@ -71,10 +56,6 @@ export async function descompactar(dados) {
   throw new Error("link desconhecido");
 }
 
-/**
- * O pacote exportado sem espaços e sem o "quem é você" de quem compartilhou: quem abre
- * escolhe quem é.
- */
 export function pacoteParaLink(textoExportado) {
   const pacote = JSON.parse(textoExportado);
   if (pacote?.estado) {
@@ -102,7 +83,6 @@ export async function linkDoConjunto(textoExportado, base = enderecoBase()) {
   return `${base}${PREFIXO_DO_LINK}${await compactar(pacoteParaLink(textoExportado))}`;
 }
 
-/** Os dados do conjunto num endereço (ou só no #), ou null se não for um link de conjunto. */
 export function dadosDoLink(endereco) {
   const i = String(endereco ?? "").indexOf(PREFIXO_DO_LINK);
   return i >= 0 ? String(endereco).slice(i + PREFIXO_DO_LINK.length) : null;

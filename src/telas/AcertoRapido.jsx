@@ -1,47 +1,16 @@
 import { useState } from "react";
 import { CabecalhoDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
-import CaixaComLista from "../componentes/CaixaComLista.jsx";
 import { MarcaComLapis } from "../componentes/EscolhaComLapis.jsx";
-import { Segmentado } from "../componentes/index.js";
-import { AbasDePasta, Avatar, dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
+import Filtro from "../componentes/Filtro.jsx";
+import { Avatar, dinheiro, mostrarAviso } from "../componentes/Interface.jsx";
 import { acertoRapido, confirmarTransferencia, marcarComoPaga } from "../nucleo/acertoRapido.js";
 import { hojeISO, listaEmFrase, nomeDe, STATUS_DA_DESPESA } from "../nucleo/resumo.js";
-import { normal } from "../nucleo/meses.js";
 import { LinhaMarcavel, Rodape, useSelecao } from "./Acertos.jsx";
 
-const TODAS = "Todas";
 const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "recorrente" };
 const atrasoEmTexto = (dias) => (dias > 0 ? ` · ${dias} ${dias === 1 ? "dia" : "dias"} de atraso` : "");
 
-/** Os conjuntos que a caixa escolhe: o de nome igual, os que contêm o texto, ou todos. */
-function conjuntosEscolhidos(panorama, texto) {
-  const t = normal(texto.trim());
-  if (!t || t === normal(TODAS)) return [];
-  const exato = panorama.filter((p) => normal(p.ficha.nome) === t);
-  if (exato.length) return exato.map((p) => p.ficha.id);
-  const parecidos = panorama.filter((p) => normal(p.ficha.nome).includes(t));
-  return parecidos.length ? parecidos.map((p) => p.ficha.id) : [];
-}
-
-/** Em Pagar, o botão confirma o pagamento; em Receber, avisa quem deve. */
-function Transferencias({ app, lista, aoFechar }) {
-  const [lado, setLado] = useState("pagar");
-  const pagar = lista.filter((t) => t.pago);
-  const receber = lista.filter((t) => !t.pago);
-  return (
-    <AbasDePasta
-      opcoes={[
-        { valor: "pagar", rotulo: `Pagar${pagar.length ? ` (${pagar.length})` : ""}` },
-        { valor: "receber", rotulo: `Receber${receber.length ? ` (${receber.length})` : ""}` },
-      ]}
-      valor={lado}
-      aoMudar={setLado}
-      rotulo="Pagar ou receber"
-    >
-      <ListaDeTransferencias key={lado} app={app} lado={lado} lista={lado === "pagar" ? pagar : receber} aoFechar={aoFechar} />
-    </AbasDePasta>
-  );
-}
+const comQuantas = (nome, lista) => (lista.length ? `${nome} (${lista.length})` : nome);
 
 function ListaDeTransferencias({ app, lado, lista, aoFechar }) {
   const { acoes } = app;
@@ -64,12 +33,12 @@ function ListaDeTransferencias({ app, lado, lista, aoFechar }) {
   };
 
   if (lista.length === 0) {
-    return <p className="vazio-suave vazio-suave--na-pasta">{lado === "pagar" ? "Nada a pagar." : "Nada a receber."}</p>;
+    return <p className="vazio-suave">{lado === "pagar" ? "Nada a pagar." : "Nada a receber."}</p>;
   }
   return (
     <div className="acertar-modal">
       <MarcaComLapis marcada={selecao.todas} aoMudar={selecao.marcarTodas}>
-        Selecionar todas
+        Selecionar todas transferências
       </MarcaComLapis>
       <div className="cartao-lista acertar-modal__lista">
         {lista.map((t) => (
@@ -122,7 +91,7 @@ function Despesas({ app, lista, eus, aoFechar }) {
   return (
     <>
       <MarcaComLapis marcada={selecao.todas} aoMudar={selecao.marcarTodas}>
-        Selecionar todas
+        Selecionar todas despesas
       </MarcaComLapis>
       <div className="cartao-lista acertar-modal__lista">
         {lista.map((d) => {
@@ -153,47 +122,33 @@ function Despesas({ app, lista, eus, aoFechar }) {
   );
 }
 
-/**
- * Acerto rápido, do Início. Sem conjunto escolhido, vale Todas; primeiro vem o que está
- * mais atrasado.
- */
 export default function AcertoRapido({ app, aoVoltar }) {
   const { panorama } = app;
-  const [texto, setTexto] = useState("");
-  const [vista, setVista] = useState("transferencias");
+  const [vista, setVista] = useState("pagar");
 
-  const ids = conjuntosEscolhidos(panorama, texto);
-  const { despesas, transferencias } = acertoRapido(panorama, ids, hojeISO());
+  const { despesas, transferencias } = acertoRapido(panorama, hojeISO());
+  const pagar = transferencias.filter((t) => t.pago);
+  const receber = transferencias.filter((t) => !t.pago);
   const eus = Object.fromEntries(panorama.map((p) => [p.ficha.id, p.resumo?.eu ?? null]));
 
   return (
     <div className="tela tela--acerto-rapido tela--com-rodape">
       <CabecalhoDaAba titulo="Acerto rápido" aoVoltar={aoVoltar} />
       <div className="acertar-modal">
-        <label className="campo campo--sem-margem">
-          <span className="rotulo">Conjunto</span>
-          <CaixaComLista
-            opcoes={[TODAS, ...panorama.map((p) => p.ficha.nome)]}
-            valor={texto}
-            aoMudar={setTexto}
-            placeholder={TODAS}
-            rotulo="Conjunto"
-          />
-        </label>
-        <Segmentado
-          rotuloDoGrupo="Transferências ou despesas"
+        <Filtro
           opcoes={[
-            { valor: "transferencias", texto: `Transferências${transferencias.length ? ` (${transferencias.length})` : ""}` },
-            { valor: "despesas", texto: `Despesas${despesas.length ? ` (${despesas.length})` : ""}` },
+            { valor: "pagar", rotulo: comQuantas("Pagar", pagar) },
+            { valor: "receber", rotulo: comQuantas("Receber", receber) },
+            { valor: "despesas", rotulo: comQuantas("Despesas", despesas) },
           ]}
           valor={vista}
           aoMudar={setVista}
+          rotulo="O que acertar"
         />
-        {/* A chave recomeça a seleção quando o conjunto ou a vista mudam. */}
-        {vista === "transferencias" ? (
-          <Transferencias key={`t-${ids.join(",")}`} app={app} lista={transferencias} aoFechar={aoVoltar} />
+        {vista === "despesas" ? (
+          <Despesas app={app} lista={despesas} eus={eus} aoFechar={aoVoltar} />
         ) : (
-          <Despesas key={`d-${ids.join(",")}`} app={app} lista={despesas} eus={eus} aoFechar={aoVoltar} />
+          <ListaDeTransferencias key={vista} app={app} lado={vista} lista={vista === "pagar" ? pagar : receber} aoFechar={aoVoltar} />
         )}
       </div>
     </div>

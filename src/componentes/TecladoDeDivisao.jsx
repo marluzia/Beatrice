@@ -14,23 +14,16 @@ const TECLAS = {
   unico: { simbolo: "•", nome: "único" },
 };
 
-/** A tecla de quem paga sozinho: acende sozinha quando quem pagou é o único que divide. */
 export const UNICO = "unico";
 
 export const pagaSozinho = (pagoPor, participantes) =>
   Boolean(pagoPor) && participantes?.length === 1 && participantes[0] === pagoPor;
 
-/**
- * A tecla acesa de uma despesa e o que tocar numa tecla muda no rascunho. O
- * "único" deixa só quem pagou (sem quem pagou, `mudar` devolve null); outra
- * tecla, saindo do "único", volta a dividir com `todos`.
- */
 export function regraDaDespesa({ pagoPor, participantes, rateio, todos }) {
   const sozinho = pagaSozinho(pagoPor, participantes);
   return {
     sozinho,
     regra: sozinho ? UNICO : rateio,
-    // Sozinho, qualquer regra dá o mesmo: guarda "igual".
     guardada: sozinho ? "igual" : rateio,
     mudar: (v) => {
       if (v === UNICO) return pagoPor ? { participantes: [pagoPor] } : null;
@@ -39,11 +32,6 @@ export function regraDaDespesa({ pagoPor, participantes, rateio, todos }) {
   };
 }
 
-/**
- * A ordem das teclas em toda calculadora: primeiro o que se declara (igual,
- * cotas, percentual, valor, ajuste), depois o que se mede (presença, dias,
- * horas, uso). Regra que não está aqui vai para o fim.
- */
 export const ORDEM_DA_CALCULADORA = ["igual", "cotas", "porcentagem", "valor", "ajuste", "presenca", "dias", "horas", "uso"];
 
 export const naOrdemDaCalculadora = (regras) => {
@@ -54,10 +42,6 @@ export const naOrdemDaCalculadora = (regras) => {
   return [...regras].sort((a, b) => posicao(a) - posicao(b));
 };
 
-/**
- * `opcoes` são chaves de regras (["igual", "dias", …]) ou objetos { valor, texto }, para
- * dar outro nome a uma delas.
- */
 export default function TecladoDeDivisao({ opcoes, valor, aoMudar, rotulo = "Como divide" }) {
   return (
     <div className="teclado-divisao" role="radiogroup" aria-label={rotulo}>

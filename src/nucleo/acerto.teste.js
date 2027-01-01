@@ -1,6 +1,3 @@
-// O que estes testes mais protegem é a diferença entre a despesa que alguém centralizou
-// (gera dívida interna) e a que cada um pagou direto (não gera).
-
 import { describe, expect, it } from "vitest";
 import { comContasLigadas } from "./teste/conjuntoAntigo.js";
 import { cicloPorId } from "./ciclos.js";
@@ -40,8 +37,6 @@ const despesaEmReais = (e, nome, valor, pagoPor = null) => ({
   pagoPor,
 });
 
-// ── as duas situações ──────────────────────────────────────────────────────
-
 describe("despesa centralizada x despesa paga direto", () => {
   it("sem pagador, ninguém deve a ninguém: cada um pagou a própria parte", () => {
     const e = conjunto();
@@ -66,7 +61,7 @@ describe("despesa centralizada x despesa paga direto", () => {
     const a = acerto(e);
 
     expect(a.centralizadas).toHaveLength(1);
-    expect(a.saldos[0].saldo).toBe(20000); // pagou 300, deve 100
+    expect(a.saldos[0].saldo).toBe(20000);
     expect(a.saldos[1].saldo).toBe(-10000);
     expect(a.transferencias).toHaveLength(2);
   });
@@ -76,13 +71,13 @@ describe("despesa centralizada x despesa paga direto", () => {
     cicloPorId(e, "luz").ativa = false;
     cicloPorId(e, "agua").ativa = false;
     e.itens = [
-      despesaEmReais(e, "Jantar", 300), // cada um pagou o seu
-      despesaEmReais(e, "Gás", 90, ids(e)[1]), // Bruno centralizou
+      despesaEmReais(e, "Jantar", 300),
+      despesaEmReais(e, "Gás", 90, ids(e)[1]),
     ];
 
     const a = acerto(e);
 
-    expect(a.saldos[1].saldo).toBe(6000); // pagou 90, deve 30
+    expect(a.saldos[1].saldo).toBe(6000);
     expect(a.saldos[0].saldo).toBe(-3000);
     expect(soma(a.transferencias)).toBe(6000);
 
@@ -94,7 +89,7 @@ describe("despesa centralizada x despesa paga direto", () => {
     cicloPorId(e, "luz").ativa = false;
     cicloPorId(e, "agua").ativa = false;
     e.itens = [
-      despesaEmReais(e, "Jantar", 300), // direto
+      despesaEmReais(e, "Jantar", 300),
       despesaEmReais(e, "Gás", 90, ids(e)[0]),
     ];
 
@@ -117,8 +112,6 @@ describe("despesa centralizada x despesa paga direto", () => {
   });
 });
 
-// ── o que entra como despesa ───────────────────────────────────────────────
-
 describe("o que pode ter pagador", () => {
   it("as faturas ligadas entram, pelo valor total", () => {
     const e = conjunto();
@@ -130,7 +123,6 @@ describe("o que pode ter pagador", () => {
 
   it("a parte de cada um na fatura vem do rateio, não de dividir por igual", () => {
     const e = conjunto();
-    // Célia fica 10 dias fora: deve menos da luz que os outros.
     e.moradores[2].ausencias = Array.from(
       { length: 10 },
       (_, i) => `2026-09-${String(i + 5).padStart(2, "0")}`,
@@ -163,8 +155,6 @@ describe("o que pode ter pagador", () => {
     expect(despesasPagaveis(e, calcular(e)).some((d) => d.nome === "Conta de água")).toBe(false);
   });
 });
-
-// ── saldos e transferências ────────────────────────────────────────────────
 
 describe("saldos e transferências", () => {
   const resolvida = () => {
@@ -213,13 +203,11 @@ describe("saldos e transferências", () => {
   });
 });
 
-// ── quem cede ──────────────────────────────────────────────────────────────
-
 describe("quem cede o centavo", () => {
   const naoFecha = () => {
     const e = conjunto(3);
     cicloPorId(e, "agua").ativa = false;
-    cicloPorId(e, "luz").linhas[0].valor = "100"; // 100 entre três não fecha
+    cicloPorId(e, "luz").linhas[0].valor = "100";
     cicloPorId(e, "luz").pagoPor = ids(e)[0];
     return e;
   };
@@ -282,8 +270,6 @@ describe("quem cede o centavo", () => {
   });
 });
 
-// ── a heurística ───────────────────────────────────────────────────────────
-
 describe("a heurística das transferências", () => {
   it("casa o maior devedor com o maior credor", () => {
     const { transferencias } = transferenciasDe([
@@ -319,8 +305,6 @@ describe("a heurística das transferências", () => {
   });
 });
 
-// ── a mensagem ─────────────────────────────────────────────────────────────
-
 describe("a mensagem do grupo", () => {
   it("lista as transferências com nome e valor", () => {
     const e = conjunto();
@@ -345,7 +329,6 @@ describe("a mensagem do grupo", () => {
   it("separa o que foi pago direto do que entrou no acerto", () => {
     const e = conjunto();
     cicloPorId(e, "luz").pagoPor = ids(e)[0];
-    // a água fica sem pagador: cada um pagou a sua parte
 
     const texto = mensagemDoAcerto(acerto(e), e.periodo, "Casa");
     expect(texto).toContain("cada um pagou a sua parte direto");

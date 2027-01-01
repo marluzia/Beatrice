@@ -24,7 +24,6 @@ describe("o período detalhado", () => {
   it("o mês do relatório: o da casa é o do período; o da temporada, o do início; o do evento, o de quando se acertou", () => {
     const e = casa();
     expect(mesDoRelatorio(e, "2027-02-01")).toMatchObject({ mes: 11, ano: 2026 });
-    // De 30/12 a 08/01: a maior parte é em janeiro, mas o nome é o do início.
     const temporada = { ...e, modo: "temporada", corte: { de: "2026-12-30", ate: "2027-01-09" }, periodo: { mes: 1, ano: 2027 } };
     expect(mesDoRelatorio(temporada, "2027-02-01")).toEqual({ mes: 12, ano: 2026 });
     expect(periodoDetalhado(temporada, calcular(temporada), "aberto", { hoje: "2027-02-01" }).titulo).toBe("Dezembro/2026");

@@ -1,13 +1,9 @@
-import { atrasosDe, curta, diasAte, eventosDoDia, hojeISO, listaEmFrase, nomeDe, quandoNaLista } from "../nucleo/resumo.js";
+import { atrasosDe, diasAte, eventosDoDia, hojeISO, listaEmFrase, nomeDe, quandoNaLista } from "../nucleo/resumo.js";
 import { adminsDe } from "../nucleo/autoria.js";
 import { num } from "../nucleo/formato.js";
 import { lembreteParaMim } from "../nucleo/lembretes.js";
+import { normal } from "../nucleo/formato.js";
 
-/**
- * A última coisa que alguém fez no conjunto: lançar, editar, lembrar, criar,
- * adicionar, entrar, sair. Conjunto sem nada guardado (de antes dos
- * movimentos) tem ao menos a criação, por quem administra.
- */
 export function ultimaAtividade(p) {
   const a = (p.atividade ?? [])[0];
   if (a) return a;
@@ -16,10 +12,6 @@ export function ultimaAtividade(p) {
   return { tipo: "conjunto", movimento: "criou", quando: p.ficha.criadaEm, autor: admin || "Alguém" };
 }
 
-/**
- * Quantas movimentações houve no conjunto desde a última vez que a pessoa o
- * abriu neste aparelho. Conjunto nunca aberto aqui (de antes disso) não conta.
- */
 export function novidadesDe(p) {
   const visto = p.ficha?.vistoEm;
   if (!visto) return 0;
@@ -31,17 +23,12 @@ export const porAtividade = (panorama) =>
     String(ultimaAtividade(b)?.quando ?? b.ficha.salvaEm ?? "").localeCompare(String(ultimaAtividade(a)?.quando ?? a.ficha.salvaEm ?? "")),
   );
 
-/** A frase da lista de conjuntos: quem fez algo por último e quando ("Bia · 10:42", "Bia · ontem", "Bia · 12/10/2026"). */
 export function fraseDoConjunto(p, hoje = hojeISO()) {
   const a = ultimaAtividade(p);
   if (!a) return "Nada lançado ainda";
   return `${a.autor || "Alguém"} · ${quandoNaLista(a.quando, hoje)}`;
 }
 
-/**
- * Uma despesa envolve você se você pagou ou está entre quem divide. Sem saber
- * quem é você no conjunto, não dá para excluir ninguém: entra.
- */
 function envolve(e, eu, itemId, pagoPor) {
   if (!eu) return true;
   if (pagoPor === eu) return true;
@@ -49,14 +36,8 @@ function envolve(e, eu, itemId, pagoPor) {
   return !item || (item.participantes ?? []).includes(eu);
 }
 
-// Atrasos e vencimentos aparecem em Despesas mesmo (não há filtro só de vencimentos).
 export const EH_DESPESA_DE_HOJE = new Set(["atraso", "vencimento", "despesa", "transferencia"]);
 
-/**
- * O que acontece hoje em todos os conjuntos: atrasos, os Pix que você deve
- * fazer, vencimentos, despesas de hoje que envolvem você, registros e
- * lembretes do dia. Cada um sabe de qual conjunto veio.
- */
 export function hojeEmTudo(panorama, hoje = hojeISO()) {
   const lista = [];
   for (const p of panorama) {
@@ -133,17 +114,25 @@ export function hojeEmTudo(panorama, hoje = hojeISO()) {
   return lista.sort((a, b) => (ordem[a.tipo] ?? 9) - (ordem[b.tipo] ?? 9));
 }
 
-/** A segunda linha de um evento do dia: "Lar Doce Lar · Bia pagou". */
-export function detalheDoEvento(ev) {
-  const quem = (id) => nomeDe(ev.estado, id);
-  if (ev.tipo === "atraso")
-    return `${ev.nomeDoConjunto} · venceu ${curta(ev.vencimento)}`;
-  if (ev.tipo === "vencimento") return `${ev.nomeDoConjunto} · ${ev.pagoPor ? `${quem(ev.pagoPor)} pagou` : "ninguém pagou ainda"}`;
-  if (ev.tipo === "despesa") return `${ev.nomeDoConjunto}${ev.pagoPor ? ` · ${quem(ev.pagoPor)} pagou` : ""}`;
-  if (ev.tipo === "transferencia") return `${ev.nomeDoConjunto} · ${ev.recebe ? "você recebe" : "você paga"}`;
-  if (ev.tipo === "registro") return `${ev.nomeDoConjunto} · ${ev.participantes.map(quem).join(" e ")}`;
-  if (ev.tipo === "lembrete") return ev.nomeDoConjunto;
-  return ev.nomeDoConjunto;
+export function pessoasDoSaldo(panorama) {
+  const contar = (meu, outro) => {
+    const porNome = new Map();
+    let semNome = 0;
+    for (const p of panorama) {
+      const eu = p.resumo?.eu;
+      if (!eu) continue;
+      const ids = new Set((p.resumo.transferencias ?? []).filter((t) => !t.confirmada && t[meu] === eu).map((t) => t[outro]));
+      const aqui = new Map();
+      for (const id of ids) {
+        const nome = normal(p.estado.moradores.find((m) => m.id === id)?.nome).trim();
+        if (nome) aqui.set(nome, (aqui.get(nome) ?? 0) + 1);
+        else semNome += 1;
+      }
+      for (const [nome, n] of aqui) porNome.set(nome, Math.max(porNome.get(nome) ?? 0, n));
+    }
+    return [...porNome.values()].reduce((s, n) => s + n, semNome);
+  };
+  return { devem: contar("para", "de"), devo: contar("de", "para") };
 }
 
 export function destinoDoEvento(ev) {
@@ -156,7 +145,6 @@ export function destinoDoEvento(ev) {
   return { tela: "ver", simbolo: "despesas" };
 }
 
-/** " ou Bia (admin)", " ou Bia e Caio (admins)": quem mais pode editar, além de quem lançou. */
 export function ouOsAdmins(estado, por) {
   const nomes = adminsDe(estado).filter((a) => a !== por).map((a) => nomeDe(estado, a));
   return nomes.length ? ` ou ${listaEmFrase(nomes)} (${nomes.length === 1 ? "admin" : "admins"})` : "";

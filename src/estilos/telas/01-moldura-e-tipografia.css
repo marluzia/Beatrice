@@ -1,7 +1,3 @@
-/* A moldura do app e a tipografia das telas. */
-
-/* ---------------------------------------------------------------- moldura --- */
-
 .app {
   max-width: 560px;
   margin: 0 auto;
@@ -48,8 +44,6 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-
-/* -------------------------------------------------------------- tipografia --- */
 
 .marca-ceder {
   margin: 0;
@@ -137,7 +131,6 @@
   flex: none;
 }
 
-/* Sem menu, o lado direito guarda o lugar dos três pontos: o nome fica onde estava. */
 .cabecalho-conjunto__vazio {
   flex: none;
   width: 44px;
@@ -154,11 +147,6 @@
   cursor: pointer;
 }
 
-/*
- * O topo do painel e das seções (o cabeçalho e o menu de cima) fica preso no
- * alto ao rolar: as margens que encostavam o cabeçalho nas bordas passam
- * para o bloco dos dois.
- */
 .topo-do-conjunto {
   position: sticky;
   top: 0;
@@ -283,25 +271,6 @@
   color: var(--tinta-2);
 }
 
-.link-mono {
-  padding: 4px 0;
-  background: none;
-  border: none;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--tinta-2);
-}
-
-.link-mono--centro {
-  align-self: center;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: none;
-}
-
 .link-forte {
   padding: 2px 0;
   background: none;
@@ -324,6 +293,20 @@
   color: var(--tinta-2);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.ver-mais {
+  align-self: center;
+  min-height: 40px;
+  padding: 4px 12px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--tinta);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .vazio-suave {

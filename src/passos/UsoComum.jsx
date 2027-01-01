@@ -1,13 +1,11 @@
 import EscolhaDePreset from "./EscolhaDePreset.jsx";
 import { polaridadesEmUso, presetDe, reguaVisivel } from "../nucleo/modos.js";
 
-/** Este conjunto tem uso comum para dividir? (O evento e a temporada não têm faturas.) */
 export const temUsoComum = (estado) => Boolean(presetDe(estado)) || reguaVisivel(estado);
 
 export default function UsoComum({ estado, acoes }) {
   const preset = presetDe(estado);
   const emIgual = Math.round((Number(estado.calibragem) || 0) * 100);
-  // Só fala de estadia quando todos marcam a estadia.
   const estadia = polaridadesEmUso(estado).every((p) => p === "presenca");
   if (!temUsoComum(estado)) return null;
 

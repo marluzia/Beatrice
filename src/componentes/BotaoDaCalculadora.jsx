@@ -2,10 +2,6 @@ import { useState } from "react";
 import CalculadoraDoValor from "./CalculadoraDoValor.jsx";
 import Icone from "./Icone.jsx";
 
-/**
- * Abre a calculadora e põe o resultado no campo. Sem `unidade`, o número é dinheiro; com
- * ela (kWh, h, %, ou "" quando não há nenhuma), é uma quantidade.
- */
 export default function BotaoDaCalculadora({ rotulo, valor, aoMudar, unidade, aceitaNegativo }) {
   const [calculando, setCalculando] = useState(false);
   return (

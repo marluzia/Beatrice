@@ -10,5 +10,4 @@ export default function LinhaDoSaldo({ titulo, valor, cor }) {
   );
 }
 
-/** O total cabe na linha dele: quanto mais comprido, menor a letra. */
 export const letraDoTotal = (texto) => (texto.length > 12 ? 13 : texto.length > 10 ? 14.5 : 15.5);

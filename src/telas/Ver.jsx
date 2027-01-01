@@ -20,10 +20,6 @@ function simbolosDe(modo) {
   ];
 }
 
-/**
- * O que para no centro é o escolhido; tocar num o traz para o centro. Serve também para
- * os anos (Relatórios).
- */
 export function BarraDeMeses({ meses, valor, aoMudar, rotulo = "Mês" }) {
   const trilho = useRef(null);
   const parado = useRef(null);
@@ -40,11 +36,9 @@ export function BarraDeMeses({ meses, valor, aoMudar, rotulo = "Mês" }) {
   };
   useEffect(() => {
     centralizar("auto");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!arrasto.current) centralizar();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valor]);
 
   const aoRolar = () => {
@@ -68,7 +62,6 @@ export function BarraDeMeses({ meses, valor, aoMudar, rotulo = "Mês" }) {
   };
   useEffect(() => () => clearTimeout(parado.current), []);
 
-  // Arrastar com o mouse também (no toque, a rolagem já é nativa).
   const arrasto = useRef(null);
   const aoApertar = (e) => {
     if (e.pointerType !== "mouse") return;
@@ -120,11 +113,6 @@ export function BarraDeMeses({ meses, valor, aoMudar, rotulo = "Mês" }) {
   );
 }
 
-/**
- * Os meses da barra e o escolhido. Começa no mês do período vigente. Na
- * temporada, os meses partem do início do período e vão até 90 dias depois
- * dele; nos outros, do lançamento mais antigo a doze meses depois do atual.
- */
 export function useMesesDoConjunto(app) {
   const { estado, resultado, modo } = app;
   const hoje = hojeISO();
@@ -154,7 +142,6 @@ export function useMesesDoConjunto(app) {
       ...todosOsRegistros(estado).map(({ r }) => r.data),
     ];
     return mesesParaVer(datas, atual);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estado, resultado, hoje, atual.mes, atual.ano, temporada, inicio]);
   const chaveAtual = `${atual.ano}-${String(atual.mes).padStart(2, "0")}`;
   const [mes, setMes] = useState(chaveAtual);

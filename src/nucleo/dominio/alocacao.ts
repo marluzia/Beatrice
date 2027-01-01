@@ -1,15 +1,3 @@
-// CRC: Alocação
-//
-// Responsabilidade: aplicar uma regra a um custo e produzir a parcela de cada
-// participante, o resultado, que é outra coisa que a regra.
-// Colabora com: RegraDeAlocação (os pesos), Custo (o que dividir), Explicação
-// (que junta as parcelas por pessoa).
-//
-// Um item pode ter custo saindo de várias contas ao mesmo tempo. Cada parte é
-// dividida com os pesos medidos no ciclo da sua conta: a parte da luz com os
-// dias do ciclo da luz, a da água com os da água, a parte em reais com os do
-// fechamento.
-
 import type {
   CicloId,
   CustoBruto,
@@ -33,11 +21,9 @@ export interface Janela {
   presentes?: PresencaPorDia;
 }
 
-/** Os intervalos que um fechamento mede: o dele e o de cada ciclo ativo. */
 export interface Janelas {
   mes: Janela;
   porCiclo: Record<CicloId, Janela>;
-  /** O ciclo conta o mesmo que o fechamento? Então a divisão é reaproveitada. */
   segueOMes: Record<CicloId, boolean>;
 }
 
@@ -71,12 +57,8 @@ export function alocar(
   janelas: Janelas,
   automatico: boolean,
 ): ItemAlocado {
-  // Usos com data já vêm separados por ciclo, então cada conta precisa da sua
-  // própria divisão, mesmo que os ciclos coincidam.
   const separado = usosSeparadosPorCiclo(item);
 
-  // Por presença, dois ciclos com a mesma contagem podem ter dias diferentes:
-  // reaproveitar a divisão do mês cobraria a luz pelos dias da água.
   const porPresenca = item.rateio.tipo === "presenca";
   const custoTotal = totalDoBruto(bruto);
 
@@ -89,8 +71,6 @@ export function alocar(
     presentes: janelas.mes.presentes,
   });
 
-  // Os pesos de cada ciclo de onde este item tira dinheiro. Um ciclo que não
-  // é medido neste fechamento (desligado) cai nos pesos do mês.
   const ciclos = Object.keys(bruto.porCiclo);
   const pesosPorCiclo = Object.fromEntries(
     ciclos.map((ciclo) => {
@@ -135,8 +115,6 @@ export function alocar(
     parcelas.push({ moradorId: id, porCiclo, reais, total });
   }
 
-  // Quem cede: num item só em dinheiro, cada parte vira centavos inteiros e o
-  // que sobra (ou falta) para fechar o total vai para quem a casa escolheu.
   if (item.cede && ciclos.length === 0 && item.participantes.includes(item.cede)) {
     const centavos = (v: number) => Math.round(v * 100);
     const resto = centavos(custoTotal) - parcelas.reduce((s, p) => s + centavos(p.total), 0);

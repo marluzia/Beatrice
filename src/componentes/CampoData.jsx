@@ -93,13 +93,6 @@ export function paraISO(texto) {
 
 const paraBR = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 
-/**
- * Um campo de data dd/mm/aaaa: tocar abre a agenda, sem subir o teclado do celular; num
- * teclado de verdade também dá para digitar.
- *
- * `aoAbrir` troca a agenda de um dia por outra (a do CampoPeriodo). Fora de `min` e `max`
- * (ISO, incluídos), o campo avisa e não manda a data adiante.
- */
 export default function CampoData({
   valor,
   aoMudar,
@@ -113,7 +106,6 @@ export default function CampoData({
   aoAbrir = null,
 }) {
   const [texto, setTexto] = useState(() => paraBR(valor));
-  // null fechado; senão, se a agenda recebe o foco (aberta pelo teclado).
   const [aberto, setAberto] = useState(null);
   const abrir = (comFoco) => (aoAbrir ? aoAbrir(comFoco) : setAberto({ comFoco }));
   const escolher = (dia) => {
@@ -130,8 +122,6 @@ export default function CampoData({
     setTexto(paraBR(valor));
   }, [valor]);
 
-  // O limite só reclama do que a pessoa digitou: uma data que já vinha de
-  // antes (o período tirado dos ciclos, por exemplo) aparece como está.
   const iso = paraISO(texto);
   const digitado = iso !== valor;
   const antes = Boolean(digitado && iso && min && iso < min);

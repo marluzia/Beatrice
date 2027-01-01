@@ -19,7 +19,6 @@ export function abrirArquivoDeConjunto(arquivo, { acoes, abrir }) {
   leitor.readAsText(arquivo);
 }
 
-/** O conjunto entra como uma cópia neste navegador. */
 export default function FolhaDeEntrar({ app, aoFechar }) {
   const [link, setLink] = useState("");
   const [abrindo, setAbrindo] = useState(false);

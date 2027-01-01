@@ -1,27 +1,3 @@
-// O motor visto de fora.
-//
-// Este arquivo não calcula nada: reexporta o domínio, que mora em `dominio/`,
-// um arquivo por CRC (Classe–Responsabilidade–Colaboração). Quem importava de
-// `motor.ts` continua importando daqui, sem mudar nada.
-//
-//   dominio/tipos.ts       o vocabulário que as CRCs compartilham
-//   dominio/numeros.ts     a aritmética miúda
-//
-//   dominio/ciclo.ts       Ciclo            quantos dias tem cada intervalo
-//   dominio/morador.ts     Morador/Ausência quantos dias cada um passou em casa
-//   dominio/fatura.ts      Fatura           tarifa, taxas e consumo de cada conta
-//   dominio/uso.ts         Uso              quantos usos, de quem, em qual ciclo
-//   dominio/consumo.ts     Consumo          quanto cada item puxou de cada ciclo
-//   dominio/custo.ts       Custo            quanto isso custa, e de qual conta sai
-//   dominio/regras.ts      RegraDeAlocação  o peso de cada um, por regra
-//   dominio/alocacao.ts    Alocação         a parcela de cada um em cada item
-//   dominio/explicacao.ts  Explicação       o total desmontado e os avisos
-//   dominio/fechamento.ts  Fechamento       a ordem em que tudo isso acontece
-//
-// O Conjunto é o `Estado` que o fechamento recebe; ele não tem comportamento
-// próprio no domínio. Datas não entram aqui: as ausências chegam já contadas
-// e os registros de uso já somados por ciclo. Ver o README.
-
 export type * from "./dominio/tipos.ts";
 
 export { TOLERANCIA } from "./dominio/numeros.ts";

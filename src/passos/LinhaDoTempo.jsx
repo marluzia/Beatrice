@@ -13,19 +13,11 @@ import { ciclosLigados, naOrdemDaTela } from "../nucleo/ciclos.js";
 
 const curto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-/**
- * Uma barra por conta ligada e a do período, na mesma escala de dias. Arrastar uma das
- * bolinhas do período muda o início ou o fim do corte.
- */
 export default function LinhaDoTempo({ estado, comCorte = false, aoMudarCorte, semDica = false }) {
   const ciclos = naOrdemDaTela(ciclosLigados(estado)).filter((c) => cicloValido(c.janela));
   const periodo = janelaDoFechamento(estado.ciclos, estado.periodo, estado.corte);
   const total = janelaTotal(estado.ciclos, estado.periodo, estado.corte);
 
-  // A escala vai de onde o corte pode começar até onde ele pode terminar:
-  // 30 dias antes do primeiro ciclo e 30 depois do último. Assim as bolinhas
-  // não passam desses limites. (Um corte antigo que já esteja fora deles
-  // continua aparecendo inteiro.)
   const limites = limitesDoCorte(estado.ciclos, estado.periodo);
   const de = [limites.de, total.de, periodo.de].sort()[0];
   const ate = [limites.ate, total.ate, periodo.ate].sort().pop();
@@ -36,8 +28,6 @@ export default function LinhaDoTempo({ estado, comCorte = false, aoMudarCorte, s
     width: `${(distanciaEmDias(janela.de, janela.ate) / dias) * 100}%`,
   });
 
-  // As linhas tracejadas das bordas do período, desenhadas em cada trilho:
-  // empilhadas, elas formam uma linha só que corta as barras de cima.
   const bordas = (
     <>
       <span className="linha-do-tempo__borda" style={{ left: pct(periodo.de) }} />
@@ -87,7 +77,6 @@ export default function LinhaDoTempo({ estado, comCorte = false, aoMudarCorte, s
         </div>
       ))}
 
-      {/* Sem corte, arrastar liga o período de corte a partir do que estava valendo. */}
       <div className="linha-do-tempo__linha linha-do-tempo__linha--periodo">
         <span className="linha-do-tempo__nome">{comCorte ? "Corte" : "Período"}</span>
         <span className="linha-do-tempo__trilho linha-do-tempo__trilho--periodo">

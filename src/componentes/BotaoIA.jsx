@@ -3,10 +3,6 @@ import { emBreve } from "./Interface.jsx";
 
 export const CHAVE_DA_POSICAO_DA_IA = "ceder:posicaoDaIA";
 
-/**
- * "1" na tela, "0" fora dela (lixeira ou Perfil). Sem nada guardado, só tem o atalho quem
- * já conhecia a CEDER antes de ele existir.
- */
 export const CHAVE_DO_ATALHO_DA_IA = "ceder:atalhoIA";
 
 export function lerAtalhoDaIA() {
@@ -31,24 +27,15 @@ export function guardarAtalhoDaIA(ligado) {
   try {
     window.localStorage.setItem(CHAVE_DO_ATALHO_DA_IA, ligado ? "1" : "0");
   } catch {
-    /* sem armazenamento: vale só nesta visita */
   }
 }
 
-/**
- * O surgimento: a própria nuvem nasce pequenina e se expande até o tamanho
- * final enquanto quica 3 vezes, como uma bola. A cada quique ela sobe
- * RESTITUICAO² da altura anterior e fica RESTITUICAO do tempo anterior no ar
- * (altura e tempo caem em progressão geométrica), e amassa um pouco ao tocar
- * o chão. Roda como animação do navegador (transform), sem redesenhar a forma.
- */
 const SURGIR = 3200;
 const ESCALA_INICIAL = 0.12;
 const QUIQUES = 3;
 const ALTURA_DO_QUIQUE = 34;
 const RESTITUICAO = 0.6;
 const AMASSO = 0.14;
-/** Até onde do tempo vão os quiques; o resto é a nuvem se desamassando no chão. */
 const FIM_DOS_QUIQUES = 0.88;
 
 function quadrosDoSurgimento(passos = 120) {
@@ -97,16 +84,9 @@ function centroDaLixeira() {
 
 const TAMANHO = 68;
 const MARGEM = 12;
-/** A largura da coluna do app (a mesma de .app). */
 const COLUNA = 560;
-/** Andar menos que isso entre apertar e soltar é um toque, não um arrasto. */
 const TOQUE = 6;
 
-/**
- * A nuvem de 8 ondas, gordinha: o raio ondula oito vezes na volta
- * (bordas suaves) e o ângulo torce um pouco a cada onda (ondas sinuosas,
- * levemente viradas, como um cata-vento).
- */
 function caminhoDaNuvem({ ondas = 8, raio = 42.5, fundura = 0.13, torcao = 0.07, passos = 192 } = {}) {
   const pontos = [];
   for (let i = 0; i < passos; i++) {
@@ -125,7 +105,6 @@ function lerPosicao() {
     const p = JSON.parse(window.localStorage.getItem(CHAVE_DA_POSICAO_DA_IA) ?? "null");
     if (p && Number.isFinite(p.direita) && Number.isFinite(p.acima)) return p;
   } catch {
-    /* sem posição guardada: o canto de baixo à direita */
   }
   return { direita: 16, acima: 16 };
 }
@@ -134,15 +113,9 @@ function guardarPosicao(p) {
   try {
     window.localStorage.setItem(CHAVE_DA_POSICAO_DA_IA, JSON.stringify(p));
   } catch {
-    /* sem armazenamento: volta ao canto na próxima vez */
   }
 }
 
-/**
- * O topo do menu de baixo: a barra de abas ou, nas telas de ação, o rodapé. Os rodapés
- * dos modais não contam (o modal cobre o botão); o da apresentação conta, porque ela
- * mostra a nuvem.
- */
 function limiteDeBaixo() {
   let limite = window.innerHeight;
   for (const el of document.querySelectorAll(".barra-inferior, .rodape-fixo")) {
@@ -167,13 +140,6 @@ function dentro({ direita, acima }, tela) {
   };
 }
 
-/**
- * O atalho do chat com IA, arrastável. A posição conta a partir do topo do menu de baixo:
- * quando o menu muda, o botão sobe ou desce junto e nunca o cobre.
- *
- * Cada `surgimento` novo repete a animação de entrada. `aoArrastar` recebe "arrastando",
- * "sobre" (a lixeira) ou null ao soltar; solto em cima dela, chama `aoDescartar`.
- */
 export default function BotaoIA({
   aoAbrir = () => emBreve("Chat com IA"),
   surgimento = 0,
@@ -196,7 +162,6 @@ export default function BotaoIA({
     }
     setSurgindo(true);
     const el = corpo.current;
-    // Sem animações do navegador (testes), só marca o tempo do surgimento.
     if (typeof el?.animate !== "function") {
       const t = setTimeout(() => setSurgindo(false), SURGIR);
       return () => clearTimeout(t);
@@ -222,7 +187,6 @@ export default function BotaoIA({
     setTela((t) => (t && t.esquerda === nova.esquerda && t.largura === nova.largura && t.baixo === nova.baixo ? t : nova));
   }, []);
 
-  // A cada tela nova (e quando um rodapé aparece ou some), mede de novo o menu de baixo.
   useLayoutEffect(remedir);
   useEffect(() => {
     let quadro = 0;
@@ -267,7 +231,6 @@ export default function BotaoIA({
     const a = arrasto.current;
     if (!a) return;
     if (a.moveu && a.naLixeira) {
-      // O arrasto fica marcado: o clique que vem depois de soltar não abre o chat.
       setNaLixeira(null);
       aoArrastar(null);
       return aoDescartar();

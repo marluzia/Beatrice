@@ -6,12 +6,6 @@ import { tituloDoRelatorio } from "../nucleo/relatorio.js";
 import { curta, hojeISO } from "../nucleo/resumo.js";
 import { mesDoRelatorio, vigenteJaFechou } from "../nucleo/retrato.js";
 
-/**
- * Os relatórios do conjunto, do mais recente ao mais antigo, cada um com o
- * Mês/Ano, as datas e o status. Nas casas há um por período; o evento e a
- * temporada têm um só. Fechado: o admin acertou o conjunto (nas casas, também
- * quando passou da data final). Vigente: o de agora.
- */
 export function relatoriosDe({ estado, modo }) {
   const aberto = periodoAberto(estado);
   const vigente = mesDoRelatorio(estado);

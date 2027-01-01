@@ -16,7 +16,6 @@ import { NAO_SE_EXCLUI, perguntaDeExcluirItem } from "./Lancamento.jsx";
 
 const COMO_MEDE = { consumo: "total do mês", porHora: "por hora", porUso: "por uso" };
 
-/** O que o item custa ou de onde puxa: "R$ 180,00 por hora", "por uso · luz e água". */
 function detalheDoItem(item, estado) {
   if (ehEquipamento(item)) {
     const precos = Object.entries(precosDe(item)).filter(([, v]) => num(v) > 0);
@@ -61,10 +60,6 @@ function LinhaDoItem({ item, estado, atalhos, aoClicar }) {
 
 const aceitaAvulsos = (grupos) => grupos.some((g) => g.grupo === GRUPO_DOS_EQUIPAMENTOS);
 
-/**
- * Usada na tela Itens, com os atalhos de cada linha (`atalhosDe`), e no passo Itens do
- * Acertar conjunto, sem eles.
- */
 export function PastaDeItens({ estado, modo, aba, aoMudarAba, atalhosDe = () => [], aoAbrir }) {
   const grupos = gruposDeItens(estado, modo);
   const doConjunto = grupos.flatMap((g) => g.itens).sort(porNome);
@@ -104,10 +99,6 @@ export function PastaDeItens({ estado, modo, aba, aoMudarAba, atalhosDe = () => 
   );
 }
 
-/**
- * `rota.adicionar` abre a tela já com a ficha de Adicionar item, e `rota.aba`, na aba
- * pedida.
- */
 export default function Itens({ app, rota }) {
   const { estado, modo, acoes, eu, ir } = app;
   const [aba, setAba] = useState(rota?.aba ?? "todos");

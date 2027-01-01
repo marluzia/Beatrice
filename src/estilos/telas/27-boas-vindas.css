@@ -1,7 +1,3 @@
-/* Início sem conjunto, Entrar e as boas-vindas. */
-
-/* ------------------------------------------- Início sem conjunto, Entrar --- */
-
 .cartao-vazio--conjunto .dupla-botoes {
   align-self: stretch;
 }
@@ -11,8 +7,6 @@
   flex-direction: column;
   gap: 14px;
 }
-
-/* --------------------------------------------- as boas-vindas (1ª visita) --- */
 
 .boas-vindas__topo {
   padding-top: calc(env(safe-area-inset-top) + 18px);

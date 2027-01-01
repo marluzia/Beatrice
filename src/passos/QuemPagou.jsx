@@ -1,10 +1,6 @@
 import { Rotulo } from "../componentes/index.js";
 import ListaDePessoas from "../componentes/ListaDePessoas.jsx";
 
-/**
- * Ninguém marcado tem sentido próprio: numa despesa, cada um pagou a sua parte direto;
- * numa fatura, ainda não se sabe.
- */
 export default function QuemPagou({ pessoas, indicePorId, valor, aoMudar, semNinguem, comAlguem }) {
   return (
     <div className="grupo quem-pagou">

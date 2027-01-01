@@ -1,7 +1,3 @@
-// Lançar pelo "+": primeiro se escolhe o conjunto, e nele abre o formulário
-// de sempre. Este arquivo diz quais conjuntos recebem cada tipo de lançamento
-// (os outros aparecem esmaecidos na escolha).
-
 import { contasDoRegistro, registravel, tabelaDoRegistro } from "./adaptador.js";
 import { num } from "./formato.js";
 import { modoDoConjunto } from "./modos.js";
@@ -12,14 +8,8 @@ const semConta = (item) => {
   return Boolean(tabela) && Object.keys(tabela).length === 0;
 };
 
-/** Os itens deste conjunto em que se lança registro, também os que ainda estão incompletos. */
 export const registraveisDe = (estado) => (estado?.itens ?? []).filter((i) => registravel(i, estado) || semConta(i));
 
-/**
- * O que falta preencher no item para se lançar registro nele, ou null: no
- * tabelado, o preço de cada unidade; no faturado, a conta de onde puxa e o gasto.
- * Basta o gasto das contas ativadas (e pelo menos um).
- */
 export function faltaParaRegistrar(item, estado) {
   if (item.equipamento) {
     const precos = Object.values(precosDe(item));
@@ -34,7 +24,6 @@ export function faltaParaRegistrar(item, estado) {
   return item.especie === "porHora" ? "o gasto por hora" : "o gasto de cada uso";
 }
 
-/** O conjunto aceita lançar este tipo de coisa (antes de o formulário existir)? */
 export function aceitaOTipo(estado, oque, { ciclica = false } = {}) {
   if (!estado || estado.encerrado) return false;
   if (oque === "registro") return registraveisDe(estado).length > 0;

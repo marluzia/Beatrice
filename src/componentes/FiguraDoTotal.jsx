@@ -1,10 +1,5 @@
-// O total desenhado com as pessoas: uma é uma pizza, duas são um segmento, e de três em
-// diante um polígono com um vértice por pessoa. O contorno se divide nas partes (pago,
-// aberto).
-
 const MEIO_PI = Math.PI / 2;
 
-/** Os vértices do polígono regular de `n` lados, o primeiro no alto, em sentido horário. */
 export function verticesDoPoligono(n, centro, raio) {
   return Array.from({ length: n }, (_, i) => {
     const angulo = -MEIO_PI + (2 * Math.PI * i) / n;
@@ -12,10 +7,6 @@ export function verticesDoPoligono(n, centro, raio) {
   });
 }
 
-/**
- * O maior polígono de `n` lados que cabe num quadrado, encostado nas bordas e centralizado
- * nele: `margem` é a sobra para o traço, e `desvio`, quanto o centro dele desceu.
- */
 export function poligonoNoQuadrado(n, tamanho, margem) {
   const unidade = verticesDoPoligono(n, 0, 1);
   const [xs, ys] = [unidade.map(([x]) => x), unidade.map(([, y]) => y)];
@@ -50,7 +41,6 @@ function TrechosDoContorno({ partes, folga, espessura, fundo, children: forma })
   });
 }
 
-/** Uma fatia da pizza, de `de` a `ate` (frações da volta, a partir do alto). */
 function fatia(c, r, de, ate) {
   if (ate - de >= 0.9999) return null;
   const ponto = (f) => [c + r * Math.cos(-MEIO_PI + 2 * Math.PI * f), c + r * Math.sin(-MEIO_PI + 2 * Math.PI * f)];
@@ -122,7 +112,6 @@ export default function FiguraDoTotal({
       <svg width={tamanho} height={tamanho} viewBox={`0 0 ${tamanho} ${tamanho}`} aria-hidden="true">
         {desenho}
       </svg>
-      {/* O miolo acompanha o centro do polígono, que no de lados ímpares não é o do quadrado. */}
       <div className="figura-total__miolo" style={desvio ? { transform: `translateY(${(100 * desvio) / tamanho}%)` } : undefined}>{children}</div>
     </div>
   );

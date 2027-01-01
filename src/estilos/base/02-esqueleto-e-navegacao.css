@@ -1,7 +1,3 @@
-/* O esqueleto da página, o cabeçalho e a navegação por etapas. */
-
-/* ------------------------------------------------------------ esqueleto --- */
-
 .folha {
   max-width: 780px;
   margin: 0 auto;
@@ -20,8 +16,6 @@
   gap: 14px;
 }
 
-/* ------------------------------------------------------------ cabeçalho --- */
-
 .marca-r {
   flex-shrink: 0;
   display: block;
@@ -33,8 +27,6 @@
   font-size: 12.5px;
   color: var(--tinta-fraca);
 }
-
-/* ------------------------------------------------------------- navegação --- */
 
 .etapas {
   margin: 0;

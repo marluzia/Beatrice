@@ -1,11 +1,13 @@
 import { notaDoRegistro, tituloDoLembrete } from "../nucleo/lembretes.js";
 import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
-import { AbasDePasta, dinheiro } from "../componentes/Interface.jsx";
+import { FiltroComFolha } from "../componentes/Filtro.jsx";
+import VerMais from "../componentes/VerMais.jsx";
+import { dinheiro } from "../componentes/Interface.jsx";
 import { ciclosDoRegistro, janelaDaFatura, registravel, registrosDe } from "../nucleo/adaptador.js";
 import { dentroDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "../nucleo/agenda/datas.js";
 import { unidadeDoRecurso } from "../nucleo/ciclos.js";
-import { num, reais, porNome } from "../nucleo/formato.js";
+import { num, reais, porNome, normal } from "../nucleo/formato.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "../nucleo/precos.js";
 import { curta, diasAte, hojeISO, listaEmFrase, medeHoras, nomeDe } from "../nucleo/resumo.js";
 import { ATE_VER_MAIS } from "../nucleo/limites.js";
@@ -17,7 +19,6 @@ export const porHora = (item) => medeHoras(item);
 
 export const emReais = (item) => Boolean(item.equipamento) && item.especie === "porUso" && item.origemUso === "reais";
 
-/** "1 lavagem", "2 lavagens", "5 horas", "3 usos". */
 function quantas(item, n) {
   const q = num(n) || 1;
   const [um, varios] = porHora(item)
@@ -30,12 +31,6 @@ function quantas(item, n) {
 
 const gastoPorVez = (item, ciclo) =>
   num((item.especie === "porHora" ? item.porHoraPorCiclo : item.porUsoPorCiclo)?.[ciclo]);
-
-const normal = (s) =>
-  String(s ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
 
 export function todosOsRegistros(estado) {
   return estado.itens
@@ -140,7 +135,7 @@ export default function VerRegistros({ app, busca, janela }) {
   ].filter((g) => g.lista.length > 0);
 
   return (
-    <AbasDePasta opcoes={filtros} valor={filtroValido} aoMudar={setFiltro} rotulo="Item do registro">
+    <FiltroComFolha opcoes={filtros} valor={filtroValido} aoMudar={setFiltro} rotulo="Item do registro" pastilhas>
       {grupos.length === 0 ? (
         <p className="vazio-suave vazio-suave--na-pasta">
           {todos.length === 0 ? "Nenhum uso registrado neste mês." : "Nenhum registro com essa busca."}
@@ -153,16 +148,13 @@ export default function VerRegistros({ app, busca, janela }) {
               {(g.chave === "antes" && !tudoDeAntes ? g.lista.slice(0, ATE_VER_MAIS) : g.lista).map(({ item, r }) => (
                 <LinhaDeRegistro key={`${item.id}-${r.id}`} app={app} item={item} r={r} mostrarDia={g.chave !== "hoje"} />
               ))}
-              {g.chave === "antes" && g.lista.length > ATE_VER_MAIS && (
-                <button type="button" className="linha-despesa linha-despesa--mais" onClick={() => setTudoDeAntes((v) => !v)}>
-                  <strong>{tudoDeAntes ? "Mostrar menos" : `Ver mais ${g.lista.length - ATE_VER_MAIS}`}</strong>
-                  <Icone nome={tudoDeAntes ? "baixo" : "seta"} tamanho={18} />
-                </button>
-              )}
             </div>
+            {g.chave === "antes" && g.lista.length > ATE_VER_MAIS && (
+              <VerMais oQue="registros" aberta={tudoDeAntes} aoClicar={() => setTudoDeAntes((v) => !v)} />
+            )}
           </div>
         ))
       )}
-    </AbasDePasta>
+    </FiltroComFolha>
   );
 }

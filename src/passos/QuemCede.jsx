@@ -4,10 +4,6 @@ import MarcaR from "../componentes/MarcaR.jsx";
 import { nomeOu } from "../nucleo/formato.js";
 import { fechouRedondo } from "../nucleo/cessao.js";
 
-/**
- * Quem fica com o centavo que a divisão não fecha. Não existe padrão: sem escolha, a
- * conta fica em aberto, e as transferências, travadas.
- */
 export default function QuemCede({ estado, resultado, indicePorId, acoes }) {
   const moradores = estado.moradores ?? [];
   if (moradores.length === 0) return null;
@@ -52,7 +48,6 @@ export default function QuemCede({ estado, resultado, indicePorId, acoes }) {
         />
       </div>
 
-      {/* Embaixo da escolha, o monograma sem o ponto; escolhida a pessoa, o ponto (a moeda) acende. */}
       <div className={`cessao-r ${escolhido ? "cessao-r--escolhido" : ""}`} key={escolhido ?? "ninguem"} aria-hidden="true">
         {escolhido ? <MarcaR tamanho={56} comPonto className="cessao-r__marca" /> : <MarcaR tamanho={56} simples comPonto={false} className="cessao-r__marca" />}
       </div>

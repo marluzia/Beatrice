@@ -1,11 +1,6 @@
 import { useEffect, useRef } from "react";
 import Icone from "./Icone.jsx";
 
-/**
- * O aviso de sucesso depois de lançar. Ao aparecer, a tela (ou o modal de
- * lançar, que rola por conta própria) vai até ele. Para rolar de novo a cada
- * lançamento, quem usa passa `key` com o número de lançados.
- */
 export default function AvisoDeSucesso({ children }) {
   const caixa = useRef(null);
   useEffect(() => {

@@ -1,15 +1,8 @@
-// Agenda: tudo o que aconteceu no conjunto, em ordem de data.
-//
-// O que tem data mora em quatro lugares do estado (os dias de cada morador, os registros
-// de uso, as despesas avulsas e as tarefas), e só este arquivo os junta numa lista. Cada
-// entrada é uma MARCAÇÃO. Nada aqui calcula dinheiro: a agenda é uma leitura do estado.
-
 import { simboloDe } from "../moedas.js";
 import { MESES, nomeOu, num, reais } from "../formato.js";
 import { partesDoDia } from "./datas.js";
 import { modoDoConjunto, polaridadeDaPessoa } from "../modos.js";
 
-/** As quatro naturezas de marcação, na ordem em que aparecem num dia. */
 export const NATUREZAS = ["presenca", "uso", "despesa", "tarefa"];
 
 export const ROTULO_DA_NATUREZA = {
@@ -34,10 +27,6 @@ export function nomesDe(estado, ids) {
     .filter(Boolean);
 }
 
-/**
- * Qualquer item com dia marcado, não só os em reais: um aparelho que só rodou numa semana
- * também tem quando.
- */
 export const ehDespesaDatada = (item) =>
   typeof item.data === "string" && Boolean(partesDoDia(item.data));
 
@@ -46,10 +35,6 @@ export const fimDoItem = (item) =>
     ? item.ate
     : null;
 
-/**
- * Tudo o que tem data, ordenado por dia. Cada entrada traz a natureza, o dia, um texto
- * pronto e as referências à entidade de origem (`moradorId`, `itemId`, `tarefaId`).
- */
 export function agendaDe(estado) {
   const marcacoes = [];
   const lugar = modoDoConjunto(estado).palavras.noLugar ?? "no espaço";
@@ -90,7 +75,6 @@ export function agendaDe(estado) {
       });
     }
 
-    // Um período entra uma vez só, no dia em que começa, dizendo até quando vai.
     if (ehDespesaDatada(item)) {
       const valor = num(item.valor);
       const ate = fimDoItem(item);
@@ -128,7 +112,6 @@ export function agendaDe(estado) {
   return marcacoes.sort((a, b) => a.dia.localeCompare(b.dia) || ordem(a) - ordem(b));
 }
 
-/** A agenda agrupada por dia: { "2026-09-12": [marcação, ...] }. */
 export function agendaPorDia(estado) {
   const mapa = {};
   for (const e of agendaDe(estado)) (mapa[e.dia] ??= []).push(e);
@@ -140,9 +123,6 @@ const diaLongo = (iso) => {
   return p ? `${p.dia} de ${MESES[p.mes - 1]}` : iso;
 };
 
-/**
- * O histórico em texto, para o relatório: as mesmas marcações da agenda, uma por linha.
- */
 export function historicoEmTexto(estado) {
   const agenda = agendaDe(estado);
   if (agenda.length === 0) return [];

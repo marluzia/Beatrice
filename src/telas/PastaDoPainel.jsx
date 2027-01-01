@@ -1,7 +1,9 @@
 import Icone from "../componentes/Icone.jsx";
 import LinhaDoSaldo, { letraDoTotal } from "../componentes/LinhaDoSaldo.jsx";
 import FiguraDoTotal from "../componentes/FiguraDoTotal.jsx";
-import { AbasDePasta, Anel, centavosEmDinheiro, dinheiro, tomDoSaldo } from "../componentes/Interface.jsx";
+import { FiltroComFolha } from "../componentes/Filtro.jsx";
+import VerMais from "../componentes/VerMais.jsx";
+import { Anel, centavosEmDinheiro, dinheiro, tomDoSaldo } from "../componentes/Interface.jsx";
 import { balancoDasDespesas, historicoDosCiclos, hojeISO, todasAsDespesas } from "../nucleo/resumo.js";
 import { ATE_VER_MAIS } from "../nucleo/limites.js";
 import { CORES_DO_CICLO, GraficoDosCiclos } from "./graficos.jsx";
@@ -22,8 +24,6 @@ function Saldos({ app, rota }) {
   const aPagar = (resumo?.aPagar ?? 0) / 100;
   const aReceber = (resumo?.aReceber ?? 0) / 100;
 
-  // Em aberto, amarelo; pago, verde-água. Tudo pago e o acerto entre vocês terminado,
-  // preto.
   const balanco = balancoDasDespesas(estado, resultado, hojeISO());
   const total = balanco.pago + balanco.aberto;
   const acertoFeito = !resumo?.acerto?.precisaCeder && (resumo?.transferencias ?? []).every((t) => t.confirmada);
@@ -108,15 +108,6 @@ function Saldos({ app, rota }) {
   );
 }
 
-function VerMais({ aoClicar }) {
-  return (
-    <button type="button" className="linha-despesa linha-despesa--mais" onClick={aoClicar}>
-      <strong>Ver mais</strong>
-      <Icone nome="seta" tamanho={18} />
-    </button>
-  );
-}
-
 function Despesas({ app }) {
   const ultimas = todasAsDespesas(app.estado, app.resultado).slice(0, ATE_VER_MAIS);
   return (
@@ -126,7 +117,6 @@ function Despesas({ app }) {
         {ultimas.map((d) => (
           <LinhaDaDespesa key={`${d.tipo}-${d.id}`} d={d} aoClicar={() => app.ir(...destinoDaDespesa(d))} />
         ))}
-        <VerMais aoClicar={() => app.ir("ver", { simbolo: "despesas" })} />
       </div>
     </section>
   );
@@ -141,7 +131,6 @@ function Relatorios({ app }) {
           .map((r) => (
             <LinhaDoRelatorio key={r.chave} app={app} relatorio={r} />
           ))}
-        <VerMais aoClicar={() => app.ir("relatorios")} />
       </div>
     </section>
   );
@@ -154,12 +143,11 @@ const ABAS = [
   { valor: "relatorios", rotulo: "Relatórios" },
 ];
 
-/** A aba mora na rota: voltar de uma despesa ou de um relatório cai de novo nela. */
 export default function PastaDoPainel({ app, rota }) {
   const aba = rota?.aba ?? "saldos";
   return (
     <div className={`pasta-do-painel ${aba === "saldos" ? "pasta-do-painel--saldos" : ""}`}>
-      <AbasDePasta
+      <FiltroComFolha
         opcoes={ABAS}
         valor={aba}
         aoMudar={(v) => app.lembrar({ aba: v, acertar: undefined })}
@@ -169,7 +157,9 @@ export default function PastaDoPainel({ app, rota }) {
         {aba === "despesas" && <Despesas app={app} />}
         {aba === "acertos" && <SecaoAcertar key={String(rota?.acertar ?? "")} app={app} rota={rota} />}
         {aba === "relatorios" && <Relatorios app={app} />}
-      </AbasDePasta>
+      </FiltroComFolha>
+      {aba === "despesas" && <VerMais texto="Ver todas" oQue="as despesas" aoClicar={() => app.ir("ver", { simbolo: "despesas" })} />}
+      {aba === "relatorios" && <VerMais texto="Ver todos" oQue="os relatórios" aoClicar={() => app.ir("relatorios")} />}
     </div>
   );
 }

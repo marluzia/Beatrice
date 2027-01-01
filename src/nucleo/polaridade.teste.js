@@ -1,6 +1,3 @@
-// Numa república e numa temporada marcam-se as FALTAS; numa multipropriedade, os dias de
-// ESTADIA. O domínio recebe sempre os dias fora: a inversão mora só na tradução.
-
 import { describe, expect, it } from "vitest";
 import { comContasLigadas } from "./teste/conjuntoAntigo.js";
 import { cicloPorId } from "./ciclos.js";
@@ -9,8 +6,6 @@ import { calcular, diasContadosNaFatura, polaridadeDoConjunto } from "./adaptado
 import { conferir, conferirEmCentavos } from "./motor.ts";
 
 const CICLO = { de: "2026-09-01", ate: "2026-10-01" };
-
- // 30 dias
 
 function casa(modo, quantas = 2) {
   const estado = comContasLigadas(estadoInicial(modo, quantas));
@@ -144,7 +139,7 @@ describe("o fechamento de uma multipropriedade", () => {
     const { resultado } = fechada();
     const celia = resultado.moradores[2];
     expect(celia.diasContados).toBe(0);
-    expect(celia.total).toBeCloseTo(10, 2); // 30 de iluminação pública, em três
+    expect(celia.total).toBeCloseTo(10, 2);
   });
 
   it("nada vira NaN com gente de zero dia na casa", () => {
@@ -168,7 +163,6 @@ describe("o fechamento de um evento", () => {
     expect(conferir(resultado)).toBe(true);
     expect(conferirEmCentavos(resultado)).toBe(true);
     expect(resultado.somaDevida).toBeCloseTo(270, 2);
-    // quem não entrou na bebida paga só a sua parte da carne
     expect(resultado.moradores[2].total).toBeCloseTo(60, 2);
   });
 });

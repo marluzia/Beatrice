@@ -7,7 +7,6 @@ import { atrasosDe } from "./resumo.js";
 
 const TEMPORADA = modoDe("temporada");
 
-/** Uma temporada de 1 a 10 de julho, com Ana e Bruno e uma despesa de 1.000. */
 function paraty(rateio = "dias") {
   const e = estadoDeCriacao({ modo: "temporada", voce: "Ana", convidados: ["Bruno"], desde: "2026-07-01", ate: "2026-07-10" });
   const ids = e.moradores.map((m) => m.id);
@@ -31,7 +30,6 @@ describe("a temporada pesa os dias dentro do período (marcam-se as faltas)", ()
 
   it("por dias: quem ficou o dobro paga o dobro", () => {
     const e = paraty("dias");
-    // Ana esteve os 10 dias; Bruno faltou os 5 últimos.
     e.moradores[1].ausencias = dias("06", 5);
     const r = calcular(e);
     expect(r.diasContados[e.moradores[0].id]).toBe(10);

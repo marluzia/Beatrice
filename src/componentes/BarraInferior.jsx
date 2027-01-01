@@ -8,11 +8,7 @@ const ABAS = [
   { chave: "perfil", nome: "Perfil", icone: "perfil" },
 ];
 
-/**
- * Com a folha de criar aberta, o "+" vira "×"; enquanto a .IA é arrastada (`lixeira`:
- * "arrastando" ou "sobre" ela), vira a lixeira.
- */
-export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = false, lixeira = null }) {
+export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = false, lixeira = null, avisos = {} }) {
   return (
     <nav className="barra-inferior" aria-label="Seções do app">
       {ABAS.map((a) =>
@@ -28,7 +24,7 @@ export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = fals
             >
               <span className="botao-criar__sombra" aria-hidden="true" />
               <span className="botao-criar__face">
-                <Icone nome={lixeira ? "lixo" : criando ? "x" : "mais"} tamanho={26} espessura={2} />
+                <Icone nome={lixeira ? "lixo" : criando ? "x" : "mais"} tamanho={24} espessura={2} />
               </span>
             </button>
           </div>
@@ -40,8 +36,11 @@ export default function BarraInferior({ aba, aoEscolher, aoCriar, criando = fals
             aria-current={aba === a.chave ? "page" : undefined}
             onClick={() => aoEscolher(a.chave)}
           >
-            <Icone nome={a.icone} tamanho={26} espessura={1.7} />
-            <span>{a.nome}</span>
+            <span className="barra-inferior__icone">
+              <Icone nome={a.icone} tamanho={24} espessura={1.7} />
+              {avisos[a.chave] && <i className="barra-inferior__ponto" role="img" aria-label={avisos[a.chave]} />}
+            </span>
+            <span className="barra-inferior__nome">{a.nome}</span>
           </button>
         ),
       )}

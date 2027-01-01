@@ -1,5 +1,3 @@
-// Num evento não há fatura: os itens que saem dela custariam zero.
-
 import { describe, expect, it } from "vitest";
 import { CATALOGO, CATALOGO_DOS_EQUIPAMENTOS, catalogoDe, ehEmReais, ehEquipamento, grupoDoItem } from "./catalogo.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";

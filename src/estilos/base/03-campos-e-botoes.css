@@ -1,7 +1,3 @@
-/* Fichas, campos de escrever e botões. */
-
-/* ----------------------------------------------------------------- ficha --- */
-
 .ficha {
   background: var(--cartao);
   border: 1px solid var(--linha);
@@ -37,8 +33,6 @@
   color: var(--tinta-fraca);
 }
 
-/* -------------------------------------------------------------- campos --- */
-
 .rotulo {
   display: block;
   font-family: var(--mono);
@@ -49,8 +43,6 @@
   color: var(--tinta-fraca);
 }
 
-/* Nos formulários, o nome do campo é maior e mais suave: sem caixa-alta nem
-   letra de máquina. Nos painéis e nas legendas, o rótulo continua o de cima. */
 :is(.formulario, .campo-novo, .campo, .campo-data, .grupo) .rotulo {
   font-family: var(--sans);
   font-size: 14px;
@@ -72,7 +64,6 @@
   min-width: 0;
 }
 
-/* 16px é o mínimo que impede o iOS de dar zoom ao focar o campo. */
 .caixa {
   width: 100%;
   min-width: 0;
@@ -129,8 +120,6 @@
   align-items: flex-end;
 }
 
-/* -------------------------------------------------------------- botões --- */
-
 .botao {
   display: inline-flex;
   align-items: center;
@@ -185,7 +174,6 @@
   text-align: left;
 }
 
-/* A mesma seta das listas de pessoas, no lugar da do sistema. */
 select.caixa {
   -webkit-appearance: none;
   appearance: none;

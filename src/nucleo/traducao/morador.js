@@ -1,13 +1,3 @@
-// Tradução: Morador, Ausência e Estadia
-//
-// A tela pergunta de dois jeitos, conforme o modo (na Multi, conforme a pessoa):
-// `ausencia` marca os dias em que a pessoa NÃO estava; `presenca`, os em que ESTAVA. A
-// polaridade nunca se adivinha pelo campo preenchido: sem nenhuma estadia marcada, a
-// pessoa não foi; sem nenhuma ausência, ficou o tempo todo.
-//
-// O domínio recebe sempre quantos dias a pessoa ficou fora. A inversão acontece aqui e em
-// nenhum outro lugar.
-
 import { num } from "../formato.js";
 import { diasDaJanela, diasNaJanela, janelaDoFechamento, janelaValida, somarDias } from "../agenda/datas.js";
 import { polaridadeDaPessoa, polaridadeDoConjuntoNoModo } from "../modos.js";
@@ -53,29 +43,17 @@ export const polaridadeDoConjunto = (estado) => polaridadeDoConjuntoNoModo(estad
 
 export { polaridadeDaPessoa };
 
-/** A polaridade pode ser uma só para todos ou uma função da pessoa. */
 const paraCada = (polaridade) => (typeof polaridade === "function" ? polaridade : () => polaridade);
 
-// ── quem estava em casa em cada dia ─────────────────────────────────────────
-
-/**
- * Uma lista de estadias vazia é resposta completa ("não foi nenhum dia"). Já sem a lista
- * de ausências, a pessoa informou só o total, e não dá para saber quais dias foram.
- */
 export function temDatasMarcadas(morador, polaridade = "ausencia") {
   if (polaridade === "nenhuma") return true;
   if (polaridade === "presenca") return Array.isArray(morador?.presencas);
   return Array.isArray(morador?.ausencias);
 }
 
-/** Todos os moradores marcaram as datas? Basta um não para a conta voltar a estimar. */
 export const todosComDatas = (moradores, polaridade) =>
   (moradores ?? []).every((m) => temDatasMarcadas(m, paraCada(polaridade)(m)));
 
-/**
- * Para cada dia da janela, quem estava em casa. `undefined` quando alguém não marcou
- * datas: a divisão por presença volta a estimar.
- */
 export function presentesPorDia(moradores, janela, polaridade = "ausencia") {
   if (!janelaValida(janela)) return undefined;
   if (!todosComDatas(moradores, polaridade)) return undefined;

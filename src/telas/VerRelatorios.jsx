@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
-import { AbasDePasta, centavosEmDinheiro } from "../componentes/Interface.jsx";
+import { FiltroComFolha } from "../componentes/Filtro.jsx";
+import VerMais from "../componentes/VerMais.jsx";
+import { centavosEmDinheiro } from "../componentes/Interface.jsx";
 import { ATE_VER_MAIS } from "../nucleo/limites.js";
-import { normal } from "../nucleo/meses.js";
+import { normal } from "../nucleo/formato.js";
 import { hojeISO } from "../nucleo/resumo.js";
 import { periodoDetalhado } from "../nucleo/retrato.js";
 import { LinhaDoRelatorio, relatoriosDe } from "./Relatorios.jsx";
@@ -43,11 +45,7 @@ function Quadro({ titulo, linhas }) {
           </li>
         ))}
       </ul>
-      {linhas.length > ATE_VER_MAIS && (
-        <button type="button" className="link-mono link-mono--centro" onClick={() => setTudo((v) => !v)}>
-          {tudo ? "Mostrar menos" : `Ver mais ${linhas.length - ATE_VER_MAIS}`}
-        </button>
-      )}
+      {linhas.length > ATE_VER_MAIS && <VerMais oQue={titulo.toLowerCase()} aberta={tudo} aoClicar={() => setTudo((v) => !v)} />}
     </section>
   );
 }
@@ -63,7 +61,6 @@ export default function VerRelatorios({ app, rota }) {
   const termo = normal(busca.trim());
   const passa = (...textos) => !termo || textos.some((t) => normal(t).includes(termo));
   const lista = doAno.filter((r) => passa(r.titulo, r.detalhe, r.fechado ? "fechado" : "vigente"));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const analise = useMemo(() => (aba === "analise" ? analisar(app, doAno) : null), [aba, ano, app.estado, app.resultado]);
   const achados = (linhas) => linhas.filter((l) => passa(l.nome));
   const quadros = analise && [
@@ -81,7 +78,7 @@ export default function VerRelatorios({ app, rota }) {
       </label>
       <BarraDeMeses meses={anos} valor={ano} aoMudar={(a) => app.lembrar({ ano: a })} rotulo="Ano" />
       <div className="ver__pasta">
-        <AbasDePasta
+        <FiltroComFolha
           opcoes={[
             { valor: "periodo", rotulo: "Período" },
             { valor: "analise", rotulo: "Análise" },
@@ -111,7 +108,7 @@ export default function VerRelatorios({ app, rota }) {
             ) : (
               quadros.map((q) => <Quadro key={q.titulo} {...q} />)
             ))}
-        </AbasDePasta>
+        </FiltroComFolha>
       </div>
     </div>
   );

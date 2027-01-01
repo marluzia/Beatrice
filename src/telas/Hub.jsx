@@ -6,6 +6,7 @@ import Icone from "../componentes/Icone.jsx";
 import { ApresentacaoDa } from "../componentes/Apresentacao.jsx";
 import { souAdmin, TituloDoPeriodo, TopoDoConjunto } from "../componentes/CabecalhoDoConjunto.jsx";
 import { Avatar, TituloDeSecao } from "../componentes/Interface.jsx";
+import VerMais from "../componentes/VerMais.jsx";
 import { OpcoesDeAdicionar } from "./NovoConjunto.jsx";
 import FolhaDeCompartilhar from "./FolhaDeCompartilhar.jsx";
 import { temPeriodo } from "../nucleo/modos.js";
@@ -15,7 +16,6 @@ import { colunasDoQuadro, noQuadro } from "../nucleo/lembretes.js";
 import { nomeDe } from "../nucleo/resumo.js";
 import { entradaNoConjunto } from "../nucleo/movimentos.js";
 
-/** "05/11/2026", de uma data ISO (com ou sem hora). */
 const dataCompleta = (iso) => {
   const d = String(iso).slice(0, 10);
   return `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
@@ -42,7 +42,6 @@ export function Membros({ app }) {
       {estado.moradores.length === 0 ? (
         <p className="vazio-suave">Ninguém ainda. Adicione as pessoas que dividem {modo.palavras.oConjunto}.</p>
       ) : (
-        // A caixa dos membros deixa o menu dos três pontos sair dela, por cima.
         <div className="cartao-lista cartao-lista--com-menu">
           {estado.moradores.map((m, i) => {
             const nome = nomeDe(estado, m.id);
@@ -110,7 +109,6 @@ export function Membros({ app }) {
                         Sou eu
                       </button>
                     )}
-                    {/* Pode haver mais de um admin; o único que resta não deixa de ser. */}
                     {(!adminsDe(estado).includes(m.id) || adminsDe(estado).length > 1) && (
                       <button
                         type="button"
@@ -156,39 +154,32 @@ function QuadroDoDia({ app }) {
   const { escondidos } = colunasDoQuadro(todos, false);
   const { colunas } = colunasDoQuadro(todos, aberto);
   return (
-    <section className={`quadro-do-dia ${todos.length === 0 ? "quadro-do-dia--vazio" : ""}`} aria-label="Fixados">
-      {todos.length > 0 && (
-        <div className="quadro-do-dia__lista">
-          {colunas.map((coluna, i) => (
-            <ul key={i} className="quadro-do-dia__coluna">
-              {coluna.map((b) => (
-                <li key={b.chave}>
-                  <button type="button" className={`post-it post-it--no-quadro post-it--${b.cor}`} onClick={() => ir("lancamento", b.ref)}>
-                    {b.detalhe && <span className="post-it__detalhe">{b.detalhe}</span>}
-                    <strong className="post-it__titulo">{b.titulo}</strong>
-                    {b.por && <span className="post-it__autor">{nomeDe(estado, b.por)}</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      )}
-      {todos.length === 0 && <p className="quadro-do-dia__vazio">Nenhum lembrete fixado</p>}
-      {escondidos > 0 && (
-        <div className="quadro-do-dia__botoes">
-          <button
-            type="button"
-            className="quadro-do-dia__mais"
-            onClick={() => setAberto((v) => !v)}
-            aria-expanded={aberto}
-            aria-label={aberto ? "Mostrar menos fixados" : "Ver todos fixados"}
-          >
-            <Icone nome="reticencias" tamanho={22} />
-          </button>
-        </div>
-      )}
-    </section>
+    <>
+      <section className={`quadro-do-dia ${todos.length === 0 ? "quadro-do-dia--vazio" : ""}`} aria-label="Fixados">
+        {todos.length > 0 && (
+          <div className="quadro-do-dia__lista">
+            {colunas.map((coluna, i) => (
+              <ul key={i} className="quadro-do-dia__coluna">
+                {coluna.map((b) => (
+                  <li key={b.chave}>
+                    <button type="button" className={`post-it post-it--no-quadro post-it--${b.cor}`} onClick={() => ir("lancamento", b.ref)}>
+                      {b.detalhe && <span className="post-it__detalhe">{b.detalhe}</span>}
+                      <strong className="post-it__titulo">{b.titulo}</strong>
+                      {b.por && <span className="post-it__autor">{nomeDe(estado, b.por)}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        )}
+        {todos.length === 0 && <p className="quadro-do-dia__vazio">Nenhum lembrete fixado</p>}
+      </section>
+      <div className="ver-mais-linha">
+        {escondidos > 0 && <VerMais oQue="lembretes fixados" aberta={aberto} aoClicar={() => setAberto((v) => !v)} />}
+        <VerMais texto="Ver todos" oQue="os lembretes" aoClicar={() => ir("ver", { simbolo: "lembretes" })} />
+      </div>
+    </>
   );
 }
 
@@ -284,8 +275,6 @@ export default function Hub({ app, rota }) {
             </button>
           )
         }
-        direita="Ver todos"
-        aoClicarDireita={() => ir("ver", { simbolo: "lembretes" })}
       >
         Lembretes
       </TituloDeSecao>

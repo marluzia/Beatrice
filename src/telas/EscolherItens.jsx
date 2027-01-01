@@ -3,16 +3,11 @@ import Icone from "../componentes/Icone.jsx";
 import Rotulo from "../componentes/Rotulo.jsx";
 import { GRUPO_DOS_EQUIPAMENTOS, itensPorGrupo, modeloPorChave } from "../nucleo/catalogo.js";
 import { porNome } from "../nucleo/formato.js";
-import { normal } from "../nucleo/meses.js";
+import { normal } from "../nucleo/formato.js";
 import { GRUPOS_DOS_ITENS } from "../passos/secoes.js";
 
-/** Os modelos genéricos: o item criado com nome próprio nasce de um deles. */
 const GENERICOS = ["livre", "equipamento"];
 
-/**
- * Os grupos de itens do conjunto, cada um com os modelos que viram botão, o genérico de
- * que nasce um item com nome próprio e os itens que o conjunto já tem.
- */
 export function gruposDeItens(estado, modo) {
   return itensPorGrupo(estado.itens, modo, true)
     .filter((g) => GRUPOS_DOS_ITENS.includes(g.grupo))
@@ -29,10 +24,6 @@ export function gruposDeItens(estado, modo) {
     .sort((a, b) => (b.grupo === GRUPO_DOS_EQUIPAMENTOS) - (a.grupo === GRUPO_DOS_EQUIPAMENTOS));
 }
 
-/**
- * A etapa Itens da criação: marcar um botão põe o item no conjunto; desmarcar tira. O que
- * foi escrito na busca e não existe vira um item novo.
- */
 export default function EscolherItens({ app }) {
   const { estado, modo, acoes } = app;
   const [termo, setTermo] = useState("");
@@ -63,7 +54,6 @@ export default function EscolherItens({ app }) {
     acoes.adicionarItem(generico, { nome: novo });
     setTermo("");
   };
-  /** Enter: marca o item com esse nome; sem nenhum, cria (com dois grupos, a pessoa escolhe em qual). */
   const confirmar = () => {
     const achada = grupos.flatMap((g) => g.opcoes).find((o) => normal(o.nome) === busca);
     if (achada && !achada.item) alternar(achada);

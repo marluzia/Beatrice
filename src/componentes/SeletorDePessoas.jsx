@@ -1,10 +1,6 @@
 import Pastilha from "./Pastilha.jsx";
 import { corDe, nomeOu } from "../nucleo/formato.js";
 
-/**
- * Por padrão marca várias pessoas, com "Todos" e "Ninguém" em cima; com `uma`, só uma por
- * vez, e tocar de novo desmarca.
- */
 export default function SeletorDePessoas({
   pessoas,
   indicePorId = {},

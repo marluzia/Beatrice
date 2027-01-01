@@ -11,7 +11,6 @@ import {
   distanciaEmDias,
   janelaDoMes,
   janelaValida,
-  diasEntre,
   mesPredominante,
   mesSeguinte,
   partesDoDia,
@@ -21,8 +20,6 @@ import {
 import * as C from "./datas.js";
 import { listaDeCiclos } from "../teste/conjuntoAntigo.js";
 
-// As faturas dos casos, `{ luz, agua }`, viram a lista de ciclos que as funções da agenda
-// recebem.
 const emLista = (f) => (Array.isArray(f) ? f : listaDeCiclos(f ?? {}));
 const diasSemSobreposicao = (f, ...resto) => C.diasSemSobreposicao(emLista(f), ...resto);
 const janelaComum = (f, ...resto) => C.janelaComum(emLista(f), ...resto);
@@ -141,26 +138,6 @@ describe("ausências dentro da janela", () => {
     expect(diasNaJanela(["nada"], luz)).toBe(0);
     expect(diasNaJanela(undefined, luz)).toBe(0);
   });
-});
-
-describe("períodos fora", () => {
-  it("abre um período em dias, atravessando o mês", () => {
-    expect(diasEntre("2026-08-30", "2026-09-02")).toEqual([
-      "2026-08-30",
-      "2026-08-31",
-      "2026-09-01",
-      "2026-09-02",
-    ]);
-  });
-
-  it("um dia só é um período de um dia", () => {
-    expect(diasEntre("2026-08-30", "2026-08-30")).toEqual(["2026-08-30"]);
-  });
-
-  it("aceita as pontas trocadas em vez de devolver vazio", () => {
-    expect(diasEntre("2026-09-02", "2026-08-30")).toHaveLength(4);
-  });
-
 });
 
 describe("janela do fechamento", () => {

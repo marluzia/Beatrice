@@ -6,11 +6,6 @@ import { FolhaDePeriodo } from "./EscolhaDeDatas.jsx";
 const menor = (a, b) => (!a ? b : !b ? a : a < b ? a : b);
 const maior = (a, b) => (!a ? b : !b ? a : a > b ? a : b);
 
-/**
- * `ate` é o último dia, incluído; `aoMudar(de, ate)` traz os dois. Sem `opcional`, as
- * datas nunca ficam vazias, e digitar um início novo traz o fim junto, para caber no
- * tamanho permitido.
- */
 export default function CampoPeriodo({
   de,
   ate,

@@ -3,14 +3,7 @@ import FolhaDeLancamento from "./FolhaDeLancamento.jsx";
 import Icone from "./Icone.jsx";
 import { mostrarAviso } from "./Interface.jsx";
 
-/**
- * Exportar um relatório (de um conjunto) ou um recibo (de uma despesa). O PDF sai pela
- * impressão do navegador; o JPG é o texto desenhado numa imagem.
- */
-
-/** Imprime só o relatório: a classe no body esconde o resto da tela durante a impressão. */
 export function imprimirRelatorio(texto = null) {
-  // Sem o relatório montado na tela (um período já fechado), imprime o texto dele.
   let avulso = null;
   if (texto) {
     avulso = document.createElement("div");
@@ -34,7 +27,6 @@ export function imprimirRelatorio(texto = null) {
   }
 }
 
-/** A altura máxima de cada imagem: acima disso, o relatório sai em mais de um JPG. */
 const ALTURA_MAXIMA = 12000;
 
 function quebrar(ctx, linha, largura) {
@@ -113,7 +105,6 @@ export function relatorioEmJPG(texto, { titulo, arquivo, oque = "relatório" }) 
   mostrarAviso(partes.length > 1 ? `${nomeDoQue} baixado em ${partes.length} imagens JPG.` : `${nomeDoQue} baixado em JPG.`);
 }
 
-/** Compartilhar um texto pelo compartilhar do aparelho; sem ele, copiado. */
 export async function compartilharTexto(titulo, texto, copiado = "Copiado.") {
   try {
     if (navigator.share) {
@@ -123,7 +114,6 @@ export async function compartilharTexto(titulo, texto, copiado = "Copiado.") {
     await navigator.clipboard.writeText(texto);
     mostrarAviso(copiado);
   } catch {
-    /* cancelado ou sem área de transferência */
   }
 }
 
@@ -152,7 +142,6 @@ export default function OpcoesDeExportar({ aoPDF, aoJPG, aoCompartilhar, sobreCo
   );
 }
 
-/** `texto` é uma função: só se monta ao escolher. */
 export function FolhaDeExportar({ oque, titulo, texto, arquivo, aoFechar }) {
   const depois = (fazer) => () => {
     aoFechar();

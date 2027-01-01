@@ -1,4 +1,3 @@
-
 export const num = (s) => {
   if (typeof s === "number") return Number.isFinite(s) ? s : 0;
   const v = parseFloat(String(s ?? "").replace(",", "."));
@@ -32,5 +31,11 @@ export const corDe = (indice) => PALETA[(indice ?? 0) % PALETA.length];
 
 export const nomeOu = (nome, indice) => nome?.trim() || `Pessoa ${(indice ?? 0) + 1}`;
 
-/** Para `sort`: em ordem alfabética pelo nome, sem contar acento nem maiúscula. */
 export const porNome = (a, b) => String(a?.nome ?? "").localeCompare(String(b?.nome ?? ""), "pt", { sensitivity: "base" });
+
+export const normal = (texto) =>
+  String(texto ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();

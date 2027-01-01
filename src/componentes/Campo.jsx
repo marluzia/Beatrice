@@ -2,7 +2,6 @@ import { simboloDe } from "../nucleo/moedas.js";
 import BotaoDaCalculadora from "./BotaoDaCalculadora.jsx";
 import Rotulo from "./Rotulo.jsx";
 
-/** Um campo de texto (`texto`) ou de número; o de número traz a calculadora dentro da caixa. */
 export default function Campo({
   rotulo,
   valor,
@@ -25,7 +24,6 @@ export default function Campo({
       maxLength={maxLength}
       onChange={(e) => aoMudar(e.target.value)}
       className={texto ? "caixa caixa--texto" : "caixa"}
-      // Sem isto, o nome do campo levaria junto o do botão da calculadora.
       aria-label={texto ? undefined : rotulo}
     />
   );

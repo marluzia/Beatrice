@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALTURA_MAXIMA_DO_BILHETE, alturaDoBilhete, colunasDoQuadro, dataAgendada, lembreteParaMim, noQuadro, registrosDaNota, vinculosNosRegistros } from "./lembretes.js";
+import { alturaDoBilhete, colunasDoQuadro, dataAgendada, lembreteParaMim, noQuadro, registrosDaNota, vinculosNosRegistros } from "./lembretes.js";
 import { sanear } from "./persistencia.js";
 import { estadoDeCriacao } from "./estadoInicial.js";
 import { eventosDoDia } from "./resumo.js";
@@ -79,7 +79,7 @@ describe("o quadro de fixados", () => {
 
   it("cada bilhete tem a altura do que tem escrito", () => {
     expect(alturaDoBilhete({ titulo: "Gás" })).toBeLessThan(alturaDoBilhete({ titulo: "x".repeat(50) }));
-    expect(alturaDoBilhete({ titulo: "x".repeat(50), detalhe: "02/11" })).toBe(ALTURA_MAXIMA_DO_BILHETE);
+    expect(alturaDoBilhete({ titulo: "x".repeat(50), detalhe: "02/11" })).toBe(7);
   });
 
   it("fechado, mostra no máximo três bilhetes, mesmo os curtos; aberto, todos", () => {

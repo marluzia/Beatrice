@@ -12,17 +12,16 @@ import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { EXPLICACOES_DOS_RATEIOS, TabelaDeclarada } from "../passos/CartaoItem.jsx";
 import QuemPagou from "../passos/QuemPagou.jsx";
 import { rateiosDoItem } from "../nucleo/adaptador.js";
-import { somarDias, ultimoDiaDaJanela } from "../nucleo/agenda/datas.js";
+import { janelaDoFechamento, somarDias, ultimoDiaDaJanela } from "../nucleo/agenda/datas.js";
 import { catalogoDe, criarItem, modeloPorChave } from "../nucleo/catalogo.js";
 import { categoriaDoItem, categoriaPeloNome, categoriasDoConjunto, OUTRAS, rotuloDaCategoria } from "../nucleo/categorias.js";
-import { divisaoDoCiclo, naOrdemDaTela, RECURSOS, REGRAS_DA_CALCULADORA, unidadeDoRecurso } from "../nucleo/ciclos.js";
+import { divisaoDoCiclo, faturaComoAnterior, naOrdemDaTela, RECURSOS, REGRAS_DA_CALCULADORA, unidadeDoRecurso } from "../nucleo/ciclos.js";
 import Segmentado from "../componentes/Segmentado.jsx";
 import { comRateioDoModo } from "../nucleo/estadoInicial.js";
 import { num } from "../nucleo/formato.js";
 import { simboloDe } from "../nucleo/moedas.js";
 import { hojeISO, nomeDe } from "../nucleo/resumo.js";
 
-/** Como a recorrente divide e quem divide, no rascunho. Conta nova começa na calculadora. */
 function comoDivide(ciclo) {
   const divisao = ciclo ? divisaoDoCiclo(ciclo) : "calculadora";
   return {
@@ -113,18 +112,14 @@ function Categorias({ opcoes, valor, aoMudar }) {
   );
 }
 
-// ── avulsa ─────────────────────────────────────────────────────────────────
-
 function rascunhoDaAvulsa(modelo, ids, modo, eu, data = null) {
   const base = comRateioDoModo(criarItem(modelo, ids), modo);
   return {
-    // Sem nome, a despesa leva o da categoria ao lançar.
     nome: "",
     valor: "",
     pagoPor: eu ?? null,
     rateio: base.rateio,
     participantes: [...ids],
-    // Sem data agendada, vale o dia do lançamento; sem vencimento, a despesa não vence.
     data: data ?? null,
     vencimento: null,
     porcentagens: {},
@@ -135,10 +130,8 @@ function rascunhoDaAvulsa(modelo, ids, modo, eu, data = null) {
   };
 }
 
-/** "55.90" guardado vira "55,90" no campo, como se escreve aqui. */
 const comVirgula = (v) => (/^-?\d+\.\d+$/.test(String(v ?? "")) ? String(v).replace(".", ",") : String(v ?? ""));
 
-/** Sem data agendada própria, o campo fica vazio. */
 export function rascunhoDoItem(item) {
   return {
     nome: item.nome ?? "",
@@ -156,7 +149,6 @@ export function rascunhoDoItem(item) {
   };
 }
 
-/** Com `edicao`, começa com a despesa como ela está, e o botão salva a edição. */
 export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
   const { estado, modo, indicePorId, acoes, eu } = app;
   const ids = estado.moradores.map((m) => m.id);
@@ -167,7 +159,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
   const [r, setR] = useState(() => (edicao ? rascunhoDoItem(edicao.item) : rascunhoDaAvulsa(modelo, ids, modo, eu, data)));
   const mudar = (campo, valor) => setR((x) => ({ ...x, [campo]: valor }));
 
-  // A despesa como item, para saber quais divisões ela aceita.
   const comoItem = { ...criarItem(modelo, ids), especie: "reais", ...r };
   const regras = [...naOrdemDaCalculadora(rateiosDoItem(comoItem, modo)), UNICO];
   const custo = num(r.valor);
@@ -191,8 +182,6 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
       pagoPor: r.pagoPor,
       rateio: guardada,
       participantes: r.participantes,
-      // Sem data agendada, a do lançamento: hoje, ou o dia em que a despesa
-      // editada foi lançada (a que nunca teve data continua sem).
       data: r.data ?? (edicao ? (edicao.item.data ? edicao.item.criadoEm?.slice(0, 10) ?? hojeISO() : null) : hojeISO()),
       vencimento: r.vencimento ?? null,
       porcentagens: r.porcentagens,
@@ -333,18 +322,19 @@ export function FormularioDaAvulsa({ app, aoLancar, data, edicao = null }) {
   );
 }
 
-// ── recorrente ──────────────────────────────────────────────────────────────
-
 const OUTRA = "__outra";
 
-/** As datas começam em branco: quem lança as preenche. */
-function rascunhoDaCiclica(ciclo, eu) {
+const comoNoAnterior = (ciclo, estado) =>
+  faturaComoAnterior(ciclo, { inicio: janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte).de, moradores: estado.moradores });
+
+function rascunhoDaCiclica(ciclo, eu, estado) {
+  const anterior = comoNoAnterior(ciclo, estado);
   return {
     linhas: {},
-    de: null,
+    de: anterior?.de ?? null,
     ate: null,
-    vencimento: null,
-    pagoPor: eu ?? null,
+    vencimento: anterior?.vencimento ?? null,
+    pagoPor: anterior?.pagoPor ?? eu ?? null,
     pagoEm: null,
     ...comoDivide(ciclo),
     nome: "",
@@ -372,7 +362,6 @@ export function rascunhoDaFatura(ciclo) {
   };
 }
 
-/** Com `edicao`, a conta já vem escolhida e o formulário traz a fatura como ela está. */
 export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null }) {
   const { estado, indicePorId, acoes, eu } = app;
   const ciclos = naOrdemDaTela(estado.ciclos);
@@ -380,7 +369,7 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
     edicao ? edicao.ciclo.id : ciclos.some((c) => c.id === cicloInicial) ? cicloInicial : ciclos[0]?.id ?? OUTRA,
   );
   const ciclo = edicao ? edicao.ciclo : ciclos.find((c) => c.id === qual) ?? null;
-  const [r, setR] = useState(() => (edicao ? rascunhoDaFatura(edicao.ciclo) : rascunhoDaCiclica(ciclo, eu)));
+  const [r, setR] = useState(() => (edicao ? rascunhoDaFatura(edicao.ciclo) : rascunhoDaCiclica(ciclo, eu, estado)));
   const mudar = (campo, valor) => setR((x) => ({ ...x, [campo]: valor }));
 
   const nova = qual === OUTRA;
@@ -400,14 +389,13 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
     setR((x) => ({ ...x, ...mudanca }));
   };
 
-  // Itens que hoje saem desta conta (na calculadora, deixam de sair).
   const itensVinculados = nova || !ciclo
     ? 0
     : estado.itens.filter((i) => ["consumoPorCiclo", "porHoraPorCiclo", "porUsoPorCiclo"].some((k) => i[k] && ciclo.id in i[k])).length;
 
   const escolher = (id) => {
     setQual(id);
-    setR(rascunhoDaCiclica(ciclos.find((c) => c.id === id) ?? null, eu));
+    setR(rascunhoDaCiclica(ciclos.find((c) => c.id === id) ?? null, eu, estado));
   };
 
   const lancar = () => {
@@ -425,7 +413,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
       pagoPor: r.pagoPor,
       pagoEm: r.pagoPor ? r.pagoEm : null,
       divisao: r.divisao,
-      // Quem divide: todos marcados é o mesmo que ninguém marcado (o conjunto inteiro).
       participantes: quemDivide.length === todos.length ? null : quemDivide,
       rateio: r.divisao === "calculadora" ? guardada : "comum",
       ...(r.divisao === "calculadora" && TABELA_DA_REGRA[regra] ? { [TABELA_DA_REGRA[regra]]: r[TABELA_DA_REGRA[regra]] } : {}),
@@ -453,6 +440,10 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
         </p>
       )}
 
+      {!edicao && !nova && ciclo?.anterior && !(num(ciclo.linhas?.[0]?.valor) > 0) && (
+        <p className="nota-tipo">Veio como no período anterior: quem paga, quem divide, como divide e o vencimento. Falta o valor e o fim da leitura.</p>
+      )}
+
       <div className="formulario formulario--classico">
         {nova && (
           <>
@@ -468,7 +459,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
           </>
         )}
 
-        {/* Pago em branco é despesa pendente. */}
         <div className="grupo">
           <Rotulo>Leitura do ciclo</Rotulo>
           <div className="linha-campos linha-campos--duas">
@@ -525,7 +515,6 @@ export function FormularioDaCiclica({ app, aoLancar, cicloInicial, edicao = null
           pessoas={estado.moradores}
           indicePorId={indicePorId}
           valor={r.pagoPor}
-          // Sem ninguém, a fatura não está paga: a data de pagamento sai junto.
           aoMudar={(id) => setR((x) => ({ ...x, pagoPor: id, pagoEm: id ? x.pagoEm : null }))}
         />
 

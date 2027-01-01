@@ -126,7 +126,7 @@ describe("a casa única que existia antes (v4 → v5)", () => {
   const casaAntiga = () => {
     const estado = estadoInicial("moradia");
     estado.moradores[0].nome = "Quem já usava";
-    delete estado.modo; // v4 não sabia de modo
+    delete estado.modo;
     return estado;
   };
 

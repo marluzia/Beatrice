@@ -1,11 +1,7 @@
-/* O relatório impresso (só ao imprimir um relatório). */
-
 .impresso {
   display: none;
 }
 
-/* Só ao imprimir um relatório (a classe no body) o resto da tela some: imprimir
-   ou salvar qualquer outra tela em PDF sai com a tela, e não em branco. */
 @media print {
   body.imprimindo-relatorio * {
     visibility: hidden;
@@ -162,7 +158,6 @@
   }
 }
 
-/* O relatório de um período já fechado sai do texto dele, como está. */
 @media print {
   body.imprimindo-relatorio .impresso--texto pre {
     margin: 0;

@@ -1,6 +1,3 @@
-// O perfil de quem usa este navegador: o nome (para achar "você" nos
-// conjuntos) e quando avisar. Fica numa chave própria, fora dos conjuntos.
-
 const CHAVE = "ceder:perfil";
 
 export const AVISOS = [

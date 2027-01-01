@@ -152,6 +152,7 @@ const DESENHOS = {
       <circle cx="12" cy="13" r="3.4" />
     </>
   ),
+  banco: <path d="M4 9.5 12 4l8 5.5zM6 9.5V17M10 9.5V17M14 9.5V17M18 9.5V17M4 20h16" />,
   importar: (
     <>
       <path d="M12 3.5v11M8 10.5l4 4 4-4" />

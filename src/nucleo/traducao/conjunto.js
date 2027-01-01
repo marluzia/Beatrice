@@ -1,12 +1,3 @@
-// Tradução: Conjunto
-//
-// O conjunto inteiro, como a tela o guarda, vira o `Estado` que o domínio
-// fecha. É aqui que as datas viram tamanhos de ciclo: o domínio não sabe de
-// agenda, só de quantos dias.
-//
-// Só os ciclos ligados chegam ao motor, na ordem do conjunto. Um ciclo
-// desligado não existe para o cálculo: nem fatura, nem uso comum, nem taxa.
-
 import { calcular as fecharNoDominio } from "../motor.ts";
 import { num } from "../formato.js";
 import {
@@ -39,7 +30,6 @@ export function paraMotor(estado) {
   const polaridade = (m) => polaridadeDaPessoa(estado, m);
 
   const porCiclo = (f) => Object.fromEntries(ligados.map((c) => [c.id, f(janelas[c.id])]));
-  // As contas na calculadora não aceitam itens: o consumo deles nelas não conta.
   const naCalculadora = new Set(ligados.filter((c) => !aceitaItens(c)).map((c) => c.id));
 
   return {
@@ -53,8 +43,6 @@ export function paraMotor(estado) {
       diasForaPorCiclo: porCiclo((janela) => diasForaNaJanela(m, janela, polaridade(m))),
     })),
     itens: estado.itens.map((i) => semContasDaCalculadora(itemParaMotor(i, janelas, doFechamento), naCalculadora)),
-    // Quem estava em casa em cada dia de cada ciclo. Só existe quando todo
-    // mundo marcou as datas; sem isso a divisão por presença volta a estimar.
     presencas: {
       mes: presentesPorDia(estado.moradores, doFechamento, polaridade),
       porCiclo: porCiclo((janela) => presentesPorDia(estado.moradores, janela, polaridade)),
@@ -64,10 +52,6 @@ export function paraMotor(estado) {
 
 const curto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-/**
- * Ciclo que termina fora do período do corte. Ele entra na conta mesmo assim, e a casa
- * fica sabendo que é de outro período.
- */
 export function alertaDoCorte(estado) {
   const fora = ciclosForaDoCorte(estado.ciclos, estado.periodo, estado.corte);
   if (fora.length === 0) return [];
@@ -83,13 +67,11 @@ export function alertaDoCorte(estado) {
   }));
 }
 
-/** O fechamento do conjunto, com os avisos que só a tela sabe dar. */
 export const calcular = (estadoCompleto) => {
   const estado = estadoDaConta(estadoCompleto);
   const resultado = fecharNoDominio(paraMotor(estado));
   const extras = [...alertaDeLavagens(estado), ...alertaDoCorte(estado)];
   const comExtras = extras.length ? { ...resultado, alertas: [...resultado.alertas, ...extras] } : resultado;
-  // O motor escreve os avisos em reais; o conjunto pode ser de outra moeda.
   const moeda = moedaValida(estadoCompleto.moeda);
   if (moeda === MOEDA_PADRAO) return comExtras;
   return { ...comExtras, alertas: comExtras.alertas.map((a) => ({ ...a, texto: trocarSimbolo(a.texto, moeda) })) };

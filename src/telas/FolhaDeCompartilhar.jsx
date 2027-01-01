@@ -60,7 +60,6 @@ export default function FolhaDeCompartilhar({ app, aoFechar, inicial = "link" })
       if (navigator.share) await navigator.share({ title: nomeDoConjunto, url: link });
       else await copiar(link, "Link copiado.");
     } catch {
-      /* quem cancela o compartilhamento não precisa de aviso */
     }
   };
 

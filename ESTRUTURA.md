@@ -71,7 +71,7 @@ Funções puras, sem React. O motor de divisão é TypeScript.
 | Básicos de interface | `Interface.jsx` (dinheiro, Avatar, anel, abas de pasta, aviso flutuante, sino), `Botao`, `Campo`, `CampoData`, `CampoPeriodo`, `EscolhaDeDatas`, `Rotulo`, `Titulo`, `Ficha`, `Pastilha`, `Alerta`, `Ajuda`, `Seletor`, `Segmentado`, `index.js` (reexporta os pequenos) |
 | Ícones e marca | `Icone.jsx` (ícones de traço), `IconeDoTipo.jsx` (figuras dos conjuntos), `MarcaR.jsx` (o monograma), `SimboloDoCiclo.jsx` |
 | Moldura | `BarraInferior.jsx`, `semBarra.js` (o modal que a esconde), `CabecalhoDoConjunto.jsx`, `Navegacao.jsx`, `TopoDaCriacao.jsx`, `FolhaDeLancamento.jsx` (o modal que sobe), `PerguntaDeCeder.jsx`, `Apresentacao.jsx`, `BarreiraDeErro.jsx` |
-| Escolhas | `TecladoDeDivisao.jsx` (as regras e a tecla "único"), `ListaDePessoas.jsx`, `SeletorDePessoas.jsx`, `SeletorDeDia.jsx`, `CaixaComLista.jsx`, `EscolhaComLapis.jsx`, `FiltroSublinhado.jsx`, `MesDaAgenda.jsx` |
+| Escolhas | `TecladoDeDivisao.jsx` (as regras e a tecla "único"), `ListaDePessoas.jsx`, `SeletorDePessoas.jsx`, `SeletorDeDia.jsx`, `EscolhaComLapis.jsx`, `Filtro.jsx` (segmentado ou pastilhas), `VerMais.jsx`, `MesDaAgenda.jsx` |
 | Lançar | `CalculadoraDoValor.jsx` e `BotaoDaCalculadora.jsx` (a tecla verde de todo campo de número), `RodapeDeLancar.jsx`, `AvisoDeSucesso.jsx`, `ModalQuemCede.jsx` |
 | Saldos | `FiguraDoTotal.jsx` (pizza, segmento ou polígono), `LinhaDoSaldo.jsx` |
 | Exportar | `ExportarRelatorio.jsx` (PDF, JPG e Compartilhar do relatório de um conjunto e do recibo de uma despesa) |
@@ -82,10 +82,10 @@ Funções puras, sem React. O motor de divisão é TypeScript.
 | Área | Arquivos |
 | --- | --- |
 | Primeira visita | `BoasVindas.jsx` |
-| Abas de baixo | `Inicio.jsx`, `ListaDeConjuntos.jsx`, `Atividade.jsx`, `Perfil.jsx`, `Busca.jsx`, `Notificacoes.jsx`, `AcertoRapido.jsx` |
+| Abas de baixo | `Inicio.jsx`, `ListaDeConjuntos.jsx`, `Atividade.jsx`, `SaldoGeral.jsx` (a mensagem do Início e o painel da Atividade), `Perfil.jsx`, `Busca.jsx`, `Notificacoes.jsx`, `AcertoRapido.jsx` |
 | Criar e entrar | `FolhaDeCriar.jsx` ("O que vamos criar?"), `NovoConjunto.jsx` (tipo, Conjunto e Pessoas), `PrimeirosPassos.jsx` (Itens, em `EscolherItens.jsx`, Despesas e Período), `FolhaDeEntrar.jsx`, `LancarEm.jsx` (escolher o conjunto do "+") |
 | Painel do conjunto | `Hub.jsx` (o painel), `PastaDoPainel.jsx` (as abas Saldos, Despesas, Acertos e Relatórios), `Pessoas.jsx`, `Configurar.jsx`, `FolhaDeCompartilhar.jsx`, `Historico.jsx`, `AgendaDoConjunto.jsx` |
-| Lançar | `FolhasDeLancar.jsx` (o que cada modal mostra), `LancarDespesa.jsx` (avulsa e recorrente), `LancarLembrete.jsx`, `LancarRegistro.jsx`, `EditarLancamento.jsx` (também edita um item) |
+| Lançar | `FolhasDeLancar.jsx` (o que cada modal mostra), `EntradaDeDespesa.jsx` e `RevisaoDaEntrada.jsx` (protótipo de Escanear, Importar e Banco), `LancarDespesa.jsx` (avulsa e recorrente), `LancarLembrete.jsx`, `LancarRegistro.jsx`, `EditarLancamento.jsx` (também edita um item) |
 | O que foi lançado | `Ver.jsx` (a busca e os meses; dentro dela, `VerDespesas.jsx`, `VerLembretes.jsx` ou `VerRegistros.jsx`), `Lancamento.jsx` (um lançamento sozinho, ou os dados de um item), `DespesaCiclica.jsx` |
 | Itens e categorias | `Itens.jsx`, `AdicionarItem.jsx` (a ficha, para adicionar e editar), `CategoriasDoConjunto.jsx` |
 | Acertos e relatórios | `Acertos.jsx` (a aba Acertos), `Relatorios.jsx` (a lista), `VerRelatorios.jsx` (a busca, com Período e Análise), `Saldos.jsx`, `Periodo.jsx` (o modal Configurar período), `DetalheDoPeriodo.jsx`, `FecharContas.jsx`, `AvisoDeAcertar.jsx` (o aviso antes de acertar) |
@@ -99,7 +99,7 @@ Funções puras, sem React. O motor de divisão é TypeScript.
 | --- | --- |
 | Etapas | `Revisao.jsx` (Pessoas, Itens, Despesas e Agenda), `PassoAgenda.jsx`, `PassoRateio.jsx` (Fechar), `secoes.js` (a ordem das seções) |
 | Fechar | `QuemCede.jsx`, `Acerto.jsx` (as transferências), `RelatorioImpresso.jsx` (o PDF) |
-| Agenda e período | `DiaDaAgenda.jsx` (o modal do dia), `LinhaDoTempo.jsx` |
+| Agenda e período | `DiaDaAgenda.jsx` (o dia escolhido, na página ou em modal), `LinhaDoTempo.jsx` |
 | Uso comum | `UsoComum.jsx`, `EscolhaDePreset.jsx`, `Regua.jsx` |
 | Item | `CartaoItem.jsx`, `QuemPagou.jsx`, `ajudas.jsx` |
 
@@ -132,10 +132,11 @@ sobrepor um de cima, então não troque a ordem sem conferir.
 | `09-graficos.css` … `16-atividade-e-perfil.css` | gráficos, despesas, saldos, agenda, lembretes, registros, recorrente, notificações, atividade e perfil |
 | `17-avisos-e-ajustes.css` | aviso flutuante e ajustes de várias telas |
 | `18-abas-de-pasta.css`, `19-lancar-e-busca.css`, `20-lancamento-e-edicao.css` | abas de pasta, lançar, busca, um lançamento e a edição |
-| `21-campos-de-escolha.css` | caixa que é lista, teclado de divisão, quem pagou/divide |
+| `21-campos-de-escolha.css` | teclado de divisão, quem pagou/divide |
 | `23-modal-de-lancamento.css`, `24-financeiro.css`, `25-fluxos.css` | o modal de lançar, a pasta do painel e os acertos, Lançar em, Primeiros Passos e apresentações |
 | `26-atalho-ia.css`, `27-boas-vindas.css` | a .IA e as boas-vindas |
 | `28-categorias.css` | a tela Categorias |
+| `29-entrada-de-despesa.css` | Escanear, Importar e Banco |
 
 Estilo novo: ponha no módulo da tela; para uma área nova, crie
 `telas/NN-nome.css` e importe-o em `index.css` no lugar certo da ordem.

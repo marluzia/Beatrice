@@ -23,7 +23,6 @@ const FATURAS_CHEIAS = {
   },
 };
 
-// Escrito com faturas luz/água (v9): passa pela migração real. Ver teste/conjuntoAntigo.js.
 const casa = (itens) =>
   deDuasFaturas({
     periodo: { mes: 6, ano: 2025 },
@@ -230,7 +229,6 @@ describe("catálogo", () => {
 });
 
 describe("estado maltratado não derruba a tela", () => {
-  // Escrito na forma da v9; passa pela migração real antes de ser maltratado.
   const casaCrua = (itens) => deDuasFaturas({
     periodo: { mes: 8, ano: 2026 },
     faturas: {
@@ -296,7 +294,6 @@ describe("lavagens que caem fora do ciclo de uma das faturas", () => {
     participantes,
   });
 
-  // Forma da v9, pela migração real.
   const casa = (eventos) => deDuasFaturas({
     periodo: { mes: 8, ano: 2026 },
     faturas: {

@@ -1,13 +1,3 @@
-// Acerto: de quem para quem, e quanto.
-//
-// O motor responde quanto cada um deve do fechamento; este arquivo, quem transfere para
-// quem. Só as despesas com pagador entram: alguém pagou o todo, e os outros devem a essa
-// pessoa. Sem pagador, cada um pagou a própria parte direto: a despesa pesa no
-// fechamento, mas não gera dívida interna.
-//
-// Tudo em centavos inteiros, com o mesmo arredondamento do relatório. O resto que a
-// divisão não fecha vai para quem a casa escolheu (`quemCede`).
-
 import { simboloDe } from "./moedas.js";
 import { estadoDaConta } from "./naConta.js";
 import { nomeOu, num } from "./formato.js";
@@ -20,16 +10,9 @@ import { pesosDoRegistro, registrosDe } from "./traducao/uso.js";
 
 export { emCentavos, quemCedeDe };
 
-/**
- * As despesas que alguém pode ter centralizado, com a parte de cada pessoa: as faturas
- * ligadas e os itens em reais. O que sai de dentro da fatura não aparece: já está no
- * valor da conta, e contaria duas vezes.
- */
 export function despesasPagaveis(estado, resultado) {
   const lista = [];
 
-  // A parte de cada um já vem somada no resultado, porque uma fatura se desmancha em
-  // aparelhos, uso comum e taxas.
   for (const ciclo of ciclosLigados(estado)) {
     const centavos = emCentavos(totalDaFatura(ciclo));
     if (centavos === 0) continue;
@@ -75,12 +58,6 @@ export function despesasPagaveis(estado, resultado) {
   return lista;
 }
 
-/**
- * As despesas de um equipamento tabelado, uma por registro, quando algum
- * registro diz quem pagou. Só os registros dentro do período do fechamento,
- * como o motor conta. Sem nenhum registro com pagador, devolve null e o item
- * entra inteiro, com o pagador do item.
- */
 function porRegistroPagavel(estado, item) {
   if (!temPrecos(item) || !(item.rateio === "uso" || item.rateio === "horas")) return null;
   const registros = registrosDe(item).filter((r) => r.data);
@@ -106,15 +83,9 @@ function porRegistroPagavel(estado, item) {
   return lista;
 }
 
-/** Este item sai do bolso de alguém, ou sai de dentro de uma fatura? */
 export const saiDoBolso = (item) =>
   item.especie === "reais" || (item.especie === "porUso" && item.origemUso === "reais");
 
-/**
- * As transferências que zeram todo mundo, em centavos. Casa o maior devedor com o maior
- * credor e repete: no máximo n−1 transferências. Achar o mínimo absoluto é um problema
- * difícil (reduz a subset-sum); esta heurística basta na prática.
- */
 export function transferenciasDe(saldos) {
   const credores = saldos
     .filter((s) => s.saldo > 0)
@@ -150,12 +121,7 @@ export function transferenciasDe(saldos) {
   };
 }
 
-/**
- * O acerto completo do conjunto, em centavos, a partir do estado (quem pagou o quê) e do
- * resultado do motor (quanto cada um deve).
- */
 export function acertoDe(estadoCompleto, resultado) {
-  // O que ficou de fora da conta não é cobrado de ninguém, nem creditado a quem pagou.
   const estado = estadoDaConta(estadoCompleto);
   const moradores = estado.moradores ?? [];
   const despesas = despesasPagaveis(estado, resultado);
@@ -167,8 +133,6 @@ export function acertoDe(estadoCompleto, resultado) {
 
   const mora = (quem) => Boolean(quem) && moradores.some((m) => m.id === quem);
 
-  // Centralizada: alguém de dentro pagou o todo e os outros devem a ela.
-  // Direta: cada um pagou a própria parte para fora, e ninguém deve a ninguém.
   const centralizadas = despesas.filter((d) => mora(d.pagoPor));
   const diretas = despesas.filter((d) => !mora(d.pagoPor));
 
@@ -191,9 +155,6 @@ export function acertoDe(estadoCompleto, resultado) {
     }
   }
 
-  // Arredonda uma vez por pessoa, e o que sobrar do total centralizado vai
-  // para quem cede. Assim os saldos somam zero exato e as transferências
-  // fecham no centavo.
   const parciais = moradores.map((m, i) => ({
     moradorId: m.id,
     nome: nomeOu(m.nome, i),
@@ -229,9 +190,7 @@ export function acertoDe(estadoCompleto, resultado) {
     totalDireto: diretas.reduce((s, d) => s + d.centavos, 0),
     residuo,
     quemCede: cede.id,
-    /** Há centavo sem dono: os saldos não zeram, e a tela trava as transferências. */
     precisaCeder: residuo !== 0 && cede.id === null,
-    /** Sobras do casamento devedor-credor. Devem ser zero; se não forem, é bug. */
     sobraDevendo,
     sobraRecebendo,
   };

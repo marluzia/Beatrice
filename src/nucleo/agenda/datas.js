@@ -1,8 +1,3 @@
-// Datas, janelas e os ciclos de leitura.
-//
-// Uma janela é um intervalo [de, ate): `ate` é a leitura que fecha o ciclo e abre o
-// seguinte, e o dia dela não conta aqui.
-
 import { doCiclo } from "../ciclos.js";
 
 const doisDigitos = (n) => String(n).padStart(2, "0");
@@ -38,6 +33,13 @@ export function somarDias(iso, quantos) {
 }
 
 export const mesSeguinte = ({ mes, ano }) => (mes === 12 ? { mes: 1, ano: ano + 1 } : { mes: mes + 1, ano });
+
+export function mesmoDiaNoMesSeguinte(iso, dia = null) {
+  const p = partesDoDia(iso);
+  if (!p) return null;
+  const { mes, ano } = mesSeguinte(p);
+  return diaISO(ano, mes, Math.min(dia ?? p.dia, diasDoMes(mes, ano)));
+}
 
 export const mesAnterior = ({ mes, ano }) => (mes === 1 ? { mes: 12, ano: ano - 1 } : { mes: mes - 1, ano });
 
@@ -131,14 +133,6 @@ export function diasNaJanela(dias, janela) {
   return vistos.size;
 }
 
-export function diasEntre(deISO, ateISO) {
-  if (!partesDoDia(deISO) || !partesDoDia(ateISO)) return [];
-  if (ateISO < deISO) return diasEntre(ateISO, deISO);
-
-  const quantos = Math.min(90, distanciaEmDias(deISO, ateISO));
-  return Array.from({ length: quantos + 1 }, (_, i) => somarDias(deISO, i));
-}
-
 export function semanasDoMes(mes, ano) {
   const total = diasDoMes(mes, ano);
   const celulas = Array.from({ length: diaDaSemanaInicial(mes, ano) }, () => null);
@@ -173,10 +167,6 @@ export function mesPredominante(janela) {
   return { mes, ano };
 }
 
-/**
- * O mês de referência, lido dos ciclos: o mês em que caiu a maior parte do
- * primeiro ciclo ligado que tem datas. Sem nenhum, fica o que já estava.
- */
 export function periodoDasFaturas(ciclos, padrao) {
   for (const c of ciclosAtivos(ciclos)) {
     const mes = mesPredominante(c.janela);
@@ -185,20 +175,8 @@ export function periodoDasFaturas(ciclos, padrao) {
   return padrao;
 }
 
-// ── o corte ────────────────────────────────────────────────────────────────
-//
-// O corte é o dia do mês em que o período fecha, como a data de fechamento do
-// cartão de crédito. Com corte no dia 22, o período de agosto vai de 23/07 a
-// 22/08, e o de setembro começa no dia seguinte: períodos seguidos encostam
-// um no outro, sem buraco e sem sobreposição. Mês que não tem o dia (corte
-// 31 em fevereiro) usa o último dia dele.
-
 export const LIMITE_DO_PERIODO = 40;
 
-/**
- * O corte é um período `{ de, ate }` (`ate` é o dia seguinte ao último) ou, em conjuntos
- * da v11, um dia do mês de 1 a 31.
- */
 export const corteValido = (corte) =>
   (Number.isInteger(corte) && corte >= 1 && corte <= 31) ||
   (Boolean(corte) && typeof corte === "object" && janelaValida(corte));
@@ -216,15 +194,6 @@ export function janelaDoCorte(periodo, corte) {
   };
 }
 
-/**
- * A janela do fechamento.
- *
- *  · com corte  → o período de corte escolhido (ou, num conjunto antigo,
- *                 do dia seguinte ao corte anterior até o corte deste mês);
- *  · sem corte  → do começo do ciclo que começa primeiro ao fim do que
- *                 termina por último, entre os ciclos ligados com datas;
- *  · sem nada   → o mês de referência.
- */
 export function janelaDoFechamento(ciclos, periodo, corte = null) {
   if (corteValido(corte)) return janelaDoCorte(periodo, corte);
   const janelas = ciclosAtivos(ciclos)
@@ -237,12 +206,9 @@ export function janelaDoFechamento(ciclos, periodo, corte = null) {
   };
 }
 
-/** O início de um período nunca vai mais de 40 dias antes de hoje. */
 export const DIAS_ANTES_DE_HOJE = 40;
-/** E o fim nunca vai mais de 2 anos depois de hoje. */
 export const ANOS_DEPOIS_DE_HOJE = 2;
 
-/** O mesmo dia, n anos depois (29/02 vira 28/02 num ano que não é bissexto). */
 export function somarAnos(iso, anos) {
   const p = partesDoDia(iso);
   if (!p) return iso;
@@ -251,17 +217,10 @@ export function somarAnos(iso, anos) {
   return diaISO(ano, p.mes, Math.min(p.dia, ultimo));
 }
 
-/**
- * Os dias que um período pode usar, contados de hoje: `min` é o primeiro dia
- * permitido para o início e `max` o último dia permitido para o fim (os dois
- * incluídos). Vale para o período de corte das casas; a temporada
- * tem os seus (`limitesDaTemporada`).
- */
 export function limitesDeHoje(hoje) {
   return { min: somarDias(hoje, -DIAS_ANTES_DE_HOJE), max: somarAnos(hoje, ANOS_DEPOIS_DE_HOJE) };
 }
 
-/** Os da temporada: do dia 1 do mês passado até um ano depois de hoje (os dois incluídos). */
 export function limitesDaTemporada(hoje) {
   const { mes, ano } = mesAnterior(partesDoDia(hoje));
   return { min: diaISO(ano, mes, 1), max: somarAnos(hoje, 1) };
@@ -272,25 +231,13 @@ export function janelaNosLimitesDeHoje(janela, hoje) {
   return corteNosLimites(janela, { de: min, ate: somarDias(max, 1) });
 }
 
-/** Até quantos dias antes do primeiro ciclo, e depois do último, o corte pode ir. */
 export const FOLGA_DO_CORTE = 30;
 
-/**
- * Até onde o período de corte pode ir: o início, até 30 dias antes do começo
- * do ciclo que começa primeiro; o fim, até 30 dias depois do fim do ciclo que
- * termina por último. Sem ciclo ligado com datas, a referência é o mês.
- * `ate` é exclusivo, como em toda janela.
- */
 export function limitesDoCorte(ciclos, periodo) {
   const base = janelaDoFechamento(ciclos, periodo, null);
   return { de: somarDias(base.de, -FOLGA_DO_CORTE), ate: somarDias(base.ate, FOLGA_DO_CORTE) };
 }
 
-/**
- * Um período de corte trazido para dentro dos limites: o início não vai antes
- * do primeiro dia permitido, nem o fim depois do último. Devolve null se, depois
- * de ajustado, não sobrar pelo menos um dia.
- */
 export function corteNosLimites(janela, limites) {
   if (!janelaValida(janela)) return null;
   const de = janela.de < limites.de ? limites.de : janela.de;
@@ -318,10 +265,6 @@ const janelasValidas = (ciclos) =>
     .map((c) => c.janela)
     .filter((j) => cicloValido(j));
 
-/**
- * Da data mais cedo à mais tarde que algum ciclo ligado cobre, e o período do corte,
- * quando há.
- */
 export function janelaTotal(ciclos, periodo, corte = null) {
   const janelas = janelasValidas(ciclos);
   if (corteValido(corte)) janelas.push(janelaDoCorte(periodo, corte));
@@ -339,7 +282,6 @@ export const mesDoDia = (iso) => (iso ?? "").slice(0, 7);
 
 export const chaveDoMes = ({ mes, ano }) => `${ano}-${String(mes).padStart(2, "0")}`;
 
-/** O trecho que todos os ciclos ligados cobrem ao mesmo tempo, ou null se não há um. */
 export function janelaComum(ciclos, periodo) {
   const janelas = janelasValidas(ciclos);
   if (janelas.length < 2) return janelaTotal(ciclos, periodo);
@@ -355,11 +297,6 @@ export function diasSemSobreposicao(ciclos, periodo) {
   return diasDaJanela(total, periodo) - (comum ? diasDaJanela(comum, periodo) : 0);
 }
 
-/**
- * Os ciclos ligados cuja leitura final cai fora do período do corte. Um ciclo
- * entra no período em que termina; se termina depois do corte, ele é do
- * período seguinte, e se termina antes do começo, do anterior.
- */
 export function ciclosForaDoCorte(ciclos, periodo, corte) {
   if (!corteValido(corte)) return [];
   const janela = janelaDoCorte(periodo, corte);

@@ -41,10 +41,6 @@ function EscolherPeriodo({ app, aoVoltar, aoConcluir }) {
   );
 }
 
-/**
- * As últimas etapas da criação, já com o conjunto criado. Voltar da primeira, ou tocar em
- * Conjunto ou Pessoas, reabre a criação (NovoConjunto) naquela etapa.
- */
 export default function PrimeirosPassos({ app }) {
   const { modo, irAoPainel, voltarParaACriacao, aoTopo } = app;
   const etapas = etapasDaCriacao(modo);

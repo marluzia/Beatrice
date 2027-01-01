@@ -7,8 +7,6 @@ import { dentroDaJanela, janelaDoFechamento } from "../nucleo/agenda/datas.js";
 
 export default function AgendaDoConjunto({ app }) {
   const { estado, acoes, modo, ir } = app;
-  // Abre no mês de hoje, sem dia escolhido. Na temporada, no período dela
-  // quando hoje está fora.
   const [inicial] = useState(() => {
     const hoje = hojeISO();
     if (modo.chave !== "temporada") return hoje;
@@ -16,9 +14,23 @@ export default function AgendaDoConjunto({ app }) {
     return dentroDaJanela(hoje, periodo) ? hoje : periodo.de;
   });
   const [dia, setDia] = useState(null);
+  const [folhaAberta, setFolhaAberta] = useState(false);
   return (
-    <div className="tela">
-      <TopoDoConjunto app={app} atual="agenda" acoes={[{ icone: "editar", rotulo: "Lançar no dia", aoClicar: () => setDia(inicial) }]} />
+    <div className={`tela ${dia ? "tela--dia-escolhido" : ""}`}>
+      <TopoDoConjunto
+        app={app}
+        atual="agenda"
+        acoes={[
+          {
+            icone: "editar",
+            rotulo: "Lançar no dia",
+            aoClicar: () => {
+              setDia((d) => d ?? inicial);
+              setFolhaAberta(true);
+            },
+          },
+        ]}
+      />
 
       <div className="embutido embutido--agenda">
         <PassoAgenda
@@ -31,8 +43,13 @@ export default function AgendaDoConjunto({ app }) {
           aoAbrirDia={setDia}
           solto
           aoAbrirLancamento={(ref) => ir("lancamento", ref)}
-          aoLancarNoDia={(oque, data) => app.lancarNaFolha(oque, { data, ...(oque === "despesa" ? { tipo: "avulsa" } : oque === "lembrete" ? { tipo: "nota" } : {}) })}
+          aoLancarNoDia={(oque, data) => {
+            setFolhaAberta(false);
+            app.lancarNaFolha(oque, { data, ...(oque === "despesa" ? { tipo: "avulsa" } : oque === "lembrete" ? { tipo: "nota" } : {}) });
+          }}
           lancando={app.lancando}
+          folhaAberta={folhaAberta}
+          aoAbrirFolha={setFolhaAberta}
         />
       </div>
 

@@ -1,11 +1,6 @@
 import { useContext } from "react";
 import { NaFolha } from "./CabecalhoDoConjunto.jsx";
 
-/**
- * O botão de lançar fica esmaecido enquanto falta algo obrigatório (tocar nele diz o que
- * falta). Na criação de um conjunto há também Voltar (`aoVoltar`) e, no lugar de
- * Cancelar, Continuar ou Concluir.
- */
 export default function RodapeDeLancar({ rotulo, aoLancar, pronto = true }) {
   const folha = useContext(NaFolha);
   const lancar = (

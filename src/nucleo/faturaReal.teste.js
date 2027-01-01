@@ -13,7 +13,6 @@ const linha = (id, nome, valor, comportamento, quantidade = "") => ({
 });
 
 describe("fatura CEMIG real", () => {
-  // Escrito com faturas luz/água (v9): passa pela migração real.
   const casa = deDuasFaturas({
     periodo: { mes: 9, ano: 2025 },
     faturas: {

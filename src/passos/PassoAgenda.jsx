@@ -36,14 +36,8 @@ const CORES = {
 
 const NOME_NA_LEGENDA = { uso: "Registro", despesa: "Despesa" };
 
-/** As tarefas antigas não aparecem: a agenda só lança despesa, registro e lembrete. */
 const semTarefa = (lista) => lista.filter((e) => e.natureza !== "tarefa");
 
-/**
- * A agenda do conjunto: um mês, e o que aconteceu em cada dia. Escreve nos mesmos campos
- * que o motor lê. Tocar num dia abre o modal dele (DiaDaAgenda); a lista embaixo é o
- * histórico do mês.
- */
 export default function PassoAgenda({
   estado,
   acoes,
@@ -57,9 +51,9 @@ export default function PassoAgenda({
   aoAbrirLancamento = null,
   aoLancarNoDia = null,
   lancando = false,
+  folhaAberta = false,
+  aoAbrirFolha = null,
 }) {
-  // Com faturas, a agenda vai dos ciclos; na temporada, do período dela
-  // (as estadias fora dele não contam); no evento, não há limite.
   const temporada = modo.chave === "temporada";
   const limite = modo.faturas
     ? janelaTotal(estado.ciclos, estado.periodo, estado.corte)
@@ -68,14 +62,10 @@ export default function PassoAgenda({
       : null;
   const [comLegenda, setComLegenda] = useState(false);
 
-  // Solto (a tela Agenda), abre no mês do dia aberto e anda livre pelos meses; no Acertar
-  // conjunto, fica nos meses que as faturas cobrem.
   const inicio = solto && (diaAberto ?? diaInicial) ? partesDoDia(diaAberto ?? diaInicial) : limite?.de ? partesDoDia(limite.de) : null;
   const [visivel, setVisivel] = useState(
     inicio ? { mes: inicio.mes, ano: inicio.ano } : { mes: estado.periodo.mes, ano: estado.periodo.ano },
   );
-  // O dia aberto pode vir de fora; sem isso, fica aqui dentro. Ele abre num
-  // modal, que dá lugar ao de lançar (`lancando`) e volta quando este fecha.
   const [abertoAqui, setAbertoAqui] = useState(null);
   const aberto = aoAbrirDia ? diaAberto ?? null : abertoAqui;
   const setAberto = aoAbrirDia ?? setAbertoAqui;
@@ -197,6 +187,7 @@ export default function PassoAgenda({
                     <SimboloDoCiclo key={c.id} ciclo={c} tamanho={8} />
                   ))}
                 </span>
+                {aberto === dia && <i className="agenda-dia__circulo" aria-hidden="true" />}
                 {numero}
                 {naturezas.length > 0 && (
                   <span className="marcas" aria-hidden="true">
@@ -252,7 +243,7 @@ export default function PassoAgenda({
         )}
       </Ficha>
 
-      {aberto && !lancando && (
+      {aberto && (aoAbrirFolha || !lancando) && (
         <DiaDaAgenda
           key={aberto}
           dia={aberto}
@@ -266,6 +257,9 @@ export default function PassoAgenda({
           aoLancar={aoLancarNoDia}
           aoAbrirLancamento={aoAbrirLancamento}
           aoFechar={() => setAberto(null)}
+          folhaAberta={folhaAberta}
+          aoAbrirFolha={aoAbrirFolha}
+          lancando={lancando}
         />
       )}
       </>

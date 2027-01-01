@@ -37,7 +37,6 @@ const casaAntiga = ({ luzAtiva = true, aguaAtiva = true, eventos = [] } = {}) =>
   itens: [maquina(eventos)],
 });
 
-// Escrito com faturas luz/água (v9): passa pela migração real. Ver teste/conjuntoAntigo.js.
 const casa = (...a) => deDuasFaturas(casaAntiga(...a));
 
 const USO_TARDIO = [{ id: "e1", data: "2026-09-01", quantidade: "1", participantes: ["m0"] }];

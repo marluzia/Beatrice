@@ -2,11 +2,10 @@ import { describe, expect, it } from "vitest";
 import { criarItem, modeloPorChave } from "../nucleo/catalogo.js";
 import { estadoDeCriacao } from "../nucleo/estadoInicial.js";
 import { atividadeDe, resumoDoConjunto } from "../nucleo/resumo.js";
-import { EH_DESPESA_DE_HOJE, hojeEmTudo, novidadesDe } from "./comum.js";
+import { EH_DESPESA_DE_HOJE, hojeEmTudo, novidadesDe, pessoasDoSaldo } from "./comum.js";
 
 const HOJE = "2026-11-26";
 
-/** Um evento de Ana (você), Bia e Caio, com as despesas pedidas lançadas hoje. */
 function panoramaCom(despesas) {
   const e = estadoDeCriacao({ modo: "evento", voce: "Ana", convidados: ["Bia", "Caio"] });
   const [ana, bia, caio] = e.moradores.map((m) => m.id);
@@ -75,5 +74,22 @@ describe("o vencimento de uma avulsa", () => {
     e.itens[0].pagoPor = null;
     expect(hojeEmTudo(panorama, HOJE).some((ev) => ev.tipo === "atraso")).toBe(false);
     expect(todasAsDespesas(e, null, HOJE).find((d) => d.id === "d0").status).toBe("aberta");
+  });
+});
+
+describe("quantas pessoas no saldo", () => {
+  const carne = (pagou) => panoramaCom([{ nome: "Carne", valor: 90, pagou, entre: ["ana", "bia", "caio"] }])[0];
+
+  it("quem te deve e a quem você deve, pelas transferências em aberto", () => {
+    expect(pessoasDoSaldo([carne("ana")])).toEqual({ devem: 2, devo: 0 });
+    expect(pessoasDoSaldo([carne("bia")])).toEqual({ devem: 0, devo: 1 });
+    expect(pessoasDoSaldo([])).toEqual({ devem: 0, devo: 0 });
+  });
+
+  it("a mesma pessoa em dois conjuntos conta uma vez; a transferência confirmada não conta", () => {
+    expect(pessoasDoSaldo([carne("ana"), carne("ana")]).devem).toBe(2);
+    const p = carne("ana");
+    p.resumo.transferencias = p.resumo.transferencias.map((t, i) => ({ ...t, confirmada: i === 0 }));
+    expect(pessoasDoSaldo([p]).devem).toBe(1);
   });
 });

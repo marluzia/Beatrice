@@ -1,53 +1,14 @@
-// Ciclos: as contas que o conjunto recebe, cada uma com o seu intervalo.
-//
-// Um ciclo é uma fatura que chega de tempos em tempos: luz, água, gás,
-// aluguel, condomínio, internet. Todo conjunto com faturas nasce com luz e
-// água, que podem ser desligadas, e pode criar outros até o limite de oito.
-//
-// O que muda entre um ciclo e outro é só o RECURSO:
-//
-//   kwh   energia, medida na fatura em kWh
-//   m3    água ou gás encanado, em m³
-//   null  só dinheiro: aluguel, condomínio, internet
-//
-// Num ciclo medido, as linhas "acompanha o consumo" dão a tarifa, e o que
-// nenhum item explica vira uso comum. Num ciclo só monetário não há tarifa:
-// as mesmas linhas viram uso comum inteiro, dividido pela régua, e as linhas
-// "divide igual" continuam por igual. O motor é o mesmo para todos.
-//
-// Os ids "luz" e "agua" são reservados para os dois de fábrica. Isso não dá a
-// eles nenhum poder especial no cálculo: serve para conjuntos antigos e
-// arquivos exportados continuarem apontando para o ciclo certo.
-
+import { distanciaEmDias, mesmoDiaNoMesSeguinte, partesDoDia } from "./agenda/datas.js";
 import { novoId, porNome } from "./formato.js";
 
 export const MAXIMO_DE_CICLOS = 8;
 
 export const REGRAS_DA_CALCULADORA = ["igual", "cotas", "porcentagem", "valor", "ajuste", "dias", "horas", "uso"];
 
-/**
- * As regras que uma conta pode guardar: as da calculadora e a régua do uso
- * comum (o jeito da v10, que contas antigas mantêm).
- */
 export const REGRAS_DO_CICLO = [...REGRAS_DA_CALCULADORA, "comum"];
 
-/**
- * Como uma despesa recorrente se divide:
- *
- *  · calculadora           a fatura inteira por uma regra clássica (igual, por
- *                          dias, porcentagem), entre quem divide. Nenhum item
- *                          sai dela.
- *  · registros             o consumo de cada item vinculado (registros de uso,
- *                          horas, o total do mês) e, o que sobra, pela régua do
- *                          uso comum. Só aqui uma conta aceita itens.
- */
 export const DIVISOES_DO_CICLO = ["calculadora", "registros"];
 
-/**
- * A divisão de um ciclo. Conta de antes da escolha: medida (luz, água) ou na
- * régua ("comum") é de registros + régua; só de valor com regra própria
- * (aluguel por igual, por porcentagem), da calculadora.
- */
 export function divisaoDoCiclo(ciclo) {
   if (DIVISOES_DO_CICLO.includes(ciclo?.divisao)) return ciclo.divisao;
   if (ehMedido(ciclo)) return "registros";
@@ -100,24 +61,10 @@ export function cicloDeFabrica(id, ativa = true) {
 
 export const ciclosDeFabrica = (ativa = true) => [cicloDeFabrica("luz", ativa), cicloDeFabrica("agua", ativa)];
 
-/**
- * Quem já pagou a fatura, ou null se ela está pendente. "Quem paga" diz só
- * quem vai pagar: a fatura está paga quando tem também a data em Pago. Uma
- * fatura de antes dessa regra, sem o campo `pagoEm`, continua paga.
- */
 export const quemPagouAFatura = (ciclo) => (ciclo?.pagoEm === null || ciclo?.pagoEm === "" ? null : ciclo?.pagoPor ?? null);
 
-/**
- * A ordem em que a tela mostra os ciclos: alfabética. A lista guardada continua
- * luz e água, porque sem corte o período segue o primeiro ciclo ligado, e essa
- * regra não deve mudar com a tela.
- */
 export const naOrdemDaTela = (ciclos) => [...(ciclos ?? [])].sort(porNome);
 
-/**
- * Medido, abre com uma linha de consumo; só monetário (o aluguel), com uma que vira uso
- * comum.
- */
 export function novoCiclo(nome = "", recurso = null) {
   const limpo = String(nome ?? "").trim() || "Nova conta";
   const medido = Boolean(RECURSOS[recurso]);
@@ -127,36 +74,47 @@ export function novoCiclo(nome = "", recurso = null) {
   };
 }
 
+export const configuracaoDaFatura = (ciclo) =>
+  ciclo.pagoPor || ciclo.vencimento || ciclo.janela
+    ? { pagoPor: ciclo.pagoPor ?? null, vencimento: ciclo.vencimento ?? null, ate: ciclo.janela?.ate ?? null }
+    : ciclo.anterior ?? null;
+
+const FOLGA_DA_LEITURA = 45;
+
+export function faturaComoAnterior(ciclo, { inicio, moradores = [] }) {
+  const a = ciclo?.anterior;
+  if (!a) return null;
+  const dia = partesDoDia(a.vencimento)?.dia;
+  let vencimento = dia ? mesmoDiaNoMesSeguinte(a.vencimento, dia) : null;
+  while (vencimento && inicio && vencimento < inicio) vencimento = mesmoDiaNoMesSeguinte(vencimento, dia);
+  const perto = a.ate && inicio && Math.abs(distanciaEmDias(a.ate, inicio)) <= FOLGA_DA_LEITURA;
+  return {
+    pagoPor: moradores.some((m) => m.id === a.pagoPor) ? a.pagoPor : null,
+    vencimento,
+    de: perto ? a.ate : null,
+  };
+}
+
 export const ciclosDe = (estado) => (Array.isArray(estado?.ciclos) ? estado.ciclos : []);
 
 export const cicloPorId = (estado, id) => ciclosDe(estado).find((c) => c.id === id) ?? null;
 
 export const ciclosLigados = (estado) => ciclosDe(estado).filter((c) => c.ativa !== false);
 
-/**
- * Os ciclos ligados de onde um aparelho pode tirar consumo: os que medem
- * alguma coisa e se dividem por registros + régua (na calculadora, não).
- */
 export const ciclosMedidos = (estado) => ciclosLigados(estado).filter(aceitaItens);
 
-/**
- * "da luz", "da água", "de Gás": como a frase se refere ao ciclo. Os de
- * fábrica têm artigo; os da casa vão com o nome que a casa escreveu.
- */
 export function doCiclo(ciclo) {
   if (ciclo?.id === "luz") return "da luz";
   if (ciclo?.id === "agua") return "da água";
   return `de ${ciclo?.nome || "uma conta"}`;
 }
 
-/** "luz", "água", "Gás": o nome do ciclo dentro de uma frase. */
 export function nomeNaFrase(ciclo) {
   if (ciclo?.id === "luz") return "luz";
   if (ciclo?.id === "agua") return "água";
   return ciclo?.nome || "conta";
 }
 
-/** "de luz", "de água", "de Gás": a conta, como em "a conta de luz". */
 export function deConta(ciclo) {
   if (ciclo?.id === "luz") return "de luz";
   if (ciclo?.id === "agua") return "de água";

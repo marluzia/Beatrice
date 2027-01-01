@@ -1,13 +1,3 @@
-// CRC: RegraDeAlocação
-//
-// Responsabilidade: dizer, para um custo e um grupo, quanto pesa cada pessoa.
-// Não divide dinheiro nenhum: produz pesos, e quem transforma pesos em reais
-// é a Alocação.
-// Colabora com: Morador (dias em casa), Uso (usos de cada um), Alocação.
-//
-// Cada regra é uma entrada em REGRAS. Para acrescentar uma, acrescente uma
-// entrada; `rateiosPermitidos` e o aviso de estimativa leem daqui.
-
 import type { Item, MoradorId, Mundo, PresencaPorDia, TipoDeRateio } from "./tipos.ts";
 import type { DiasContados } from "./morador.ts";
 import { entreZeroEUm, somar } from "./numeros.ts";
@@ -18,15 +8,7 @@ export interface ContextoDaRegra {
   diasContados: DiasContados;
   diasNoCiclo: number;
   mundo: Mundo;
-  /**
-   * Quem estava em casa em cada dia deste ciclo, quando a casa marcou as
-   * datas. Só a divisão por presença usa isto, e é o que a torna exata.
-   */
   presentes?: PresencaPorDia;
-  /**
-   * O custo inteiro do item, somando todas as contas de onde ele sai. Só o
-   * ajuste usa: o ajuste é em reais, e o resto se divide por igual.
-   */
   custoTotal?: number;
 }
 
@@ -34,29 +16,15 @@ export type Pesos = Record<MoradorId, number>;
 
 export interface RegraDeAlocacao {
   chave: TipoDeRateio;
-  /**
-   * A regra aparece para a casa escolher? O `misto` existe e é usado pelo
-   * uso comum, mas ainda não é oferecido item a item.
-   */
   oferecida: boolean;
   serveParaPorUso: boolean;
-  /** O peso de cada participante. Não precisa somar 1. */
   pesos: (ctx: ContextoDaRegra) => Pesos;
-  /**
-   * A conta é exata neste contexto? Quando não é, o fechamento avisa que
-   * supôs alguma coisa. Regra sem esta função é sempre exata.
-   */
   exata?: (ctx: ContextoDaRegra) => boolean;
 }
 
 const cadaUm = (item: Item, peso: (id: MoradorId) => number): Pesos =>
   Object.fromEntries(item.participantes.map((id) => [id, peso(id)]));
 
-/**
- * O que os participantes declararam: a soma das porcentagens ou dos reais. Só conta quem
- * participa do item, para o número deixado por quem saiu não fazer a conta parecer
- * fechada.
- */
 export function somaDeclarada(item: Item): number {
   const tabela =
     item.rateio.tipo === "porcentagem"
@@ -72,25 +40,6 @@ export function somaDeclarada(item: Item): number {
 export const regraDeclarada = (item: Item): boolean =>
   item.rateio.tipo === "porcentagem" || item.rateio.tipo === "valor";
 
-// ── por presença ───────────────────────────────────────────────────────────
-//
-// O custo de cada dia é dividido entre quem estava em casa naquele dia.
-//
-// Com as datas marcadas na agenda, isso é uma conta direta: percorre-se os
-// dias do ciclo, e cada dia é dividido entre quem estava. Nada é suposto.
-//
-// Sem as datas (a casa informou só "ficou 5 dias fora", sem dizer quais), não
-// dá para saber se as viagens coincidiram. Aí a regra percorre todas as
-// combinações de quem está em casa, supondo que as ausências são independentes,
-// e o fechamento avisa que supôs.
-
-/**
- * A divisão por presença quando se sabe exatamente quem estava em cada dia.
- *
- * Dia sem ninguém dos participantes em casa não some da conta: volta para o
- * grupo em partes iguais, do mesmo jeito que na versão estimada. O aparelho
- * ficou ligado e alguém paga.
- */
 export function fatiasPorPresencaExata(
   participantes: MoradorId[],
   presentes: PresencaPorDia,
@@ -118,7 +67,6 @@ export function fatiasPorPresencaExata(
   return fatias;
 }
 
-/** Acima disto, percorrer as combinações custa caro demais (2^n). */
 export const MAXIMO_PARA_PRESENCA = 12;
 
 export function ausentesEntre(
@@ -182,21 +130,14 @@ export function fatiasPorPresenca(
   return fatias;
 }
 
-// ── o registro ─────────────────────────────────────────────────────────────
-
 const pelosDias = ({ item, diasContados }: ContextoDaRegra): Pesos =>
   cadaUm(item, (id) => diasContados[id] ?? 0);
 
-/**
- * Exige uma entrada para cada dia do ciclo: uma lista parcial dividiria o custo inteiro
- * só entre os dias que ela cobre.
- */
 export const temPresencaExata = (ctx: ContextoDaRegra): boolean =>
   Array.isArray(ctx.presentes) &&
   ctx.presentes.length > 0 &&
   ctx.presentes.length === ctx.diasNoCiclo;
 
-/** As partes do ajuste: o resto por igual, mais o ajuste de cada um. */
 export function partesDoAjuste(item: Item, custoTotal: number): Pesos {
   const ajustes = item.rateio.tipo === "ajuste" ? item.rateio.ajustes : {};
   const quantos = item.participantes.length;
@@ -206,9 +147,6 @@ export function partesDoAjuste(item: Item, custoTotal: number): Pesos {
   return cadaUm(item, (id) => base + (ajustes[id] ?? 0));
 }
 
-// A ordem das chaves é a ordem em que a tela oferece as regras: as que se
-// declaram (igual, %, valor, cotas, ajuste) e depois as que se medem (dias,
-// horas, presença, uso).
 export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
   igual: {
     chave: "igual",
@@ -217,8 +155,6 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     pesos: ({ item }) => cadaUm(item, () => 1),
   },
 
-  // Os pesos são normalizados pela soma: 30 e 70 dividem igual a 3 e 7. Se não somar 100,
-  // o fechamento avisa.
   porcentagem: {
     chave: "porcentagem",
     oferecida: true,
@@ -230,8 +166,6 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     exata: ({ item }) => Math.abs(somaDeclarada(item) - 100) < 0.005,
   },
 
-  // A única regra em que o número digitado é o valor final, e não uma proporção: só é
-  // exata quando a soma bate com o custo do item.
   valor: {
     chave: "valor",
     oferecida: true,
@@ -242,7 +176,6 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     },
   },
 
-  // Cotas: 2 pagam o dobro de 1. Sem número declarado, cada um tem uma cota.
   cotas: {
     chave: "cotas",
     oferecida: true,
@@ -256,10 +189,6 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     },
   },
 
-  // Ajuste: por igual, com um a mais ou a menos em reais para cada um. Os
-  // pesos são as próprias partes em reais (somam o custo), então a alocação
-  // normaliza e cada conta de onde o item sai leva a mesma proporção. Parte
-  // negativa (ajuste maior que o custo) vira zero, e o fechamento avisa.
   ajuste: {
     chave: "ajuste",
     oferecida: true,
@@ -279,8 +208,6 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     pesos: pelosDias,
   },
 
-  // O mesmo peso do uso, com outra unidade: a tela pede inteiro num caso e decimal no
-  // outro.
   horas: {
     chave: "horas",
     oferecida: true,
@@ -296,21 +223,16 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
     oferecida: true,
     serveParaPorUso: false,
     pesos: (ctx) => {
-      // Com as datas, a conta é dia a dia, e nem o teto de participantes se aplica.
       if (temPresencaExata(ctx)) {
         const fatias = fatiasPorPresencaExata(ctx.item.participantes, ctx.presentes!);
         return cadaUm(ctx.item, (id) => fatias[id]);
       }
 
-      // Com gente demais, as combinações não cabem: cai em por dias.
       if (ctx.item.participantes.length > MAXIMO_PARA_PRESENCA) return pelosDias(ctx);
 
       const fatias = fatiasPorPresenca(ctx.item.participantes, ctx.diasContados, ctx.diasNoCiclo);
       return cadaUm(ctx.item, (id) => fatias[id]);
     },
-    // Sabendo os dias, nada é suposto. Sem eles, com uma pessoa só fora os
-    // dias dela caem necessariamente dentro dos dias de quem ficou, e também
-    // não há o que supor.
     exata: (ctx) =>
       temPresencaExata(ctx) ||
       ausentesEntre(ctx.item.participantes, ctx.diasContados, ctx.diasNoCiclo) <= 1,
@@ -345,11 +267,6 @@ export const REGRAS: Record<TipoDeRateio, RegraDeAlocacao> = {
 
 export const regraDe = (tipo: TipoDeRateio): RegraDeAlocacao => REGRAS[tipo] ?? REGRAS.igual;
 
-/**
- * As regras que a casa pode escolher: todas as oferecidas, para todo item, porque a base
- * da divisão é escolha da casa. `rateiosDoItem` é só uma sugestão: o que a tela destaca
- * primeiro.
- */
 export function rateiosPermitidos(_item: Item): TipoDeRateio[] {
   return Object.values(REGRAS)
     .filter((r) => r.oferecida)
@@ -362,10 +279,6 @@ export function rateiosSugeridos(item: Item): TipoDeRateio[] {
   return doItem ? permitidas.filter((r) => doItem.includes(r)) : permitidas;
 }
 
-/**
- * Grupo sem peso nenhum (ninguém em casa, nenhum uso lançado) divide por igual, senão o
- * item sumiria da conta.
- */
 export function pesosDe(ctx: ContextoDaRegra): { pesos: Pesos; soma: number } {
   const pesos = regraDe(ctx.item.rateio.tipo).pesos(ctx);
   const { participantes } = ctx.item;

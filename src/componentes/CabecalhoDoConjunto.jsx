@@ -4,17 +4,12 @@ import { BotaoSino, NomeComItalico } from "./Interface.jsx";
 import { administra } from "../nucleo/autoria.js";
 import { MESES } from "../nucleo/formato.js";
 
-/** "Novembro/2026". */
 export const mesEAno = (periodo) => {
   if (!periodo?.mes) return "";
   const mes = MESES[periodo.mes - 1];
   return `${mes.charAt(0).toUpperCase()}${mes.slice(1)}${periodo.ano ? `/${periodo.ano}` : ""}`;
 };
 
-/**
- * Quem pode mudar os períodos de fechamento: quem administra o conjunto (ou
- * qualquer um que já disse quem é, num conjunto que ainda não tem admin).
- */
 export const souAdmin = (app) => administra(app?.estado, app?.eu);
 
 export function TituloDoPeriodo({ periodo, aoConfigurar, rotuloDoBotao, podeEditar = false }) {
@@ -30,12 +25,6 @@ export function TituloDoPeriodo({ periodo, aoConfigurar, rotuloDoBotao, podeEdit
   );
 }
 
-/**
- * O cabeçalho de dentro de um conjunto. No painel e nas seções do menu de cima, só o
- * nome; nas outras telas, embaixo dele vem onde se está (`subtitulo`, um texto ou uma
- * lista: "Lançar despesas › Recorrente"). Com `aoAbrir`, tocar no nome abre Configurar
- * conjunto.
- */
 export default function CabecalhoDoConjunto({
   nome,
   aoVoltar,
@@ -90,10 +79,6 @@ export default function CabecalhoDoConjunto({
   );
 }
 
-/**
- * O mesmo cabeçalho nas telas fora de um conjunto. Com `comSino`, o sino das notificações
- * fica à direita.
- */
 export function CabecalhoDaAba({ titulo, aoVoltar, comSino = false }) {
   return (
     <header className="cabecalho-conjunto cabecalho-conjunto--aba">
@@ -108,14 +93,12 @@ export function CabecalhoDaAba({ titulo, aoVoltar, comSino = false }) {
   );
 }
 
-/** O texto de uma aba (as opções das pastas têm `rotulo`, às vezes com um selo dentro). */
 export function rotuloDaAba(opcoes, valor) {
   const o = (opcoes ?? []).find((x) => x.valor === valor);
   if (!o) return null;
   return typeof o.rotulo === "string" ? o.rotulo : o.texto ?? null;
 }
 
-/** Dentro do modal de um lançamento ({ aoFechar }): lá o título é o da folha, e o cabeçalho do conjunto não aparece. */
 export const NaFolha = createContext(null);
 
 export function CabecalhoDaSecao({ app, secao, subsecao = null, acoes = [], aoVoltar }) {

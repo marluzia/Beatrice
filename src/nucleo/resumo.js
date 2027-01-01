@@ -1,13 +1,9 @@
-// Resumo: o que as telas mostram por cima do fechamento. Nada aqui calcula divisão: junta
-// as respostas do motor e do acerto do jeito que o Início, o painel e os Saldos
-// perguntam. Tudo é função pura do estado (e do resultado, quando precisa de valor).
-
 import { acertoDe } from "./acerto.js";
 import { quantidadeNaUnidade, valorDoRegistro } from "./precos.js";
 import { calcular, datasMarcadas, janelaDaFatura, polaridadeDaPessoa } from "./adaptador.js";
 import { diasDaJanela, janelaDoFechamento, ultimoDiaDaJanela } from "./agenda/datas.js";
-import { ciclosLigados, quemPagouAFatura, unidadeDoRecurso } from "./ciclos.js";
-import { MESES, nomeOu, num } from "./formato.js";
+import { ciclosLigados, quemPagouAFatura, unidadeDoRecurso, divisaoDoCiclo } from "./ciclos.js";
+import { MESES, nomeOu, num, normal } from "./formato.js";
 import { modoDoConjunto } from "./modos.js";
 import { totalDaFatura } from "./traducao/fatura.js";
 import { quantidadeNaJanela, registrosDe, temUsoDatado, usosPorJanela } from "./traducao/uso.js";
@@ -16,9 +12,6 @@ import { foraDaConta } from "./naConta.js";
 import { autorDoMovimento, movimentosLimpos, textoDoMovimento } from "./movimentos.js";
 import { dataAgendada } from "./lembretes.js";
 
-// ── datas ──────────────────────────────────────────────────────────────────
-
-/** Hoje como "aaaa-mm-dd", no fuso de quem usa. */
 export function hojeISO(agora = new Date()) {
   const d = agora;
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -32,27 +25,20 @@ const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "s
 
 const dataDe = (iso) => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
 
-/** "qua, 4 nov" */
 export function diaCurtoPorExtenso(iso) {
   const d = dataDe(iso);
   return `${DIAS_DA_SEMANA[d.getDay()]}, ${d.getDate()} ${MESES_CURTOS[d.getMonth()]}`;
 }
 
-/** { semana: "Quarta", resto: "4 de novembro" } */
 export function diaPorExtenso(iso) {
   const d = dataDe(iso);
   return { semana: DIAS_POR_EXTENSO[d.getDay()], resto: `${d.getDate()} de ${MESES[d.getMonth()]}` };
 }
 
-/** Diferença em dias inteiros entre duas datas "aaaa-mm-dd". */
 export function diasAte(deISO, ateISO) {
   return Math.round((dataDe(ateISO) - dataDe(deISO)) / 86400000);
 }
 
-/**
- * Quando, dito como gente fala: "hoje, 10:42", "ontem", "12/10". Recebe um
- * instante ISO completo ou só a data.
- */
 export function quandoFoi(iso, hoje = hojeISO()) {
   if (!iso) return "";
   const dia = iso.slice(0, 10);
@@ -67,7 +53,6 @@ export function quandoFoi(iso, hoje = hojeISO()) {
   return curta(dia);
 }
 
-/** Quando, numa lista: hoje só a hora ("10:42"), "ontem", e antes a data inteira ("12/10/2026"). */
 export function quandoNaLista(iso, hoje = hojeISO()) {
   if (!iso) return "";
   const dia = iso.slice(0, 10);
@@ -82,19 +67,6 @@ export function quandoNaLista(iso, hoje = hojeISO()) {
   return `${dia.slice(8, 10)}/${dia.slice(5, 7)}/${dia.slice(0, 4)}`;
 }
 
-// ── quem é você ────────────────────────────────────────────────────────────
-
-const normal = (s) =>
-  String(s ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .trim()
-    .toLowerCase();
-
-/**
- * Quem é você neste conjunto: o que o conjunto gravou, ou a pessoa com o seu
- * nome do perfil. Conjunto antigo, sem nenhum dos dois, não tem "você".
- */
 export function quemSouEu(estado, perfil) {
   const moradores = estado?.moradores ?? [];
   if (estado?.voce && moradores.some((m) => m.id === estado.voce)) return estado.voce;
@@ -103,7 +75,6 @@ export function quemSouEu(estado, perfil) {
   return moradores.find((m) => normal(m.nome) === meu)?.id ?? null;
 }
 
-/** O nome de uma pessoa do conjunto, com o "Pessoa 2" de quem ficou sem nome. */
 export function nomeDe(estado, id) {
   const i = (estado?.moradores ?? []).findIndex((m) => m.id === id);
   return i < 0 ? "" : nomeOu(estado.moradores[i].nome, i);
@@ -111,9 +82,6 @@ export function nomeDe(estado, id) {
 
 export const inicial = (nome) => (String(nome ?? "").trim()[0] ?? "?").toUpperCase();
 
-// ── o fechamento ───────────────────────────────────────────────────────────
-
-/** O período analisado: "18/09 a 24/10 · 37 dias", e o mês dele. */
 export function periodoDe(estado) {
   const janela = janelaDoFechamento(estado.ciclos, estado.periodo, estado.corte);
   const dias = diasDaJanela(janela, estado.periodo);
@@ -126,13 +94,8 @@ export function periodoDe(estado) {
   };
 }
 
-/** A chave de uma transferência do acerto. Muda quando o valor muda. */
 export const chaveDaTransferencia = (t) => `${t.de}>${t.para}:${t.centavos}`;
 
-/**
- * Tudo o que uma tela precisa saber do saldo de um conjunto, do ponto de
- * vista de quem usa. Valores em centavos.
- */
 export function resumoDoConjunto(estado, { perfil = null, resultado = null } = {}) {
   const r = resultado ?? calcular(estado);
   const acerto = acertoDe(estado, r);
@@ -149,8 +112,6 @@ export function resumoDoConjunto(estado, { perfil = null, resultado = null } = {
   const meu = acerto.saldos.find((s) => s.moradorId === eu) ?? null;
   const minhaParteNoMotor = r.moradores.find((m) => m.moradorId === eu)?.total ?? 0;
 
-  // O que ainda está em aberto para você: as transferências não confirmadas.
-  // Antes de existir acerto (falta quem ceda), vale o saldo.
   let aPagar = 0;
   let aReceber = 0;
   if (eu) {
@@ -192,8 +153,6 @@ export function resumoDoConjunto(estado, { perfil = null, resultado = null } = {
   };
 }
 
-// ── de que é feita a parte de cada um ──────────────────────────────────────
-
 export const CATEGORIAS_DA_PARTE = [
   { chave: "aparelhos", nome: "Aparelhos" },
   { chave: "comum", nome: "Uso comum" },
@@ -208,7 +167,6 @@ export function categoriaDoItem(item) {
   return "aparelhos";
 }
 
-/** Para cada pessoa: quanto da parte dela vem de cada categoria (em reais). */
 export function composicaoPorPessoa(resultado) {
   const porPessoa = {};
   for (const m of resultado.moradores) {
@@ -223,7 +181,6 @@ export function composicaoPorPessoa(resultado) {
   return porPessoa;
 }
 
-/** O que cada pessoa adiantou, pelo nome das despesas: "luz e faxina". */
 export function oQueCadaUmPagou(estado, resultado) {
   const acerto = acertoDe(estado, resultado);
   const nomes = {};
@@ -234,14 +191,11 @@ export function oQueCadaUmPagou(estado, resultado) {
   return Object.fromEntries(Object.entries(nomes).map(([id, l]) => [id, listaEmFrase(l)]));
 }
 
-/** ["luz", "água", "faxina"] → "luz, água e faxina" */
 export function listaEmFrase(lista) {
   const l = lista.filter(Boolean);
   if (l.length <= 1) return l.join("");
   return `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}`;
 }
-
-// ── despesas ───────────────────────────────────────────────────────────────
 
 export function despesasCiclicas(estado, resultado) {
   return ciclosLigados(estado).map((c) => {
@@ -267,7 +221,6 @@ export function despesasCiclicas(estado, resultado) {
   });
 }
 
-/** O valor que a pessoa escreveu numa despesa avulsa, sem passar pelo motor. */
 export function valorDeclarado(item) {
   if (item.especie === "reais") return num(item.valor);
   if (item.especie === "porUso" && item.origemUso === "reais") {
@@ -284,7 +237,6 @@ export function despesasAvulsas(estado, resultado) {
       item: i,
       id: i.id,
       nome: i.nome?.trim() || "Despesa sem nome",
-      // Fora da conta, o item não passa pelo motor: vale o que foi escrito.
       valor: resultado?.itens?.find((x) => x.id === i.id)?.custoTotal ?? valorDeclarado(i),
       pagoPor: i.pagoPor ?? null,
       data: i.data ?? null,
@@ -306,7 +258,14 @@ export const NOME_DA_REGRA = {
 
 export const nomeDaRegra = (regra) => NOME_DA_REGRA[regra] ?? regra ?? "";
 
-// ── os dias ────────────────────────────────────────────────────────────────
+export const comoSeDivide = (regra) =>
+  regra === "registros" ? "pelos registros" : `por ${regra === "porcentagem" ? "percentual" : nomeDaRegra(regra ?? "igual")}`;
+
+export function quemPagouEComo(estado, { pagoPor, participantes, regra }) {
+  if (pagoPor && participantes?.length === 1 && participantes[0] === pagoPor) return `${nomeDe(estado, pagoPor)} pagou só para si`;
+  const como = comoSeDivide(regra);
+  return pagoPor ? `${nomeDe(estado, pagoPor)} pagou ${como}` : `Ninguém pagou · ${como}`;
+}
 
 export function eventosDoDia(estado, dia) {
   const eventos = [];
@@ -352,10 +311,6 @@ export function eventosDoDia(estado, dia) {
   return eventos;
 }
 
-/**
- * As contas atrasadas: passou do vencimento e ninguém marcou como paga.
- * Da mais atrasada para a menos.
- */
 export function atrasosDe(estado, hoje = hojeISO()) {
   if (modoDoConjunto(estado).faturas === false) return [];
   return ciclosLigados(estado)
@@ -364,17 +319,9 @@ export function atrasosDe(estado, hoje = hojeISO()) {
     .map((c) => ({ ciclo: c, dias: diasAte(c.vencimento, hoje), valor: totalDaFatura(c) }));
 }
 
-// ── a atividade ────────────────────────────────────────────────────────────
-
-/**
- * O que aconteceu no conjunto, do mais recente para o mais antigo. Só entra o
- * que tem data gravada: despesas lançadas, contas marcadas como pagas, Pix
- * confirmados, registros de uso e lembretes.
- */
 export function atividadeDe(estado, { resultado = null } = {}) {
   const lista = [];
   const nome = (id) => nomeDe(estado, id);
-  // Neste navegador, quem lança é quem usa: você (ou, sem você, "alguém").
   const quemLancou = estado.voce ? nome(estado.voce) : "Alguém";
 
   for (const i of estado.itens ?? []) {
@@ -463,7 +410,6 @@ export function atividadeDe(estado, { resultado = null } = {}) {
   return lista.sort((a, b) => String(b.quando).localeCompare(String(a.quando)));
 }
 
-/** "editou a despesa Gás", "editou o registro de Máquina de lavar". */
 export const O_QUE_FOI_EDITADO = {
   avulsa: "a despesa ",
   item: "o item ",
@@ -478,12 +424,6 @@ function artigoDe(ciclo) {
   return "o";
 }
 
-// ── os ciclos ao longo dos meses ───────────────────────────────────────────
-
-/**
- * Os valores de cada ciclo nos fechamentos guardados mais o atual: o gráfico
- * "Os ciclos". Até seis fechamentos.
- */
 export function historicoDosCiclos(estado, maximo = 6) {
   const atual = {
     mes: estado.periodo.mes,
@@ -497,12 +437,6 @@ export function historicoDosCiclos(estado, maximo = 6) {
   }));
 }
 
-// ── um ciclo por dentro ────────────────────────────────────────────────────
-
-/**
- * Do que uma despesa recorrente é feita: os itens que tiram dela, o uso comum e
- * as taxas, cada um com o total e a fatia de cada pessoa.
- */
 export function composicaoDoCiclo(estado, resultado, idDoCiclo) {
   const pecas = [];
   for (const item of resultado.itens) {
@@ -512,9 +446,6 @@ export function composicaoDoCiclo(estado, resultado, idDoCiclo) {
     if (!doCiclo) continue;
     pecas.push({ ...item, categoria: categoriaDoItem(item) });
   }
-  // A parte de cada um nesta conta vem pronta do motor (`porCiclo`). Uso
-  // comum e taxas saem das peças automáticas; o resto são os aparelhos, inclusive
-  // os que puxam de mais de uma conta, que não têm peça própria aqui.
   const porPessoa = {};
   for (const m of resultado.moradores) {
     const total = m.porCiclo?.[idDoCiclo] ?? 0;
@@ -531,10 +462,6 @@ export function composicaoDoCiclo(estado, resultado, idDoCiclo) {
   const calculado = resultado.ciclos.find((c) => c.id === idDoCiclo) ?? null;
   const explicado = pecas.reduce((s, p) => s + p.custoTotal, 0);
   const valor = calculado?.valor ?? 0;
-  // Aparelho que puxa de mais de uma conta (o chuveiro: luz e água). O motor
-  // não separa a parte de cada conta num item assim; aqui ela é estimada pela
-  // quantidade que ele declara em cada ciclo, e ajustada para fechar com o
-  // que sobrou da fatura.
   const misto = valor - explicado > 0.005 ? valor - explicado : 0;
   const mistos = [];
   if (misto > 0) {
@@ -563,13 +490,9 @@ export function composicaoDoCiclo(estado, resultado, idDoCiclo) {
   return { pecas, porPessoa, calculado, misto, mistos };
 }
 
-// ── todas as despesas, para Ver despesas ───────────────────────────────────
-
-/** Este item conta horas (o ar, a lancha) em vez de usos? */
 export const medeHoras = (item) =>
   item.especie === "porHora" || (Boolean(item.equipamento) && (item.medida === "hora" || item.rateio === "horas"));
 
-/** "1 lavagem", "2 horas", "3 usos": a medida do registro, como o item conta. */
 export const PALAVRA_DO_USO = (item, n) => {
   const q = num(n) || 1;
   const [um, varios] = medeHoras(item)
@@ -580,12 +503,6 @@ export const PALAVRA_DO_USO = (item, n) => {
   return `${String(q).replace(".", ",")} ${q === 1 ? um : varios}`;
 };
 
-/**
- * Tudo o que custa, numa lista só e do mais recente para o mais antigo:
- * avulsas (do bolso), recorrentes (as faturas) e registradas (os usos de
- * aparelho, valorados pelo preço do kWh ou do m³ do ciclo). Avulsa vem antes
- * de recorrente quando a data empata, na ordem alfabética.
- */
 export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
   const lista = [];
   const nome = (id) => nomeDe(estado, id);
@@ -598,6 +515,7 @@ export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
       id: d.id,
       nome: d.nome,
       detalhe: `${quem} · ${nomeDaRegra(d.item.rateio)}`,
+      subtitulo: quemPagouEComo(estado, { pagoPor: d.pagoPor, participantes: d.item.participantes, regra: d.item.rateio }),
       valor: d.valor,
       quando: d.criadoEm ?? d.data ?? "",
       dia: (d.data ?? d.criadoEm ?? "").slice(0, 10) || null,
@@ -605,7 +523,6 @@ export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
       vencimento: d.item.vencimento ?? null,
       status: statusDaDespesa({ pagoPor: d.pagoPor, vencimento: d.item.vencimento ?? null }, hoje),
       naConta: !fora.itens.has(d.id),
-      // De um período já fechado: fica como história, fora da conta.
       fechada: Boolean(d.item.fechadoEm),
       equipamento: Boolean(d.item.equipamento),
     });
@@ -613,7 +530,6 @@ export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
 
   if (modoDoConjunto(estado).faturas !== false) {
     for (const d of despesasCiclicas(estado, resultado)) {
-      // Fatura que ninguém preencheu nem pagou ainda não foi lançada.
       if (!(d.valor > 0) && !d.pagoPor) continue;
       const quando = d.pagoEm ?? d.vencimento ?? d.consumo.ate;
       lista.push({
@@ -621,6 +537,11 @@ export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
         id: d.id,
         nome: d.nome,
         detalhe: `${curta(d.consumo.de)}–${curta(d.consumo.ate)} · ${d.pagoPor ? `${nome(d.pagoPor)} pagou` : d.vencimento ? `vence ${curta(d.vencimento)}` : "sem pagador"}`,
+        subtitulo: quemPagouEComo(estado, {
+          pagoPor: d.pagoPor,
+          participantes: d.ciclo.participantes,
+          regra: divisaoDoCiclo(d.ciclo) === "registros" ? "registros" : d.ciclo.rateio,
+        }),
         valor: d.valor,
         quando: quando ?? "",
         dia: (quando ?? "").slice(0, 10) || null,
@@ -634,14 +555,12 @@ export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
 
   const tarifas = Object.fromEntries((resultado?.ciclos ?? []).map((c) => [c.id, c.tarifa ?? 0]));
   for (const item of estado.itens ?? []) {
-    // Os equipamentos da Multi valem em reais: o preço da hora (ou do uso).
     const equipamento = Boolean(item.equipamento) && item.especie === "porUso" && item.origemUso === "reais";
     const tabela = item.especie === "porHora" ? item.porHoraPorCiclo : item.especie === "porUso" && item.origemUso !== "reais" ? item.porUsoPorCiclo : null;
     if (!tabela && !equipamento) continue;
     for (const r of registrosDe(item)) {
       if (!r.data) continue;
       const vezes = num(r.quantidade) || 1;
-      // De um período já acertado, vale o que valia ao fechar.
       const valor = r.fechadoEm
         ? num(r.valorFechado)
         : equipamento
@@ -665,9 +584,6 @@ export function todasAsDespesas(estado, resultado, hoje = hojeISO()) {
   return lista.sort((a, b) => String(b.quando).localeCompare(String(a.quando)) || ordem[a.tipo] - ordem[b.tipo]);
 }
 
-// ── o status de uma despesa ────────────────────────────────────────────────
-
-/** Os quatro status, na ordem em que pedem atenção. A chave `aberta` se lê "pendente" na tela. */
 export const STATUS_DA_DESPESA = {
   atrasada: { rotulo: "atrasada", tom: "vermelho" },
   avencer: { rotulo: "a vencer", tom: "ouro" },
@@ -675,11 +591,6 @@ export const STATUS_DA_DESPESA = {
   paga: { rotulo: "paga", tom: "agua" },
 };
 
-/**
- * Paga, se alguém pagou (numa fatura, `pagoPor` vem de `quemPagouAFatura`). Sem pagamento: atrasada, se passou do vencimento;
- * a vencer, se faltam até 3 dias; aberta, no resto (e sempre, se não tem
- * vencimento).
- */
 export function statusDaDespesa({ pagoPor, vencimento }, hoje = hojeISO()) {
   if (pagoPor) return "paga";
   if (vencimento) {
@@ -690,10 +601,6 @@ export function statusDaDespesa({ pagoPor, vencimento }, hoje = hojeISO()) {
   return "aberta";
 }
 
-/**
- * O balanço das despesas que estão na conta: quanto ainda está em aberto
- * (aberta, a vencer, atrasada) e quanto já foi pago. Em reais.
- */
 export function balancoDasDespesas(estado, resultado, hoje = hojeISO()) {
   let aberto = 0;
   let pago = 0;

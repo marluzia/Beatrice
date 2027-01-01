@@ -1,39 +1,7 @@
-// Modos: o que muda entre um evento, uma temporada, uma família, uma
-// república e uma multipropriedade.
-//
-// A CEDER divide despesas de CONJUNTOS. Os cinco modos são o mesmo objeto em
-// escalas diferentes: a multipropriedade é a calculadora completa (n contas,
-// cada uma com seu ciclo, régua livre) e o evento é o degenerado (nenhuma
-// conta, nenhum ciclo, nenhum dia contado). Entre os dois muda o que o
-// conjunto abre, não o cálculo:
-//
-//   modo        agenda  despesa recorrente  régua do uso comum
-//   evento      não         não              não
-//   temporada   sim         não              não
-//   familia     sim         sim              sim, começa por igual
-//   moradia     sim         sim              presets: moderada, comunal, temporal
-//   multipro    sim         sim              livre
-//
-// Um modo é um conjunto de PADRÕES, nunca um cálculo diferente. Ele decide com
-// o que o conjunto abre (itens, quantas pessoas, faturas ligadas), como a tela
-// pergunta a presença, e que palavras usar. O domínio não sabe que modos
-// existem: tudo o que está aqui vira estado comum antes de chegar ao motor.
-//
-// No dia em que um modo precisar de uma conta própria, é sinal de que o modelo
-// quebrou, não de que falta um campo aqui.
-
 export const PADRAO = "moradia";
 
 const PASSOS_COM_CONTAS = ["moradores", "itens", "contas", "agenda", "rateio"];
 
-/**
- * Presets da República: o jeito de dividir o USO COMUM (a sobra da luz e da água que
- * nenhum aparelho explica), decidido na criação.
- *
- * Um preset é um padrão, nunca um cálculo: só fixa a `calibragem` (0 = tudo por dias, 1 =
- * tudo por igual) e decide se a régua se ajusta. Taxas fixas continuam por igual, e cada
- * item, com a sua regra.
- */
 export const PRESETS_DA_REPUBLICA = {
   moderada: {
     chave: "moderada",
@@ -68,13 +36,11 @@ export const PRESETS_DA_REPUBLICA = {
     curto: "Livre",
     gratis: false,
     resumo: "A régua do uso comum é ajustável quando vocês quiserem.",
-    // Só o ponto de partida: na Livre a régua aparece e a casa arrasta.
     calibragem: 0,
     regua: true,
   },
 };
 
-/** O preset de quem não tem preset gravado: nunca esconde uma régua que a casa usava. */
 export const PRESET_DE_RESGATE = "livre";
 
 export const MODOS = {
@@ -117,11 +83,9 @@ export const MODOS = {
       "Cada um fica dias diferentes. Tem agenda para pesar os dias. Sem ciclos de fatura.",
     pago: false,
 
-    // Com o período definido, todos estão lá: marca-se a falta.
     presenca: "ausencia",
     faturas: false,
     calibragem: 1,
-    // As despesas nascem divididas por dias: é o motivo de existir o tipo.
     rateioPadrao: "dias",
     moradores: 4,
     maximoDeMoradores: 30,
@@ -189,8 +153,6 @@ export const MODOS = {
     maximoDeMoradores: 30,
     itens: ["faxina", "geladeira", "maquina", "gas", "internet"],
     passos: PASSOS_COM_CONTAS,
-    // Quatro jeitos de dividir o uso comum. Mesmo na Livre, a república marca
-    // sempre os dias FORA: é isso que a separa da Multi, onde se escolhe.
     presets: ["moderada", "comunal", "temporal", "livre"],
     presetPadrao: "moderada",
 
@@ -217,12 +179,9 @@ export const MODOS = {
       "Ninguém costuma ficar o mês inteiro. Possui maior catálogo. Comporta ciclos de fatura.",
     pago: true,
 
-    // Marca-se a estadia por padrão; cada pessoa pode trocar para dias fora
-    // (`morador.marcacao`), em Configurar conjunto › Preferências.
     presenca: "presenca",
     marcacaoEscolhida: true,
     faturas: true,
-    // Lancha, jet ski, gerador: itens com uso registrado que não saem de fatura.
     equipamentos: true,
     calibragem: 0,
     moradores: 4,
@@ -246,13 +205,8 @@ export const MODOS = {
   },
 };
 
-/**
- * Chaves de antes da v12. A Multipropriedade se chamava `temporada`; a chave
- * passou a ser do tipo novo (o antigo evento longo). Só a migração lê isto.
- */
 export const CHAVES_ANTIGAS = { temporada: "multipro" };
 
-/** O modo de um conjunto, com o padrão para conjunto antigo sem modo. */
 export const modoDe = (chave) => MODOS[chave] ?? MODOS[PADRAO];
 
 export const polaridadeDe = (chave) => modoDe(chave).presenca;
@@ -262,35 +216,20 @@ export const contaDias = (chave) => polaridadeDe(chave) !== "nenhuma";
 export const presetsDe = (chave) =>
   (modoDe(chave).presets ?? []).map((p) => PRESETS_DA_REPUBLICA[p]).filter(Boolean);
 
-/**
- * A chave de preset que vale para um modo, a partir do que veio.
- *
- *  · modo sem presets          → null
- *  · chave válida para o modo  → ela mesma
- *  · `undefined` (criação)     → o padrão do modo
- *  · qualquer outra coisa      → livre, que não esconde nada
- */
 export function presetValido(chaveDoModo, chaveDoPreset) {
   const oferecidos = modoDe(chaveDoModo).presets ?? [];
   if (oferecidos.length === 0) return null;
   if (oferecidos.includes(chaveDoPreset)) return chaveDoPreset;
-  // Um preset que o modo já ofereceu e não oferece mais continua valendo para
-  // quem o tem gravado: tirar a régua de uma casa que a usava mudaria a conta.
   if ((modoDe(chaveDoModo).presetsLegados ?? []).includes(chaveDoPreset)) return chaveDoPreset;
   if (chaveDoPreset === undefined) return modoDe(chaveDoModo).presetPadrao ?? oferecidos[0];
   return PRESET_DE_RESGATE;
 }
 
-/**
- * O preset de um conjunto, ou null se o modo dele não tem presets. Conjunto
- * antigo, sem preset gravado, é lido como Livre: ele vinha usando a régua.
- */
 export function presetDe(estado) {
   const chave = presetValido(estado?.modo ?? PADRAO, estado?.preset ?? null);
   return chave ? PRESETS_DA_REPUBLICA[chave] : null;
 }
 
-/** A calibragem que o preset impõe, ou null quando quem decide é a régua. */
 export function calibragemFixa(estado) {
   const preset = presetDe(estado);
   return preset && !preset.regua ? preset.calibragem : null;
@@ -301,13 +240,10 @@ export function reguaVisivel(estado) {
   return calibragemFixa(estado) === null;
 }
 
-/** Evento e temporada: o acerto fecha as contas e encerra o conjunto. */
 export const encerra = (modo) => modo?.faturas === false;
 
-/** Este tipo tem Itens (e registros de uso)? Só onde há fatura de onde puxar, ou equipamentos. */
 export const temItens = (modo) => modo.faturas !== false || Boolean(modo.equipamentos);
 
-/** Este conjunto tem período? (As casas e a temporada; o evento não.) */
 export const temPeriodo = (modo) => modo.faturas !== false || modo.chave === "temporada";
 
 export function passosDe(modoOuChave) {
@@ -324,17 +260,9 @@ export function passosDe(modoOuChave) {
   return modo.passos.map((p) => ({ chave: p, titulo: titulo[p] }));
 }
 
-/**
- * O modo como ESTE conjunto o usa. Um evento salvo como "evento longo" antes
- * da v12 é uma temporada: conta os dias marcados de cada pessoa e tem o passo
- * da agenda. A migração já troca o modo gravado; isto cobre um estado que
- * chegue sem passar por ela.
- */
 export function modoDoConjunto(estado) {
   const modo = modoDe(estado?.modo ?? PADRAO);
   if (modo.chave === "evento" && estado?.eventoLongo) return MODOS.temporada;
-  // Na Multi, cada pessoa escolhe o que marca (`polaridadeDaPessoa`). `estado.marcacao` é de
-  // quando a escolha era do conjunto: ainda vale para quem não escolheu.
   if (modo.marcacaoEscolhida && MARCACOES.includes(estado?.marcacao) && estado.marcacao !== modo.presenca) {
     return { ...modo, presenca: estado.marcacao };
   }
@@ -345,16 +273,11 @@ export const MARCACOES = ["presenca", "ausencia"];
 
 export const polaridadeDoConjuntoNoModo = (estado) => modoDoConjunto(estado).presenca;
 
-/**
- * Como ESTA pessoa marca os dias dela. Na Multi é uma preferência de cada um
- * (`morador.marcacao`); sem escolha, e nos outros tipos, vale a do conjunto.
- */
 export function polaridadeDaPessoa(estado, pessoa) {
   const modo = modoDoConjunto(estado);
   return modo.marcacaoEscolhida && MARCACOES.includes(pessoa?.marcacao) ? pessoa.marcacao : modo.presenca;
 }
 
-/** As marcações em uso no conjunto, sem repetir, a estadia primeiro. */
 export function polaridadesEmUso(estado) {
   const usadas = new Set((estado?.moradores ?? []).map((m) => polaridadeDaPessoa(estado, m)));
   if (usadas.size === 0) return [polaridadeDoConjuntoNoModo(estado)];

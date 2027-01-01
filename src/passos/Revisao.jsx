@@ -9,11 +9,6 @@ import { LinhaDaDespesa } from "../telas/linhasDeDespesa.jsx";
 import PassoAgenda from "./PassoAgenda.jsx";
 import { AntesDoPeriodo } from "../telas/Periodo.jsx";
 
-/**
- * Os passos de revisão do Acertar conjunto: Pessoas, Itens e Despesas são listas; na
- * Agenda ainda dá para lançar o que falta.
- */
-
 export function RevisaoPessoas({ estado, resultado, indicePorId = {}, eu = null }) {
   const moradores = estado.moradores ?? [];
   const contaDias = polaridadeDoConjunto(estado) !== "nenhuma";
@@ -102,7 +97,6 @@ export function RevisaoDespesas({ estado, resultado, modo, acoes }) {
   );
 }
 
-/** `dia` é o dia tocado: ver um lançamento e voltar cai aqui, no mês dele. */
 export function RevisaoAgenda({ app, dia: tocado = null }) {
   const { estado, acoes, modo } = app;
   const [dia, setDia] = useState(null);

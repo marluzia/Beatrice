@@ -1,16 +1,9 @@
-/* As abas de pasta de arquivo. */
-
 .pasta {
   display: flex;
   flex-direction: column;
   margin-top: 4px;
 }
 
-/*
- * As abas nunca se espremem nem rolam: cada uma tem o tamanho do próprio
- * nome. Quando não cabem numa linha, o componente as divide em fileiras, uma
- * em cima da outra.
- */
 .pasta__abas {
   position: relative;
   z-index: 1;
@@ -54,7 +47,6 @@
   background: var(--cartao);
   font-weight: 600;
   color: var(--tinta);
-  /* cobre a borda de cima do conteúdo, para a aba e a pasta serem uma peça só */
   transform: translateY(1px);
 }
 
@@ -72,11 +64,6 @@
   border-top-left-radius: 0;
 }
 
-/*
- * Duas camadas de folhas: as abas de trás ficam em cima de uma folha (areia),
- * que desce por trás da fileira da frente até o conteúdo. Cada aba de trás é
- * uma peça só com essa folha; a da frente escolhida, com o conteúdo.
- */
 .pasta--em-camadas .pasta__fileira--atras {
   z-index: 1;
 }

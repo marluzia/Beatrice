@@ -1,23 +1,25 @@
 import { dinheiro } from "../componentes/Interface.jsx";
-import { STATUS_DA_DESPESA } from "../nucleo/resumo.js";
 
-const TIPO_EM_TEXTO = { avulsa: "avulsa", ciclica: "recorrente", registrada: "registrada" };
+const PONTO = { paga: "paga", atrasada: "atrasada", avencer: "pendente", aberta: "pendente" };
+
+export function PontoDaDespesa({ status }) {
+  const qual = PONTO[status];
+  if (!qual) return <i className="ponto-da-despesa" aria-hidden="true" />;
+  return <i className={`ponto-da-despesa ponto-da-despesa--${qual}`} role="img" aria-label={qual} title={qual} />;
+}
 
 export function LinhaDaDespesa({ d, aoClicar }) {
-  const s = d.status ? STATUS_DA_DESPESA[d.status] : null;
   return (
-    <button type="button" className={`linha-despesa ${d.naConta === false ? "linha-despesa--fora" : ""}`} onClick={aoClicar}>
+    <button type="button" className={`linha-despesa linha-despesa--com-ponto ${d.naConta === false ? "linha-despesa--fora" : ""}`} onClick={aoClicar}>
+      <PontoDaDespesa status={d.status} />
       <span>
         <strong>{d.nome}</strong>
         <span>
-          <span className={`tipo-despesa tipo-despesa--${d.tipo}`}>{TIPO_EM_TEXTO[d.tipo]}</span> {d.detalhe}
+          {d.subtitulo ?? d.detalhe}
           {d.naConta === false ? (d.fechada ? " · período fechado" : " · fora da conta") : ""}
         </span>
       </span>
-      <span className="linha-despesa__fim">
-        <strong className="linha-despesa__valor">{d.valor > 0 ? dinheiro(d.valor, { simbolo: false }) : "—"}</strong>
-        {s && <span className={`status-despesa status-despesa--${s.tom}`}>{s.rotulo}</span>}
-      </span>
+      <strong className="linha-despesa__valor">{d.valor > 0 ? dinheiro(d.valor) : "—"}</strong>
     </button>
   );
 }

@@ -1,20 +1,7 @@
-// CRC: ExplicaçãoDoCálculo
-//
-// Responsabilidade: juntar as parcelas de cada pessoa num total que se
-// desmonta item a item, e dizer em palavras o que o cálculo teve de supor,
-// cortar ou arredondar.
-// Colabora com: Alocação (as parcelas), Fechamento (que decide quando cada
-// aviso vale).
-//
-// Os textos dos avisos moram todos aqui. Nenhum outro arquivo do domínio
-// escreve frase para a tela.
-
 import type { Alerta, Item, Morador, MoradorId, Recurso, TotalMorador, Unidade } from "./tipos.ts";
 import type { DiasContados } from "./morador.ts";
 import type { ItemAlocado } from "./alocacao.ts";
 import { escrito, plural } from "./numeros.ts";
-
-// ── o total de cada pessoa ─────────────────────────────────────────────────
 
 export type Totais = Record<MoradorId, TotalMorador>;
 
@@ -39,7 +26,6 @@ export function totaisEmBranco(moradores: Morador[], diasContados: DiasContados)
 export function lancarNosTotais(totais: Totais, nome: string, alocado: ItemAlocado): void {
   for (const parcela of alocado.parcelas) {
     const alvo = totais[parcela.moradorId];
-    // Participante que não é morador da casa: a fatia existe, mas não há de quem cobrar.
     if (!alvo) continue;
 
     for (const [ciclo, valor] of Object.entries(parcela.porCiclo)) {
@@ -51,8 +37,6 @@ export function lancarNosTotais(totais: Totais, nome: string, alocado: ItemAloca
     if (Math.abs(parcela.total) > 1e-9) alvo.linhas.push({ nome, valor: parcela.total });
   }
 }
-
-// ── os avisos ──────────────────────────────────────────────────────────────
 
 export const itensSemNinguem = (quantos: number): Alerta => ({
   nivel: "aviso",
@@ -83,19 +67,11 @@ export const ninguemEmCasa = (): Alerta => ({
   texto: "Ninguém passou nenhum dia em casa no período. O uso comum foi dividido em partes iguais.",
 });
 
-/**
- * Só aparece quando as datas NÃO foram marcadas na agenda: com elas, a divisão por
- * presença é exata.
- */
 export const presencaSuposta = (item: Item): Alerta => ({
   nivel: "aviso",
   texto: `"${item.nome}" divide por presença, mais de uma pessoa ficou fora e a agenda não diz quais dias foram. Sem isso a CEDER não sabe se as ausências coincidiram, e supôs que não. Marque os dias de cada um na agenda e esta divisão passa a ser exata.`,
 });
 
-/**
- * Os pesos são normalizados, então 30 e 30 viram metade para cada um; o aviso existe
- * porque isso quase nunca é o que a pessoa quis dizer.
- */
 export const porcentagemNaoFecha = (item: Pick<Item, "nome">, soma: number): Alerta => ({
   nivel: "aviso",
   texto:
@@ -103,10 +79,6 @@ export const porcentagemNaoFecha = (item: Pick<Item, "nome">, soma: number): Ale
     `A divisão saiu na proporção do que foi escrito, mas confira se é isso mesmo.`,
 });
 
-/**
- * Ajustes que passam do custo: alguém ficaria com parte negativa. A parte
- * dessa pessoa vira zero e o resto se redistribui; o aviso diz isso.
- */
 export const ajusteNaoFecha = (item: Pick<Item, "nome">, custo: number): Alerta => ({
   nivel: "aviso",
   texto:
@@ -114,10 +86,6 @@ export const ajusteNaoFecha = (item: Pick<Item, "nome">, custo: number): Alerta 
     `Essa parte virou zero e o resto foi dividido na proporção do que sobrou. Confira os ajustes.`,
 });
 
-/**
- * Aqui é erro, não aviso: a pessoa escreveu quanto cada um paga, e a soma não fecha com o
- * que o item custa.
- */
 export const valorNaoFecha = (item: Item, soma: number, custo: number): Alerta => {
   const diferenca = custo - soma;
 

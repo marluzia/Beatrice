@@ -16,8 +16,6 @@ import { dadosDoRelatorio, montarRelatorio } from "./relatorio.js";
 
 beforeEach(() => window.localStorage.clear());
 
-// A República com um uso comum de verdade: Ana passou 10 dias fora, então
-// "por dias" e "por igual" dão números diferentes.
 const republica = (preset) => {
   const e = comContasLigadas(estadoInicial("moradia", 3, preset));
   e.periodo = { mes: 6, ano: 2026 };
@@ -85,7 +83,6 @@ describe("os presets da República", () => {
 describe("o preset muda a conta só no uso comum", () => {
   it("Temporal: Ana, com 10 dias fora, paga menos uso comum", () => {
     const r = calcular(republica("temporal"));
-    // 300 por dias: Ana 20, Bruno 30, Carla 30 → 75, 112,50, 112,50
     expect(usoComumDe(r, "Ana")).toBeCloseTo(75, 2);
     expect(usoComumDe(r, "Bruno")).toBeCloseTo(112.5, 2);
   });

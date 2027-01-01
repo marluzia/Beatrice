@@ -1,8 +1,3 @@
-/**
- * As etapas numa linha com nós. No DOM, o número vem antes do nome (o texto do botão
- * termina no nome, como os testes e os leitores de tela esperam); a ordem visual é do
- * CSS. Embaixo, as macrosseções da etapa, quando há mais de uma.
- */
 export default function Navegacao({
   passos,
   atual,

@@ -2,7 +2,7 @@ import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import { CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
 import { mostrarAviso } from "../componentes/Interface.jsx";
-import { normal } from "../nucleo/meses.js";
+import { normal } from "../nucleo/formato.js";
 import { categoriaPeloNome, categoriasDoConjunto, despesasNaCategoria, OUTRAS } from "../nucleo/categorias.js";
 
 const despesas = (n) => (n === 1 ? "1 despesa" : `${n} despesas`);
@@ -57,10 +57,6 @@ function LinhaDaCategoria({ categoria, quantas, aoRenomear, aoApagar }) {
   );
 }
 
-/**
- * Outras fica por último e não se mexe: é onde cai a despesa sem categoria ou com uma que
- * foi apagada.
- */
 export default function CategoriasDoConjunto({ app }) {
   const { estado, acoes } = app;
   const [termo, setTermo] = useState("");

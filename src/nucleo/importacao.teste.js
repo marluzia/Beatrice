@@ -11,8 +11,6 @@ import { estadoInicial } from "./estadoInicial.js";
 import { calcular } from "./adaptador.js";
 
 const casa = () => {
-  // República Livre: a régua em 25% só existe no preset que deixa a casa
-  // arrastar. Nos fechados, a calibragem é a do preset.
   const e = estadoInicial("moradia", 3, "livre");
   e.periodo = { mes: 6, ano: 2026 };
   e.moradores.forEach((m, i) => { m.nome = ["Ana", "Bruno", "Carla"][i]; });

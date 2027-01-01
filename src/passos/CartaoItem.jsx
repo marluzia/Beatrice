@@ -118,8 +118,6 @@ export default function CartaoItem({
   sozinho = false,
 }) {
   const estado = { ciclos, periodo, corte, itens: [item], moradores };
-  // Sozinho (numa tela de editar um item só), o cartão já abre ajustando e
-  // não tem duplicar nem remover: isso fica na própria tela.
   const [aberto, setAberto] = useState(sozinho);
 
   const calculado = resultado.itens.find((x) => x.id === item.id);
@@ -131,13 +129,9 @@ export default function CartaoItem({
   const tabela = campo ? item[campo] ?? {} : {};
   const medidos = ciclosMedidos(estado);
 
-  // Os jeitos de medir que este item oferece. Um item "por uso" que sai do
-  // bolso (a faxina) não troca de jeito: o preço da diária é o que conta.
   const especies = especiesDe(item).filter((e) => e !== "reais");
   const podeTrocarEspecie = especies.length > 1 && item.origemUso !== "reais";
 
-  // Só tem pagador o que sai do bolso: o que sai da fatura já foi pago por quem pagou a
-  // conta, e contaria duas vezes no acerto.
   const saiDoBolso =
     item.especie === "reais" || (item.especie === "porUso" && item.origemUso === "reais");
 
@@ -184,10 +178,6 @@ export default function CartaoItem({
     setPorData(false);
   };
 
-  /**
-   * Trocar o jeito de medir leva junto as contas escolhidas, com os números
-   * em branco: um total do mês não vira, por engano, gasto por hora.
-   */
   const trocarEspecie = (nova) => {
     const alvo = campoDoConsumo({ ...item, especie: nova, origemUso: "fatura" });
     if (alvo && Object.keys(item[alvo] ?? {}).length === 0) {
@@ -280,7 +270,6 @@ export default function CartaoItem({
   const precos = comPrecos ? precosDe(item) : {};
   const guardarPrecos = (novos) => {
     set("precos", novos);
-    // O primeiro preço ligado também fica nos campos antigos, que outras telas ainda leem.
     const [primeira] = Object.keys(novos);
     set("valorPorUso", primeira ? novos[primeira] : "");
     if (primeira === "hora" || primeira === "uso") set("medida", primeira);
@@ -682,7 +671,6 @@ export default function CartaoItem({
             </div>
           )}
 
-          {/* Com usos lançados por data, a data do item não se aplica. */}
           {eventos.length > 0 ? (
             <div className="grupo">
               <Rotulo>Quando foi</Rotulo>
@@ -699,13 +687,7 @@ export default function CartaoItem({
   );
 }
 
-/**
- * Opcional: um dia (`data`) ou um período (`data` e `ate`). Trocar para "dia único" apaga
- * só o fim.
- */
 function QuandoFoi({ item, set }) {
-  // A escolha não se deduz dos campos: num item ainda sem data, "dia" não muda campo
-  // nenhum (ver `nucleo/quandoFoi.js`).
   const [escolha, setEscolha] = useState(null);
   const { formato, mostraInicio, mostraFim } = telaDoQuando(item, escolha);
 
@@ -772,10 +754,6 @@ function QuandoFoi({ item, set }) {
   );
 }
 
-/**
- * As divisões em que cada participante escreve o próprio número. A soma aparece enquanto
- * se digita; em reais, não fechar é erro, porque o número digitado é o valor final.
- */
 export function TabelaDeclarada({ item, moradores, indicePorId, custoTotal, set }) {
   const { campo, sufixo: tipoDoSufixo, teclado } = TABELAS[item.rateio];
   const sufixo = tipoDoSufixo === "moeda" ? simboloDe() : tipoDoSufixo;

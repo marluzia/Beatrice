@@ -1,13 +1,3 @@
-// CRC: Morador e Ausência
-//
-// Responsabilidade: dizer quantos dias de um ciclo cada morador passou em casa,
-// a partir das ausências que ele declarou.
-// Colabora com: Ciclo (o tamanho do intervalo), RegraDeAlocação (que usa esses
-// dias como peso).
-//
-// A ausência chega ao domínio já contada: "5 dias fora neste ciclo". Se ela
-// veio de datas marcadas ou de um número digitado, a tela resolveu antes.
-
 import type { Morador, MoradorId } from "./tipos.ts";
 
 export type DiasContados = Record<MoradorId, number>;
@@ -27,10 +17,6 @@ export function diasContadosEm(
   return contados;
 }
 
-/**
- * Dois ciclos contam a mesma coisa? Quando sim, o fechamento reaproveita a
- * divisão de um no outro em vez de refazer a conta.
- */
 export function mesmaContagem(
   moradores: Morador[],
   a: { dias: number; contados: DiasContados },

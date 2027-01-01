@@ -76,10 +76,6 @@ export function Rodape({ esquerda, direita, fixo = false }) {
   );
 }
 
-/**
- * As despesas que estão na conta e ninguém pagou. Pago marca as escolhidas como pagas por
- * você.
- */
 export function AcertarDespesas({ app, aoFechar }) {
   const { estado, resultado, acoes, eu } = app;
   const abertas = despesasEmAberto(estado, resultado);
@@ -133,6 +129,19 @@ export function AcertarDespesas({ app, aoFechar }) {
   );
 }
 
+function PagarOuReceber({ lado, aoMudar, pagar, receber }) {
+  return (
+    <div className="toggle-acerto" role="group" aria-label="Pagar ou receber">
+      <button type="button" className="toggle-acerto__opcao toggle-acerto__opcao--pagar" aria-pressed={lado === "pagar"} onClick={() => aoMudar("pagar")}>
+        Pagar <strong>{pagar}</strong>
+      </button>
+      <button type="button" className="toggle-acerto__opcao toggle-acerto__opcao--receber" aria-pressed={lado === "receber"} onClick={() => aoMudar("receber")}>
+        Receber <strong>{receber}</strong>
+      </button>
+    </div>
+  );
+}
+
 export function AcertarTransferencias({ app, inicial = "pagar" }) {
   const { estado, resumo, acoes, eu, indicePorId = {} } = app;
   const [lado, setLado] = useState(inicial === "receber" ? "receber" : "pagar");
@@ -173,14 +182,7 @@ export function AcertarTransferencias({ app, inicial = "pagar" }) {
 
   return (
     <div className="acertar-modal">
-      <div className="toggle-acerto" role="group" aria-label="Pagar ou receber">
-        <button type="button" className="toggle-acerto__opcao toggle-acerto__opcao--pagar" aria-pressed={lado === "pagar"} onClick={() => setLado("pagar")}>
-          Pagar <strong>{dinheiro(somaPendente(pagar))}</strong>
-        </button>
-        <button type="button" className="toggle-acerto__opcao toggle-acerto__opcao--receber" aria-pressed={lado === "receber"} onClick={() => setLado("receber")}>
-          Receber <strong>{dinheiro(somaPendente(receber))}</strong>
-        </button>
-      </div>
+      <PagarOuReceber lado={lado} aoMudar={setLado} pagar={dinheiro(somaPendente(pagar))} receber={dinheiro(somaPendente(receber))} />
 
       {lista.length === 0 ? (
         <p className="vazio-suave">{lado === "pagar" ? "Você não tem nada a pagar." : "Você não tem nada a receber."}</p>
@@ -242,7 +244,6 @@ export default function SecaoAcertar({ app, rota }) {
   const [aberto, setAberto] = useState(pedido ? "transferencias" : null);
   const fechar = useCallback(() => {
     setAberto(null);
-    // Fechado, o modal pedido por um aviso não reabre quando se voltar ao painel.
     if (pedido) lembrar({ aba: "acertos", acertar: undefined });
   }, [pedido, lembrar]);
   const opcoes = [

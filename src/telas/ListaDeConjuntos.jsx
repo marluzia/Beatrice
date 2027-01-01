@@ -1,26 +1,39 @@
+import { useState } from "react";
 import Icone from "../componentes/Icone.jsx";
 import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import { dinheiro, tomDoSaldo } from "../componentes/Interface.jsx";
 import { CabecalhoDaAba } from "../componentes/CabecalhoDoConjunto.jsx";
+import { normal } from "../nucleo/formato.js";
 import { hojeISO } from "../nucleo/resumo.js";
 import { fraseDoConjunto, novidadesDe, porAtividade } from "./comum.js";
 
 export default function ListaDeConjuntos({ app }) {
   const { panorama, abrir, abrirBusca } = app;
   const hoje = hojeISO();
-  const lista = porAtividade(panorama);
+  const [termo, setTermo] = useState("");
+  const procurado = normal(termo.trim());
+  const lista = porAtividade(panorama).filter((p) => normal(p.ficha.nome).includes(procurado));
 
   return (
     <div className="tela">
       <CabecalhoDaAba titulo="Conjuntos" aoVoltar={app.voltarDaAba} comSino />
 
-      <button type="button" className="busca busca--botao" onClick={() => abrirBusca({ aba: "conjuntos" })}>
-        <Icone nome="busca" tamanho={22} />
-        <span>Buscar conjunto</span>
-      </button>
+      {panorama.length > 0 && (
+        <label className="busca">
+          <Icone nome="busca" tamanho={22} />
+          <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Buscar conjunto" aria-label="Buscar conjunto" />
+        </label>
+      )}
 
-      {lista.length === 0 ? (
+      {panorama.length === 0 ? (
         <p className="vazio-suave">Nenhum conjunto ainda. Crie o primeiro: um evento, uma temporada, a casa ou a república.</p>
+      ) : lista.length === 0 ? (
+        <>
+          <p className="vazio-suave">Nenhum conjunto com esse nome.</p>
+          <button type="button" className="ver-mais" onClick={() => abrirBusca({ termo })}>
+            Buscar também em despesas, itens, lembretes e pessoas
+          </button>
+        </>
       ) : (
         <div className="cartao-lista">
           {lista.map((p) => {

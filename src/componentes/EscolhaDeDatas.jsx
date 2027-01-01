@@ -16,7 +16,6 @@ import { hojeISO } from "../nucleo/resumo.js";
 
 const curta = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
-/** Quantos dias tem o período, contando o primeiro e o último. */
 const duracao = (de, ate) => distanciaEmDias(de, ate) + 1;
 
 function Mes({ inicial, min, max, pode, classeDo, sobre = () => "", aoTocar }) {
@@ -83,21 +82,12 @@ function Mes({ inicial, min, max, pode, classeDo, sobre = () => "", aoTocar }) {
   );
 }
 
-/** O que fazer agora na escolha do período: "Agora, o último dia. O período tem de 25 a 40 dias." */
 export function mensagemDoPeriodo({ de, ate, minimoDeDias = 1, maximoDeDias = null }) {
   const dias = de && ate ? duracao(de, ate) : 0;
   const agora = dias ? `${dias} ${dias === 1 ? "dia" : "dias"}.` : de ? "Agora, o último dia." : "Toque no primeiro dia.";
   return maximoDeDias ? `${agora} O período tem de ${minimoDeDias} a ${maximoDeDias} dias.` : agora;
 }
 
-/**
- * Início e fim numa agenda só: o primeiro toque marca o início, o segundo, o fim.
- * `aoMudar({ de, ate })` vem a cada toque; `ate` é o último dia, incluído, e fica null
- * enquanto falta o fim.
- *
- * Os dias que não dão um período do tamanho permitido (`minimoDeDias`, `maximoDeDias`)
- * ficam apagados. Com o início `travado`, só o fim se escolhe.
- */
 export function EscolhaDePeriodo({
   de,
   ate,
@@ -168,7 +158,6 @@ function FolhaDaAgenda({ titulo, comFoco, aoFechar, children }) {
     if (comFoco) folha.current?.focus();
   }, [comFoco]);
   useEffect(() => {
-    // Na captura: o Esc fecha só a agenda, não o modal que está embaixo.
     const tecla = (e) => {
       if (e.key !== "Escape") return;
       e.stopPropagation();

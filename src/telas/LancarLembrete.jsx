@@ -22,9 +22,6 @@ export const rascunhoDoLembrete = (l) => ({
   fixado: l.fixado === true,
 });
 
-/**
- * Sem data agendada, vale o dia do lançamento; sem fixar, o lembrete é só a notificação.
- */
 export function CamposDoLembrete({ rascunho, setRascunho, estado, indicePorId }) {
   return (
     <>
@@ -54,7 +51,6 @@ export function CamposDoLembrete({ rascunho, setRascunho, estado, indicePorId })
   );
 }
 
-/** Os itens da lista, com o que estiver escrito no campo de novo item. */
 export const itensDaLista = (lista) => [
   ...lista.itens,
   ...(lista.novo.trim() ? [{ id: novoId("li"), texto: lista.novo.trim(), feito: false }] : []),

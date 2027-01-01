@@ -129,6 +129,10 @@ Uma conta se divide de um de dois jeitos: **Calculadora**, a fatura inteira por 
 regra, ou **Registros + régua**, pelo consumo de cada item, com a sobra pela régua.
 Só no segundo os itens tiram consumo dela.
 
+No período seguinte a conta vem como estava: quem paga, quem divide, como, o dia do
+vencimento e o começo da leitura (`faturaComoAnterior`). Só o valor e o fim da leitura
+ficam por preencher.
+
 O domínio recebe só os ciclos ligados e não distingue os de fábrica dos outros:
 `__<id>` é o uso comum de cada um, e `__taxa_<id>_<n>`, as taxas.
 
@@ -195,11 +199,12 @@ Fechado o período:
 
 O design segue o Figma "App CEDER", numa fonte só, sem serifa (Instrument Sans).
 
-**Fora dos conjuntos**, a barra de baixo tem Início, Conjuntos, Atividade (ainda em
-espera) e Perfil, com o **+** no meio.
+**Fora dos conjuntos**, a barra de baixo tem Início, Conjuntos, Atividade (o saldo
+por moeda; o resto ainda em espera) e Perfil, com o **+** no meio.
 
-- **Início**: o saldo por moeda, Acertar, Escanear e Hoje (atrasos, vencimentos e o
-  que foi lançado). A lupa abre a busca geral.
+- **Início**: a mensagem do saldo (verde, vermelha ou branca), Acertar, Escanear e Hoje (atrasos, vencimentos e o
+  que foi lançado). A lupa abre a busca geral: um termo procura em
+  tudo, e o voltar de um achado retorna a ela. Em Conjuntos, a busca filtra a própria lista.
 - **+**: conjunto, despesa, registro ou lembrete. Fora de um conjunto, primeiro se
   escolhe em qual lançar.
 
@@ -207,11 +212,11 @@ espera) e Perfil, com o **+** no meio.
 topo sai para Conjuntos; o voltar das seções da barra cai na última tela em que se
 estava.
 
-- **Painel**: o mês do período, a pasta Saldos | Despesas | Acertos | Relatórios e o
-  quadro de lembretes. Listas resumidas mostram três coisas antes do "Ver mais"
-  (`nucleo/limites.js`).
-- **Agenda**: tocar num dia abre quem esteve ou faltou, o que foi lançado nele e os
-  botões de lançar.
+- **Painel**: o mês do período, o filtro Saldos | Despesas | Acertos | Relatórios e o
+  quadro de lembretes. Listas resumidas mostram três coisas (`nucleo/limites.js`): "Ver mais"
+  abre ali mesmo, "Ver todas" leva à tela da lista.
+- **Agenda**: tocar num dia o circula e mostra, debaixo do mês, quem esteve ou faltou e o
+  que foi lançado nele; Novo lançamento entra no lugar da barra de baixo.
 - **Três pontos**: Compartilhar, Configurar conjunto e Histórico.
 - **Configurar conjunto**: Geral (nome, descrição, você, ações) e Preferências
   (Agenda, Categorias, Itens e Uso comum, cada um só onde existe).
@@ -230,8 +235,10 @@ saem em PDF, em JPG ou por Compartilhar.
 conjunto dentro do próprio endereço (`#conjunto=…`), sem servidor. É um retrato do
 momento: não há sincronização, e o "quem é você" não vai junto.
 
-**Ainda não funcionam** (avisam "em breve"): Escanear, importar arquivo e foto ao
-lançar, o chat com IA, convidar por link ou QR code e adicionar amigos. Um Contato
+**Ainda não funcionam** (avisam "em breve"): o chat com IA, convidar por link ou QR code e
+adicionar amigos. **Escanear, Importar e Banco são um protótipo**: usam dados inventados
+(`nucleo/exemplosDeEntrada.js`) e não gravam nada. Uma nota vira uma despesa com os itens
+dentro; do banco, cada compra marcada é uma despesa. Um Contato
 entra pelo @, mas, sem contas no app, fica só como um nome.
 
 ## O que fica guardado

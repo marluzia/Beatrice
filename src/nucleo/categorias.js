@@ -1,11 +1,5 @@
-import { novoId } from "./formato.js";
+import { novoId, normal } from "./formato.js";
 
-/**
- * As categorias das despesas. Enquanto ninguém mexe, valem as do tipo de conjunto; na
- * primeira mudança, o conjunto passa a guardar a lista inteira (`estado.categorias`). A
- * despesa guarda só a chave (`item.categoria`); sem categoria, ou com uma que foi
- * apagada, ela fica em Outras.
- */
 export const CATEGORIAS = {
   agua: { nome: "Água", emoji: "💧" },
   agua_mineral: { nome: "Água mineral", emoji: "🚰" },
@@ -58,7 +52,6 @@ export const CATEGORIAS_DO_TIPO = {
   multipro: [...DA_MORADIA, "embarcacao", "equipamento", "piscina", "bomba"],
 };
 
-/** As despesas de antes das categorias levavam o modelo do catálogo: qual categoria ele era. */
 const DO_MODELO_ANTIGO = {
   comida: "alimentacao",
   bebida: "bebida",
@@ -70,19 +63,10 @@ const DO_MODELO_ANTIGO = {
   mineral: "agua_mineral",
 };
 
-const normal = (texto) =>
-  String(texto ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toLowerCase();
-
 const emOrdemAlfabetica = (lista) => [...lista].sort((a, b) => a.nome.localeCompare(b.nome, "pt", { sensitivity: "base" }));
 
-/** Onde cai a despesa sem categoria, ou cuja categoria foi apagada. Não se apaga nem se renomeia. */
 export const OUTRAS = { chave: null, nome: "Outras", emoji: "📦" };
 
-/** A lista guardada no conjunto, limpa (para a persistência); null enquanto valem as do tipo. */
 export const categoriasGuardadas = (lista) =>
   Array.isArray(lista)
     ? lista
@@ -90,7 +74,6 @@ export const categoriasGuardadas = (lista) =>
         .map((c) => ({ chave: c.chave, nome: c.nome.trim(), emoji: typeof c.emoji === "string" && c.emoji ? c.emoji : EMOJI_DA_CATEGORIA_NOVA }))
     : null;
 
-/** As categorias do conjunto, em ordem alfabética: as guardadas nele ou, se nunca mudaram, as do tipo. */
 export function categoriasDoConjunto(estado) {
   const guardadas = categoriasGuardadas(estado?.categorias);
   const lista = guardadas ?? (CATEGORIAS_DO_TIPO[estado?.modo] ?? DA_MORADIA).map((chave) => ({ chave, ...CATEGORIAS[chave] }));
@@ -100,17 +83,14 @@ export function categoriasDoConjunto(estado) {
 export const categoriaPorChave = (estado, chave) =>
   (chave && categoriasDoConjunto(estado).find((c) => c.chave === chave)) || null;
 
-/** A categoria de uma despesa (nas antigas, a do modelo do catálogo); sem nenhuma, Outras. */
 export const categoriaDoItem = (estado, item) =>
   categoriaPorChave(estado, item?.categoria ?? DO_MODELO_ANTIGO[item?.modelo] ?? null) ?? OUTRAS;
 
 export const rotuloDaCategoria = (c) => `${(c ?? OUTRAS).emoji} ${(c ?? OUTRAS).nome}`;
 
-/** A categoria do conjunto com este nome, sem contar acento nem maiúscula. */
 export const categoriaPeloNome = (estado, nome) =>
   categoriasDoConjunto(estado).find((c) => normal(c.nome) === normal(nome)) ?? null;
 
-/** Um nome que serve: não vazio, nem "Outras", nem igual ao de outra categoria. */
 const nomeLivre = (estado, nome, chave = null) => {
   const limpo = String(nome ?? "").trim();
   if (!limpo || normal(limpo) === normal(OUTRAS.nome)) return null;
@@ -118,14 +98,12 @@ const nomeLivre = (estado, nome, chave = null) => {
   return igual && igual.chave !== chave ? null : limpo;
 };
 
-/** Uma categoria nova no conjunto, com a chave dada. Com um nome que já existe, nada muda. */
 export function comCategoriaNova(estado, nome, chave = novoId("cat")) {
   const limpo = nomeLivre(estado, nome);
   if (!limpo) return estado;
   return { ...estado, categorias: [...categoriasDoConjunto(estado), { chave, nome: limpo, emoji: EMOJI_DA_CATEGORIA_NOVA }] };
 }
 
-/** Outro nome para uma categoria (o emoji fica). Com um nome vazio ou de outra, nada muda. */
 export function comCategoriaRenomeada(estado, chave, nome) {
   const limpo = nomeLivre(estado, nome, chave);
   if (!limpo || !categoriaPorChave(estado, chave)) return estado;
@@ -135,7 +113,6 @@ export function comCategoriaRenomeada(estado, chave, nome) {
 export const despesasNaCategoria = (estado, chave) =>
   (estado?.itens ?? []).filter((i) => categoriaDoItem(estado, i).chave === chave).length;
 
-/** Apaga uma categoria: as despesas dela ficam em Outras. */
 export function semCategoria(estado, chave) {
   if (!categoriaPorChave(estado, chave)) return estado;
   const categorias = categoriasDoConjunto(estado).filter((c) => c.chave !== chave);

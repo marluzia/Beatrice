@@ -10,7 +10,6 @@ import { atrasosDe, balancoDasDespesas, todasAsDespesas } from "./resumo.js";
 
 const HOJE = "2026-06-20";
 
-/** Uma casa de dois, com a luz de R$ 200 que venceu ontem e tem Ana em Quem paga. */
 function casa(pago) {
   const e = estadoInicial("moradia", 2);
   e.periodo = { mes: 6, ano: 2026 };

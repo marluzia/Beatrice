@@ -6,10 +6,6 @@ import { acertaDesde, DIAS_MINIMOS, janelaDoAcerto } from "../nucleo/periodos.js
 import { curta, diasAte, hojeISO } from "../nucleo/resumo.js";
 import { somarDias } from "../nucleo/agenda/datas.js";
 
-/**
- * Aparece ao entrar no assistente e, com `efetiva`, ao ir para as Transferências, onde o
- * acerto passa a valer. Se o período ainda não tem 25 dias, barra e diz quando vai dar.
- */
 export default function AvisoDeAcertar({ estado, modo, efetiva = false, aoContinuar, aoFechar }) {
   const fim = encerra(modo);
   const nome = modo?.chave === "temporada" ? "a temporada" : "o evento";

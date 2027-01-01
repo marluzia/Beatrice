@@ -1,7 +1,3 @@
-/* Lembretes e registros. */
-
-/* ------------------------------------------------------------ lembretes --- */
-
 .fichas-da-lista {
   display: flex;
   flex-wrap: wrap;
@@ -73,8 +69,6 @@
   padding: 4px 12px;
   font-size: 13px;
 }
-
-/* ------------------------------------------------------------ registros --- */
 
 .linha-registro__botao {
   display: flex;

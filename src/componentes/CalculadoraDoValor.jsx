@@ -3,22 +3,10 @@ import { createPortal } from "react-dom";
 import { CASAS_DA_QUANTIDADE, CASAS_DO_DINHEIRO, contaNoCampo, quantidadeNoCampo, resolverConta } from "../nucleo/conta.js";
 import { dinheiro } from "./Interface.jsx";
 
-/**
- * As teclas redondas, de cima para baixo e da esquerda para a direita:
- *   ÷  ×  −  +
- *   7  8  9  C
- *   4  5  6  ⌫
- *   1  2  3  =   (o = ocupa duas fileiras)
- *   0 ×10ⁿ ,
- */
 const TECLAS = ["÷", "×", "−", "+", "7", "8", "9", "C", "4", "5", "6", "⌫", "1", "2", "3", "=", "0", "×10ⁿ", ","];
 const OPERACOES = new Set(["+", "−", "×", "÷"]);
 const ROTULOS = { "⌫": "Apagar", C: "Limpar", "−": "Menos", "+": "Mais", "×": "Vezes", "÷": "Dividido", "=": "Igual", ",": "Vírgula", "×10ⁿ": "Vezes dez elevado a" };
 
-/**
- * Sem `unidade`, o número é dinheiro. Confirmar põe o resultado no campo; Cancelar o
- * deixa como estava.
- */
 export default function CalculadoraDoValor({ valorInicial = "", unidade, aceitaNegativo = false, aoConfirmar, aoCancelar }) {
   const emDinheiro = unidade === undefined;
   const noCampo = emDinheiro ? contaNoCampo : quantidadeNoCampo;
@@ -30,7 +18,6 @@ export default function CalculadoraDoValor({ valorInicial = "", unidade, aceitaN
   const escrito = emDinheiro ? dinheiro(resultado ?? 0) : `${quantidadeNoCampo(resultado).replace("-", "−")} ${unidade}`.trim();
 
   useEffect(() => {
-    // Na captura: o Esc fecha só a calculadora, não o modal de lançar embaixo dela.
     const tecla = (e) => {
       if (e.key !== "Escape") return;
       e.stopPropagation();
@@ -46,15 +33,12 @@ export default function CalculadoraDoValor({ valorInicial = "", unidade, aceitaN
     if (t === "=") return setConta(resultado === null ? conta : noCampo(resultado).replace(/,00$/, "").replace("-", "−"));
     setConta((c) => {
       const ultima = c.slice(-1);
-      // ×10ⁿ: o número vezes dez elevado ao que vier depois (o expoente).
       if (t === "×10ⁿ") {
         if (c === "" || OPERACOES.has(ultima) || ultima === "^" || ultima === ",") return c;
         return c + "×10^";
       }
-      // Depois do ^, só o expoente (sem vírgula); uma operação troca o ×10^ por ela.
       if (ultima === "^" && t === ",") return c;
       if (ultima === "^" && OPERACOES.has(t)) return c.slice(0, -4) + t;
-      // Duas operações seguidas: a nova troca a anterior (menos o − de sinal no começo).
       if (OPERACOES.has(t) && OPERACOES.has(ultima)) return c.slice(0, -1) + t;
       if (OPERACOES.has(t) && c === "" && t !== "−") return c;
       if (t === ",") {
@@ -88,7 +72,6 @@ export default function CalculadoraDoValor({ valorInicial = "", unidade, aceitaN
               onClick={() => apertar(t)}
               aria-label={ROTULOS[t] ?? t}
             >
-              {/* Num span só: na tecla (grid), o texto e o <sup> soltos virariam duas linhas. */}
               {t === "×10ⁿ" ? (
                 <span className="calculadora-valor__potencia">
                   ×10<sup>n</sup>

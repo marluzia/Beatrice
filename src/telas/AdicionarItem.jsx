@@ -9,7 +9,7 @@ import { ListaDeUma } from "../componentes/ListaDePessoas.jsx";
 import { campoDoConsumo, criarItem, ehEquipamento, GRUPO_DOS_EQUIPAMENTOS } from "../nucleo/catalogo.js";
 import { aceitaItens, deConta, naOrdemDaTela, nomeNaFrase } from "../nucleo/ciclos.js";
 import { MEDIDAS, unidadeDoGasto } from "../nucleo/descricaoDoItem.js";
-import { normal } from "../nucleo/meses.js";
+import { normal } from "../nucleo/formato.js";
 import { precosDe, UNIDADES_DE_PRECO } from "../nucleo/precos.js";
 import { gruposDeItens } from "./EscolherItens.jsx";
 import { CampoDeValor } from "./LancarDespesa.jsx";
@@ -45,7 +45,6 @@ function CamposDoCiclico({ item, mudar, ciclos }) {
     const { [id]: gasto, ...resto } = tabela;
     mudar({ [campo]: gasto === undefined ? { ...tabela, [id]: "" } : resto });
   };
-  /** As contas escolhidas vão junto, sem o número de agora: um total do mês não vira gasto por hora. */
   const trocarMedida = (especie) => {
     if (especie === item.especie) return;
     const alvo = campoDoConsumo({ ...item, especie, origemUso: "fatura" });
@@ -110,7 +109,6 @@ function CamposDoAvulso({ item, mudar }) {
   const ligadas = UNIDADES_DE_PRECO.filter((u) => u.chave in precos);
 
   const guardar = (novos) => {
-    // O primeiro preço também fica nos campos antigos, que outras telas ainda leem.
     const [primeira] = Object.keys(novos);
     mudar({
       precos: novos,
@@ -150,7 +148,6 @@ function CamposDoAvulso({ item, mudar }) {
 const CamposDoItem = ({ item, mudar, ciclos }) =>
   ehEquipamento(item) ? <CamposDoAvulso item={item} mudar={mudar} /> : <CamposDoCiclico item={item} mudar={mudar} ciclos={ciclos} />;
 
-/** Edita um rascunho: nada muda no conjunto até salvar. */
 export function FormularioDeEditarItem({ app, item: original, aoSalvar }) {
   const [item, setItem] = useState(original);
   const mudar = (m) => setItem((x) => ({ ...x, ...m }));
@@ -172,10 +169,6 @@ export function FormularioDeEditarItem({ app, item: original, aoSalvar }) {
 
 const CRIADO = "__criado";
 
-/**
- * O item só entra no conjunto ao confirmar, e não precisa de conta ativada. `avulso` abre
- * já no tabelado.
- */
 export default function AdicionarItem({ app, avulso = false, aoAdicionar, aoFechar }) {
   const { estado, modo, acoes } = app;
   const grupos = gruposDeItens(estado, modo);
@@ -185,17 +178,14 @@ export default function AdicionarItem({ app, avulso = false, aoAdicionar, aoFech
 
   const [tipo, setTipo] = useState(avulso ? "avulso" : "ciclico");
   const { generico, modelos } = doTipo(tipo);
-  // Sem item escolhido, a ficha já vem inteira, com o genérico por baixo.
   const [modelo, setModelo] = useState(null);
   const [nome, setNome] = useState("");
-  // O nome que veio do tipo (enquanto for ele, acompanha a troca) e o tipo criado pela busca.
   const [sugerido, setSugerido] = useState("");
   const [criado, setCriado] = useState(null);
   const [base, setBase] = useState(() => emBranco(generico));
   const [mudancas, setMudancas] = useState({});
   const item = { ...base, ...mudancas };
 
-  /** Sem emoji: o nome do tipo, a não ser que a pessoa já tenha escrito outro. */
   const sugerirNome = (texto) => {
     if (!nome.trim() || nome === sugerido) setNome(texto);
     setSugerido(texto);
@@ -231,7 +221,6 @@ export default function AdicionarItem({ app, avulso = false, aoAdicionar, aoFech
     aoAdicionar(final);
   };
 
-  // O genérico dos aparelhos ("Outro aparelho") fecha a lista; o dos tabelados já está entre os modelos.
   const opcoes = [
     ...(criado ? [{ chave: CRIADO, emoji: generico.emoji, nome: criado }] : []),
     ...modelos,

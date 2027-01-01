@@ -6,9 +6,6 @@ import { hojeISO } from "../nucleo/resumo.js";
 import { useCDR } from "./useCDR.js";
 import { modeloPorChave } from "../nucleo/catalogo.js";
 
-// O programa abre no painel. Os casos daqui trabalham dentro de uma república
-// recém-criada, com luz e água ligadas (o conjunto novo nasce com elas
-// desligadas).
 const abrirPainel = () => renderHook(() => useCDR());
 
 const montar = () => {

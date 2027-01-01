@@ -2,11 +2,6 @@ import { mostrarAviso } from "./Interface.jsx";
 import { listaEmFrase, nomeDe } from "../nucleo/resumo.js";
 import { perguntasPara, quemResponde } from "../nucleo/votacao.js";
 
-/**
- * "O período do conjunto X fechou. Você vai ceder?", com Sim e Não: em
- * Notificações e no painel do conjunto. Uma por período fechado que espera a
- * resposta de `eu`; sem nenhuma, não desenha nada.
- */
 export default function PerguntaDeCeder({ estado, eu, id, nome, acoes }) {
   return perguntasPara(estado, eu).map((p) => {
     const { residuo, respostas = {} } = p.cessao;

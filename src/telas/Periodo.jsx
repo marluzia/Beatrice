@@ -22,12 +22,6 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 
-/**
- * O período de agora e o que se pode escolher nele, pronto para a agenda:
- * de 25 a 40 dias, perto das contas e de hoje. A temporada tem de 2 a 90, do
- * dia 1 do mês passado até um ano depois de hoje. Ao criar o conjunto (`criando`), o início vai até o dia 1 do mês
- * anterior.
- */
 export function escolhaDoPeriodo({ estado, modo, acoes }, { criando = false } = {}) {
   const hoje = hojeISO();
   const temporada = modo.chave === "temporada";
@@ -58,10 +52,6 @@ export function escolhaDoPeriodo({ estado, modo, acoes }, { criando = false } = 
   };
 }
 
-/**
- * As despesas de antes do período. As que estão em aberto (ou que o grupo já
- * tirou) ganham a escolha: entram na conta deste fechamento ou ficam de fora.
- */
 export function AntesDoPeriodo({ estado, acoes, hoje }) {
   const { janela, itens, ciclos } = antesDoPeriodo(estado);
   const linhas = [
@@ -128,7 +118,6 @@ export function AntesDoPeriodo({ estado, acoes, hoje }) {
   );
 }
 
-/** Mudar já mostra o resultado; Cancelar (ou fechar) volta como estava. */
 export function ModalDoPeriodo({ app, aoFechar }) {
   const { estado, acoes, modo } = app;
   const [antes] = useState(() => ({ corte: estado.corte, periodo: estado.periodo, ciclos: estado.ciclos }));

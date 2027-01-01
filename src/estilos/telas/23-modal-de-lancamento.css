@@ -1,7 +1,3 @@
-/* O modal de um lançamento e a escolha riscada pelo lápis. */
-
-/* ------------------------------------------------- o modal de um lançamento --- */
-
 .folha--lancamento {
   gap: 14px;
   padding-bottom: calc(16px + env(safe-area-inset-bottom));
@@ -131,7 +127,6 @@
   transform: translateY(-50%);
 }
 
-/* Os campos estreitos ganham o espaço da tecla (e ainda cabem dois por linha no celular). */
 .campo--com-calculadora:is(.campo--curto, .campo--minimo) {
   max-width: 152px;
 }
@@ -182,7 +177,6 @@
   color: var(--tinta);
 }
 
-/* Teclas redondas, quatro por fileira; o = desce duas fileiras (fica em pílula). */
 .calculadora-valor__teclas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -250,8 +244,6 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-
-/* ----------------------------------------- a escolha riscada pelo lápis --- */
 
 .escolha-lapis {
   display: grid;

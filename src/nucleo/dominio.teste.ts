@@ -1,9 +1,3 @@
-// Testes do domínio, uma CRC por bloco.
-//
-// Os outros testes do núcleo olham o fechamento de ponta a ponta. Estes olham
-// cada responsabilidade sozinha, para que uma falha diga onde está o defeito,
-// e não só que o total não bateu.
-
 import { describe, expect, it } from "vitest";
 import type { Estado, Item, Morador } from "./motor.ts";
 import {
@@ -59,8 +53,6 @@ const casa = (parte: Partial<Estado> = {}): Estado => ({
   ...parte,
 });
 
-// ── Ciclo ──────────────────────────────────────────────────────────────────
-
 describe("Ciclo", () => {
   it("sem tamanho informado, o fechamento tem os dias do mês de referência", () => {
     expect(diasDoPeriodo({ mes: 2, ano: 2026 })).toBe(28);
@@ -77,8 +69,6 @@ describe("Ciclo", () => {
     expect(diasDoCiclo(-5, 30)).toBe(30);
   });
 });
-
-// ── Morador ────────────────────────────────────────────────────────────────
 
 describe("Morador", () => {
   it("dias em casa são os dias do ciclo menos os dias fora", () => {
@@ -101,8 +91,6 @@ describe("Morador", () => {
     expect(diasContadosEm([{ id: "x", nome: "", diasFora: NaN }], 30, (m) => m.diasFora)).toEqual({ x: 30 });
   });
 });
-
-// ── Fatura ─────────────────────────────────────────────────────────────────
 
 describe("Fatura", () => {
   it("separa taxa de consumo e acha a tarifa do que sobra", () => {
@@ -137,8 +125,6 @@ describe("Fatura", () => {
   });
 });
 
-// ── Uso ────────────────────────────────────────────────────────────────────
-
 describe("Uso", () => {
   const maquina = item({
     custo: { tipo: "porUso", usosTotais: 9, unitario: { origem: "fatura", porCiclo: { luz: 1, agua: 0.1 } } },
@@ -162,8 +148,6 @@ describe("Uso", () => {
     expect(usosTotaisDe({ ...maquina, rateio: { tipo: "igual" } })).toBe(9);
   });
 });
-
-// ── Consumo e Custo ────────────────────────────────────────────────────────
 
 describe("Consumo e Custo", () => {
   it("o consumo é físico: uma lavagem é kWh e m³, qualquer que seja a tarifa", () => {
@@ -217,8 +201,6 @@ describe("Consumo e Custo", () => {
   });
 });
 
-// ── Regra de alocação ──────────────────────────────────────────────────────
-
 describe("Regra de alocação", () => {
   const contexto = (rateio: Item["rateio"], participantes = ["a", "b"]) => ({
     item: item({ rateio, participantes }),
@@ -244,7 +226,6 @@ describe("Regra de alocação", () => {
   });
 
   it("por presença: quem ficou sozinho paga aqueles dias inteiros", () => {
-    // Bia em casa metade do tempo: metade dos dias é dividida por dois, a outra metade é só da Ana.
     const { pesos, soma } = pesosDe(contexto({ tipo: "presenca" }));
     expect(pesos.a / soma).toBeCloseTo(0.75, 10);
     expect(pesos.b / soma).toBeCloseTo(0.25, 10);
@@ -280,8 +261,6 @@ describe("Regra de alocação", () => {
   });
 });
 
-// ── Alocação ───────────────────────────────────────────────────────────────
-
 describe("Alocação", () => {
   const janela = { dias: 30, contados: { a: 30, b: 15 } };
   const janelas = {
@@ -298,7 +277,6 @@ describe("Alocação", () => {
   });
 
   it("cada conta é dividida com os dias do seu próprio ciclo", () => {
-    // No ciclo da luz, a Bia esteve em casa o tempo todo; no fechamento, só metade.
     const luzInteira = { dias: 30, contados: { a: 30, b: 30 } };
     const { parcelas } = alocar(
       item({ rateio: { tipo: "dias" } }),
@@ -319,8 +297,6 @@ describe("Alocação", () => {
     expect(bia.proporcao).toBeCloseTo(1 / 3, 10);
   });
 });
-
-// ── Explicação e Fechamento ────────────────────────────────────────────────
 
 describe("Explicação e Fechamento", () => {
   const completa = casa({
@@ -400,8 +376,6 @@ describe("Explicação e Fechamento", () => {
   });
 });
 
-// ── Ciclos além de luz e água ──────────────────────────────────────────────
-
 describe("Ciclos", () => {
   const gas: Fatura = { id: "gas", nome: "Gás", recurso: "m3", quantidade: 20, valor: 130, taxas: [{ nome: "Assinatura", valor: 30 }] };
   const aluguel: Fatura = { id: "aluguel", nome: "Aluguel", recurso: null, quantidade: 0, valor: 3000, taxas: [{ nome: "Seguro", valor: 60 }] };
@@ -433,7 +407,6 @@ describe("Ciclos", () => {
     const comum = r.itens.find((i) => i.id === "__aluguel")!;
     expect(comum.nome).toBe("Aluguel");
     expect(comum.custoTotal).toBeCloseTo(2940, 10);
-    // Por dias: Ana 30, Bia 15.
     expect(comum.fatias[0].total).toBeCloseTo(2940 * (30 / 45), 10);
     expect(r.itens.find((i) => i.id === "__taxa_aluguel_0")!.fatias[1].total).toBeCloseTo(30, 10);
     expect(conferir(r)).toBe(true);
@@ -450,7 +423,6 @@ describe("Ciclos", () => {
         calibragem: 0,
       }),
     );
-    // No ciclo do gás, as duas ficaram os 10 dias: metade para cada.
     const comum = r.itens.find((i) => i.id === "__gas")!;
     expect(comum.fatias[1].total).toBeCloseTo(65, 10);
     expect(cicloDe(r, "gas")!.dias).toBe(10);

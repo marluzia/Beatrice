@@ -1,12 +1,3 @@
-/**
- * Um gerador de QR Code pequeno, sem dependências: modo byte, correção de
- * erro nível L (ou M, se couber), versões 1 a 40, máscara escolhida pela
- * menor penalidade. Devolve a matriz de módulos (true = escuro).
- *
- * Segue a ISO/IEC 18004; os números das tabelas são os do padrão.
- */
-
-// Por versão (1..40): [blocos do grupo 1, dados por bloco no grupo 1, blocos do grupo 2, dados por bloco no grupo 2, códigos de correção por bloco]
 const TABELA = {
   L: [
     [1, 19, 0, 0, 7], [1, 34, 0, 0, 10], [1, 55, 0, 0, 15], [1, 80, 0, 0, 20], [1, 108, 0, 0, 26],
@@ -32,7 +23,6 @@ const TABELA = {
 
 const BITS_DO_NIVEL = { L: 1, M: 0 };
 
-// ── campo de Galois GF(256), polinômio 0x11d ──
 const EXP = new Uint8Array(512);
 const LOG = new Uint8Array(256);
 {
@@ -113,7 +103,6 @@ const MASCARAS = [
 function penalidade(m) {
   const n = m.length;
   let p = 0;
-  // Regra 1: cinco ou mais iguais em sequência.
   for (let eixo = 0; eixo < 2; eixo++) {
     for (let i = 0; i < n; i++) {
       let corrida = 1;
@@ -129,10 +118,8 @@ function penalidade(m) {
       if (corrida >= 5) p += corrida - 2;
     }
   }
-  // Regra 2: blocos 2×2.
   for (let l = 0; l < n - 1; l++)
     for (let c = 0; c < n - 1; c++) if (m[l][c] === m[l][c + 1] && m[l][c] === m[l + 1][c] && m[l][c] === m[l + 1][c + 1]) p += 3;
-  // Regra 3: padrões parecidos com o localizador.
   const padrao1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
   const padrao2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
   for (let i = 0; i < n; i++) {
@@ -149,19 +136,13 @@ function penalidade(m) {
       p += 40 * (h1 + h2 + v1 + v2);
     }
   }
-  // Regra 4: proporção de escuros.
   let escuros = 0;
   for (const linha of m) for (const x of linha) if (x) escuros++;
   p += Math.floor(Math.abs((escuros * 20) / (n * n) - 10)) * 10;
   return p;
 }
 
-/**
- * A matriz do QR Code para estes bytes, ou null se não couber (mais de ~2900 bytes).
- * @param {Uint8Array} bytes
- */
 export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null } = {}) {
-  // A menor versão em que cabe; nela, M (corrige mais) se couber, senão L.
   let versao = 0;
   let nivel = nivelMinimo;
   for (let v = 1; v <= 40 && !versao; v++) {
@@ -173,7 +154,6 @@ export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null }
   }
   if (!versao) return null;
 
-  // Os bits de dados.
   const bitsDeContagem = versao < 10 ? 8 : 16;
   const bits = [];
   const por = (valor, quantos) => {
@@ -189,7 +169,6 @@ export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null }
   for (let i = 0; i < bits.length; i += 8) dados.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
   for (let enchimento = 0; dados.length < total / 8; enchimento ^= 1) dados.push(enchimento ? 0x11 : 0xec);
 
-  // Blocos e correção, intercalados.
   const [b1, d1, b2, d2, ec] = TABELA[nivel][versao - 1];
   const blocos = [];
   let k = 0;
@@ -204,7 +183,6 @@ export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null }
   for (let i = 0; i < maior; i++) for (const b of blocos) if (i < b.dados.length) finais.push(b.dados[i]);
   for (let i = 0; i < ec; i++) for (const b of blocos) finais.push(b.ec[i]);
 
-  // A matriz e as partes fixas.
   const n = versao * 4 + 17;
   const m = Array.from({ length: n }, () => new Array(n).fill(false));
   const fixo = Array.from({ length: n }, () => new Array(n).fill(false));
@@ -236,14 +214,12 @@ export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null }
   const ultimo = centros.length - 1;
   centros.forEach((l, i) =>
     centros.forEach((c, j) => {
-      // Os três cantos são dos localizadores.
       if ((i === 0 && j === 0) || (i === 0 && j === ultimo) || (i === ultimo && j === 0)) return;
       for (let dl = -2; dl <= 2; dl++)
         for (let dc = -2; dc <= 2; dc++) pinta(l + dl, c + dc, Math.max(Math.abs(dl), Math.abs(dc)) !== 1);
     }),
   );
 
-  // Reserva as áreas de formato e versão.
   for (let i = 0; i < 9; i++) {
     if (!fixo[8][i]) pinta(8, i, false);
     if (!fixo[i][8]) pinta(i, 8, false);
@@ -252,7 +228,7 @@ export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null }
     pinta(8, n - 1 - i, false);
     pinta(n - 1 - i, 8, false);
   }
-  pinta(n - 8, 8, true); // o módulo escuro
+  pinta(n - 8, 8, true);
   if (versao >= 7) {
     const vb = bitsDeVersao(versao);
     for (let i = 0; i < 18; i++) {
@@ -263,7 +239,6 @@ export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null }
     }
   }
 
-  // Os dados, em zigue-zague de baixo para cima.
   const fluxo = [];
   for (const byte of finais) for (let i = 7; i >= 0; i--) fluxo.push((byte >> i) & 1);
   let idx = 0;
@@ -282,12 +257,10 @@ export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null }
     subindo = !subindo;
   }
 
-  // A máscara de menor penalidade.
   const comFormato = (base, mascara) => {
     const r = base.map((linha) => linha.slice());
     for (let l = 0; l < n; l++) for (let c = 0; c < n; c++) if (!fixo[l][c] && MASCARAS[mascara](l, c)) r[l][c] = !r[l][c];
     const f = bitsDeFormato(nivel, mascara);
-    // Cópia 1: coluna 8 (de cima) e linha 8 (da esquerda).
     for (let i = 0; i < 15; i++) {
       const bit = ((f >> i) & 1) === 1;
       if (i < 6) r[i][8] = bit;
@@ -296,7 +269,6 @@ export function matrizDoQR(bytes, { nivelMinimo = "L", mascara: forcada = null }
       else if (i === 8) r[8][7] = bit;
       else r[8][14 - i] = bit;
     }
-    // Cópia 2: linha 8 (da direita) e coluna 8 (de baixo).
     for (let i = 0; i < 15; i++) {
       const bit = ((f >> i) & 1) === 1;
       if (i < 8) r[8][n - 1 - i] = bit;

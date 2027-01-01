@@ -70,10 +70,8 @@ const TELAS_DO_CONJUNTO = {
   periodoDoConjunto: DetalheDoPeriodo,
 };
 
-/** As seções com a barra de baixo; as outras telas do conjunto têm o próprio rodapé. */
 const COM_BARRA = new Set(["hub", "agenda", "pessoas"]);
 
-/** Telas que mexem no conjunto: não abrem num conjunto encerrado. */
 const SO_ATIVO = new Set(["fechar", "editarLancamento", "ciclo"]);
 
 export default function App() {
@@ -83,18 +81,12 @@ export default function App() {
   const [aba, setAba] = useState("inicio");
   const [boasVindasVistas, setBoasVindasVistas] = useState(jaViuAsBoasVindas);
   const [revendoBoasVindas, setRevendoBoasVindas] = useState(false);
-  // O tipo confirmado nas boas-vindas, para o Voltar da criação reabri-las nele.
   const [tipoDasBoasVindas, setTipoDasBoasVindas] = useState(null);
-  // As telas abertas dentro do conjunto, a última por cima.
   const [pilha, setPilha] = useState([{ tela: "hub" }]);
-  // De onde se veio, a cada toque na barra de baixo: uma aba ({ aba }) ou um
-  // conjunto com as telas dele ({ id, pilha }). O voltar das seções desfaz um por um.
   const [anteriores, setAnteriores] = useState([]);
   const [fora, setFora] = useState(null);
-  // O conjunto que acabou de ser criado e o rascunho da criação, para o Voltar de Itens e Despesas.
   const [criacao, setCriacao] = useState(null);
   const [folha, setFolha] = useState(false);
-  // O modal de um lançamento aberto por cima do conjunto: { oque: "despesa" | "lembrete" | "registro", ...params }.
   const [lancando, setLancando] = useState(null);
   const fecharLancamento = useCallback(() => setLancando(null), []);
   const [lancandoEm, setLancandoEm] = useState(null);
@@ -106,8 +98,6 @@ export default function App() {
     setModais((n) => n + 1);
     return () => setModais((n) => n - 1);
   }, []);
-  // O atalho da .IA: na tela ou não; cada surgimento novo explode a nuvem; e,
-  // enquanto é arrastado, a lixeira no lugar do "+" ("arrastando" ou "sobre" ela).
   const [atalhoDaIA, setAtalhoDaIA] = useState(lerAtalhoDaIA);
   const [surgimentoDaIA, setSurgimentoDaIA] = useState(0);
   const [arrastandoIA, setArrastandoIA] = useState(null);
@@ -122,8 +112,6 @@ export default function App() {
     setArrastandoIA(null);
   }, []);
 
-  // A .IA surge (uma nuvem explodindo) uma vez só: na apresentação do Painel ou,
-  // para quem já a viu, na primeira ida ao painel de um conjunto.
   const surgirIA = useCallback(() => {
     if (!atalhoDaIAJaDecidido()) ativarAtalhoDaIA();
   }, [ativarAtalhoDaIA]);
@@ -161,11 +149,6 @@ export default function App() {
     setPilha([{ tela: "hub", aba }]);
   }, [irAoPainel]);
 
-  /**
-   * Volta às primeiras etapas da criação: o conjunto recém-criado é desfeito e a criação
-   * reabre na etapa pedida, como estava. Se algo já foi lançado, pergunta antes. Sem
-   * criação guardada (o app recarregou), vai ao painel.
-   */
   const voltarParaACriacao = (etapa) => {
     if (!criacao || criacao.id !== idDoConjunto) return irAoPainel();
     const lancado =
@@ -181,11 +164,10 @@ export default function App() {
   };
 
   const trocar = useCallback((tela, params = {}) => {
-    setPilha((p) => [...p.slice(0, -1), { tela, ...params }]);
+    setPilha((p) => [...p.slice(0, -1), { tela, daBusca: p[p.length - 1]?.daBusca, ...params }]);
     aoTopo();
   }, []);
 
-  /** Guarda na tela de cima em que ponto ela está (a etapa do Acertar), para voltar ali depois. */
   const lembrar = useCallback((params) => {
     setPilha((p) => [...p.slice(0, -1), { ...p[p.length - 1], ...params }]);
   }, []);
@@ -197,10 +179,6 @@ export default function App() {
     aoTopo();
   }, [acoes]);
 
-  /**
-   * Volta e tira também as telas de baixo que eram do lançamento apagado
-   * (apagar em Editar despesa não cai em "este lançamento não existe mais").
-   */
   const voltarSem = useCallback((telas) => {
     setPilha((p) => {
       let q = p.slice(0, -1);
@@ -210,27 +188,33 @@ export default function App() {
     aoTopo();
   }, []);
 
+  const daBusca = pilha[pilha.length - 1]?.daBusca;
+  const voltarABusca = useCallback(() => {
+    sairDoConjunto();
+    setFora({ tela: "busca", ...daBusca });
+  }, [sairDoConjunto, daBusca]);
+
   const voltar = useCallback(() => {
+    if (daBusca) return voltarABusca();
     if (pilha.length > 1) {
       setPilha((p) => p.slice(0, -1));
       aoTopo();
       return;
     }
     sairDoConjunto();
-  }, [pilha.length, sairDoConjunto]);
+  }, [pilha.length, sairDoConjunto, daBusca, voltarABusca]);
 
   const abrir = useCallback(
-    (id, destino = null) => {
+    (id, destino = null, { daBusca: busca = null } = {}) => {
       if (id !== idDoConjunto) {
-        // Grava o que estiver pendente no conjunto aberto antes de trocar.
         if (estado) acoes.fecharConjunto();
         if (!acoes.abrirConjunto(id)) return;
       }
-      // `lancar` abre o painel com o modal daquele lançamento por cima.
       const { lancar = null, ...resto } = destino ?? {};
       const alvo = destino && !lancar ? resto : null;
       setAnteriores([]);
-      setPilha(!alvo ? [{ tela: "hub" }] : alvo.tela === "hub" ? [alvo] : [{ tela: "hub" }, alvo]);
+      if (busca) setPilha([{ ...(alvo ?? { tela: "hub" }), daBusca: busca }]);
+      else setPilha(!alvo ? [{ tela: "hub" }] : alvo.tela === "hub" ? [alvo] : [{ tela: "hub" }, alvo]);
       setLancando(lancar ? { oque: lancar } : null);
       setFora(null);
       setFolha(false);
@@ -261,7 +245,6 @@ export default function App() {
     [estado, idDoConjunto, pilha, aba, escolherAba],
   );
 
-  /** O voltar de uma seção da barra: a última tela em que se estava (um conjunto apagado se pula); sem nenhuma, o Início. */
   const voltarDaAba = useCallback(() => {
     const restam = [...anteriores];
     while (restam.length > 0) {
@@ -276,7 +259,10 @@ export default function App() {
     escolherAba("inicio");
   }, [anteriores, acoes, escolherAba]);
 
-  const irAosConjuntos = useCallback(() => escolherAba("conjuntos"), [escolherAba]);
+  const irAosConjuntos = useCallback(
+    () => (daBusca ? voltarABusca() : escolherAba("conjuntos")),
+    [escolherAba, daBusca, voltarABusca],
+  );
 
   const comecarACriar = useCallback(() => {
     setFolha(false);
@@ -313,7 +299,6 @@ export default function App() {
       try {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
       } catch {
-        /* sem history: o # fica, e o ref impede abrir duas vezes */
       }
       await abrirDadosDoLink(dados);
     };
@@ -324,11 +309,8 @@ export default function App() {
 
   const nomeDoConjunto = conjuntos.find((c) => c.id === idDoConjunto)?.nome;
 
-  // Dentro de um conjunto, todo valor sai na moeda dele; fora, em real (quem
-  // mostra valores de vários conjuntos diz a moeda de cada um).
   definirMoedaAtual(estado?.moeda);
 
-  // O saldo de você no conjunto aberto, ao vivo (o panorama só relê ao gravar).
   const resumo = useMemo(
     () => (estado && resultado ? resumoDoConjunto(estado, { perfil, resultado }) : null),
     [estado, resultado, perfil],
@@ -368,7 +350,6 @@ export default function App() {
       setFolha(false);
       setLancando({ oque, ...params });
     },
-    /** Devolve null se o texto não é um link de conjunto. */
     entrarPeloLink: (texto) => {
       const dados = dadosDoLink(String(texto ?? "").trim());
       return dados ? abrirDadosDoLink(dados) : null;
@@ -395,8 +376,8 @@ export default function App() {
       setFora({ tela: "acertoRapido" });
       aoTopo();
     },
-    abrirBusca: ({ aba: abaDaBusca = "conjuntos" } = {}) => {
-      setFora({ tela: "busca", aba: abaDaBusca });
+    abrirBusca: ({ termo = "" } = {}) => {
+      setFora({ tela: "busca", termo });
       aoTopo();
     },
     abrirNotificacoes: () => {
@@ -410,8 +391,6 @@ export default function App() {
   let comBarra = true;
   let abaAtiva = aba;
 
-  // A primeira visita (sem conjunto nenhum): as boas-vindas, sem a barra de baixo.
-  // Quem chega por um link já tem conjunto, e cai direto nele.
   if (revendoBoasVindas || (!boasVindasVistas && !estado && !fora && panorama.length === 0)) {
     comBarra = false;
     corpo = (
@@ -419,8 +398,6 @@ export default function App() {
         app={app}
         tipoInicial={tipoDasBoasVindas}
         aoConfirmar={(tipo) => {
-          // Na primeira visita, elas só contam como vistas com o conjunto criado:
-          // o Voltar da criação traz de volta para cá. Revendo, a criação é a de sempre.
           setTipoDasBoasVindas(tipo);
           setFora({ tela: "criar", tipo, dasBoasVindas: !revendoBoasVindas });
           setRevendoBoasVindas(false);
@@ -462,7 +439,7 @@ export default function App() {
     corpo = <AcertoRapido app={app} aoVoltar={() => setFora(null)} />;
   } else if (fora?.tela === "busca") {
     comBarra = false;
-    corpo = <Busca app={app} abaInicial={fora.aba} aoVoltar={() => setFora(null)} />;
+    corpo = <Busca app={app} termoInicial={fora.termo} abaInicial={fora.aba} aoVoltar={() => setFora(null)} />;
   } else if (fora?.tela === "notificacoes" && !estado) {
     comBarra = false;
     corpo = <Notificacoes app={app} aoVoltar={() => setFora(null)} />;
@@ -536,6 +513,7 @@ export default function App() {
           aoCriar={() => setFolha((f) => !f)}
           criando={folha}
           lixeira={arrastandoIA}
+          avisos={panorama.some((p) => p.resumo?.aPagar > 0) ? { atividade: "Há algo a pagar" } : undefined}
         />
       )}
 

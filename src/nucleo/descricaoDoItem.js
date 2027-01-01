@@ -1,6 +1,3 @@
-// Um item do catálogo do conjunto (Itens) descrito em texto: as linhas da
-// ficha dele e, comparando duas descrições, o que uma edição mudou.
-
 import { campoDoConsumo, ehEquipamento } from "./catalogo.js";
 import { cicloPorId, nomeNaFrase, unidadeDoRecurso } from "./ciclos.js";
 import { num, reais } from "./formato.js";
@@ -17,7 +14,6 @@ export const MEDIDAS = {
   porUso: { nome: "por uso", gasto: "Cada uso gasta", ajuda: "Quanto cada uso gasta. Os usos vêm dos registros." },
 };
 
-/** "kWh", "m³/h": a unidade do gasto, conforme o jeito de medir. */
 export const unidadeDoGasto = (especie, ciclo) => {
   const unidade = unidadeDoRecurso(ciclo?.recurso) || "unid.";
   return especie === "porHora" ? `${unidade}/h` : unidade;
@@ -25,7 +21,6 @@ export const unidadeDoGasto = (especie, ciclo) => {
 
 const emLista = (nomes) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}` : nomes[0] ?? "");
 
-/** As características do item, como pares [rótulo, texto]. */
 export function descricaoDoItem(estado, item) {
   if (ehEquipamento(item)) {
     const precos = Object.entries(precosDe(item));
@@ -48,7 +43,6 @@ export function descricaoDoItem(estado, item) {
   ];
 }
 
-/** O que muda de um item para o outro: [campo, antes, depois], com os campos dos dois. */
 export function comparacaoDoItem(estado, antes, depois) {
   const a = new Map([["Nome", antes.nome ?? ""], ...descricaoDoItem(estado, antes)]);
   const d = new Map([["Nome", depois.nome ?? ""], ...descricaoDoItem(estado, depois)]);

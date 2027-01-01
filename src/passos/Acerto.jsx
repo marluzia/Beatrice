@@ -11,15 +11,10 @@ const emReais = (centavos) => reais(centavos / 100);
 
 const POR_EXTENSO = ["Nenhum", "Um", "Dois", "Três", "Quatro", "Cinco", "Seis", "Sete", "Oito", "Nove", "Dez"];
 
-/**
- * Quem transfere para quem. Só entram as despesas que alguém centralizou; as que cada um
- * pagou direto não geram dívida e aparecem à parte.
- */
 export default function Acerto({ estado, resultado, indicePorId = {}, modo, travado, eu = null }) {
   const acerto = acertoDe(estado, resultado);
   const mes = MESES[(estado.periodo?.mes ?? 1) - 1];
 
-  // Enquanto ninguém assume o centavo, o valor das transferências ainda pode mudar.
   if (travado || acerto.precisaCeder) {
     return (
       <Ficha>

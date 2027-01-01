@@ -4,13 +4,7 @@ import IconeDoTipo from "../componentes/IconeDoTipo.jsx";
 import FolhaDeLancamento from "../componentes/FolhaDeLancamento.jsx";
 import { aceitaOTipo } from "../nucleo/lancarEm.js";
 import { modoDoConjunto } from "../nucleo/modos.js";
-
-const normal = (texto) =>
-  String(texto ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toLowerCase();
+import { normal } from "../nucleo/formato.js";
 
 const TITULO = {
   despesa: "Lançar despesa em",
@@ -18,7 +12,6 @@ const TITULO = {
   lembrete: "Lançar lembrete em",
 };
 
-/** Por que este conjunto não recebe este tipo de lançamento, ou null. */
 function motivo(estado, oque) {
   if (estado.encerrado) return "Conjunto encerrado";
   if (!aceitaOTipo(estado, oque)) return oque === "registro" ? "Sem itens para registrar" : "Não recebe este lançamento";
@@ -30,7 +23,6 @@ export default function LancarEm({ app, oque, aoFechar, aoVoltar = aoFechar }) {
   const [termo, setTermo] = useState("");
 
   const opcoes = panorama.map((p) => {
-    // O aberto vem ao vivo (o panorama só relê ao gravar).
     const estado = p.ficha.id === idDoConjunto && app.estado ? app.estado : p.estado;
     return { ...p, estado, motivo: motivo(estado, oque) };
   });

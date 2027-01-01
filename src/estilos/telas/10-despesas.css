@@ -1,7 +1,3 @@
-/* Despesas e o editor embutido. */
-
-/* ------------------------------------------------------------ despesas --- */
-
 .linha-solta {
   display: flex;
   align-items: center;
@@ -82,6 +78,33 @@
   font-size: 17px;
 }
 
+.linha-despesa--com-ponto > span {
+  flex: 1;
+}
+
+.linha-despesa--com-ponto .linha-despesa__valor {
+  white-space: nowrap;
+}
+
+.ponto-da-despesa {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ponto-da-despesa--paga {
+  background: var(--agua);
+}
+
+.ponto-da-despesa--pendente {
+  background: var(--ouro);
+}
+
+.ponto-da-despesa--atrasada {
+  background: var(--vermelho);
+}
+
 .linha-do-item {
   display: flex;
   align-items: center;
@@ -117,17 +140,11 @@
   font-weight: 700 !important;
 }
 
-.linha-despesa--mais {
-  padding: 16px;
-}
-
 .linha-campos--duas {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-
-/* ------------------------------------------------------------ editor embutido --- */
 
 .embutido > .coluna {
   gap: 12px;

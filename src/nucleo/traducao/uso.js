@@ -1,14 +1,3 @@
-// Tradução: Uso
-//
-// Na tela, os usos de um item vêm de dois jeitos: a contagem por pessoa
-// (`usosPorPessoa`), ou cada uso com data e participantes (`registrosDeUso`).
-// Um uso compartilhado por duas pessoas conta meio para cada.
-//
-// Com data, cada uso precisa cair dentro do ciclo da fatura de que ele sai.
-// Uma lavagem de antes do ciclo da luz começar já foi paga na fatura
-// anterior; uma de depois vem na próxima. As duas ficam fora desta conta, e é
-// isso que impede a mesma lavagem de ser cobrada duas vezes.
-
 import { nomeOu, num } from "../formato.js";
 import { dentroDaJanela, partesDoDia } from "../agenda/datas.js";
 import { aceitaItens, ciclosDe, ciclosMedidos, nomeNaFrase } from "../ciclos.js";
@@ -18,11 +7,6 @@ export const registrosDe = (item) => (Array.isArray(item.registrosDeUso) ? item.
 
 export const temUsoDatado = (item) => registrosDe(item).length > 0;
 
-/**
- * O peso de cada pessoa num registro, pelo "como divide" dele: igual (1 para
- * cada), percentual ou cotas (o número que cada um tem). Sem número nenhum,
- * volta a ser igual.
- */
 export function pesosDoRegistro(registro) {
   const participantes = registro?.participantes ?? [];
   const tipo = registro?.divisao?.tipo;
@@ -69,16 +53,11 @@ export const usosPorJanela = (item, janela) =>
     }),
   );
 
-/**
- * A quantidade registrada dentro de uma janela: usos num aparelho por uso,
- * horas num aparelho por hora. Registro sem quantidade vale 1.
- */
 export const quantidadeNaJanela = (item, janela) =>
   registrosDe(item)
     .filter((r) => dentroDaJanela(r.data, janela))
     .reduce((soma, r) => soma + (num(r.quantidade) > 0 ? num(r.quantidade) : 1), 0);
 
-/** O gasto de cada uso ou hora, por conta; null no item que não se mede assim. */
 export const tabelaDoRegistro = (item) =>
   item.especie === "porHora"
     ? (item.porHoraPorCiclo ?? {})
@@ -86,19 +65,11 @@ export const tabelaDoRegistro = (item) =>
       ? (item.porUsoPorCiclo ?? {})
       : null;
 
-/** As contas de onde os registros do item tiram consumo, ativadas ou não. */
 export const contasDoRegistro = (item, estado) => {
   const tabela = tabelaDoRegistro(item) ?? {};
   return ciclosDe(estado).filter((c) => aceitaItens(c) && c.id in tabela);
 };
 
-/**
- * De quais ciclos medidos (kWh, m³) ligados um aparelho tira consumo quando
- * se registra um uso dele: a tabela "por uso" ou "por hora" do item. É isto
- * que decide quem aparece em Registros: só o que consome kWh ou m³ e é medido
- * por uso ou por hora. Faxina (por uso, em reais) e geladeira (total do mês)
- * não têm registro.
- */
 export function ciclosDoRegistro(item, estado) {
   const tabela = tabelaDoRegistro(item);
   if (!tabela) return [];
@@ -106,27 +77,16 @@ export function ciclosDoRegistro(item, estado) {
   return ciclosMedidos(estado).filter((c) => ids.includes(c.id));
 }
 
-/**
- * Este item aceita registro de uso? Os aparelhos que tiram kWh ou m³ de uma
- * fatura (a conta não precisa estar ativada: o registro conta quando ela for)
- * e, na Multi, os equipamentos fora das faturas (a lancha, o gerador), cujo
- * registro vale em reais.
- */
 export const registravel = (item, estado) =>
   contasDoRegistro(item, estado).length > 0 ||
   (Boolean(item.equipamento) && item.especie === "porUso" && item.origemUso === "reais");
 
-/**
- * Os ciclos ligados de onde um item "por uso" tira consumo: os medidos que o
- * item lista em `porUsoPorCiclo`. A máquina de lavar lista luz e água.
- */
 export function ciclosDoUso(item, estado) {
   if (item.especie !== "porUso" || item.origemUso === "reais") return [];
   const declarados = Object.keys(item.porUsoPorCiclo ?? {});
   return ciclosMedidos(estado).filter((c) => declarados.includes(c.id));
 }
 
-/** Os usos com data que caíram fora do ciclo de alguma fatura de onde o item tira consumo. */
 export function orfasDoItem(item, estado) {
   const ciclos = ciclosDoUso(item, estado).map((c) => [c, janelaDaFatura(c, estado.periodo)]);
   const achados = [];
@@ -157,7 +117,6 @@ export function orfasDoItem(item, estado) {
 export const lavagensForaDoCiclo = (estado) =>
   (estado.itens ?? []).flatMap((item) => orfasDoItem(item, estado));
 
-/** Os avisos sobre usos fora do ciclo. O domínio não sabe de datas, então quem avisa é a tradução. */
 export function alertaDeLavagens(estado) {
   const foras = lavagensForaDoCiclo(estado);
   if (foras.length === 0) return [];

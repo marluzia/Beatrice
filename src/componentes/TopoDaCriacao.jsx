@@ -2,7 +2,6 @@ import { modoDe, temPeriodo } from "../nucleo/modos.js";
 import { CabecalhoDaAba } from "./CabecalhoDoConjunto.jsx";
 import Navegacao from "./Navegacao.jsx";
 
-/** As etapas de criar um conjunto. Evento e temporada não têm itens; o evento também não tem período. */
 export const etapasDaCriacao = (modo) => [
   "Conjunto",
   "Pessoas",
@@ -11,9 +10,7 @@ export const etapasDaCriacao = (modo) => [
   ...(temPeriodo(modo) ? ["Período"] : []),
 ];
 
-/** Tocar numa etapa já feita volta a ela; para a frente, só pelo Continuar. */
 export default function TopoDaCriacao({ modo, etapa, aoVoltar, aoEscolher }) {
-  // O Familiar é uma categoria da moradia: quem cria, cria uma moradia.
   const tipo = modoDe(modo.chave === "familia" ? "moradia" : modo.chave).nome.toLowerCase();
   const etapas = etapasDaCriacao(modo);
   const atual = etapas.indexOf(etapa);

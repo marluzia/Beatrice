@@ -1,5 +1,3 @@
-/* O atalho .IA e a lixeira dele. */
-
 :root {
   --lilas-ia: #c9b3ec;
   --lilas-ia-sombra: #9b7fcf;
@@ -63,8 +61,6 @@
   transform: scale(0.7);
   opacity: 0.85;
 }
-
-/* -- o "+" do menu vira lixeira. sem menu, ela surge sozinha no lugar dele -- */
 
 .botao-criar--lixeira .botao-criar__face {
   background: var(--cartao);

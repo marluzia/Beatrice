@@ -1,7 +1,3 @@
-/* O painel e o post-it. */
-
-/* ------------------------------------------------------------ o painel --- */
-
 .quadro-do-dia {
   --madeira: #8a6c57;
   --caramelo: #dcbf9c;
@@ -26,33 +22,11 @@
   padding: 10px;
 }
 
-.quadro-do-dia__mais {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: color-mix(in srgb, var(--giz) 14%, transparent);
-  border: 1.5px dashed color-mix(in srgb, var(--giz) 55%, transparent);
-  border-radius: 50%;
-  color: var(--giz);
-}
-
-.quadro-do-dia__mais:active {
-  background: color-mix(in srgb, var(--giz) 24%, transparent);
-}
-
 .quadro-do-dia__vazio {
   margin: 0;
   padding: 8px 0;
   font-size: 14px;
   opacity: 0.8;
-}
-
-.quadro-do-dia__botoes {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
 }
 
 .quadro-do-dia__lista {
@@ -144,8 +118,6 @@
   color: var(--tinta-2);
 }
 
-/* ----------------------------------------------------------- o post-it --- */
-
 .post-it {
   --papel: #fde68a;
   --dobra: #e9c94f;
@@ -163,7 +135,6 @@
   color: #3d3418;
   font: inherit;
   text-align: left;
-  /* A sombra segue o recorte da orelha (um box-shadow mostraria o canto). */
   filter: drop-shadow(0 2px 2px rgba(60, 40, 0, 0.2));
 }
 

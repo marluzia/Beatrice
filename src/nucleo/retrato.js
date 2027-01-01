@@ -1,13 +1,3 @@
-// O retrato de um período: o que a tela de um período mostra (Dados, Divisão
-// e Transferências) e o que o relatório dele exporta.
-//
-// O período vigente se lê ao vivo, do estado. Um período fechado não tem mais
-// as despesas na conta (as faturas recomeçam, as avulsas saem), então ao
-// fechar guarda-se o retrato: cada pessoa com a parte, o que adiantou, o saldo
-// e o relatório individual (de onde veio o valor, a participação em cada item,
-// os dias contados). Período fechado antes do retrato existir tem só os
-// totais: a divisão e as transferências aparecem, o relatório individual não.
-
 import { acertoDe } from "./acerto.js";
 import { calcular } from "./adaptador.js";
 import { semPendentes } from "./naConta.js";
@@ -19,13 +9,8 @@ import { balancoDasDespesas, chaveDaTransferencia, curta, diasAte, hojeISO } fro
 import { simboloDe } from "./moedas.js";
 import { MESES, nomeOu, reais } from "./formato.js";
 
-/** "Dezembro/2026". (Sem importar de periodos.js, que guarda o retrato ao fechar.) */
 const mesEAnoDe = (p) => (p?.mes ? `${MESES[p.mes - 1].charAt(0).toUpperCase()}${MESES[p.mes - 1].slice(1)}${p.ano ? `/${p.ano}` : ""}` : "");
 
-/**
- * As pessoas do período, já com o relatório individual. Guardado no período
- * fechado (`retrato`), e usado ao vivo no vigente.
- */
 export function retratoDoPeriodo(estado, resultado) {
   const dados = dadosDoRelatorio(estado, resultado);
   const cessao = cessaoDe(estado, resultado);
@@ -52,7 +37,6 @@ export function retratoDoPeriodo(estado, resultado) {
   return { pessoas, emAberto: dados.acerto.emAberto };
 }
 
-/** O retrato, sem derrubar o fechamento se algo do relatório falhar. */
 export function retratoSeguro(estado, resultado) {
   try {
     return retratoDoPeriodo(estado, resultado);
@@ -66,12 +50,6 @@ const nomeDaPessoa = (estado, id) => {
   return i < 0 ? "Alguém que saiu" : nomeOu(estado.moradores[i].nome, i);
 };
 
-/**
- * O mês e o ano que dão nome ao período de agora (e ao relatório dele). Nas
- * casas, o do período. Na temporada, o do primeiro dia dela, mesmo que a maior
- * parte caia no mês seguinte. No evento, o de quando se acertou o conjunto;
- * enquanto ninguém acertou, o de hoje, que é quando se acertaria.
- */
 export function mesDoRelatorio(estado, hoje = hojeISO()) {
   const { chave } = modoDoConjunto(estado);
   if (chave === "temporada") {
@@ -87,25 +65,16 @@ export function mesDoRelatorio(estado, hoje = hojeISO()) {
   return estado.periodo ?? {};
 }
 
-/**
- * O período de agora já fechou? Nas casas, quando passa da data final. O evento
- * e a temporada têm um só, que fica vigente até alguém acertar e encerrar.
- */
 export function vigenteJaFechou(estado, ultimoDia, hoje) {
   if (modoDoConjunto(estado).faturas === false) return Boolean(estado.encerrado);
   return hoje ? ultimoDia < hoje : false;
 }
 
-/**
- * Um período da lista de Relatórios, pronto para a tela: `chave` é "aberto" (o
- * vigente) ou o id de um fechado. Devolve null se o período não existe.
- */
 export function periodoDetalhado(estado, resultado, chave, { hoje, nomeDoConjunto = "" } = {}) {
   if (chave === "aberto") {
     const { de, ate } = janelaDoFechamento(estado.ciclos ?? [], estado.periodo, estado.corte);
     const ultimoDia = somarDias(ate, -1);
     const balanco = balancoDasDespesas(estado, resultado, hoje);
-    // Acertado e encerrado (evento, temporada), as despesas pendentes não entram na divisão.
     if (estado.encerrado) {
       estado = semPendentes(estado);
       resultado = calcular(estado);

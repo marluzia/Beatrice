@@ -1,8 +1,4 @@
-/* Tokens: cores, tipos, cantos e o reset básico. */
-
 :root {
-  /* Papel creme, tinta quase preta e quatro cores de apoio: vermelho (a pagar), verde
-     (a receber), mostarda (destaque, ação) e azul (água, registros). */
   --fundo: #f1ebdd;
   --cartao: #faf6ec;
   --areia: #e6dcc6;
@@ -22,6 +18,7 @@
   --ouro-texto: #6e4e0e;
   --ouro-fundo: #f3e3bd;
   --ouro-claro: #f1e1b5;
+  --ouro-medio: #efcd74;
   --ouro-escuro: #a3740c;
   --azul: #3f7fae;
   --azul-escuro: #2f6a95;
@@ -30,7 +27,6 @@
   --cinza-azul: #dce4e5;
   --sombra-bege: 0 0 14px 3px rgba(203, 189, 159, 0.6);
 
-  /* Os nomes antigos continuam valendo: as telas de edição usam estes. */
   --tinta-fraca: var(--tinta-2);
   --papel: var(--cartao);
   --papel-fundo: var(--fundo);
@@ -48,11 +44,10 @@
   --canto: 18px;
   --canto-grande: 24px;
   --canto-pequeno: 14px;
-  /* O arredondamento de todo campo de escrever (e do tubo das pessoas). */
   --canto-campo: 26px;
   --toque: 44px;
   --folga: 16px;
-  --barra-inferior: 84px;
+  --barra-inferior: 68px;
 }
 
 * {
@@ -98,7 +93,6 @@ button {
   }
 }
 
-/* O verde-água das despesas pagas (o anel do total e o status "paga"). */
 :root {
   --agua: #3a9c8f;
   --agua-fundo: #d3ebe7;

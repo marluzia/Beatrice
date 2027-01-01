@@ -16,10 +16,8 @@ import PassoRateio from "../passos/PassoRateio.jsx";
 import { RevisaoAgenda, RevisaoDespesas, RevisaoItens, RevisaoPessoas } from "../passos/Revisao.jsx";
 import { secoesDaEtapa, vizinha } from "../passos/secoes.js";
 
-/** No Fechar, a seção das Transferências: dela em diante o acerto já vale. */
 const AS_TRANSFERENCIAS = secoesDaEtapa("rateio").findIndex((s) => s.chave === "transferencias");
 
-/** No evento, o passo "itens" é o das despesas. */
 const telaDoPasso = (chave, modo) =>
   ({
     moradores: RevisaoPessoas,
@@ -41,9 +39,7 @@ export default function FecharContas({ app, rota }) {
   const { estado, resultado, indicePorId, modo, acoes, nomeDoConjunto, voltar, lembrar, eu, perfil, ir } = app;
   const passos = passosDe(modo);
   const hoje = hojeISO();
-  // Já acertado, o Fechar mostra o que fechou (o conjunto já está no período seguinte).
   const [acertado, setAcertado] = useState(rota?.acertado ?? null);
-  // O que se acerta é o que alguém pagou, até hoje: as despesas pendentes aparecem na revisão, mas ficam de fora do Fechar.
   const noAcerto = useMemo(() => {
     if (acertado) return acertado;
     const e = semPendentes(encerra(modo) ? estado : ateHoje(estado, hoje));
@@ -55,17 +51,11 @@ export default function FecharContas({ app, rota }) {
   const [secao, setSecao] = useState(() => {
     if (!rota?.secao) return 0;
     const n = secoesDaEtapa(passos[inicioPedido]?.chave).findIndex((s) => s.chave === rota.secao);
-    // As Transferências só abrem acertando: quem pede por elas antes disso começa na Divisão.
     return Math.max(0, rota.acertado ? n : Math.min(n, AS_TRANSFERENCIAS - 1));
   });
 
   const secoesDe = (i) => secoesDaEtapa(passos[i]?.chave);
 
-  /**
-   * Ir para as Transferências (ou o Exportar, depois delas) é acertar o
-   * conjunto: avisa antes, e só com o período de pelo menos 25 dias e alguém
-   * cedendo o centavo. Depois de acertado, não se volta ao que fechou.
-   */
   const [avisando, setAvisando] = useState(null);
   const irPara = (i, s = 0) => {
     const alvo = Math.max(0, Math.min(passos.length - 1, i));
@@ -86,7 +76,6 @@ export default function FecharContas({ app, rota }) {
     const n = Math.max(0, Math.min(secoesDoAlvo.length - 1, s));
     setPasso(alvo);
     setSecao(n);
-    // Sair daqui para ver um lançamento e voltar cai na mesma etapa.
     lembrar({ passo: passos[alvo].chave, secao: secoesDoAlvo[n].chave });
     aoTopo();
   };
@@ -112,7 +101,6 @@ export default function FecharContas({ app, rota }) {
     if (n >= 0) irPara(indice, n);
   };
 
-  // Acertar vale aqui: o período fecha (ou o evento se encerra) e o que se vê passa a ser o que ficou.
   const acertar = () => {
     const [i, s] = avisando;
     setAvisando(null);
@@ -128,7 +116,6 @@ export default function FecharContas({ app, rota }) {
     mudarPara(i, s);
   };
 
-  // Concluir só sai: o acerto já valeu ao chegar nas Transferências.
   const concluir = () => (encerra(modo) ? app.irAoPainel() : app.irAAbaDoPainel("relatorios"));
   const titulo = temPeriodo(modo) ? `Acertar ${mesEAno(mesDoRelatorio(acertado?.estado ?? estado))}` : "Acertar";
 

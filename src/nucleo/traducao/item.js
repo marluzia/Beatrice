@@ -1,8 +1,3 @@
-// Tradução: Item (Custo + Regra de alocação)
-//
-// Na tela, um item tem uma "espécie" (consumo, porHora, porUso, reais) e os
-// campos que ela pede, em texto. O domínio quer um custo tipado e uma regra.
-
 import { rateiosPermitidos, consumoDeclaradoPorHora } from "../motor.ts";
 import { num } from "../formato.js";
 import { faturaAtiva } from "../agenda/datas.js";
@@ -16,11 +11,6 @@ const emNumeros = (t) => Object.fromEntries(Object.entries(t ?? {}).map(([c, v])
 
 export const ciclosDoAparelho = (item) => ciclosDoItem(item);
 
-/**
- * O que falta nas faturas para este item ter custo. Aparelho de ciclos fixos reclama de
- * qualquer ciclo dele que não esteja pronto; o de ciclos livres, só dos ligados que
- * escolheu: um desligado aparece no cartão para ser tirado com o x, sem travá-lo.
- */
 export function faltaParaItem(item, estado) {
   const ids = ciclosDoItem(item);
   if (ids.length === 0) return [];
@@ -52,8 +42,6 @@ function custoDoItem(item, janelas, doFechamento) {
     return { tipo: "consumo", porCiclo: emNumeros(item.consumoPorCiclo) };
   }
 
-  // As horas vêm dos registros, e cada ciclo conta só as que caíram dentro dele. Para o
-  // domínio vira consumo pronto.
   if (item.especie === "porHora" && temUsoDatado(item) && janelas) {
     const porCiclo = {};
     for (const [ciclo, porHora] of Object.entries(emNumeros(item.porHoraPorCiclo))) {
@@ -68,8 +56,6 @@ function custoDoItem(item, janelas, doFechamento) {
   }
 
   if (item.especie === "porUso") {
-    // Em reais com registros (a lancha da Multi): o total vem do que foi
-    // registrado dentro do período do fechamento.
     const doPeriodo = item.origemUso === "reais" && temUsoDatado(item) && doFechamento;
     return {
       tipo: "porUso",
@@ -98,7 +84,6 @@ function rateioDoItem(item, janelas, doFechamento) {
     return { tipo: "valor", valores: tabelaDe(item, "valores") };
   }
 
-  // Cotas: sem número escrito, cada um tem uma (a regra nasce igual a "igual").
   if (item.rateio === "cotas") {
     return {
       tipo: "cotas",
@@ -111,15 +96,12 @@ function rateioDoItem(item, janelas, doFechamento) {
     };
   }
 
-  // Ajuste: reais a mais (ou a menos, com "-") em cima da divisão por igual.
   if (item.rateio === "ajuste") {
     return { tipo: "ajuste", ajustes: tabelaDe(item, "ajustes") };
   }
 
   if (item.rateio !== "uso" && item.rateio !== "horas") return { tipo: item.rateio };
 
-  // Em reais, com registros: vale o que cada um registrou dentro do período.
-  // Não há fatura de onde sair, então não há conta por ciclo.
   if (item.especie === "porUso" && item.origemUso === "reais" && temUsoDatado(item) && doFechamento) {
     return { tipo: item.rateio, usos: usosPorJanela(item, doFechamento) };
   }
@@ -127,8 +109,6 @@ function rateioDoItem(item, janelas, doFechamento) {
   return {
     tipo: item.rateio,
     usos: Object.fromEntries((item.participantes ?? []).map((id) => [id, usosDe(item, id)])),
-    // Com data, os usos de cada ciclo são contados à parte. `janelas` é o
-    // intervalo de cada ciclo ligado, pelo id.
     ...(temUsoDatado(item) && janelas && Object.keys(janelas).length > 0
       ? {
           usosPorCiclo: Object.fromEntries(
@@ -140,10 +120,7 @@ function rateioDoItem(item, janelas, doFechamento) {
 }
 
 export function itemParaMotor(itemDaTela, janelas, doFechamento = null) {
-  // Equipamento com preços por mês, dia, hora ou uso: cada registro já vale em dinheiro.
   const emDinheiro = emDinheiroPorRegistro(itemDaTela);
-  // Dividido pelos registros, entra na conta quem aparece em algum deles,
-  // mesmo que não esteja marcado no item.
   const pelosRegistros =
     (emDinheiro.rateio === "uso" || emDinheiro.rateio === "horas") && temUsoDatado(emDinheiro);
   const item = pelosRegistros
@@ -167,21 +144,15 @@ export function itemParaMotor(itemDaTela, janelas, doFechamento = null) {
 
 const PELO_TEMPO = ["dias", "presenca"];
 
-/**
- * As divisões que este item oferece neste conjunto. Num evento não há dia contado: "por
- * dias" e "por presença" dividiriam tudo por igual sem avisar, então não aparecem.
- */
 export const rateiosDoItem = (item, modo) => {
   const todas = rateiosPermitidos(itemParaMotor(item));
   if (modo?.presenca !== "nenhuma") return todas;
 
   const oferecidas = todas.filter((r) => !PELO_TEMPO.includes(r));
 
-  // Um item antigo já dividido por dias continua mostrando a regra em vigor.
   return oferecidas.includes(item.rateio) ? oferecidas : [item.rateio, ...oferecidas];
 };
 
-/** O total do mês de um aparelho por hora, ciclo a ciclo: "id do ciclo → quantidade". */
 export const totalDeclaradoPorHora = (item) =>
   Object.fromEntries(
     Object.entries(item.porHoraPorCiclo ?? {}).map(([ciclo, v]) => [
@@ -190,7 +161,6 @@ export const totalDeclaradoPorHora = (item) =>
     ]),
   );
 
-/** As horas de um aparelho por hora: as dos registros, quando há, ou as declaradas. */
 export const horasDoAparelho = (item) =>
   temUsoDatado(item)
     ? registrosDe(item).reduce((s, r) => s + (num(r.quantidade) > 0 ? num(r.quantidade) : 1), 0)

@@ -63,7 +63,6 @@ const FIGURAS = {
   },
 };
 
-// A moradia tem a mesma figura do familiar: na criação, o familiar é uma categoria da moradia.
 FIGURAS.moradia = FIGURAS.familia;
 
 export default function IconeDoTipo({ tipo, tamanho = 56, semFundo = false }) {

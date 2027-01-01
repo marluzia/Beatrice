@@ -11,7 +11,6 @@ import { polaridadeDaPessoa, temItens } from "../nucleo/modos.js";
 import { nomeDaMoeda } from "../nucleo/moedas.js";
 import { nomeDe } from "../nucleo/resumo.js";
 
-/** "01/08/2026" */
 const diaPorExtensoCurto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 function baixar(nome, texto) {
@@ -25,7 +24,6 @@ function baixar(nome, texto) {
     link.remove();
     URL.revokeObjectURL(url);
   } catch {
-    /* sem download neste navegador */
   }
 }
 
@@ -85,7 +83,6 @@ function Preferencia({ nome, texto, aoClicar }) {
 export default function Configurar({ app, rota }) {
   const { estado, modo, acoes, idDoConjunto, nomeDoConjunto, eu, ir } = app;
   const temporada = modo.chave === "temporada";
-  // A aba fica na rota: voltar de Categorias ou de Itens cai em Preferências.
   const aba = rota?.aba ?? "geral";
   const pessoaQueSou = estado.moradores.find((m) => m.id === eu);
   const marcacao = polaridadeDaPessoa(estado, pessoaQueSou);
@@ -107,7 +104,6 @@ export default function Configurar({ app, rota }) {
       {aba === "preferencias" ? (
         <>
           <div className="cartao-lista">
-            {/* É de cada pessoa: sem saber quem é você, não há o que escolher. */}
             {modo.marcacaoEscolhida && pessoaQueSou && (
               <Preferencia
                 nome="Agenda"

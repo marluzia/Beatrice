@@ -2,11 +2,6 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Avatar, dinheiro } from "./Interface.jsx";
 
-/**
- * Quem cede, ao lançar uma despesa cuja divisão não fecha (sobra ou falta
- * centavo). Cada pessoa que divide aparece com a parte dela e o que ela vira
- * se ficar com o centavo; tocar numa escolhe e lança.
- */
 export default function ModalQuemCede({ estado, partes, sobra, indicePorId = {}, aoEscolher, aoCancelar }) {
   useEffect(() => {
     const tecla = (e) => e.key === "Escape" && aoCancelar();

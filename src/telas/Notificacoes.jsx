@@ -1,3 +1,5 @@
+import { useState } from "react";
+import VerMais from "../componentes/VerMais.jsx";
 import Icone from "../componentes/Icone.jsx";
 import { dinheiro } from "../componentes/Interface.jsx";
 import { CabecalhoDaAba, CabecalhoDaSecao } from "../componentes/CabecalhoDoConjunto.jsx";
@@ -40,7 +42,6 @@ function avisosDeHoje(panorama, perfil, hoje) {
         destino: { tela: "hub", aba: "relatorios" },
       });
     }
-    // Alguém precisa ceder, mas não se sabe quem é você neste conjunto.
     if (!r?.eu && cessoesEmAberto(e).length > 0) {
       lista.push({
         id: `ceder-${p.ficha.id}`,
@@ -74,8 +75,11 @@ function avisosDeHoje(panorama, perfil, hoje) {
   return lista;
 }
 
+const ANTES_ATE_VER_MAIS = 12;
+
 export default function Notificacoes({ app, rota, aoVoltar }) {
   const { panorama, perfil, acoes, abrir, voltar, idDoConjunto } = app;
+  const [tudoDeAntes, setTudoDeAntes] = useState(false);
   const hoje = hojeISO();
   const fonte = rota?.soEste ? panorama.filter((p) => p.ficha.id === idDoConjunto) : panorama;
   const deHoje = avisosDeHoje(fonte, perfil, hoje);
@@ -84,8 +88,7 @@ export default function Notificacoes({ app, rota, aoVoltar }) {
   const antes = fonte
     .flatMap((p) => (p.atividade ?? []).map((a) => ({ ...a, conjunto: p.ficha.id, nomeDoConjunto: p.ficha.nome, moeda: p.estado.moeda })))
     .filter((a) => !String(a.quando).startsWith(hoje))
-    .sort((a, b) => String(b.quando).localeCompare(String(a.quando)))
-    .slice(0, 12);
+    .sort((a, b) => String(b.quando).localeCompare(String(a.quando)));
 
   const destino = (n) =>
     n.destino ?? (n.tipo === "pagar" || n.tipo === "receber"
@@ -141,7 +144,7 @@ export default function Notificacoes({ app, rota, aoVoltar }) {
         <>
           <p className="rotulo-secao">Antes</p>
           <div className="cartao-lista">
-            {antes.map((a, i) => (
+            {(tudoDeAntes ? antes : antes.slice(0, ANTES_ATE_VER_MAIS)).map((a, i) => (
               <div className="linha-historico" key={`${a.conjunto}-${a.quando}-${i}`}>
                 <span className="linha-historico__data">{curta(String(a.quando).slice(0, 10))}</span>
                 <span>
@@ -152,6 +155,9 @@ export default function Notificacoes({ app, rota, aoVoltar }) {
               </div>
             ))}
           </div>
+          {antes.length > ANTES_ATE_VER_MAIS && (
+            <VerMais oQue="avisos de antes" aberta={tudoDeAntes} aoClicar={() => setTudoDeAntes((v) => !v)} />
+          )}
         </>
       )}
 

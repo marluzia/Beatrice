@@ -1,16 +1,9 @@
-// A divisão de uma despesa e os avisos que ela gera. As transferências só existem depois
-// que alguém pagou: cada um que divide passa a sua parte para quem pagou.
-
 import { calcular } from "./adaptador.js";
 import { quemPagouAFatura } from "./ciclos.js";
 import { curta, diasAte, nomeDe, todasAsDespesas } from "./resumo.js";
 
 const CENTAVO = 0.004;
 
-/**
- * A parte de cada um numa despesa e, se alguém pagou, as transferências.
- * Devolve null se a despesa não existe.
- */
 export function divisaoDaDespesa(estado, resultado, tipo, id) {
   let partes = [];
   let pagoPor = null;
@@ -36,11 +29,6 @@ export function divisaoDaDespesa(estado, resultado, tipo, id) {
   return { partes, total, pagoPor, transferencias };
 }
 
-/**
- * Quantos centavos a divisão de uma despesa nova não fecha, antes de lançar:
- * o total em centavos menos a soma das partes arredondadas. Zero quando fecha.
- * Junto, a parte de cada um (arredondada), para o modal Quem cede mostrar.
- */
 export function centavosQueSobram(estado, item) {
   const previa = { ...item, quemCede: undefined };
   const r = calcular({ ...estado, itens: [...(estado.itens ?? []), previa] });
@@ -51,11 +39,6 @@ export function centavosQueSobram(estado, item) {
   return { sobra, partes };
 }
 
-/**
- * Quem recebe o "Notificar" de uma despesa: paga, os envolvidos nas
- * transferências pendentes (quem paga e quem recebe); sem pagador, quem
- * divide. Você não se notifica.
- */
 export function quemNotificar(divisao, eu) {
   if (!divisao) return [];
   const ids = divisao.pagoPor ? divisao.transferencias.flatMap((t) => [t.de, t.para]) : divisao.partes.map((p) => p.moradorId);
@@ -64,11 +47,6 @@ export function quemNotificar(divisao, eu) {
 
 const quandoVence = (dias) => (dias === 0 ? "hoje" : dias === 1 ? "amanhã" : `em ${dias} dias`);
 
-/**
- * Os avisos de despesa de um conjunto, hoje: atrasos, vencimentos (até 3 dias
- * antes), despesas agendadas para hoje e o que você paga ou recebe no acerto.
- * `avisos` é o que a pessoa ligou no perfil (desligado só com false).
- */
 export function avisosDasDespesas({ estado, resultado, resumo, eu, hoje, avisos = {} }) {
   const lista = [];
   const ligado = (chave) => avisos[chave] !== false;
@@ -92,7 +70,6 @@ export function avisosDasDespesas({ estado, resultado, resumo, eu, hoje, avisos 
       }
     }
 
-    // A avulsa agendada para hoje (sem ter sido lançada hoje: essa já aparece como lançamento).
     if (ligado("lembrete") && d.tipo === "avulsa") {
       const item = (estado.itens ?? []).find((i) => i.id === d.id);
       const lancadaHoje = String(item?.criadoEm ?? "").startsWith(hoje);

@@ -1,7 +1,3 @@
-// Apoio de teste: o fechamento visto como era quando só existiam luz e água. Monta a
-// lista de ciclos a partir da forma antiga e devolve o resultado com os nomes antigos ao
-// lado dos novos: se os números batem, o motor genérico não mudou nenhuma conta.
-
 import { calcular as calcularNoMotor, cicloDe } from "../motor.ts";
 import type { Estado, MoradorId, Resultado, TotalMorador } from "../motor.ts";
 
@@ -17,7 +13,6 @@ export type ResultadoDeDuasFaturas = Omit<Resultado, "moradores"> & {
   moradores: (TotalMorador & { luz: number; agua: number })[];
 };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 type Qualquer = any;
 
 const cicloDaUnidade = (unidade: string) => (unidade === "m3" ? "agua" : "luz");

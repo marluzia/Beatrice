@@ -17,10 +17,6 @@ const EXEMPLO_DE_NOME = {
   multipro: "Chalé da Serra",
 };
 
-/**
- * Os tipos que a criação oferece. O Familiar não aparece sozinho: é uma
- * categoria da Moradia, escolhida no passo seguinte.
- */
 const TIPOS_NA_CRIACAO = ["evento", "temporada", "moradia", "multipro"].map((chave) => MODOS[chave]);
 
 const CATEGORIAS_DA_MORADIA = [
@@ -28,10 +24,6 @@ const CATEGORIAS_DA_MORADIA = [
   { chave: "familiar", nome: "Familiar", exemplos: "amig@s, casal, família", modo: "familia" },
 ];
 
-/**
- * Contato é quem tem conta no app (pelo @); convidado entra na divisão sem conta. Link e
- * QR code ainda não funcionam.
- */
 export function OpcoesDeAdicionar({ aoConvidar }) {
   const [forma, setForma] = useState("convidado");
   const [nome, setNome] = useState("");
@@ -80,7 +72,6 @@ export function OpcoesDeAdicionar({ aoConvidar }) {
           aria-label={contato ? "@ do contato" : "Nome do convidado"}
           autoCapitalize={contato ? "none" : "words"}
         />
-        {/* Tocar em Adicionar não tira o foco do campo: o teclado do celular fica aberto. */}
         <button type="button" className="botao" onMouseDown={(e) => e.preventDefault()} onClick={confirmar} disabled={!nome.trim().replace(/^@+/, "")}>
           Adicionar
         </button>
@@ -162,14 +153,6 @@ function TuboDePessoas({ eu, pessoas, aoAdicionar, aoTirar, cheio }) {
   );
 }
 
-/**
- * As duas primeiras etapas da criação, Conjunto e Pessoas. O Continuar de Pessoas cria o
- * conjunto (`aoCriar` recebe o pedido e o rascunho), e as outras seguem em
- * PrimeirosPassos.
- *
- * `rascunho` e `etapaInicial` reabrem a criação como estava. Com `tipoInicial` (das boas-
- * vindas), abre em Conjunto; com `aoVoltarAoTipo`, é lá que o tipo se troca.
- */
 export default function NovoConjunto({
   app,
   aoCancelar,
@@ -256,8 +239,6 @@ export default function NovoConjunto({
     if (!temNome) return;
     const eu = meuNome.trim();
     if (eu && eu !== perfil?.nome) acoes.definirNomeDoPerfil(eu);
-    // A data do conjunto é a de hoje: ele nasce agora, e isso não se edita.
-    // A temporada começa hoje com uma semana; o período se ajusta no painel.
     const hoje = hojeISO();
     aoCriar({
       nome: nome.trim(),
@@ -299,7 +280,6 @@ export default function NovoConjunto({
               cheio={convidados.length + 1 >= modo.maximoDeMoradores}
               aoAdicionar={(n, forma) => {
                 if (convidados.length + 1 >= modo.maximoDeMoradores) return;
-                // A foto vem do perfil no app de quem entra como contato (quando houver contas).
                 setConvidados((l) => [...l, { id: `p${Date.now()}-${l.length}`, nome: n, forma, foto: null }]);
               }}
               aoTirar={(i) => setConvidados((l) => l.filter((_, j) => j !== i))}

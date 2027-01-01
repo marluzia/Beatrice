@@ -19,7 +19,6 @@ describe("o período de um conjunto novo", () => {
       const hoje = new Date();
       const mes = String(hoje.getMonth() + 1).padStart(2, "0");
       expect(p.de).toBe(`${hoje.getFullYear()}-${mes}-01`);
-      // O fim é o dia 1 do mês seguinte, sem contar: o último dia contado é o fim do mês.
       const ultimo = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
       expect(p.ate).toBe(`${hoje.getFullYear()}-${mes}-${String(ultimo).padStart(2, "0")}`);
     }
@@ -51,7 +50,6 @@ describe("fechar o período", () => {
     const depois = fecharPeriodo(e, calcular(e));
     expect(depois.itens.find((i) => i.id === "pizza").fechadoEm).toBe("p-2026-11-01");
     expect(foraDaConta(depois).itens.has("pizza")).toBe(true);
-    // Só fica na conta o que a Bia não pagou ainda (a transferência pendente, levada para o período novo).
     expect(calcular(depois).somaDevida).toBeCloseTo(30);
   });
 
@@ -170,7 +168,6 @@ describe("o período que vence", () => {
     e.periodo = { mes: 9, ano: 2026 };
     e.corte = { de: "2026-09-01", ate: "2026-10-01" };
     const depois = rolarPeriodos(e, calcular, "2026-11-15");
-    // Setembro (30 dias) fechou; o seguinte (01/10 a 30/10) também; o vigente começa em 31/10.
     expect(depois.periodosFechados.map((p) => [p.de, p.ate, p.automatico])).toEqual([
       ["2026-09-01", "2026-10-01", true],
       ["2026-10-01", "2026-10-31", true],

@@ -13,7 +13,6 @@ describe("modos", () => {
   });
 
   it("modo desconhecido cai no padrão em vez de quebrar", () => {
-    // Uma casa salva antes dos modos existirem não tem chave nenhuma.
     expect(modoDe(undefined).chave).toBe("moradia");
     expect(modoDe("inventado").chave).toBe("moradia");
   });

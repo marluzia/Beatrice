@@ -1,15 +1,10 @@
 import { dataAgendada } from "../nucleo/lembretes.js";
 import { useState } from "react";
-import { AbasDePasta } from "../componentes/Interface.jsx";
+import { FiltroComFolha } from "../componentes/Filtro.jsx";
 import { autoriaDe } from "../nucleo/autoria.js";
 import { curta, nomeDe } from "../nucleo/resumo.js";
 import { naJanela } from "../nucleo/meses.js";
-
-const normal = (s) =>
-  String(s ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+import { normal } from "../nucleo/formato.js";
 
 const tituloDe = (l) => (l.tipo === "lista" ? l.titulo || "Lista sem nome" : l.texto || "Nota em branco");
 
@@ -36,7 +31,7 @@ export default function VerLembretes({ app, busca, janela }) {
   };
 
   return (
-    <AbasDePasta
+    <FiltroComFolha
       opcoes={[
         { valor: "todos", rotulo: "Todos" },
         { valor: "lista", rotulo: "Listas" },
@@ -73,6 +68,6 @@ export default function VerLembretes({ app, busca, janela }) {
           </div>
         </>
       )}
-    </AbasDePasta>
+    </FiltroComFolha>
   );
 }

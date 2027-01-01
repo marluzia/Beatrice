@@ -7,7 +7,6 @@ import { todasAsDespesas } from "./resumo.js";
 
 const MULTI = modoDe("multipro");
 
-/** Um chalé da Multi com uma lancha a R$ 120 a hora, período de novembro. */
 function chale() {
   const e = estadoDeCriacao({ modo: "multipro", voce: "Ana", convidados: ["Bia"] });
   const ids = e.moradores.map((m) => m.id);
@@ -40,7 +39,6 @@ describe("equipamentos fora das faturas, na Multi", () => {
     const r = calcular(e);
     const item = r.itens.find((i) => i.id === "lancha");
     expect(item.custoTotal).toBeCloseTo(600, 2);
-    // Ana: 3 h sozinha + 1 h dividida; Bia: 1 h. O registro de outubro fica fora.
     expect(item.fatias.map((f) => f.total)).toEqual([480, 120]);
   });
 

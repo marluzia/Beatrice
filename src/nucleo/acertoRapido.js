@@ -1,22 +1,12 @@
 import { diasAte, hojeISO, todasAsDespesas } from "./resumo.js";
 import { periodoAberto } from "./periodos.js";
 
-/**
- * O acerto rápido: o que está em aberto (despesas sem pagador, transferências
- * não confirmadas), em qualquer conjunto, na ordem de quem pede atenção.
- */
-
-/**
- * Quantos dias a despesa está atrasada: passou do vencimento ou do dia em que
- * estava agendada e ninguém pagou. Zero quando não está.
- */
 export function diasDeAtraso(d, hoje = hojeISO()) {
   const referencia = d.vencimento ?? d.dia ?? null;
   if (!referencia || referencia >= hoje) return 0;
   return diasAte(referencia, hoje);
 }
 
-/** Primeiro o mais atrasado; empatado, o lançamento mais antigo. */
 export function porAtraso(lista, hoje = hojeISO()) {
   return [...lista].sort(
     (a, b) => (b.atraso ?? diasDeAtraso(b, hoje)) - (a.atraso ?? diasDeAtraso(a, hoje)) || String(a.quando ?? "").localeCompare(String(b.quando ?? "")),
@@ -49,21 +39,15 @@ export function confirmarTransferencia(estado, chave, feito = true, agora = new 
   return { ...estado, pagamentos };
 }
 
-/**
- * O que entra no acerto rápido dos conjuntos escolhidos (`ids` vazio é todos): as
- * despesas em aberto e as transferências pendentes que envolvem você.
- */
-export function acertoRapido(panorama, ids = [], hoje = hojeISO()) {
-  const escolhidos = ids.length ? panorama.filter((p) => ids.includes(p.ficha.id)) : panorama;
+export function acertoRapido(panorama, hoje = hojeISO()) {
   const despesas = [];
   const transferencias = [];
-  for (const p of escolhidos) {
+  for (const p of panorama) {
     const doConjunto = { conjunto: p.ficha.id, nomeDoConjunto: p.ficha.nome, estado: p.estado };
     if (!p.resumo) continue;
     for (const d of despesasEmAberto(p.estado, p.resumo.resultado, hoje)) despesas.push({ ...d, ...doConjunto });
     const eu = p.resumo.eu ?? null;
     if (!eu || p.resumo.acerto?.precisaCeder) continue;
-    // O período da transferência acabou: o atraso conta do dia seguinte ao fim.
     let fim = null;
     try {
       fim = periodoAberto(p.estado).ultimoDia;

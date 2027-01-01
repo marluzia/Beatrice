@@ -35,7 +35,6 @@ import { totalDaFatura } from "../nucleo/traducao/fatura.js";
 import { pagaSozinho } from "../componentes/TecladoDeDivisao.jsx";
 import { centavosQueSobram, divisaoDaDespesa, quemNotificar } from "../nucleo/divisaoDaDespesa.js";
 
-/** "Bia (1 centavo)": quem cedeu o centavo que a divisão desta despesa não fecha. */
 function quemCedeNaDespesa(estado, item, pessoa) {
   if (typeof item.quemCede !== "string") return null;
   const semEla = { ...estado, itens: (estado.itens ?? []).filter((i) => i.id !== item.id) };
@@ -53,7 +52,6 @@ const NOME_DO_TIPO = {
   edicao: "Edição",
 };
 
-/** "04/11/2026, 10:20", no fuso de quem olha. */
 export function momento(iso) {
   if (!iso) return null;
   if (iso.length <= 10) return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
@@ -215,7 +213,6 @@ export function acharLancamento(app, rota) {
 
 const quem = (estado, id, eu) => `${nomeDe(estado, id)}${id === eu ? " (você)" : ""}`;
 
-/** Quanto tempo a caixa "Marcar como paga por mim" fica na tela depois de marcada. */
 export const SEGUNDOS_PARA_DESFAZER = 5;
 
 export const vocePrimeiro = (lista, eu, envolve) =>
@@ -308,11 +305,6 @@ function Mudancas({ mudancas }) {
   );
 }
 
-/**
- * Um lançamento sozinho: uma despesa avulsa, uma fatura, um registro, um lembrete, um
- * item do catálogo ou uma edição. As edições de um lançamento não aparecem aqui: ficam no
- * Histórico do conjunto.
- */
 export default function Lancamento({ app, rota }) {
   const { estado, resultado, acoes, eu, ir, voltarSem, nomeDoConjunto, indicePorId = {} } = app;
   const lancamento = acharLancamento(app, rota ?? {});
@@ -486,7 +478,6 @@ export default function Lancamento({ app, rota }) {
 
       {rota.tipo === "lembrete" &&
         (lancamento.original.tipo === "lista" ? (
-          // A lista se risca por qualquer um; mudar nome e itens é editar.
           <div className="fichas-da-lista fichas-da-lista--soltas">
             {(lancamento.original.itens ?? []).map((i) => (
               <button

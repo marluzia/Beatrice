@@ -3,12 +3,7 @@ import { AbasDePasta, dinheiro } from "../componentes/Interface.jsx";
 import { todasAsDespesas } from "../nucleo/resumo.js";
 import { destinoDaDespesa, LinhaDaDespesa } from "./linhasDeDespesa.jsx";
 import { naJanela } from "../nucleo/meses.js";
-
-const normal = (s) =>
-  String(s ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+import { normal } from "../nucleo/formato.js";
 
 export default function VerDespesas({ app, rota, busca, janela }) {
   const { estado, resultado, modo, ir } = app;
@@ -28,11 +23,6 @@ export default function VerDespesas({ app, rota, busca, janela }) {
     ...(semFaturas ? [] : [{ valor: "atrasada", rotulo: "Atrasadas" }]),
   ];
 
-  /**
-   * Pelo tipo (avulsa, recorrente, registrada) ou pela situação do pagamento.
-   * Aberta é o que ninguém pagou e ainda não venceu (a vencer entra aqui);
-   * registro de uso não tem pagamento próprio, então não entra nessas três.
-   */
   const SITUACOES = { aberta: ["aberta", "avencer"], paga: ["paga"], atrasada: ["atrasada"] };
   const passa = (d) =>
     tipo === "todas" ||
@@ -41,7 +31,7 @@ export default function VerDespesas({ app, rota, busca, janela }) {
 
   const termo = normal(busca.trim());
   const lista = todas.filter(
-    (d) => passa(d) && (!termo || normal(d.nome).includes(termo) || normal(d.detalhe).includes(termo)),
+    (d) => passa(d) && (!termo || normal(d.nome).includes(termo) || normal(`${d.subtitulo ?? ""} ${d.detalhe}`).includes(termo)),
   );
   const total = lista.reduce((s, d) => s + (d.tipo === "registrada" || d.naConta === false ? 0 : d.valor), 0);
 

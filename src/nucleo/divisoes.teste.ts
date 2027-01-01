@@ -1,12 +1,7 @@
-// `valor` é a única regra em que o número digitado é o valor final, e por isso a única
-// que pode não fechar: quando não fecha, o motor reclama em vez de ajustar em silêncio.
-
 import { describe, expect, it } from "vitest";
 import { conferir, conferirEmCentavos, pesosDe, rateiosPermitidos, somaDeclarada } from "./motor.ts";
 import type { ItemDeDuasFaturas as Item } from "./teste/duasFaturas.ts";
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Estado = any;
-// Casos escritos com duas faturas (luz e água): ver teste/duasFaturas.ts.
 import { calcular } from "./teste/duasFaturas.ts";
 
 const SEM_FATURA = { luzKwh: 0, luzValor: 0, aguaM3: 0, aguaValor: 0 };
@@ -32,8 +27,6 @@ const emReais = (valor: number, rateio: Item["rateio"]): Item => ({
 
 const totais = (e: Estado) => calcular(e).moradores.map((m) => m.total);
 
-// ── porcentagem ────────────────────────────────────────────────────────────
-
 describe("divisão por porcentagem", () => {
   it("divide na porcentagem declarada", () => {
     const r = calcular(
@@ -51,7 +44,6 @@ describe("divisão por porcentagem", () => {
     ]);
     const r = calcular(e);
 
-    // 30/30/30 é a mesma proporção que 1/1/1: o item continua fechando.
     expect(r.moradores.map((m) => m.total)).toEqual([100, 100, 100]);
     expect(conferir(r)).toBe(true);
 
@@ -86,8 +78,6 @@ describe("divisão por porcentagem", () => {
   });
 });
 
-// ── valor em reais ─────────────────────────────────────────────────────────
-
 describe("divisão por valor em reais", () => {
   it("cobra exatamente o que foi declarado quando a soma bate", () => {
     const r = calcular(
@@ -120,8 +110,6 @@ describe("divisão por valor em reais", () => {
   });
 
   it("mesmo com erro, a soma cobrada continua fechando com a devida", () => {
-    // Enquanto a pessoa não conserta o lançamento, o motor divide na proporção do que foi
-    // escrito, sem inventar nem perder dinheiro.
     const r = calcular(
       casa([emReais(100, { tipo: "valor", valores: { m0: 50, m1: 30, m2: 0 } })]),
     );
@@ -138,8 +126,6 @@ describe("divisão por valor em reais", () => {
     expect(r.alertas.some((a) => a.nivel === "erro")).toBe(false);
   });
 });
-
-// ── horas ──────────────────────────────────────────────────────────────────
 
 describe("divisão por horas", () => {
   it("pesa igual a uso: a mesma tabela produz a mesma divisão", () => {
@@ -171,7 +157,6 @@ describe("divisão por horas", () => {
 
     const r = calcular(casa([lancha]));
 
-    // 40 horas × R$ 100 = R$ 4.000, repartidos na proporção das horas.
     expect(r.somaDevida).toBeCloseTo(4000, 10);
     expect(r.moradores.map((m) => m.total)).toEqual([200, 1400, 2400]);
     expect(conferir(r)).toBe(true);
@@ -185,11 +170,8 @@ describe("divisão por horas", () => {
   });
 });
 
-// ── as sete juntas ─────────────────────────────────────────────────────────
-
 describe("as sete divisões", () => {
   it("o resíduo de centavos continua aparecendo nas regras novas", () => {
-    // R$ 100 entre três não fecha em dinheiro em nenhuma regra proporcional.
     const r = calcular(
       casa([emReais(100, { tipo: "porcentagem", porcentagens: { m0: 1, m1: 1, m2: 1 } })]),
     );
@@ -213,8 +195,6 @@ describe("as sete divisões", () => {
   });
 
   it("cada uma fecha a conta, sozinha", () => {
-    // R$ 180 entre três divide redondo em todas as sete, para o teste medir a
-    // regra e não o resíduo de centavos (que tem teste próprio).
     const tabela = { m0: 1, m1: 2, m2: 3 };
     const rateios: Item["rateio"][] = [
       { tipo: "igual" },
@@ -260,8 +240,6 @@ describe("cotas e ajuste", () => {
   });
 
   it("ajuste: o resto por igual mais o ajuste de cada um", () => {
-    // R$ 90 entre três: m0 paga R$ 15 a mais, m1 R$ 6 a menos.
-    // Resto: 90 − 9 = 81, por igual = 27. Partes: 42, 21, 27.
     const r = calcular(casa([emReais(90, { tipo: "ajuste", ajustes: { m0: 15, m1: -6 } })]));
     expect(parteDe(r, "m0")).toBeCloseTo(42, 6);
     expect(parteDe(r, "m1")).toBeCloseTo(21, 6);

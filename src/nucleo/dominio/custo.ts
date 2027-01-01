@@ -1,19 +1,6 @@
-// CRC: Custo
-//
-// Responsabilidade: transformar o consumo de um item em reais, separando de
-// qual conta cada real sai.
-// Colabora com: Consumo (as quantidades), Fatura (as tarifas), Alocação (que
-// divide o que sai daqui).
-//
-// As três origens de custo:
-//  · consumo   sai de dentro da fatura de um ciclo medido, e por isso tem teto;
-//  · por uso   também pode sair da fatura, mas depende de quantos usos houve;
-//  · em reais   não passa por fatura nenhuma e soma por cima.
-
 import type { CicloId, CustoBruto, Item, ItemCalculado } from "./tipos.ts";
 import { consumoDe } from "./consumo.ts";
 
-/** Reais por unidade de cada ciclo ativo. Ciclo ausente = tarifa zero. */
 export type Tarifas = Record<CicloId, number>;
 
 export function custoDe(item: Item, tarifas: Tarifas): CustoBruto {
@@ -38,6 +25,5 @@ export function origemDoCusto(bruto: CustoBruto): ItemCalculado["origem"] {
 
   if (comValor.length > 1) return "mista";
   if (comValor.length === 1) return comValor[0];
-  // Custo zero: o rótulo é o do ciclo que o item puxaria, se houver um.
   return ciclos[0] ?? "reais";
 }

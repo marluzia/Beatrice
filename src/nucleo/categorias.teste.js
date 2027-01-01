@@ -72,7 +72,6 @@ describe("as categorias das despesas", () => {
     expect(nomes(e)).not.toContain("Alimentação");
     expect(e.itens.map((i) => categoriaDoItem(e, i).nome)).toEqual(["Outras", "Outras", "Bebida"]);
     expect(despesasNaCategoria(e, null)).toBe(2);
-    // Uma nova com o nome da apagada é outra categoria: as despesas antigas continuam em Outras.
     e = comCategoriaNova(e, "Carne", "cat9");
     expect(categoriaDoItem(e, e.itens[0])).toBe(OUTRAS);
   });

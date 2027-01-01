@@ -7,7 +7,6 @@ import { periodoDetalhado } from "./retrato.js";
 import { sanear } from "./persistencia.js";
 import { cessoesEmAberto, conferirCessoes, perguntasPara, responderCessao } from "./votacao.js";
 
-/** R$ 100 entre três, pagos pela Ana, com o período já vencido: falta um centavo. */
 function vencido(mudar = (e) => e) {
   const e = estadoDeCriacao({ modo: "moradia", voce: "Ana", convidados: ["Bia", "Caio"] });
   const ids = e.moradores.map((m) => m.id);

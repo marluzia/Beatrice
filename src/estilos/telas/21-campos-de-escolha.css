@@ -1,68 +1,3 @@
-/* A caixa que é lista, o teclado de divisão e quem pagou / quem divide. */
-
-/* ------------------------------------------------------ caixa que é lista --- */
-
-.caixa-lista {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-}
-
-.caixa-lista__campo {
-  padding-right: 44px;
-}
-
-.caixa-lista__seta {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--tinta-2);
-  transition: transform 160ms ease;
-}
-
-.caixa-lista--aberta .caixa-lista__seta {
-  transform: rotate(180deg);
-}
-
-.caixa-lista__opcoes {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 20;
-  max-height: 264px;
-  margin: 0;
-  padding: 6px;
-  overflow-y: auto;
-  list-style: none;
-  background: var(--cartao);
-  border: 1px solid var(--tinta);
-  border-radius: var(--canto-pequeno);
-  box-shadow: 0 12px 28px rgba(27, 26, 23, 0.14);
-  animation: aparecer 140ms ease-out;
-}
-
-.caixa-lista__opcao {
-  padding: 11px 12px;
-  border-radius: 10px;
-  font-size: 15px;
-  color: var(--tinta);
-  cursor: pointer;
-}
-
-.caixa-lista__opcao--marcada {
-  background: var(--areia);
-}
-
-/* ------------------------------------------- como divide: teclado de calculadora --- */
-
 .teclado-divisao {
   --teclas-por-linha: 4;
   display: flex;
@@ -154,13 +89,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .teclado-divisao__tecla,
-  .caixa-lista__seta {
+  .teclado-divisao__tecla {
     transition: none;
   }
 }
-
-/* ------------------------------------------------- quem pagou, quem divide --- */
 
 .lista-de-pessoas {
   display: flex;
@@ -271,7 +203,6 @@
   border-top: 1px solid var(--linha);
 }
 
-/* As pessoas rolam numa janela do tamanho de três linhas (48px cada). */
 .lista-de-pessoas__rolo {
   display: flex;
   flex-direction: column;

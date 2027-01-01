@@ -1,17 +1,9 @@
-// O recibo: o que se exporta de uma despesa. (O que se exporta de um conjunto
-// é o relatório: relatorio.js e retrato.js.)
-
 import { reais } from "./formato.js";
 import { simboloDe } from "./moedas.js";
 
 const regua = (texto) => `${texto}\n${"=".repeat(texto.length)}`;
 const valorEmTexto = (v) => `${simboloDe()} ${reais(v ?? 0)}`;
 
-/**
- * O texto do recibo de uma despesa: o valor, a situação, os dados, a parte de
- * cada um e as transferências. `dados` são pares [rótulo, texto]; os vazios
- * ficam de fora. `partes` e `transferencias` já vêm com os nomes.
- */
 export function montarRecibo({ nome, nomeDoConjunto = "", valor, situacao = null, dados = [], partes = [], transferencias = [], paga = false }) {
   const linhas = [
     regua(`CEDER   Recibo · ${nome}`),
@@ -37,7 +29,6 @@ export function montarRecibo({ nome, nomeDoConjunto = "", valor, situacao = null
   return linhas.join("\n");
 }
 
-/** "ceder-recibo-pizza.txt" (o JPG troca a extensão). */
 export function arquivoDoRecibo(nome) {
   const limpo = String(nome ?? "")
     .normalize("NFD")

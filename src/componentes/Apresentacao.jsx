@@ -17,7 +17,6 @@ function marcarVista(secao) {
   try {
     window.localStorage.setItem(CHAVE_DAS_APRESENTACOES, JSON.stringify({ ...vistas(), [secao]: true }));
   } catch {
-    /* sem armazenamento: aparece de novo na próxima vez */
   }
 }
 
@@ -32,14 +31,6 @@ function medir(seletor) {
   return { top: r.top - folga, left: r.left - folga, width: r.width + folga * 2, height: r.height + folga * 2 };
 }
 
-/**
- * A apresentação de uma seção na primeira visita: a tela escurece, cada parte se acende
- * por vez e um balão a explica.
- *
- * `passos`: [{ alvo: ".seletor", titulo, texto }]. Passo cujo alvo não está na tela é
- * pulado. No passo `ia` surge a nuvem .IA (`surgirIA`); quem pula antes também a recebe,
- * no fim.
- */
 export default function Apresentacao({ secao, nome, passos, surgirIA = null }) {
   const [ativa, setAtiva] = useState(() => !jaViu(secao));
   const [lista, setLista] = useState([]);
@@ -58,15 +49,12 @@ export default function Apresentacao({ secao, nome, passos, surgirIA = null }) {
       } else setLista(presentes);
     });
     return () => cancelAnimationFrame(quadro);
-    // Os passos são fixos por seção: decide uma vez, ao entrar.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ativa, secao]);
 
   const passo = lista[indice] ?? null;
 
   useLayoutEffect(() => {
     if (!passo) return undefined;
-    // A nuvem flutua (não rola com a tela): surge, e o quadro seguinte já a encontra.
     if (passo.ia) surgirIA?.();
     else document.querySelector(passo.alvo)?.scrollIntoView?.({ block: "center", behavior: "auto" });
     const atualizar = () => setCaixa(medir(passo.alvo));
@@ -97,7 +85,6 @@ export default function Apresentacao({ secao, nome, passos, surgirIA = null }) {
     if (!passo) return undefined;
     const tecla = (e) => {
       if (e.key === "Escape") encerrar();
-      // Com o foco num botão, o Enter já é o clique dele.
       if (e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest?.("button"))) avancar();
     };
     document.addEventListener("keydown", tecla);
@@ -198,12 +185,12 @@ export const APRESENTACOES = {
       {
         alvo: ".agenda-dia--hoje",
         titulo: "Dias",
-        texto: "Toque num dia para ver o que foi lançado nele e marcar quem esteve (ou não) no conjunto: é isso que pesa nas divisões por dias.",
+        texto: "Toque num dia para ver o que foi lançado nele, lançar algo novo e marcar quem esteve (ou não) no conjunto: é isso que pesa nas divisões por dias.",
       },
       {
         alvo: ".cabecalho-conjunto__acoes",
         titulo: "Lançar no dia",
-        texto: "O lápis abre o dia de hoje para lançar uma despesa ou um lembrete com a data dele.",
+        texto: "O lápis lança no dia escolhido ou, sem nenhum, em hoje: uma despesa ou um lembrete com a data dele.",
       },
       {
         alvo: ".legenda-alternar",

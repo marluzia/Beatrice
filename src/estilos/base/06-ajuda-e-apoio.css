@@ -1,15 +1,9 @@
-/* Mensagens, ajuda, barreira de erro, linhas da fatura. */
-
-/* Mensagem de coleta ------------------------------------------------------ */
-
 .linha-acoes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 10px 0 15px 0;
 }
-
-/* Ajuda ------------------------------------------------------------------- */
 
 .ajuda {
   margin: 10px 0 15px 0;
@@ -95,8 +89,6 @@
   white-space: pre-wrap;
 }
 
-/* Barreira de erro -------------------------------------------------------- */
-
 .barreira {
   margin: 2rem auto;
   padding: 1.5rem;
@@ -135,8 +127,6 @@
   color: var(--tinta-fraca);
   word-break: break-word;
 }
-
-/* Linhas da fatura -------------------------------------------------------- */
 
 .linha-fatura__remover {
   flex: 0 0 auto;

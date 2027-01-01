@@ -1,23 +1,5 @@
-// Os lembretes (listas e notas) e o que se lê deles fora do dinheiro.
-//
-// Todo lembrete tem duas datas: a de lançamento (`lancadoEm`, quando alguém o
-// escreveu) e a agendada (`data`, o dia em que ele aparece na agenda e vira
-// notificação). Sem data agendada, ela é o dia do lançamento.
-//
-// Todo lembrete pode marcar pessoas (`pessoas`): a notificação vai para elas.
-// Sem ninguém marcado, vai para todo o grupo.
-//
-// O vínculo com um registro de uso mora no REGISTRO (`registro.nota`), não no
-// lembrete: um registro pode apontar para um lembrete (lista ou nota); o
-// lembrete não aponta para registro nenhum.
-
 import { ATE_VER_MAIS } from "./limites.js";
 
-/**
- * O dia local de um instante: `lancadoEm` é guardado em UTC ("…T01:30Z"), e
- * às 22h30 de 27/11 em Brasília já é 28/11 em UTC. O dia é o do aparelho.
- * Uma data pura ("AAAA-MM-DD") vale como está.
- */
 function diaLocal(instante) {
   if (typeof instante !== "string" || instante.length < 10) return null;
   if (instante.length === 10) return instante;
@@ -38,18 +20,11 @@ export function dataAgendada(l) {
 
 export const pessoasDoLembrete = (l) => (Array.isArray(l?.pessoas) ? l.pessoas : []);
 
-/** Os lembretes fixados no quadro do painel, o mais novo primeiro. */
 export const fixadosDe = (estado) =>
   (estado?.lembretes ?? [])
     .filter((l) => l?.fixado === true && !l.fechadoEm)
     .sort((a, b) => String(b.lancadoEm ?? b.criadoEm ?? "").localeCompare(String(a.lancadoEm ?? a.criadoEm ?? "")));
 
-/**
- * O que está pregado no quadro do painel, o mais novo primeiro: os lembretes
- * fixados (post-it amarelo: o título) e os registros de uso fixados (nota azul:
- * a data, o nome do item). Cada um com quem lançou (`por`). Os de um período já
- * acertado saem do quadro.
- */
 export function noQuadro(estado) {
   const quando = (x) => String(x?.lancadoEm ?? x?.criadoEm ?? "");
   const lembretes = fixadosDe(estado).map((l) => ({
@@ -77,19 +52,8 @@ export function noQuadro(estado) {
   return [...lembretes, ...registros].sort((a, b) => b.quando.localeCompare(a.quando));
 }
 
-/**
- * Quanto um bilhete do quadro ocupa, em linhas: o título quebra a cada ~16
- * letras (até 50: 4 linhas), mais a data (na nota azul), o nome e o respiro.
- */
 const LETRAS_POR_LINHA = 16;
 export const alturaDoBilhete = (b) => Math.min(4, Math.max(1, Math.ceil(String(b.titulo ?? "").length / LETRAS_POR_LINHA))) + (b.detalhe ? 1 : 0) + 2;
-/** O bilhete mais alto: 50 letras (4 linhas), a data, o nome e o respiro. */
-export const ALTURA_MAXIMA_DO_BILHETE = 4 + 1 + 2;
-/**
- * Os bilhetes nas duas colunas do quadro (cada um vai para a coluna mais
- * baixa). Fechado, só os primeiros (`ATE_VER_MAIS`); o resto fica escondido (o
- * "…" abre).
- */
 export function colunasDoQuadro(bilhetes, aberto = false) {
   const colunas = [
     { itens: [], altura: 0 },
@@ -110,7 +74,6 @@ export function colunasDoQuadro(bilhetes, aberto = false) {
   return { colunas: colunas.map((c) => c.itens), escondidos };
 }
 
-/** O lembrete é para esta pessoa: ela foi marcada, ou ninguém foi. Sem saber quem é você, é para você. */
 export function lembreteParaMim(l, eu) {
   const marcadas = pessoasDoLembrete(l);
   return marcadas.length === 0 || !eu || marcadas.includes(eu);
@@ -128,12 +91,6 @@ export function registrosDaNota(estado, idDaNota) {
   return achados;
 }
 
-/**
- * Conjuntos de antes guardavam o vínculo na nota (`nota.registro`, o id de
- * um item). Ele passa para os registros daquele item no dia da nota (ou, sem
- * dia, para nenhum: não dá para saber qual era). O que já está no registro
- * fica; vínculo para uma nota que não existe mais some.
- */
 export function vinculosNosRegistros(itens, lembretesAntigos, lembretes) {
   const notas = new Set(lembretes.filter((l) => l && (l.tipo === "nota" || l.tipo === "lista")).map((l) => l.id));
   const antigos = (Array.isArray(lembretesAntigos) ? lembretesAntigos : []).filter(

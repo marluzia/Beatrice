@@ -4,7 +4,6 @@ import { calcular } from "./adaptador.js";
 import { estadoDeCriacao } from "./estadoInicial.js";
 import { criarItem, modeloPorChave } from "./catalogo.js";
 
-/** Uma moradia de Ana, Bia e Caio com a luz de R$ 300 (100 kWh) e uma geladeira de 30 kWh. */
 function moradia() {
   const e = estadoDeCriacao({ modo: "moradia", voce: "Ana", convidados: ["Bia", "Caio"] });
   const luz = e.ciclos.find((c) => c.id === "luz");

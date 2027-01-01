@@ -1,14 +1,5 @@
 import { novoId, porNome } from "./formato.js";
 
-// Os aparelhos dizem de quais ciclos tiram consumo:
-//
-//   ciclos       os ciclos de partida, pelo id, com o valor em branco
-//   livres       true = a pessoa escolhe (e tira com o x) de quais contas o
-//                aparelho puxa; false = fixo, sem escolha (a geladeira é luz)
-//   especies     como o consumo pode ser declarado: total do mês, por hora,
-//                por uso. O cartão oferece a troca só entre estas.
-//   emoji        o do botão, ao escolher os itens na criação do conjunto
-
 export const CATALOGO = [
   {
     grupo: "Sai do ciclo de faturas",
@@ -101,10 +92,6 @@ export const CATALOGO = [
   },
 ];
 
-/**
- * Os equipamentos da Multi (a lancha, o jet ski, o gerador): não saem de fatura nenhuma e
- * custam em reais, por hora ou por uso registrado.
- */
 export const CATALOGO_DOS_EQUIPAMENTOS = {
   grupo: "Equipamentos fora das faturas",
   itens: [
@@ -139,10 +126,6 @@ export const TODOS_OS_ITENS = [...CATALOGO, CATALOGO_DOS_EQUIPAMENTOS].flatMap((
 
 const DO_EVENTO = CATALOGO_DO_EVENTO.flatMap((g) => g.itens);
 
-/**
- * O catálogo que este conjunto pode usar. Sem ciclos de fatura, o grupo que sai dela não
- * aparece: os itens custariam zero.
- */
 export function catalogoDe(modo) {
   if (modo?.faturas === false) return CATALOGO_DO_EVENTO;
   return modo?.equipamentos ? COM_EQUIPAMENTOS : CATALOGO;
@@ -159,25 +142,14 @@ export const GRUPO_DOS_EQUIPAMENTOS = CATALOGO_DOS_EQUIPAMENTOS.grupo;
 
 export const ehEquipamento = (item) => Boolean(item?.equipamento) && ehEmReais(item);
 
-/**
- * Vem da natureza do item, não de uma chave guardada: trocar "sai da fatura" por "sai do
- * bolso" muda o item de grupo na hora.
- */
 export const grupoDoItem = (item) =>
   ehEquipamento(item) ? GRUPO_DOS_EQUIPAMENTOS : ehEmReais(item) ? GRUPO_INDEPENDENTE : GRUPO_DA_FATURA;
 
-/** Os modelos em ordem alfabética; os genéricos ("Outro aparelho", "Outra despesa") por último. */
 const emOrdem = (modelos) => {
   const generico = (m) => Number(m.chave === "livre" || m.chave === "outra");
   return [...modelos].sort((a, b) => generico(a) - generico(b) || porNome(a, b));
 };
 
-/**
- * Os itens do conjunto, agrupados pelas mesmas categorias do catálogo, cada
- * grupo com os modelos que dá para adicionar nele. Num evento é um grupo só:
- * toda despesa é em reais. Com `comVazios`, os grupos sem item também vêm
- * (a tela mostra os botões de adicionar mesmo assim).
- */
 export function itensPorGrupo(itens, modo, comVazios = false) {
   const catalogo = catalogoDe(modo);
 
@@ -216,9 +188,6 @@ export const criarItem = (modelo, participantes = []) => ({
   especie: modelo.especie,
   especies: [...(modelo.especies ?? [modelo.especie])],
   ciclosLivres: Boolean(modelo.livres),
-  // Uma tabela "id do ciclo → texto" por jeito de medir: o total do mês, o
-  // gasto por hora, o gasto por uso. Separadas para um total digitado nunca
-  // virar, por engano, um gasto por hora multiplicado pelas horas.
   consumoPorCiclo: modelo.especie === "consumo" ? emBranco(modelo.ciclos) : {},
   porHoraPorCiclo: modelo.especie === "porHora" ? emBranco(modelo.ciclos) : {},
   porUsoPorCiclo: modelo.especie === "porUso" && modelo.origemUso !== "reais" ? emBranco(modelo.ciclos) : {},
@@ -234,18 +203,12 @@ export const criarItem = (modelo, participantes = []) => ({
   valores: {},
   cotas: {},
   ajustes: {},
-  // `data` sozinha é um dia só; com `ate`, um período. Sem data, o item vale para o
-  // fechamento inteiro.
   data: modelo.data ?? null,
   ate: modelo.ate ?? null,
-  // Quem desembolsou. Só faz sentido no que sai do bolso, não no que sai da fatura.
   pagoPor: null,
   registrosDeUso: [],
   dica: modelo.dica,
   participantes: [...participantes],
-  // Só nos equipamentos da Multi: a lancha, o gerador. "hora" ou "uso".
-  // Os preços por mês, dia, hora ou uso (`precos`) só nascem quando a pessoa
-  // liga as unidades no cartão; até lá vale o preço único da `medida`.
   ...(modelo.equipamento ? { equipamento: true, medida: modelo.medida ?? "uso" } : {}),
 });
 
@@ -263,7 +226,6 @@ export const ciclosDoItem = (item) => {
   return campo ? Object.keys(item?.[campo] ?? {}) : [];
 };
 
-/** Uma cópia do item, com id novo e "(cópia)" no nome. A de um item já acertado volta a valer. */
 export const duplicarItem = ({ fechadoEm: _fechado, transportada: _levada, adiada: _adiada, ...item }) => ({
   ...structuredClone(item),
   id: novoId("i"),

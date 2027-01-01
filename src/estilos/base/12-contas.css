@@ -1,7 +1,3 @@
-/* As contas (faturas) e o fichário de contas. */
-
-/* ------------------------------------------------------- contas (faturas) --- */
-
 .campo-com-x {
   display: inline-flex;
   align-items: flex-end;
@@ -9,9 +5,6 @@
   flex-wrap: wrap;
 }
 
-/* As bordas do período: tracejado preto, de cima a baixo das barras. Cada
-   trilho desenha o seu pedaço e passa um pouco do próprio topo e base, para
-   os pedaços se juntarem por cima do espaço entre as linhas. */
 .linha-do-tempo__borda {
   position: absolute;
   top: -6px;
@@ -22,11 +15,6 @@
   pointer-events: none;
 }
 
-/* Duas bolinhas na própria barra do período: dois controles deslizantes
-   sobrepostos ao trilho, e só as bolinhas recebem o toque. O controle passa
-   meia bolinha de cada lado do trilho, para o centro da bolinha cair
-   exatamente no dia da escala (o navegador nunca deixa a bolinha sair do
-   controle). */
 .linha-do-tempo__trilho--periodo {
   height: 14px;
 }
@@ -100,8 +88,6 @@
   cursor: grab;
 }
 
-/* Cabeçalho do item no celular: o nome numa linha inteira em cima, e o valor
-   e os controles (ajustar, duplicar, remover) numa linha embaixo. */
 @media (max-width: 639px) {
   .item-topo {
     flex-wrap: wrap;

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cessaoDe, fechouRedondo, quemCedeDe } from "./cessao.js";
 
-/** Um resultado de motor reduzido ao que a cessão lê. */
 const resultado = (totais, residuo) => ({
   moradores: totais.map(([moradorId, nome, total]) => ({ moradorId, nome, total })),
   residuoDeCentavos: residuo,
@@ -14,7 +13,6 @@ const TRES = [
 ];
 
 describe("cem reais entre três", () => {
-  // 33,33 três vezes são 99,99: falta um centavo que divisão nenhuma produz.
   const r = resultado(TRES, 1);
 
   it("sem escolha, ninguém fica com o centavo", () => {
@@ -64,7 +62,6 @@ describe("cem reais entre três", () => {
 });
 
 describe("quando sobra em vez de faltar", () => {
-  // Resíduo negativo: a soma arredondada passou do devido.
   const r = resultado(TRES, -1);
 
   it("quem cede paga um centavo a menos", () => {

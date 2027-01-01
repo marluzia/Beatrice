@@ -1,5 +1,3 @@
-/* A barra de baixo e o botão de criar. */
-
 .barra-inferior {
   position: fixed;
   left: 50%;
@@ -21,51 +19,65 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
   height: 100%;
-  padding: 0 0 14px;
+  padding: 0;
   background: none;
   border: none;
   color: var(--tinta-2);
 }
 
-.barra-inferior__aba {
-  min-width: 0;
+.barra-inferior__icone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 32px;
+  border-radius: 16px;
+  transition: background 140ms ease;
 }
 
-.barra-inferior__aba span {
+.barra-inferior__nome {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
 }
 
-@media (max-width: 380px) {
-  .barra-inferior {
-    padding-inline: 2px;
-  }
-
-  .barra-inferior__aba span {
-    letter-spacing: 0.06em;
-  }
-}
-
-@media (max-width: 330px) {
-  .barra-inferior__aba span {
-    letter-spacing: 0;
-  }
+.barra-inferior__ponto {
+  position: absolute;
+  top: 3px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--cartao);
+  border-radius: 50%;
+  background: var(--vermelho);
 }
 
 .barra-inferior__aba--ativa {
   color: var(--tinta);
 }
 
-.barra-inferior__aba--ativa span {
+.barra-inferior__aba--ativa .barra-inferior__icone {
+  background: var(--ouro-medio);
+}
+
+.barra-inferior__aba--ativa .icone {
+  fill: currentColor;
+  fill-opacity: 0.24;
+}
+
+.barra-inferior__aba--ativa .icone [fill="currentColor"] {
+  fill-opacity: 1;
+}
+
+.barra-inferior__aba--ativa .barra-inferior__nome {
   font-weight: 700;
 }
 
@@ -77,9 +89,9 @@
 .botao-criar {
   position: absolute;
   left: 50%;
-  top: -22px;
-  width: 64px;
-  height: 64px;
+  top: -6px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   background: none;
   border: none;
@@ -110,6 +122,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .barra-inferior__icone,
   .botao-criar__face {
     transition: none;
   }
